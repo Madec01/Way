@@ -1,10 +1,61 @@
-// Reuse WAY's linear attack / exponential release envelope on an independent FX bus.
-function perc(param, t, peak, att, dec) {
-  peak = Math.max(peak, 0.0002);
-  param.cancelScheduledValues(t);
-  param.setValueAtTime(0.0001, t);
-  param.linearRampToValueAtTime(peak, t + att);
-  param.exponentialRampToValueAtTime(0.0001, t + att + dec);
+// Short deterministic Foley samples. Render once per sound, including stereo motion,
+// so dense runs need only one playback node per layer and no live DSP graph.
+const lengths = { jump: 0.23, land: 0.14, slide: 0.44, left: 0.18, right: 0.18, shoot: 0.32, error: 0.21, perfect: 0.16 };
+const tau = Math.PI * 2;
+const { sin, exp } = Math;
+
+function renderEffect(ctx, kind) {
+  const hz = 32000;
+  const n = Math.round(hz * lengths[kind]);
+  const buffer = ctx.createBuffer(2, n, hz);
+  const l = buffer.getChannelData(0), r = buffer.getChannelData(1);
+  let seed = 287, bass = 0, body = 0, air = 0, grain = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / hz, u = i / n;
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    const noise = seed / 2147483648 - 1;
+    // Differences of low-pass filters isolate soft air and rougher upper bands.
+    bass += 0.05 * (noise - bass);
+    body += (0.19 + 0.14 * u) * (noise - body);
+    air += 0.64 * (noise - air);
+    grain += 0.002 * (noise - grain);
+    const wind = body - bass, rasp = air - body;
+    let x, pan = 0;
+    switch (kind) {
+      case 'jump':
+        x = 0.48 * wind * sin(Math.PI * Math.sqrt(u)) + 0.09 * sin(tau * t * (145 + 460 * t)) * exp(-21 * t);
+        break;
+      case 'land':
+        x = 0.17 * sin(tau * (78 * t + 1.05 * (1 - exp(-90 * t)))) * exp(-27 * t) + 0.4 * air * exp(-54 * t);
+        break;
+      case 'slide':
+        x = (0.23 * wind + 0.13 * rasp) * (0.48 + 17 * Math.abs(grain)) * (1 - u * 0.6) + 0.26 * body * exp(-48 * t);
+        pan = 0.23 * sin(8 * u);
+        break;
+      case 'left':
+      case 'right':
+        x = (0.53 * wind + 0.14 * rasp) * sin(Math.PI * u);
+        pan = (kind === 'right' ? 1 : -1) * (1.56 * u - 0.78);
+        break;
+      case 'shoot':
+        // Brittle attack followed by three staggered, inharmonic glass fragments.
+        x = 0.39 * rasp * exp(-69 * t) + 0.12 * sin(tau * 1090 * t) * exp(-19 * t);
+        if (t > 0.014) x += 0.064 * sin(tau * 2465 * (t - 0.014)) * exp(-14 * (t - 0.014));
+        if (t > 0.042) x += 0.06 * sin(tau * 1631 * (t - 0.042)) * exp(-19 * (t - 0.042));
+        pan = 0.52 * sin(95 * t);
+        break;
+      case 'perfect':
+        x = 0.068 * sin(tau * (1510 * t - 0.57 * exp(-85 * t))) * exp(-26 * t);
+        break;
+      case 'error':
+        x = (0.17 * Math.tanh(2 * sin(tau * (94 * t + 2.1 * (1 - exp(-47 * t))))) + 0.19 * wind) * exp(-18 * t);
+        break;
+    }
+    x *= Math.min(1, t / 0.002, (n - i - 1) / (hz * 0.018));
+    l[i] = x * Math.sqrt((1 - pan) / 2);
+    r[i] = x * Math.sqrt((1 + pan) / 2);
+  }
+  return buffer;
 }
 
 export class Clock {
@@ -13,8 +64,18 @@ export class Clock {
     this.music = ctx.createGain();
     this.music.connect(ctx.destination);
     this.volume = 0.85;
+    this.fx = ctx.createGain();
+    this.fx.connect(ctx.destination);
+    this.samples = new Map();
+    this.voices = new Set();
     this.effects = 0.45;
     this.offset = 0;
+  }
+  get effects() {
+    return this.fx.gain.value;
+  }
+  set effects(v) {
+    this.fx.gain.value = Math.max(0, Math.min(1, v));
   }
   get volume() {
     return this.music.gain.value;
@@ -40,6 +101,8 @@ export class Clock {
   }
   pause() {
     this.offset = this.time();
+    // Includes scheduled landings that have not started yet.
+    for (const voice of this.voices) this.stopVoice(voice);
     if (this.source) {
       this.source.stop();
       this.source.disconnect();
@@ -47,23 +110,40 @@ export class Clock {
     }
     return this.offset;
   }
-  sfx(success) {
-    if (this.effects <= 0) return;
-    const c = this.ctx,
-      t = c.currentTime;
-    const osc = c.createOscillator(),
-      amp = c.createGain();
-    osc.connect(amp).connect(c.destination);
-    osc.type = success ? 'sine' : 'triangle';
-    osc.frequency.setValueAtTime(success ? 856 : 188, t);
-    osc.frequency.exponentialRampToValueAtTime(success ? 1230 : 76, t + 0.046);
-    perc(amp.gain, t, 0.19 * this.effects, 0.003, 0.13);
-    osc.start(t);
-    osc.stop(t + 0.14);
-    osc.onended = () => {
-      osc.disconnect();
-      amp.disconnect();
+  stopVoice(voice) {
+    voice.onended = null;
+    voice.stop();
+    voice.disconnect();
+    this.voices.delete(voice);
+  }
+  sfx(success, action, duration = 0.44, perfect = false, elapsed = 0) {
+    if (!this.effects) return;
+    const now = this.ctx.currentTime;
+    const play = (kind, delay = 0, rate = 1) => {
+      if (!this.samples.has(kind)) this.samples.set(kind, renderEffect(this.ctx, kind));
+      if (this.voices.size >= 12) this.stopVoice(this.voices.values().next().value);
+      const voice = this.ctx.createBufferSource();
+      voice.buffer = this.samples.get(kind);
+      voice.playbackRate.value = rate;
+      voice.connect(this.fx);
+      this.voices.add(voice);
+      voice.onended = () => {
+        this.voices.delete(voice);
+        voice.disconnect();
+      };
+      voice.start(now + delay);
     };
+    if (!success) return play('error');
+    const span = Math.max(0.28, duration) - Math.max(0, elapsed);
+    if (action === 'jump') {
+      play('jump');
+      if (span > 0) play('land', span);
+    } else if (action === 'slide') {
+      play('slide', 0, 0.44 / Math.max(0.12, Math.min(span, 1.2)));
+    } else if (action === 'shoot' || action === 'left' || action === 'right') {
+      play(action);
+    } else return play('perfect');
+    if (perfect) play('perfect', 0.008);
   }
 }
 

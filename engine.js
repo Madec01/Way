@@ -86,6 +86,6 @@ export class Run {
     const points = Math.round(value * (10 + Math.min(this.combo - 1, 20) / 2 + (this.fever ? 3 : 0)));
     this.score += points;
     const label = { 100: 'Parfait', 85: 'Excellent', 60: 'Correct', 0: 'Manqué' }[value];
-    this.feedback = { time, label, points };
+    this.feedback = { time, label, points, type: e?.type || this.action, duration: e?.duration || 0.44, perfect: value === 100 };
   }
 }

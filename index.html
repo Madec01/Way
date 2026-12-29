@@ -11,18 +11,21 @@
     <link rel="stylesheet" href="editor.css" />
   </head>
   <body>
-    <div id="sky"></div>
+    <div id="sky">
+      <div id="sunrise"></div>
+      <div id="dusk"></div>
+    </div>
     <canvas id="world"></canvas>
-    <main id="menu">
+    <main id="menu" inert>
       <header>
         <div id="record"></div>
         <div id="app-actions">
           <button id="install">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg>
             Installer
           </button>
           <button id="update">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-15-3m-1 5a8 8 0 0 0 15 3"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-15-3m-1 5a8 8 0 0 0 15 3" /></svg>
             Mettre à jour
           </button>
         </div>
@@ -59,7 +62,11 @@
         <div id="stats"></div>
         <button id="pause" aria-label="Pause"></button>
       </div>
-      <div id="cues"></div>
+      <div id="strike" aria-hidden="true"></div>
+      <div id="controls">
+        <div id="depth"></div>
+        <div id="moves"></div>
+      </div>
       <div id="feedback"></div>
       <div id="tip"></div>
     </div>

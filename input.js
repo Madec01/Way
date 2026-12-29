@@ -1,6 +1,6 @@
 const keys = { ArrowUp: 'jump', ArrowDown: 'slide', ArrowLeft: 'left', ArrowRight: 'right', Space: 'shoot' };
 
-export function bind(element, callback) {
+export function bind(element, callback, swipeMode = () => true) {
   const events = new AbortController();
   const options = { signal: events.signal };
   const fingers = new Map();
@@ -9,9 +9,26 @@ export function bind(element, callback) {
   element.addEventListener(
     'pointerdown',
     e => {
-      if (e.button !== 0 || skip(e)) return;
+      if (e.button !== 0) return;
+      const pad = e.target?.closest?.('[data-action]');
+      if (pad) {
+        e.preventDefault();
+        callback(pad.dataset.action, e.timeStamp);
+        return;
+      }
+      if (!swipeMode() || skip(e)) return;
       element.setPointerCapture(e.pointerId);
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, time: e.timeStamp, drift: 0 });
+    },
+    options
+  );
+
+  // Assistive technology and keyboard activation have no preceding pointerdown.
+  element.addEventListener(
+    'click',
+    e => {
+      const pad = e.target?.closest?.('[data-action]');
+      if (pad && e.detail === 0 && !e.pointerType) callback(pad.dataset.action, e.timeStamp);
     },
     options
   );

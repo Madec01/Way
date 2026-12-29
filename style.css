@@ -342,28 +342,6 @@ footer svg {
   font-size: 1.6em;
   font-style: italic;
 }
-.cue {
-  position: absolute;
-  transform: translate(-50%, -100%);
-  background: #061427;
-  border-radius: 50%;
-  border: 2px solid;
-  width: 1.85em;
-  height: 1.85em;
-  box-shadow: 0 3px 12px #0007;
-  display: grid;
-  place-items: center;
-}
-.cue svg {
-  width: 75%;
-  height: 75%;
-}
-.cue i {
-  position: absolute;
-  border: 2px solid;
-  border-radius: 50%;
-  inset: -3px;
-}
 #studio {
   background: #061623;
   overflow: auto;
@@ -502,5 +480,210 @@ footer svg {
   }
 }
 @media (max-width: 600px) and (orientation: landscape) {
-  #menu #app-actions button { padding: 0 0.55em; }
+  #menu #app-actions button {
+    padding: 0 0.55em;
+  }
+}
+#sunrise,
+#dusk {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+#sunrise {
+  background: url(dawn.png) 61% center / cover;
+}
+#dusk {
+  background: linear-gradient(180deg, #061330 0%, #17223fde 35%, #482437c7 56%, #061720 84%);
+}
+#game {
+  background: linear-gradient(#001220cd, transparent 23%, transparent 80%, #040c16d9);
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#controls {
+  --span: clamp(74px, min(14vw, 27vh), 156px);
+}
+#depth,
+#moves {
+  display: grid;
+  position: absolute;
+  bottom: max(5vh, env(safe-area-inset-bottom));
+  width: var(--span);
+  gap: clamp(5px, 1.4vh, 10px);
+}
+#depth {
+  left: max(2.4vw, env(safe-area-inset-left));
+}
+#moves {
+  right: max(2.4vw, env(safe-area-inset-right));
+}
+#controls button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  min-height: clamp(51px, 18vh, 110px);
+  padding: 0;
+  gap: 3px;
+  color: #fff8e9;
+  font: clamp(12px, 2.9vh, 18px) Barlow;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(125deg, #061324e3, #0a1a2e9c);
+  border: 1px solid color-mix(in srgb, var(--ink) 70%, transparent);
+  box-shadow:
+    inset 0 0 16px #01142688,
+    0 2px 6px #0004;
+  border-radius: 14px 4px;
+  cursor: pointer;
+  touch-action: none;
+}
+#controls #depth button {
+  min-height: clamp(60px, 22vh, 128px);
+  border-radius: 4px 14px;
+}
+#controls button > * {
+  pointer-events: none;
+}
+#controls svg {
+  color: var(--ink);
+  height: clamp(26px, 8vh, 44px);
+  width: auto;
+  stroke-width: 2.5;
+}
+#controls button.expected {
+  background: linear-gradient(130deg, color-mix(in srgb, var(--ink) 32%, #0a1a2e), #061220ed);
+  border: 2px solid var(--ink);
+  box-shadow:
+    inset 0 0 14px color-mix(in srgb, var(--ink) 28%, transparent),
+    0 0 9px #0006;
+}
+#controls button.expected:before,
+#controls button.expected:after {
+  content: '';
+  position: absolute;
+  top: 48%;
+  width: 7px;
+  height: 7px;
+  background: var(--ink);
+  transform: rotate(45deg);
+}
+#controls button:before {
+  left: 6%;
+}
+#controls button:after {
+  right: 6%;
+}
+#strike {
+  position: absolute;
+  top: 24%;
+  height: 64%;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(transparent, #ffe9aa92 25%, #fff5cdcc 82%, transparent);
+  box-shadow: 0 0 5px #ffcf6044;
+}
+#strike:before,
+#strike:after {
+  content: '';
+  position: absolute;
+  top: 7%;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: #ffdf92;
+  border: 1px solid #6b4125;
+}
+#strike:after {
+  top: 94%;
+}
+#strike.hot {
+  background: #fff3c9;
+  box-shadow: 0 0 7px 1px #ffbd51;
+}
+#tip {
+  bottom: 3%;
+  font-size: 0.9em;
+  text-shadow: 0 1px 5px #000;
+}
+#feedback {
+  top: 16%;
+  font-size: 1.35em;
+  text-shadow:
+    0 2px 5px #080915,
+    0 0 16px #081926;
+}
+#hud {
+  top: max(3vh, env(safe-area-inset-top));
+}
+#hud,
+#feedback,
+#tip {
+  pointer-events: none;
+}
+#pause {
+  pointer-events: auto;
+}
+@media (max-aspect-ratio: 1/1) {
+  #game {
+    background: linear-gradient(#041325aa, transparent 26%, transparent 62%, #04131bb8 75%, #041320 94%);
+  }
+  #controls {
+    --span: min(31vw, 142px);
+  }
+  #depth,
+  #moves {
+    bottom: max(2vh, env(safe-area-inset-bottom));
+    gap: 5px;
+  }
+  #depth {
+    left: 5vw;
+  }
+  #moves {
+    right: 5vw;
+  }
+  #controls button,
+  #controls #depth button {
+    min-height: 8.6vh;
+    flex-direction: row;
+    gap: 6px;
+    letter-spacing: 0.04em;
+    font-size: clamp(12px, 3vw, 17px);
+  }
+  #controls #depth button {
+    min-height: 12vh;
+  }
+  #controls svg {
+    height: min(6vw, 32px);
+  }
+  #strike {
+    top: 24%;
+    height: 45%;
+  }
+  #tip {
+    bottom: 13%;
+    font-size: 0.85em;
+  }
+  #menu footer {
+    gap: 4vw;
+  }
+}
+#wave {
+  max-width: 32%;
+  overflow: hidden;
+  flex-shrink: 4;
+}
+#wave i {
+  flex-shrink: 0;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #wave {
+    max-width: 17%;
+  }
+}
+#info {
+  flex-shrink: 1;
 }

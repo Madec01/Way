@@ -1,7 +1,8 @@
+import { actionsUI, paths } from './symbols.js';
 import { Clock, demo } from './audio.js';
 import { Run } from './engine.js';
 import { bind } from './input.js';
-import { createScene } from './scene.js';
+import { renderer } from './renderer.js';
 import { openEditor } from './editor.js';
 import { generate, validate } from './analysis.js';
 import { read, write } from './library.js';
@@ -20,22 +21,35 @@ const shapes = {
   pause: 'M7 4h3v16H7zM14 4h3v16h-3z',
   trophy: 'M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 2v6m-5 1h10',
   switch: 'M8 5l7 7-7 7',
-  jump: 'M12 21V4m-7 7 7-7 7 7',
-  slide: 'M12 3v17m-7-7 7 7 7-7',
-  left: 'M21 12H3m8-8-8 8 8 8',
-  right: 'M3 12h18m-8-8 8 8-8 8',
-  shoot: 'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 2v5m0 10v5M2 12h5m10 0h5M12 12h.1',
+  ...paths,
 };
 function icon(name) {
   return `<svg viewBox="0 0 24 24" fill="${['pause', 'play'].includes(name) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[name]}"/></svg>`;
 }
 for (const k of ['options', 'full', 'pause', 'play', 'edit', 'switch']) $('#' + k).insertAdjacentHTML('afterbegin', icon(k));
-$('footer').innerHTML = ['jump', 'slide', 'left', 'shoot']
-  .map(
-    (k, i) =>
-      `<span>${icon(k)}${i === 2 ? icon('right') : ''}${['Saut', 'Glissade', 'Couloir', matchMedia('(pointer:coarse)').matches ? 'Toucher · Tir' : 'Espace · Tir'][i]}</span>`
-  )
-  .join('');
+const pads = {};
+for (const [type, [name, color, shortcut]] of Object.entries(actionsUI)) {
+  const button = document.createElement('button');
+  button.dataset.action = type;
+  button.style.setProperty('--ink', color);
+  button.innerHTML = icon(type) + '<span>' + name + '</span>';
+  button.title = name + ' · ' + shortcut;
+  $(type === 'left' || type === 'right' ? '#depth' : '#moves').append(button);
+  pads[type] = button;
+}
+function legend() {
+  $('footer').innerHTML = Object.entries(actionsUI)
+    .map(
+      ([k, [name, , shortcut]]) =>
+        '<span>' +
+        icon(k) +
+        (matchMedia('(pointer:coarse)').matches ? (prefs.swipes ? (k === 'shoot' ? 'Tap' : shortcut) + ' ' : '') : shortcut + ' ') +
+        name +
+        '</span>'
+    )
+    .join('');
+  $('#controls').hidden = prefs.swipes;
+}
 $('#wave').innerHTML = Array.from(
   { length: 20 },
   (_, i) => `<i style="height:${15 + 80 * Math.abs(Math.sin(i * 0.68) * Math.cos(i * 0.28))}%"></i>`
@@ -45,6 +59,7 @@ const prefs = {
   effects: 0.4,
   offset: 0,
   vibrate: true,
+  swipes: false,
   reduced: matchMedia('(prefers-reduced-motion)').matches,
   dim: false,
   low: false,
@@ -52,8 +67,10 @@ const prefs = {
 };
 const ctx = new AudioContext(),
   clock = new Clock(ctx),
-  draw = createScene($('#world'));
-let buffer, chart, key,
+  draw = await renderer($('#world'), prefs.low, alignStrike);
+let buffer,
+  chart,
+  key,
   pending,
   mode = 'menu',
   run,
@@ -65,6 +82,7 @@ const recordKey = () => 'wayRecord/' + key + '/' + chart.difficulty;
 const record = () => JSON.parse(localStorage[recordKey()] || '{"score":0,"best":0}');
 const stamp = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 function settings() {
+  legend();
   localStorage.waySettings = JSON.stringify(prefs);
   clock.volume = prefs.mute ? 0 : prefs.volume;
   clock.effects = prefs.mute ? 0 : prefs.effects;
@@ -77,6 +95,7 @@ $('#sound').onclick = () => {
 };
 $('#full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
 function home() {
+  menu.inert = false;
   mode = 'menu';
   clock.pause();
   modal.close();
@@ -177,6 +196,7 @@ function options() {
       volume: 'Musique',
       effects: 'Effets sonores',
       offset: 'Décalage (ms)',
+      swipes: 'Balayages au lieu des boutons',
       vibrate: 'Vibrations',
       reduced: 'Mouvements réduits',
       dim: 'Lumières atténuées',
@@ -235,7 +255,12 @@ async function calibrate() {
     'Calibration',
     '<p>Appuyez au rythme des clics avec votre casque habituel. Le test utilise son propre volume.</p><b id="count">0</b> / 8',
     [
-      ['Taper', tap],
+      [
+        'Taper',
+        e => {
+          if (!e.detail && !e.pointerType) tap(e);
+        },
+      ],
       [
         'Annuler',
         () => {
@@ -245,6 +270,12 @@ async function calibrate() {
       ],
     ]
   );
+  modal.querySelector('button').onpointerdown = e => {
+    if (e.button === 0) {
+      e.preventDefault();
+      tap(e);
+    }
+  };
 }
 function edit() {
   ctx.resume();
@@ -317,8 +348,19 @@ function pause() {
   if (mode !== 'run') return;
   mode = 'pause';
   const t = clock.pause();
-  panel('Pause', '<p>Flèches ou balayages pour bouger. Espace ou toucher bref pour tirer.</p>', [
+  const help = prefs.swipes
+    ? 'Balayez vers la gauche pour le fond, vers la droite pour l’avant. Touchez pour tirer.'
+    : 'Appuyez quand le symbole atteint la ligne dorée. Couloirs à gauche, actions à droite.';
+  panel('Pause', '<p>' + help + '</p>', [
     ['Reprendre', () => resume(t)],
+    [
+      prefs.swipes ? 'Utiliser les boutons' : 'Utiliser les balayages',
+      () => {
+        prefs.swipes = !prefs.swipes;
+        settings();
+        resume(t);
+      },
+    ],
     ...actions(),
   ]);
 }
@@ -359,57 +401,48 @@ function finish() {
     actions()
   );
 }
-bind(game, (type, ts) => {
-  if (mode !== 'run') return false;
-  const t = clock.time(ts) - prefs.offset / 1000;
-  if (t >= start - 0.2 && t < end) run.gesture(type, t);
-});
-const labels = {
-  jump: '↑ Saut',
-  slide: '↓ Glissade',
-  left: '← Gauche',
-  right: '→ Droite',
-  shoot: matchMedia('(pointer:coarse)').matches ? '◎ Toucher' : '◎ Tir · Espace',
-};
-const colors = { jump: '#ff633a', slide: '#f079ff', shoot: '#61faff', left: '#ffcb45', right: '#ffcb45' };
-const nodes = [];
-function hud(time, marks) {
+bind(
+  game,
+  (type, ts) => {
+    if (mode !== 'run') return false;
+    const t = clock.time(ts) - prefs.offset / 1000;
+    if (t >= start - 0.2 && t < end) {
+      run.gesture(type, t);
+      feedback(t);
+      if (!prefs.reduced && !prefs.swipes)
+        pads[type].animate([{ transform: 'scale(.92)', backgroundColor: '#fff9' }, { transform: 'scale(1)' }], { duration: 140 });
+    }
+  },
+  () => prefs.swipes
+);
+
+function feedback(time) {
+  const fb = run.feedback;
+  if (!fb || fb === lastFeedback) return;
+  lastFeedback = fb;
+  clock.sfx(!!fb.points, fb.type, fb.duration, fb.perfect, time - fb.time);
+  if (prefs.vibrate) navigator.vibrate?.(fb.points ? 9 : 28);
+  $('#feedback').textContent = fb.label + (fb.points ? ' +' + fb.points : '');
+  $('#feedback').style.color = fb.points ? '#fff7de' : '#ff9079';
+}
+function hud(time) {
   $('#score').textContent = String(run.score).padStart(6, '0');
   $('#hp div').style.transform = 'scaleX(' + run.life / 100 + ')';
   $('#progress div').style.transform = 'scaleX(' + Math.max(0, (time - start) / (end - start)) + ')';
-  $('#stats').innerHTML = Math.round(run.accuracy) + ' %　<b>' + (run.fever ? 'EUPHORIE ' : '') + '×' + run.combo + '</b>';
+  const stats = Math.round(run.accuracy) + ' %　<b>' + (run.fever ? 'EUPHORIE ' : '') + '×' + run.combo + '</b>';
+  if ($('#stats').innerHTML !== stats) $('#stats').innerHTML = stats;
   const next = run.events[run.index];
-  $('#tip').textContent = next && next.time - time <= next.lead ? labels[next.type] : practice ? 'Entraînement' : chart.name;
-  const fb = run.feedback;
-  if (fb && fb !== lastFeedback) {
-    lastFeedback = fb;
-    clock.sfx(!!fb.points);
-    if (prefs.vibrate) navigator.vibrate?.(fb.points ? 9 : 28);
-    $('#feedback').textContent = fb.label + (fb.points ? ' +' + fb.points : '');
-    $('#feedback').style.color = fb.points ? '#fff' : '#ff705f';
-  }
-  $('#feedback').style.opacity = fb ? Math.max(0, 1.5 - (time - fb.time) * 3) : 0;
-  nodes.forEach(n => (n.hidden = true));
-  marks.forEach(({ x, y, event }, i) => {
-    let n = nodes[i];
-    if (!n) {
-      n = nodes[i] = document.createElement('div');
-      n.className = 'cue';
-      $('#cues').append(n);
-    }
-    if (n.dataset.type !== event.type) {
-      n.dataset.type = event.type;
-      n.innerHTML = icon(event.type) + '<i></i>';
-      n.style.color = colors[event.type];
-    }
-    n.hidden = false;
-    n.style.left = x + 'px';
-    n.style.top = y + 'px';
-    const dt = event.time - time;
-    n.lastChild.style.transform = 'scale(' + (1 + Math.max(0, dt) * 1.25) + ')';
-    n.lastChild.style.opacity = Math.min(1, 1.2 - dt * 1.7);
-    n.style.background = Math.abs(dt) <= event.window ? '#fff' : '#061427';
-  });
+  const hint = next && next.time - time < Math.min(next.lead, 1.45) ? next.type : '';
+  for (const [type, button] of Object.entries(pads)) button.classList.toggle('expected', hint === type);
+  const title = hint ? actionsUI[hint][0] : practice ? 'Entraînement' : chart.name;
+  if ($('#tip').textContent !== title) $('#tip').textContent = title;
+
+  $('#strike').classList.toggle('hot', !!next && Math.abs(next.time - time) <= next.window);
+  feedback(time);
+  $('#feedback').style.opacity = lastFeedback ? Math.max(0, 1.4 - (time - lastFeedback.time) * 3.2) : 0;
+}
+function alignStrike(impactX) {
+  if (mode === 'run') $('#strike').style.left = impactX + 'px';
 }
 function effects(t) {
   const fx = { environment: 0, light: 1, camera: 0, particles: 0, roadTime: t };
@@ -425,6 +458,26 @@ function effects(t) {
   fx.pulse = beat == null ? 0 : Math.exp(-9 * (t - beat));
   return fx;
 }
+function journeyTime(time) {
+  if (key === 'demo') return Math.min(32, Math.max(0, time));
+  if (key !== 'boss1') return Math.min(32, Math.max(0, (32 * time) / buffer.duration));
+  const anchors = [
+    [0, 0],
+    [22.47, 5],
+    [37.21, 11],
+    [59.36, 16],
+    [81.52, 20],
+    [122.14, 22],
+    [136.9, 24],
+    [buffer.duration, 32],
+  ];
+  for (let i = 1; i < anchors.length; i++) {
+    const [t1, b] = anchors[i],
+      [t0, a] = anchors[i - 1];
+    if (time < t1) return a + (b - a) * Math.max(0, (time - t0) / (t1 - t0));
+  }
+  return 32;
+}
 let last = -100;
 function frame(ms) {
   requestAnimationFrame(frame);
@@ -433,37 +486,36 @@ function frame(ms) {
   const idle = mode === 'menu',
     time = idle ? ms * 0.001 : clock.time() - prefs.offset / 1000;
   const fx = idle ? { environment: 0, pulse: 0 } : effects(time);
-  const sky = $('#sky');
-  sky.style.transform = prefs.reduced ? '' : 'translateX(' + Math.sin(time * 0.23) * 0.9 + '%)';
-  sky.style.filter = prefs.dim
-    ? 'brightness(.8)'
-    : fx.environment
-      ? 'hue-rotate(' +
-        -32 * fx.environment +
-        'deg) saturate(' +
-        (1 + 0.4 * fx.environment) +
-        ') brightness(' +
-        (1 + (prefs.low ? 0 : 0.12 * fx.pulse)) +
-        ')'
-      : '';
+  // The five scenes are authored in seconds for Akatsuki. Stretch the route
+  // between musical landmarks for Boss 1 while leaving input times untouched.
+  const route = idle ? 0 : journeyTime(time);
+  const fade = (a, b) => Math.min(1, Math.max(0, (route - a) / (b - a)));
+  const sunset = fade(3, 6) * (1 - fade(10, 12));
+  const sanctuary = fade(14, 16) * (1 - fade(22, 25));
+  $('#sky').style.transform = prefs.reduced ? '' : 'translateX(' + (0.95 - (1.9 * route) / 32) + '%)';
+  $('#sky').style.filter = prefs.dim ? 'brightness(.78)' : '';
+  $('#sunrise').style.opacity = fade(22.8, 25);
+  $('#dusk').style.opacity = sunset * 0.86 + sanctuary * 0.96;
+  if (!idle) fx.light *= 1 - sunset * 0.22 + (prefs.dim ? 0 : 0.18 * sanctuary);
   if (idle) {
     draw({ ...prefs, time, menu: true });
     return;
   }
   run.tick(time);
-  const marks = draw({
+  draw({
     ...prefs,
     ...fx,
+    route,
     time,
     lane: run.lane,
-    events: run.events,
+    events: run.events.filter(e => e.time - time <= e.lead && e.time - time >= -0.8),
     action: run.action,
     duration: run.duration,
     age: run.age,
     hit: run.hit,
     fever: run.fever || (fx.particles > 0.7 && fx.pulse > 0.3),
   });
-  hud(time, marks);
+  hud(time);
   if (time >= end || run.failed) finish();
 }
 requestAnimationFrame(frame);

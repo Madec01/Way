@@ -129,3 +129,95 @@ test('one swipe on threshold, no spurious tap, quick repeat and cancellation', (
     ['shoot', 120],
   ]);
 });
+
+test('Foley follows the judgement, scheduled landing and pause, independently of music', () => {
+  const voices = [];
+  const clock = new Clock({
+    currentTime: 12,
+    createGain: () => ({ gain: {}, connect() {} }),
+    createBuffer: (_, n) => {
+      const data = [new Float32Array(n), new Float32Array(n)];
+      return { getChannelData: i => data[i] };
+    },
+    createBufferSource: () => ({
+      playbackRate: {},
+      connect() {},
+      disconnect() {
+        this.detached = true;
+      },
+      start(at) {
+        this.at = at;
+        voices.push(this);
+      },
+      stop() {
+        this.stopped = true;
+      },
+    }),
+  });
+  const r = new Run(chart);
+  r.gesture('jump', 2);
+  const { type, duration, perfect } = r.feedback;
+  assert.equal(type, 'jump');
+  assert.equal(duration, 0.44);
+  assert(perfect);
+  clock.sfx(true, type, duration, perfect, 0.04);
+  assert.deepEqual(
+    voices.map(v => v.at),
+    [12, 12.4, 12.008]
+  );
+  clock.pause();
+  assert(voices.every(v => v.stopped && v.detached));
+  clock.effects = 0;
+  clock.sfx(false);
+  assert.equal(voices.length, 3);
+  assert.equal(clock.volume, 0.85);
+  clock.effects = 0.5;
+  clock.sfx(true, 'slide', 0.55);
+  assert(Math.abs(voices.at(-1).playbackRate.value - 0.8) < 1e-6);
+  clock.sfx(false);
+  for (const kind of ['shoot', 'left', 'right']) clock.sfx(true, kind);
+  assert.equal(clock.samples.size, 8);
+  for (const sample of clock.samples.values()) {
+    for (const channel of [0, 1]) {
+      const pcm = sample.getChannelData(channel);
+      assert(pcm.every(x => Math.abs(x) < 0.8));
+      assert(pcm.some(x => Math.abs(x) > 0.02));
+    }
+  }
+  assert.deepEqual(clock.samples.get('left').getChannelData(0), clock.samples.get('right').getChannelData(1));
+  for (let i = 0; i < 60; i++) clock.sfx(true, 'jump', 0.45, true);
+  assert.equal(voices.filter(v => !v.stopped).length, 12);
+  clock.pause();
+  assert.equal(clock.voices.size, 0);
+});
+
+test('two thumbs score on contact, without waiting for releases or repeating on click', () => {
+  globalThis.window = new EventTarget();
+  const el = Object.assign(new EventTarget(), { style: {} });
+  const calls = [];
+  const unbind = bind(
+    el,
+    (action, ts) => calls.push([action, ts]),
+    () => false
+  );
+  function touch(id, type, time, action) {
+    el.closest = () => action && { dataset: { action } };
+    const e = Object.assign(new Event(type), { button: 0, pointerType: 'touch', pointerId: id });
+    Object.defineProperty(e, 'timeStamp', { value: time });
+    el.dispatchEvent(e);
+  }
+  touch(1, 'pointerdown', 111, 'shoot');
+  touch(2, 'pointerdown', 155, 'left');
+  assert.deepEqual(calls, [
+    ['shoot', 111],
+    ['left', 155],
+  ]);
+  touch(2, 'pointerup', 164, 'left');
+  touch(1, 'pointerup', 251, 'shoot');
+  touch(1, 'click', 260, 'shoot');
+  touch(3, 'pointerdown', 340);
+  touch(3, 'pointerup', 350);
+  assert.equal(calls.length, 2);
+  unbind();
+  delete globalThis.window;
+});

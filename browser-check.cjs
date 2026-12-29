@@ -1,11 +1,14 @@
 // Optional Playwright smoke test. Play through the published chart with synthetic
-// swipes, using the browser's real AudioContext and an unmodified game clock.
+// thumb controls, using the browser's real AudioContext and an unmodified game clock.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 async function check(browser) {
   const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true });
   const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', e => {
+    console.error(e.message);
+    errors.push(e.message);
+  });
   await page.addInitScript(() => {
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
@@ -16,7 +19,7 @@ async function check(browser) {
   const url = new URL(process.argv[2] || 'http://localhost:4173/');
   url.searchParams.set('track', 'akatsuki');
   await page.goto(url.href);
-  await page.waitForSelector('#install');
+  await page.waitForSelector('text=Akatsuki');
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.tap('#update');
   await page.waitForSelector('text=WAY est à jour.');
@@ -38,16 +41,10 @@ async function check(browser) {
         return;
       }
       if (window.trackTime() < e.time - 0.012) return;
-      const dispatch = (type, x, y) =>
-        game.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', pointerId: 1, clientX: x, clientY: y }));
-      dispatch('pointerdown', 240, 210);
-      if (e.type !== 'shoot')
-        dispatch(
-          'pointermove',
-          240 + (e.type === 'left' ? -40 : e.type === 'right' ? 40 : 0),
-          210 + (e.type === 'jump' ? -40 : e.type === 'slide' ? 40 : 0)
-        );
-      dispatch('pointerup', 240, 210);
+      const pad = game.querySelector('[data-action="' + e.type + '"]');
+      const touch = { bubbles: true, pointerType: 'touch', pointerId: 1 + (i % 2) };
+      pad.dispatchEvent(new PointerEvent('pointerdown', touch));
+      setTimeout(() => pad.dispatchEvent(new PointerEvent('pointerup', touch)), 150);
       i++;
     }, 6);
   });

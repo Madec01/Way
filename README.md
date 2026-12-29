@@ -10,17 +10,17 @@ Appuyer sur **Mettre à jour** depuis l’accueil pour rechercher et appliquer u
 
 **Boss 1** est sélectionné au démarrage. Ce morceau de 2 min 27 s à 130 BPM propose 81 gestes en Accessible, 123 en Normal et 154 en Expert. Le MP3 et les partitions sont séparés dans `tracks/`. Les modifications dans le studio restent locales. Utiliser le disque pour retrouver l’original ou les versions enregistrées.
 
-[Akatsuki](https://madec01.github.io/Way/?track=akatsuki) est un métronome de test à percussions synthétiques de 32 secondes, à 120 BPM. Le soleil change de couleur au point fort à 16 secondes. Le disque ouvre la bibliothèque. Les curseurs ouvrent les réglages. Pour calibrer, taper huit fois sur les clics avec le casque utilisé pour jouer.
+[Akatsuki](https://madec01.github.io/Way/?track=akatsuki) est une traversée de 32 secondes à 120 BPM sur percussions de test. Depuis les toits, le messager rejoint le quartier aux lanternes puis le pont suspendu. Les portes du sanctuaire s’ouvrent à la seizième seconde. Le soleil se lève à la sortie. Le disque ouvre la bibliothèque. Les curseurs ouvrent les réglages. Pour calibrer, taper huit fois sur les clics avec le casque utilisé pour jouer.
 
-Attendre que le cercle se referme sur le symbole au niveau du coureur. Un geste suffit, où que soit le doigt.
+Tenir le téléphone en paysage. Appuyer quand le centre du symbole sur l’obstacle rejoint la ligne dorée. La commande est horodatée au contact du doigt. Les deux pouces peuvent rester en contact indépendamment. Le mode alternatif **Balayages** se choisit depuis la pause ou les réglages.
 
-| Signal | Balayage ou toucher | Clavier |
-| --- | --- | --- |
-| Barrière orange | Haut | ↑ |
-| Portique violet | Bas | ↓ |
-| Pilier jaune | Gauche vers le fond ou droite vers l’avant | ← ou → |
-| Cristal turquoise | Toucher bref | Espace |
-| Pause | Bouton II | P ou Échap |
+| Signal | Bouton | Balayage | Clavier |
+| --- | --- | --- | --- |
+| Tuiles rouges | Saut, en haut à droite | Haut | ↑ |
+| Auvent suspendu | Glissade, en bas à droite | Bas | ↓ |
+| Lanterne de pierre | Fond ou Avant, à gauche | Gauche vers le fond ou droite vers l’avant | ← ou → |
+| Roue turquoise | Tir, au milieu à droite | Toucher bref | Espace |
+| Pause | Bouton II | Bouton II | P ou Échap |
 
 La trajectoire se recale après une collision. Le mode Normal donne Parfait à 40 ms, Excellent à 80 ms et Correct à 120 ms dans les deux sens. Huit parfaits consécutifs déclenchent l’euphorie. Les records sont locaux par morceau et difficulté.
 
@@ -38,7 +38,9 @@ Le jeu ne téléverse aucun enregistrement. L’audio importé est stocké dans 
 Servir la racine avec `python3 -m http.server 4173` puis ouvrir http://localhost:4173/. Lancer `npm test` avec Node 22 ou supérieur. Aucun build nécessaire. Pages publie la racine de main. Incrémenter la version dans sw.js et mettre sa liste à jour pour chaque livraison.
 
 - audio.js gère AudioContext, la piste de test et les effets. Le court générateur d’enveloppe vient du moteur audio historique de WAY.
-- engine.js évalue les gestes horodatés. input.js isole la détection. scene.js contient les maillages originaux, poses, éclairages, particules, instances et pools. horizon.png est un panorama original généré pour ce projet.
+- engine.js évalue les gestes horodatés. input.js isole la détection. renderer.js transfère le rendu vers render-worker.js quand WebGL est disponible sur OffscreenCanvas. Il garde au maximum une image en cours de calcul.
+- scene.js contient la piste, les obstacles, les éclairages et les effets. journey.js assemble les décors 3D. horizon.png et dawn.png sont deux panoramas générés pour ce projet.
+- [Kitsune](art/README.md) est le personnage animé dans Blender. runner.js applique les poses de kitsune.json au maillage. Le déplacement des lames de bois dicte la phase de la foulée.
 - main.js pilote les écrans, la calibration et les effets à partir du temps audio. library.js sépare les fichiers et les partitions.
 - editor.js et analysis.js gèrent les pistes et la validation. Le JSON contient name, difficulty, bpm, beats, events, fx et éventuellement variants. Chaque action porte time, type, lane (0 à 2), lead, window (demi-fenêtre) et duration. Les temps sont en secondes. Les effets ont time, type et value. La vitesse déplace le décor indépendamment des arrivées.
 

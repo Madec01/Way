@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-04';
+const version = 'way-run-05';
 const files = [
   './',
   'tracks/boss1.json',
@@ -10,11 +10,18 @@ const files = [
   'main.js',
   'pwa.js',
   'input.js',
+  'symbols.js',
   'editor.js',
   'engine.js',
   'library.js',
   'three.js',
   'scene.js',
+  'renderer.js',
+  'render-worker.js',
+  'runner.js',
+  'kitsune.json',
+  'journey.js',
+  'dawn.png',
   'style.css',
   'editor.css',
   'barlow.woff2',
