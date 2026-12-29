@@ -540,3 +540,7 @@ p {
     min-height: 26px;
   }
 }
+
+/* The HUD must not intercept a high Flow. */
+header { pointer-events: none; }
+#apps, #pause { pointer-events: auto; }

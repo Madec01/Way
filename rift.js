@@ -71,8 +71,12 @@ function showBest() {
 function feedback(note, time, value) {
   const hit = value > 0;
   bursts.push({ note, time, hit });
+  hintUntil = 0;
   if (hit) pulse(note.kind === 'cut' ? 22 : note.kind === 'hold' ? 16 : 10);
-  $('verdict').textContent = hit ? (value === 1 ? 'Parfait' : value > 0.8 ? 'Excellent' : 'Correct') : 'Manqué';
+  $('verdict').textContent = hit ? (value === 1 ? 'Parfait' : value > 0.8 ? 'Excellent' : 'Correct') : ({
+    direction: 'Sens inverse', outside: 'Hors de la trace', early: 'Relâché trop tôt',
+    late: 'Relâché trop tard', slice: 'Glisse sur la flèche', miss: 'Trop tard'
+  }[note.reason] ?? 'Manqué');
   if (hit && note.kind !== 'hold') {
     const ms = Math.round(note.offset * 1000);
     $('verdict').textContent += ' ' + (ms > 0 ? '+' : '') + ms + ' ms';
@@ -85,6 +89,8 @@ async function start(resume = false) {
   await audio.resume();
   if (!resume) {
     session = new Session((draft ?? current).notes, feedback, (draft ?? current).difficulty);
+    lastDraw = undefined;
+    hintUntil = 0;
     bursts = [];
     frozen = 0;
     $('score').textContent = fmt(0);
@@ -166,7 +172,17 @@ board.onpointerdown = e => {
   const side = e.clientX < innerWidth / 2 ? -1 : 1;
   const { r } = geometry(innerWidth, innerHeight, side);
   if (e.isTrusted) board.setPointerCapture(e.pointerId);
-  const n = session.press(side, heard(e.timeStamp), e.pointerId, e.clientX, e.clientY, r, { width: innerWidth, height: innerHeight });
+  const t = heard(e.timeStamp);
+  const n = session.press(side, t, e.pointerId, e.clientX, e.clientY, r,
+    { width: innerWidth, height: innerHeight }, lastDraw ?? t);
+  if (!n) {
+    const next = session.notes.find(a => !a.done && a.id == null && a.side === side && a.time > t);
+    if (next && next.time - t < 0.55) {
+      $('verdict').textContent = next.time - t > session.mode.catch ? 'Trop tôt' : 'Vise la bille';
+      $('verdict').style.color = '#ffd780';
+      hintUntil = songTime() + 0.32;
+    }
+  }
   if (n?.kind === 'hold' || n?.kind === 'flow') pulse(9);
 };
 function move(e) {
@@ -192,7 +208,7 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => {
   if (state === 'play') session.release(e.code, heard(e.timeStamp));
 });
-let lastMenu = -100;
+let lastMenu = -100, lastDraw, hintUntil = 0;
 function frame(ms) {
   requestAnimationFrame(frame);
   if (state === 'home') {
@@ -210,15 +226,16 @@ function frame(ms) {
       session.notes.find(n => n.path && !n.done && n.id != null) ||
       session.notes.find(n => !n.done && n.id == null) ||
       session.notes.find(n => !n.done);
-    $('hint').textContent = next ? (next.time - t > 1.65 ? 'Vise les cercles' : next.path ? 'Suis la trace' : labels[next.kind]) : 'Combo';
+    $('hint').textContent = next ? (next.time - t > 1.65 ? 'Vise les cercles' : next.path ? (next.id == null ? 'Attrape la bille' : 'Suis la traîne') : labels[next.kind]) : 'Combo';
     $('fill').style.width = Math.max(0, ((t - (draft?.start ?? 0)) / (endTime() - (draft?.start ?? 0))) * 100) + '%';
-    if (!bursts.length || t < bursts.at(-1).time || t - bursts.at(-1).time > 0.48) $('verdict').textContent = '';
+    if (t >= hintUntil && (!bursts.length || t < bursts.at(-1).time || t - bursts.at(-1).time > 0.48)) $('verdict').textContent = '';
     if (t >= endTime()) {
       session.tick(endTime() + 1);
       panel(true);
     }
   }
-  render(t - Number($('visual').value) / 1000, session.notes, bursts, false, (draft ?? current).beats, (draft ?? current).fx);
+  lastDraw = t - Number($('visual').value) / 1000;
+  render(lastDraw, session.notes, bursts, false, (draft ?? current).beats, (draft ?? current).fx);
 }
 try {
   const bytes = await (await read('music.mp3')).arrayBuffer();

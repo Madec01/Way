@@ -7,7 +7,7 @@
 - Toucher le point bleu au contact avec le repère.
 - Couper la bille rouge en traversant son centre dans le sens de la flèche.
 - Maintenir la bille dorée et relâcher à la fin du décompte.
-- Poser le doigt au départ du ruban violet et suivre la partie éclairée. Relâcher à la fin ou trancher si une flèche finale apparaît. Le trajet complet est affiché 1,65 s avant le début.
+- Attraper la bille violette (∿), puis garder le doigt sur le bord lumineux de sa traîne qui se déforme avec la mélodie. Relâcher à la fin ou trancher si une flèche finale apparaît.
 
 Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. La souris permet de tester une main. La pause est accessible par P. Les vibrations sont facultatives et dépendent de l’appareil.
 

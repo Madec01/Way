@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chart, Session, position, target, normalizeNote, directionAngle } from './orbs.js';
+import { chart, Session, position, target, incoming, normalizeNote, directionAngle } from './orbs.js';
 const make = () => new Session(chart(), () => {});
 const screen = { width: 844, height: 390 };
 const point = (n, t) => target(screen.width, screen.height, n, t);
@@ -213,4 +213,35 @@ test('Hold • late press immediately followed by early release cannot simulate 
   start(run, run.notes[0], 0, 1.15);
   run.release(-1, 1.16);
   assert.equal(run.credit, 0);
+});
+
+test('Touch • alternating thumbs catch visible edges and late hits without perfect credit', () => {
+  for (const [width, height] of [[915, 360], [390, 844]]) {
+    const notes = Array.from({length: 16}, (_, i) => ({side: i % 2 ? 1 : -1, kind: 'tap', time: 1 + i * 0.46}));
+    const run = new Session(notes);
+    for (const [i, n] of notes.entries()) {
+      const t = n.time + (i % 2 ? -0.21 : 0.21);
+      const ball = incoming(width, height, n, t - 0.05);
+      run.tick(t);
+      const hit = run.press(n.side, t, i, ball.x - n.side * ball.r * 0.8, ball.y, ball.r, {width, height}, t - 0.05);
+      assert.equal(hit.value, 0.45);
+    }
+    assert.equal(run.best, 16);
+  }
+});
+
+test('Touch • no wrong thumb, distant, out-of-time or duplicate taps', () => {
+  const run = new Session([{side: 1, kind: 'tap', time: 1}]);
+  const p = point(run.notes[0], 1);
+  assert.equal(run.press(-1, 1, 1, p.x, p.y, p.r, screen), undefined);
+  assert.equal(run.press(1, 1, 1, 443, 70, p.r, screen), undefined);
+  assert.equal(run.press(1, 0.75, 1, p.x, p.y, p.r, screen), undefined);
+  for (const id of [1,2]) run.press(1, 1, id, p.x, p.y, p.r, screen);
+  assert.equal(run.credit, 1);
+});
+test('Touch • a stationary off-centre hold stays valid', () => {
+  const run = new Session([{side: 1, kind: 'hold', time: 1, end: 2}]);
+  start(run, run.notes[0], -0.9);
+  run.release(1, 2);
+  assert.equal(run.credit, 1);
 });

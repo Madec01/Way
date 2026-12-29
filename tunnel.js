@@ -1,4 +1,4 @@
-import { geometry, target, directionAngle } from './orbs.js';
+import { geometry, target, incoming, directionAngle } from './orbs.js';
 const canvas = document.querySelector('canvas'),
   c = canvas.getContext('2d', { alpha: false });
 const colors = { tap: '#23eaff', cut: '#ff3959', hold: '#ffb830', flow: '#b665ff' };
@@ -10,8 +10,8 @@ const bg = new Image(),
 bg.src = 'rift.png';
 orb.src = 'orb.png';
 export const ready = Promise.all([bg.decode(), orb.decode()]).then(() => {
-  // Bake three small textures once, keeping the white specular detail.
-  for (const kind of ['tap', 'cut', 'hold']) {
+  // Bake small textures once, keeping the white specular detail.
+  for (const kind of Object.keys(colors)) {
     const a = document.createElement('canvas');
     a.width = a.height = 384;
     const g = a.getContext('2d');
@@ -24,6 +24,10 @@ export const ready = Promise.all([bg.decode(), orb.decode()]).then(() => {
         data[i] = u;
         data[i + 1] = r;
         data[i + 2] = 0.23 * b + 0.77 * r;
+      }
+      if (kind === 'flow') {
+        data[i] = 0.65 * u + 0.35 * r;
+        data[i + 1] = 0.32 * b + 0.68 * r;
       }
       if (kind === 'hold') {
         data[i] = u;
@@ -330,220 +334,99 @@ function sustain(n, t, p, u, v, R) {
   }
 }
 
-// Reuse every authored corner and its absolute timestamp. Small direction
-// marks are spaced by arc length, even across sparsely sampled segments.
-const ribbons = new WeakMap();
-function sample(n) {
-  const old = ribbons.get(n);
-  if (old?.W === W && old.H === H) return old;
-  const total = n.end - n.time;
-  const r = geometry(W, H, n.side).r;
-  const points = n.path.map(p => ({ x: W * p.x, y: H * p.y, u: (p.time - n.time) / total }));
-  const marks = [];
-  let length = 0,
-    next = r * 0.93;
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1],
-      b = points[i];
-    const dx = b.x - a.x,
-      dy = b.y - a.y,
-      d = Math.hypot(dx, dy);
-    while (d > 0 && length + d > next) {
-      const p = (next - length) / d;
-      marks.push({ x: a.x + p * dx, y: a.y + p * dy, u: a.u + p * (b.u - a.u), angle: Math.atan2(dy, dx) });
-      next += r * 0.83;
-    }
-    length += d;
-  }
-  const last = points.at(-1);
-  const visible = marks.filter((m, i) => {
-    const before = i ? marks[i - 1] : points[0];
-    return (
-      Math.hypot(before.x - m.x, before.y - m.y) > r * 0.48 &&
-      Math.hypot(last.x - m.x, last.y - m.y) > r * (n.finishDirection ? 0.79 : 0.56)
-    );
-  });
-  const data = { W, H, points, r, marks: visible };
-
-  ribbons.set(n, data);
-  return data;
-}
-
-// Project the finger within the accepted time neighbourhood. On a loop this
-// avoids lighting the wrong branch. A missed contact freezes the earned trail.
-function traced(n, points) {
-  const valid = clamp(n.progress ?? 0);
-  if (!valid || n.outside != null || !Number.isFinite(n.fingerX) || !Number.isFinite(n.fingerY)) return valid;
-  const min = Math.max(0, valid - 0.26 / (n.end - n.time));
-  const tip = target(W, H, n, n.time + valid * (n.end - n.time));
-  let nearest = valid,
-    error = (n.fingerX * W - tip.x) ** 2 + (n.fingerY * H - tip.y) ** 2;
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1],
-      b = points[i];
-    if (a.u > valid) break;
-    if (b.u < min) continue;
-    const x = n.fingerX * W - a.x,
-      y = n.fingerY * H - a.y;
-    const dx = b.x - a.x,
-      dy = b.y - a.y;
-    const u = clamp((x * dx + y * dy) / (dx * dx + dy * dy || 1));
-    const onPath = a.u + u * (b.u - a.u);
-    if (onPath < min || onPath > valid) continue;
-    const d = (x - u * dx) ** 2 + (y - u * dy) ** 2;
-    if (d < error) {
-      error = d;
-      nearest = onPath;
-    }
-  }
-  return nearest;
-}
-
+// The incoming tail unfolds only on contact. Its leading section samples
+// the next musical contour, then narrows back into the tunnel.
 function flow(n, t) {
-  const cache = sample(n);
-  const { points, r, marks } = cache;
-  const start = points[0],
-    end = points.at(-1);
-  const total = n.end - n.time;
-  const clock = clamp((t - n.time) / total);
-  const active = n.id != null,
-    crossed = active ? traced(n, points) : 0;
-  const lost = active && n.outside != null;
-  const zone = lost ? '#ff794c' : '#c787ff';
-  const release = active && n.end - t <= (n.releaseWindow ?? 0.1);
-  const ink = active ? '#63ffe2' : '#dbacff';
+  if (n.id == null) return ball(n, t, false);
+  const age = Math.max(0, t - n.down);
+  const open = reduced ? 1 : 1 - Math.pow(1 - clamp(age / 0.32), 3);
+  const now = Math.max(n.time, Math.min(n.end, t));
+  const head = target(W, H, n, now);
+  const { r } = head;
+  const lost = n.outside != null;
+  const ink = lost ? '#ff8049' : '#50ffe9';
+  const release = n.end - t <= n.releaseWindow;
+  const points = [];
+  const length = clamp((n.end - now) / 0.66);
+  const tail = new Path2D();
+  const stripes = [new Path2D(), new Path2D()];
+  const u = head.x + (n.contact.x - head.x) * (1 - open);
+  const v = head.y + (n.contact.y - head.y) * (1 - open);
+  for (let i = 0; i <= 40; i++) {
+    const f = i / 40;
+    const ahead = target(W, H, n, now + f * 1.65);
+    const bend = open * (1 - f * f);
+    const depth = f * (1 - open + open * f) * length;
+    const x = u + (X - u) * depth + (ahead.x - head.x) * bend;
+    const y = v + (Y - v) * depth + (ahead.y - head.y) * bend;
+    points.push({ x, y });
+    tail.lineTo(x, y);
+    const spread = r * 0.32 * (1 - f) * open;
+    stripes[0].lineTo(x, y - spread);
+    stripes[1].lineTo(x, y + spread);
+  }
   c.save();
-  c.globalAlpha = clamp((t - n.time + 1.65) * 6.8);
+  c.lineCap = 'round';
   c.lineJoin = 'round';
-  c.lineCap = 'butt';
-
-  function point(u) {
-    const p = target(W, H, n, n.time + total * u);
-    return [p.x, p.y];
-  }
-  function path(from, to) {
-    const segment = new Path2D();
-    segment.moveTo(...point(from));
-    for (const p of points) {
-      if (p.u >= to) break;
-      if (p.u > from) segment.lineTo(p.x, p.y);
-    }
-    segment.lineTo(...point(to));
-    return segment;
-  }
-  function track(segment, width, color) {
+  function paint(path, width, color) {
     c.strokeStyle = color;
     c.lineWidth = r * width;
-    c.stroke(segment);
+    c.stroke(path);
   }
+  const end = points.at(-1);
+  const gradient = (color, fade) => {
+    const g = c.createLinearGradient(u, v, end.x, end.y);
+    g.addColorStop(0, color);
+    g.addColorStop(0.52, fade);
+    g.addColorStop(1, '#9635ff00');
+    return g;
+  };
+  paint(tail, 1.03, gradient('#b849ff73', '#7329f84d'));
+  paint(tail, 0.69, gradient('#3a107c', '#401899b0'));
+  paint(tail, 0.49, gradient('#f5baff', '#a340ffbd'));
+  paint(tail, 0.22, gradient('#fffaff', '#eca7ffca'));
+  for (const strand of stripes) paint(strand, 0.045, gradient('#fffaff', '#d289ff9c'));
 
-  const ribbon = (cache.ribbon ??= path(0, 1));
-  // A dark inset isolates the path even over the tunnel's white vanishing point.
-  track(ribbon, 0.86, '#8f49ff47');
-  track(ribbon, 0.636, '#160a35');
-  track(ribbon, 0.55, '#dcafff');
-  track(ribbon, 0.498, '#512491');
-  track(ribbon, 0.368, '#8530d0');
-  track(ribbon, 0.22, '#b74ef6');
-
-  // The tail is earned by contact. Time alone can never fill the ribbon.
-  if (crossed) {
-    const lit = path(0, crossed);
-    track(lit, 0.693, '#27ffd066');
-    track(lit, 0.532, '#9affef');
-    track(lit, 0.425, '#07868e');
-    track(lit, 0.241, '#14efd7');
-    track(lit, 0.097, '#effffe');
+  // The wide, illuminated seam is centred on the absolute judgement point.
+  const wake = new Path2D();
+  for (let i = 0; i <= 16; i++) {
+    const p = target(W, H, n, now - (16 - i) * 0.03);
+    wake.lineTo(p.x, p.y);
   }
-
-  // A wide illuminated interval in musical time, with flat ends, not a cursor.
-  const span = Math.min(0.35, Math.max(0.108, 0.275 / total));
-  if (t >= n.time || active) {
-    const a = Math.max(0, clock - span),
-      b = Math.min(1, clock + span);
-    const band = path(a, b);
-    track(band, 1.11, zone + '3b');
-    track(band, 0.92, zone + '94');
-    track(band, 0.715, zone);
-    track(band, 0.51, lost ? '#ffba7a' : '#e9d0ff');
-    track(band, 0.233, '#fff');
+  wake.lineTo(u, v);
+  if (!lost) {
+    paint(wake, 0.46, '#29ffc967');
+    paint(wake, 0.14, '#aaffef');
   }
-  // Direction marks remain locked to the drawing. They don't chase the beat.
-  for (const mark of marks) {
-    c.save();
-    c.translate(mark.x, mark.y);
-    c.rotate(mark.angle);
-    c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(-0.068 * r, -0.132 * r);
-    c.lineTo(0.071 * r, 0);
-    c.lineTo(-0.068 * r, 0.132 * r);
-    const highlight = mark.u <= crossed || (active && Math.abs(mark.u - clock) < span);
-    c.strokeStyle = highlight ? '#25235b' : '#fff';
-    c.lineWidth = r * 0.069;
-    c.stroke();
-    c.restore();
+  const a = points[5];
+  const angle = Math.atan2(a.y - v, a.x - u);
+  c.save();
+  c.translate(u, v);
+  c.rotate(angle);
+  c.lineCap = 'butt';
+  glow(0, 0, r * 1.65, ink, 0.64);
+  line(0, -r * 0.53, 0, r * 0.53, ink, r * 0.26);
+  line(0, -r * 0.53, 0, r * 0.53, 'white', r * 0.075);
+  for (const side of [-1, 1]) {
+    const edge = new Path2D();
+    edge.moveTo(-r * 0.46, r * side * 0.45);
+    edge.quadraticCurveTo(0, r * side * 0.76, r * 0.62, r * side * 0.38);
+    paint(edge, 0.14, ink);
+    paint(edge, 0.055, 'white');
   }
-  function diamond(x, y, w, edge, fill) {
-    c.beginPath();
-    c.moveTo(x - w, y);
-    c.lineTo(x, y - w);
-    c.lineTo(x + w, y);
-    c.lineTo(x, y + w);
-    c.closePath();
-    c.fillStyle = fill;
-    c.fill();
-    c.lineWidth = 0.056 * r;
-    c.strokeStyle = edge;
-    c.stroke();
+  c.restore();
+  if (n.finishDirection && n.end - t < 0.55) {
+    arrow(head.x, head.y, r, n.finishDirection, n.side);
   }
-  // A fixed launch pad. Opposing brackets meet on the first note.
-  const pad = (active ? 0.33 : 0.64) * r;
-  diamond(start.x, start.y, pad, ink, active ? '#165c67' : '#381278');
-  if (!active) {
-    c.save();
-    c.translate(start.x, start.y);
-    c.beginPath();
-    c.moveTo(-0.33 * r, 0.12 * r);
-    c.bezierCurveTo(-0.095 * r, -0.561 * r, 0.095 * r, 0.561 * r, 0.33 * r, -0.12 * r);
-    c.lineWidth = r * 0.094;
-    c.lineCap = 'round';
-    c.strokeStyle = 'white';
-    c.stroke();
-    const gap = r * (0.755 + 0.595 * clamp((n.time - t) / 1.65));
-    for (const s of [-1, 1]) {
-      c.beginPath();
-      c.moveTo((gap + r * 0.21) * s, -r * 0.21);
-      c.lineTo(gap * s, 0);
-      c.lineTo((gap + r * 0.21) * s, r * 0.21);
-      c.strokeStyle = n.time - t < 0.15 ? '#fff' : '#dfbfff';
-      c.lineWidth = r * 0.07;
-      c.stroke();
-    }
-    c.restore();
-    if (n.time - t < 0.16) label(start.x, start.y, r, 'POSE', '#dfbaff', true, points);
-  }
-  if (n.finishDirection) {
-    diamond(end.x, end.y, 0.626 * r, release ? '#fff' : '#ff7098', release ? '#ff294e' : '#981538');
-    arrow(end.x, end.y, r * 0.815, n.finishDirection, n.side);
-  } else {
-    diamond(end.x, end.y, r * 0.42, release ? '#fff' : '#f3d5ff', release ? '#1dead2' : '#320f67');
-    diamond(end.x, end.y, r * 0.126, '#fff', '#fff');
-  }
-  if (lost || release) {
-    const [x, y] = lost ? point(clock) : [end.x, end.y];
-    label(x, y, r, lost ? 'REVIENS' : n.finishDirection ? 'TRANCHE' : 'RELÂCHE', lost ? '#ff9761' : '#84ffea', true, points);
-  }
+  const prompt = lost ? 'REVIENS' : release ? (n.finishDirection ? 'TRANCHE' : 'RELÂCHE') :
+    Math.max(0, n.end - now).toFixed(1).replace('.', ',') + ' s';
+  label(u, v, r, prompt, ink, lost || release, points);
   c.restore();
 }
 function ball(n, t, preview) {
-  const { x, y, r } = target(W, H, n, t),
-    color = colors[n.kind];
+  const { x: u, y: v, r: R, p } = incoming(W, H, n, t, preview || n.id != null);
+  const color = colors[n.kind];
   const d = n.time - t;
-  const p = preview || n.id != null ? 1 : Math.pow(clamp(1 - d / 1.65), 1.65);
-  const u = X + (x - X) * p,
-    v = Y + (y - Y) * p,
-    R = r * (0.08 + 0.92 * p);
   c.save();
   c.globalAlpha = clamp(p * 6);
   const trail = c.createLinearGradient(X, Y, u, v);
@@ -593,6 +476,14 @@ function ball(n, t, preview) {
     c.fill();
   }
 
+  if (n.kind === 'flow') {
+    c.beginPath();
+    c.moveTo(u - R * 0.62, v + R * 0.17);
+    c.bezierCurveTo(u - R * 0.22, v - R, u + R * 0.22, v + R, u + R * 0.62, v - R * 0.17);
+    c.strokeStyle = 'white';
+    c.lineWidth = R * 0.16;
+    c.stroke();
+  }
   if (n.kind === 'cut') arrow(u, v, R, n.direction, n.side);
   if (n.kind === 'hold') sustain(n, t, p, u, v, R);
   c.restore();
@@ -655,8 +546,10 @@ export function render(t, notes, bursts, preview = false, beats, fx = []) {
     return;
   }
   for (const side of [-1, 1]) {
-    if (notes.some(n => n.side === side && !n.done && n.kind === 'flow' && n.time - t < 1.65)) continue;
-    const { x, y, r } = geometry(W, H, side);
+    const next = notes.find(n => n.side === side && !n.done);
+    if (next?.kind === 'flow' && next.id != null) continue;
+    const { x, y, r } = next?.kind === 'flow' && next.time - t < 1.65 ?
+      target(W, H, next, next.time) : geometry(W, H, side);
     ring(x, y, r * 1.07, '#b1ebff60', 1.5);
   }
   for (let i = notes.length - 1; i >= 0; i--) {

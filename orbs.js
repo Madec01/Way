@@ -112,10 +112,21 @@ export function target(w, h, n, t) {
   return { x: w * (a.x + f * (b.x - a.x)), y: h * (a.y + f * (b.y - a.y)), r: g.r };
 }
 
+// Shared projection for the incoming orb and the touch hitbox.
+export function incoming(w, h, n, t, pinned = false) {
+  const end = target(w, h, n, n.time);
+  const p = pinned ? 1 : Math.pow(Math.min(1, Math.max(0, 1 + (t - n.time) / 1.65)), 1.65);
+  return {
+    x: w / 2 + (end.x - w / 2) * p,
+    y: h * 0.366 + (end.y - h * 0.366) * p,
+    r: end.r * (0.08 + 0.92 * p), p
+  };
+}
+
 const modes = {
-  accessible: { window: 0.21, radius: 1.4, degrees: 54, coverage: 0.54 },
-  normal: { window: windowSec, radius: 1.2, degrees: 38, coverage: 0.67 },
-  expert: { window: 0.135, radius: 1, degrees: 26, coverage: 0.8 },
+  accessible: { catch: 0.28, window: 0.21, radius: 1.4, degrees: 54, coverage: 0.54 },
+  normal: { catch: 0.235, window: windowSec, radius: 1.2, degrees: 38, coverage: 0.67 },
+  expert: { catch: 0.135, window: 0.135, radius: 1, degrees: 26, coverage: 0.8 },
 };
 const eps = 1e-8;
 const longNote = n => n.kind === 'hold' || n.kind === 'flow';
@@ -133,6 +144,10 @@ export class Session {
     return d <= 0.055 + eps ? 1 : d <= 0.105 + eps ? 0.85 : d <= windowSec + eps ? 0.6 : 0;
   }
 
+  attack(delta) {
+    return this.timing(delta) || (Math.abs(delta) <= this.mode.catch + eps ? 0.45 : 0);
+  }
+
   judge(n, t, value, reason) {
     if (n.done) return;
     n.done = true;
@@ -145,7 +160,7 @@ export class Session {
     this.feedback(n, t, value);
   }
 
-  press(side, t, id, x, y, radius, viewport) {
+  press(side, t, id, x, y, radius, viewport, visualTime = t) {
     if (this.notes.some(a => !a.done && a.id === id)) return;
     const { width: w, height: h } = viewport || {};
     let n,
@@ -153,17 +168,21 @@ export class Session {
     for (const a of this.notes) {
       if (a.done || a.id != null || a.side !== side) continue;
       const d = t - a.time;
-      if (d < -(a.kind === 'cut' ? 0.25 : this.mode.window) - eps || d > this.mode.window + eps || Math.abs(d) >= distance) continue;
+      if (d < -(a.kind === 'cut' ? Math.max(0.25, this.mode.catch) : this.mode.catch) - eps || d > this.mode.catch + eps || Math.abs(d) >= distance) continue;
       if (a.kind === 'flow' && !(w && h)) continue;
       if (w && h) {
         const p = target(w, h, a, a.time);
-        if (Math.hypot(x - p.x, y - p.y) > p.r * (longNote(a) ? this.mode.radius : 1.8)) continue;
+        const visible = incoming(w, h, a, visualTime);
+        const limit = longNote(a) ? Math.max(1.3, this.mode.radius) : 1.8;
+        if (Math.hypot(x - p.x, y - p.y) > p.r * limit &&
+            Math.hypot(x - visible.x, y - visible.y) > visible.r * 1.25) continue;
         radius = p.r;
       }
       n = a;
       distance = Math.abs(d);
     }
     if (!n) return;
+    if (w && h) n.contact = incoming(w, h, n, visualTime);
     Object.assign(n, {
       id,
       down: t,
@@ -187,7 +206,7 @@ export class Session {
       sliced: false,
       stroke: null,
     });
-    if (n.kind === 'tap') this.judge(n, t, this.timing(n.offset));
+    if (n.kind === 'tap') this.judge(n, t, this.attack(n.offset));
     if (longNote(n)) this.track(n, t);
     return n;
   }
@@ -200,7 +219,11 @@ export class Session {
       return n.radius && Math.hypot(x - n.x, y - n.y) > n.radius * this.mode.radius ? 0 : 1;
     }
     const p = target(n.w, n.h, n, t);
-    const d = Math.hypot(x - p.x, y - p.y) / (p.r * this.mode.radius);
+    // Allow the thumb to settle after catching the moving ball.
+    if (n.kind === 'hold' && Math.hypot(n.x - x, n.y - y) <= p.r * 0.7) return 1;
+    const settle = Math.max(0, 1 - (t - n.down) / 0.24);
+    const gap = Math.hypot(x - p.x, y - p.y);
+    const d = Math.min(gap, Math.hypot(x - n.x, y - n.y) + (1 - settle) * gap) / (p.r * this.mode.radius);
     return Math.max(0, Math.min(1, (1 - d) / 0.65));
   }
 
@@ -265,7 +288,9 @@ export class Session {
     // plane inside the target. From center use the first threshold crossing.
     let crossing = threshold;
     if (n.w && !n.finishDirection) {
-      const p = target(n.w, n.h, n, n.time);
+      const pad = target(n.w, n.h, n, n.time);
+      const p = Math.hypot(start.x - pad.x, start.y - pad.y) > pad.r &&
+        Math.hypot(start.x - n.contact.x, start.y - n.contact.y) < n.contact.r ? n.contact : pad;
       const cx = p.x - start.x,
         cy = p.y - start.y;
       const along = (cx * dx + cy * dy) / d;
@@ -278,7 +303,7 @@ export class Session {
     n.crossing = n.last + (t - n.last) * f;
     n.offset = n.crossing - (n.finishDirection ? n.end : n.time);
     const angleScore = n.angleError <= this.mode.degrees * 0.55 ? 1 : 0.85;
-    const grade = t - start.t <= 0.32 ? Math.min(angleScore, this.timing(n.offset)) : 0;
+    const grade = t - start.t <= 0.32 ? Math.min(angleScore, n.finishDirection ? this.timing(n.offset) : this.attack(n.offset)) : 0;
     if (n.finishDirection && grade) {
       n.sliced = true;
       this.finish(n, t, grade);
@@ -291,7 +316,7 @@ export class Session {
     if (!exit) return this.judge(n, t, 0, t < n.end ? 'early' : 'late');
     if (n.coverage < this.mode.coverage || (!n.quality && !n.sliced)) return this.judge(n, t, 0, 'outside');
     const trace = n.coverage > 0.965 ? 1 : n.coverage;
-    const value = 0.25 * this.timing(n.down - n.time) + 0.5 * trace + 0.25 * exit;
+    const value = 0.25 * this.attack(n.down - n.time) + 0.5 * trace + 0.25 * exit;
     this.judge(n, t, value);
   }
 
@@ -309,11 +334,11 @@ export class Session {
     for (const n of this.notes) {
       if (n.done) continue;
       if (n.id == null) {
-        if (t > n.time + this.mode.window + eps) this.judge(n, t, 0, 'miss');
+        if (t > n.time + this.mode.catch + eps) this.judge(n, t, 0, 'miss');
       } else if (longNote(n)) {
         this.track(n, t);
         if (t > n.end + n.releaseWindow + eps) this.judge(n, t, 0, 'late');
-      } else if (t > Math.min(n.down + 0.32, n.time + this.mode.window) + eps) this.judge(n, t, 0, 'timing');
+      } else if (t > Math.min(n.down + 0.32, n.time + this.mode.catch) + eps) this.judge(n, t, 0, 'timing');
     }
   }
 }
