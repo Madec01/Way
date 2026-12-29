@@ -347,3 +347,24 @@ test('One hand • cross screen centre, catch the horizontal Flow after a short 
   run.tick(3);
   assert.ok(n.value > 0.9);
 });
+
+test('RIFT • fixed countdown closes on the note at every refresh rate and matches perfect timing', async () => {
+  const { cueState } = await import('./orbs.js');
+  for (const difficulty of ['accessible', 'normal', 'expert']) {
+    const session = new Session([{ side: -1, time: 5, kind: 'tap' }], undefined, difficulty);
+    const [n] = session.notes;
+    for (const fps of [30, 60, 120]) {
+      let previous = 2;
+      for (let i = fps; i >= 0; i--) {
+        const t = n.time - i / fps;
+        const cue = cueState(n, t);
+        assert.ok(cue.radius <= previous);
+        assert.equal(cue.perfect, session.timing(t - n.time) === 1);
+        previous = cue.radius;
+      }
+      assert.equal(previous, 1.12);
+      assert.equal(cueState(n, 5).alpha, 1);
+      assert.equal(cueState(n, 5.25).perfect, false);
+    }
+  }
+});

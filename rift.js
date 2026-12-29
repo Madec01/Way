@@ -386,7 +386,8 @@ function panel(end = false) {
   $('details').textContent = 'Reprise avec une seconde d’élan';
   if (fusion && !end) {
     $('title').textContent = current.name + ' · Fusion';
-    $('details').textContent = 'Joue les billes et glisse pour mixer · Score partagé avec le jeu classique';
+    $('details').textContent =
+      'Garde une bleue sous le doigt et tourne. Les rouges inclinent le décor dans le sens de la coupe.';
   }
   if (freeMode) {
     $('title').textContent = current.name + ' · Freestyle';
@@ -456,7 +457,7 @@ board.onpointerdown = e => {
     lastDraw ?? t
   );
   if (n) {
-    if (fusion && n.kind === 'hold') mix.hold(e.pointerId, n);
+    if (fusion) mix.grab(e.pointerId, n);
     if (trails.size >= 8) trails.delete(trails.keys().next().value);
     trails.set(e.pointerId, { kind: n.kind, points: [{ x: e.clientX, y: e.clientY, t: performance.now() }] });
   }
@@ -551,7 +552,8 @@ function frame() {
               : 'Suis la traîne'
           : labels[next.kind]
       : 'Combo';
-    if (fusion && next && next.time - t > 1.65) $('hint').textContent = 'Fusion · Glisse pour mixer';
+    if (next && next.id == null && next.time - t > 0.15 && session.combo < 4)
+      $('hint').textContent = 'Frappe quand les cercles se rejoignent';
     $('fill').style.width = Math.max(0, ((t - startTime()) / (endTime() - startTime())) * 100) + '%';
     if (t >= hintUntil) $('verdict').textContent = '';
     if (t >= endTime()) {
@@ -573,6 +575,7 @@ function frame() {
   if (stage) {
     stage.power = Math.max(stage.power * 0.55, power.power);
     stage.extra = power.extra;
+    if (stage.points.some(p => p.orb?.kind === 'tap')) $('hint').textContent = 'Glisse ou tourne avec la bille';
   }
   render(lastDraw, session.notes, bursts, false, level.beats, level.fx, level.spectrum, level.track, stage ?? power, trails);
 }

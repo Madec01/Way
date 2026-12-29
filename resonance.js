@@ -4,6 +4,11 @@ export const neutral = () => ({ pan: 0, spread: 0, lift: 0, turn: 0, space: 0 })
 
 export class Gestures {
   points = new Map();
+  grab(id, kind) {
+    const p = this.points.get(id);
+    if (!p || !['tap', 'hold', 'flow'].includes(kind)) return;
+    p.orb = { kind, x: p.x, y: p.y, angle: 0 };
+  }
   input(type, id, x, y, now) {
     const points = this.points;
     if (type === 'down') {
@@ -13,6 +18,22 @@ export class Gestures {
       const p = points.get(id);
       if (!p) return;
       if (type === 'move') {
+        const orb = p.orb;
+        if (orb && orb.kind !== 'flow') {
+          const dx = x - orb.x,
+            dy = y - orb.y;
+          // Ignore finger jitter and crossing the centre of the virtual dial.
+          if (Math.hypot(dx, dy) < 0.035) orb.last = null;
+          else {
+            const theta = Math.atan2(dy, dx);
+            if (orb.last != null) {
+              const d = theta - orb.last;
+              const step = Math.atan2(Math.sin(d), Math.cos(d));
+              if (Math.abs(step) < Math.PI / 2) orb.angle = clamp(orb.angle + step, Math.PI * 2);
+            }
+            orb.last = theta;
+          }
+        }
         Object.assign(p, { x, y });
         return;
       }
@@ -46,6 +67,13 @@ export class Gestures {
     if (!b) {
       g.pan = clamp((a.x - a.x0) * 2.5);
       g.lift = clamp((a.y0 - a.y) * 2.9);
+      if (a.orb) {
+        const { angle, kind } = a.orb;
+        const drag = clamp((a.x - a.orb.x) * (kind === 'hold' ? 7 : 3));
+        g.turn = angle * 0.62 + drag * (kind === 'flow' ? 0.85 : 1.55);
+        g.pan = clamp(g.pan + 0.38 * Math.sin(angle));
+        g.spread = 0.32 * Math.min(1, Math.abs(angle) / Math.PI);
+      }
       return g;
     }
     const distance = Math.hypot(a.x - b.x, a.y - b.y);
@@ -156,6 +184,7 @@ export class Fusion {
       pan: paired ? 0 : cut ? 0.44 * Math.cos(note.angle) : note.kind === 'tap' ? 0.22 * note.side : 0,
       spread: paired ? 0.44 : note.kind === 'flow' ? 0.35 : 0,
       lift: cut ? 0.26 : 0,
+      turn: cut ? 0.82 * Math.cos(note.angle) : 0,
     };
   }
   apply(raw, now) {
@@ -163,6 +192,7 @@ export class Fusion {
     if (a) {
       const k = Math.max(0, 1 - (now - a.at) / 0.28) ** 2;
       raw.pan = clamp(raw.pan + a.pan * k);
+      raw.turn += a.turn * k;
       raw.lift = clamp(raw.lift + a.lift * k);
       raw.spread = Math.max(raw.spread, a.spread * k);
     }
@@ -210,7 +240,7 @@ export function freestyle(ctx, output, chart = null) {
     const depth = Number($('soundDepth').value) / 100;
     const motion = reduced ? 0 : Number($('motionDepth').value) / 100;
     if (fusion || gestures.points.size === 2) bus.update(raw, depth);
-    if (gestures.points.size < 2 && Math.abs(view.turn) > Math.PI)
+    if (!fusion && gestures.points.size < 2 && Math.abs(view.turn) > Math.PI)
       view.turn = Math.atan2(Math.sin(view.turn), Math.cos(view.turn));
     const { pan, turn, lift, spread, space } = view;
     const amount = Math.max(Math.abs(pan), Math.abs(lift), spread, space);
@@ -238,7 +268,7 @@ export function freestyle(ctx, output, chart = null) {
       power: amount * motion,
       extra: 0,
       opening: spread * motion,
-      roll: motion * (fusion ? clamp(-pan * 0.16 - turn * 0.32, 0.34) : -pan * 0.29 - turn),
+      roll: motion * (fusion ? clamp(-pan * 0.16 - turn * 0.36, 1.12) : -pan * 0.29 - turn),
       dive: motion * lift * (fusion ? 0.52 : 1),
       spread,
       space,
@@ -257,8 +287,9 @@ export function freestyle(ctx, output, chart = null) {
     input,
     bus,
     reset,
-    hold(id, n) {
-      fusion.holds.set(id, n);
+    grab(id, n) {
+      gestures.grab(id, n.kind);
+      if (n.kind === 'hold') fusion.holds.set(id, n);
     },
     accent(n, paired) {
       fusion.accent(n, paired, ctx.currentTime);

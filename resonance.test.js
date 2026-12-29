@@ -76,3 +76,30 @@ test('Fusion • automatic opening resolves on the drop even if fingers are stil
   t = 10.6;
   assert.equal(f.apply({ ...neutral(), spread: 0.6 }, t).spread, 0.6);
 });
+
+test('Fusion • a captured orb responds to one finger and recentres on release', () => {
+  for (const sign of [-1, 1]) {
+    const g = new Gestures();
+    g.input('down', 8, 0.5, 0.5, 0);
+    g.grab(8, 'tap');
+    for (let i = 0; i <= 16; i++) {
+      const a = (i / 16) * Math.PI * sign;
+      g.input('move', 8, 0.5 + 0.18 * Math.cos(a), 0.5 + 0.18 * Math.sin(a), i * 0.02);
+    }
+    const current = g.read(0.34);
+    assert.ok(current.turn * sign > 1);
+    assert.ok(current.spread > 0.3);
+    g.input('up', 8, 0.5, 0.5, 0.35);
+    assert.deepEqual(g.read(0.4), neutral());
+    g.input('down', 8, 0.5, 0.5, 0.41);
+    assert.equal(g.read(0.42).turn, 0);
+  }
+});
+test('Fusion • drift and a straight crossing do not create an accidental spin', () => {
+  const g = new Gestures();
+  g.input('down', 1, 0.5, 0.5, 0);
+  g.grab(1, 'hold');
+  for (const x of [0.51, 0.49, 0.56, 0.44, 0.5]) g.input('move', 1, x, 0.5, 0.1);
+  assert.equal(g.read(0.2).turn, 0);
+  assert.equal(g.read(0.2).spread, 0);
+});

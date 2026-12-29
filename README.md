@@ -8,6 +8,8 @@ Balayer la pochette, toucher une miniature ou utiliser les flèches du clavier p
 
 Boss 1, Boss 3, Mywork et 28012022 · Remastered ont chacun une analyse hors ligne et trois partitions. La PWA conserve les morceaux et difficultés déjà ouverts sous réserve de place disponible. Après une mise à jour, les ouvrir une première fois en ligne. Commencer en paysage. Sélectionner Accessible, Normal ou Expert pour jouer le morceau entier. Pour Boss 1, le bouton Extrait manuel donne accès à une interprétation alternative des 30 premières secondes, sans record. Les anciens records et les niveaux stockés dans IndexedDB sont conservés. Les nouveaux records sont séparés par difficulté.
 
+**Quand frapper ?** Le cercle coloré reste sur la cible. Le cercle blanc rétrécit autour de lui. Frapper quand les deux se rejoignent et que la cible s’illumine. Ce repère suit le temps du morceau avec le réglage de décalage visuel.
+
 - Toucher le point bleu au contact avec le repère.
 - Couper la bille rouge en traversant son centre dans le sens de la flèche.
 - Maintenir la bille dorée et relâcher à la fin du décompte.
@@ -25,8 +27,9 @@ Un contact direct sur une bille visible l’active dès son approche. Le repère
 
 Choisir **Fusion** pour jouer la même partition que dans **Jouer** avec les effets tactiles de Freestyle. Les difficultés, le choix de la main, Flow solo, le score et les records restent communs aux deux modes. Les essais dans l’Atelier et l’extrait manuel conservent le mix classique.
 
+- Toucher une bille bleue la valide immédiatement. Facultatif, garder le doigt posé et déplacer la bille de côté ou faire un cercle autour du point de contact pour faire tourner le décor et moduler le son. Relâcher avant la prochaine frappe du même doigt. Le score reste celui du contact initial.
 - Une frappe déplace brièvement la balance. Une double frappe élargit la stéréo.
-- Une coupe accentue les aigus et dirige le son dans le sens du geste. Un maintien ajoute de la réverbération.
+- Une coupe incline le décor, accentue les aigus et dirige le son dans le sens du geste. Un maintien ajoute de la réverbération.
 - Le doigt qui suit un Flow contrôle aussi la balance et les filtres. Entre les billes, glisser librement ou écarter deux doigts. Pour toucher la prochaine bille, lever le doigt puis le reposer.
 - À l’approche d’un drop marqué dans la partition, le champ stéréo s’élargit puis le mix revient au centre sur l’impact. La rotation de la caméra est limitée et les cibles gardent leur position.
 

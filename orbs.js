@@ -220,12 +220,17 @@ export class Session {
     }
     this.feedback = feedback;
     this.mode = modes[difficulty.toLowerCase()] || modes.normal;
+    for (const n of this.notes) n.cueWindow = this.perfectWindow;
     this.points = this.combo = this.best = this.credit = 0;
+  }
+
+  get perfectWindow() {
+    return (0.055 * this.mode.window) / windowSec;
   }
 
   timing(delta) {
     const d = (Math.abs(delta) * windowSec) / this.mode.window;
-    return d <= 0.055 + eps ? 1 : d <= 0.105 + eps ? 0.85 : d <= windowSec + eps ? 0.6 : 0;
+    return Math.abs(delta) <= this.perfectWindow + eps ? 1 : d <= 0.105 + eps ? 0.85 : d <= windowSec + eps ? 0.6 : 0;
   }
 
   attack(delta) {
@@ -474,4 +479,17 @@ export class Session {
       } else if (t > n.down + 0.32 + eps) this.judge(n, t, 0, 'timing');
     }
   }
+}
+
+// Absolute song time, with the same visual calibration as the incoming orb.
+export function cueState(n, t) {
+  const remaining = n.time - t;
+  const lead = Math.min(0.85, n.approach ?? 1.65);
+  const fraction = Math.max(0, Math.min(1, remaining / lead));
+  return {
+    remaining,
+    radius: 1.12 + 0.78 * fraction,
+    perfect: Math.abs(remaining) <= (n.cueWindow ?? 0.055) + eps,
+    alpha: Math.min(1, Math.max(0, (1 - fraction) * 6)),
+  };
 }

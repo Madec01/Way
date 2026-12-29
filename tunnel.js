@@ -1,6 +1,6 @@
 import { prepareWorld, voyage } from './voyage.js';
 import { band, palette } from './spectrum.js';
-import { geometry, rail, target, incoming, directionAngle } from './orbs.js';
+import { geometry, rail, target, incoming, directionAngle, cueState } from './orbs.js';
 const canvas = document.getElementById('field'),
   c = canvas.getContext('2d', { alpha: true });
 const colors = { tap: '#23eaff', cut: '#ff3959', hold: '#ffb830', flow: '#b665ff' };
@@ -550,10 +550,54 @@ function flow(n, t, power) {
   label(u, v, r, prompt, ink, lost || release, points);
   c.restore();
 }
+// Keep the beat reference in screen space, independent of orb growth and camera roll.
+function cue(n, t) {
+  const { remaining, radius, perfect, alpha } = cueState(n, t);
+  if (!alpha) return;
+  const { x, y, r } = target(W, H, n, n.time);
+  const late = remaining < 0 && !perfect;
+  const ink = perfect && remaining <= 0 ? '#ffffff' : colors[n.kind];
+  c.save();
+  c.globalAlpha = alpha * (late ? 0.48 : 1);
+  c.lineCap = 'round';
+  const base = r * 1.12;
+  ring(x, y, base, '#03081eca', r * 0.13);
+  ring(x, y, base, ink, r * (perfect ? 0.11 : 0.056));
+  if (!late) {
+    for (let i = 0; i < 4; i++) {
+      const a = (i * tau) / 4,
+        dx = Math.cos(a),
+        dy = Math.sin(a);
+      for (const [color, w] of [
+        ['#040821', 0.13],
+        [ink, 0.066],
+      ])
+        line(
+          x + dx * (base + r * 0.06),
+          y + dy * (base + r * 0.06),
+          x + dx * (base + r * 0.22),
+          y + dy * (base + r * 0.22),
+          color,
+          r * w
+        );
+    }
+    if (remaining > 0) {
+      const size = r * radius;
+      ring(x, y, size, '#040a20bd', r * 0.108);
+      ring(x, y, size, '#fff', r * 0.054);
+    }
+    if (perfect) {
+      const peak = 1 - Math.abs(remaining) / (n.cueWindow ?? 0.055);
+      ring(x, y, base, ink, r * (0.09 + 0.085 * peak));
+      ring(x, y, r * 1.24, colors[n.kind], r * 0.05);
+    }
+  }
+  c.restore();
+}
 function ball(n, t, preview, power = 0) {
   const { x: u, y: v, r: R, p } = incoming(W, H, n, t, preview || n.id != null);
   const color = colors[n.kind];
-  const d = n.time - t;
+
   c.save();
   c.globalAlpha = clamp(p * 6);
   const trail = c.createLinearGradient(X, Y, u, v);
@@ -603,21 +647,6 @@ function ball(n, t, preview, power = 0) {
   ring(u, v, R, '#ffffffcc', Math.max(1, R * 0.022));
   if (n.kind === 'cut' && n.id != null) {
     ring(u, v, R * 1.13, '#ffbbd6', R * 0.11);
-  }
-  if (p > 0.42 && n.id == null) {
-    c.save();
-    c.globalAlpha = clamp((p - 0.42) * 3);
-    // Close the countdown ring around the stationary pad at the audio onset.
-    const halo = R * (1.07 + Math.max(0, d) * 1.4);
-    if (!preview && Math.abs(d) < 0.1) {
-      c.save();
-      c.globalAlpha *= 1 - Math.abs(d) * 10;
-      ring(u, v, R * 1.09, 'white', R * 0.105);
-      c.restore();
-    }
-    ring(u, v, halo, color, R * 0.065);
-    ring(u, v, halo, 'white', R * 0.026);
-    c.restore();
   }
   c.fillStyle = '#fff';
   c.lineCap = 'round';
@@ -814,6 +843,27 @@ function touchWaves(m, t, spectrum) {
     const x = p.x * V,
       y = p.y * V,
       r = V * (0.095 + low * 0.024 * m.motion);
+    if (p.orb?.kind === 'tap') {
+      const ox = p.orb.x * V,
+        oy = p.orb.y * V;
+      c.save();
+      c.globalAlpha = 0.92;
+      if (Math.hypot(x - ox, y - oy) > r * 0.45) {
+        line(ox, oy, x, y, '#2fdfff99', 3);
+        ring(ox, oy, r * 0.28, '#a8faff', 2);
+      }
+      glow(x, y, r * 1.8, colors.tap, 0.8);
+      c.save();
+      c.translate(x, y);
+      c.rotate(reduced ? 0 : p.orb.angle);
+      c.beginPath();
+      c.arc(0, 0, r * 0.87, 0, tau);
+      c.clip();
+      c.drawImage(textures.tap, -r * 0.87, -r * 0.87, r * 1.74, r * 1.74);
+      c.restore();
+      ring(x, y, r * 0.89, 'white', 2);
+      c.restore();
+    }
     const color = (pts.length > 1 ? i : x > W / 2) ? '#b562ff' : '#16dfff';
     glow(x, y, r * 2, color, 0.65);
     ring(x, y, r, '#ffffffaa', 1.5);
@@ -917,6 +967,10 @@ export function render(
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
     if (n.kind === 'flow') flow(n, t, energy.power);
     else ball(n, t, false, energy.power);
+  }
+  for (const side of hand ? [hand] : [-1, 1]) {
+    const next = notes.find(n => n.side === side && !n.done && n.id == null);
+    if (next) cue(next, t);
   }
   ribbons(trails, energy.power);
   linkHits(bursts, t);
