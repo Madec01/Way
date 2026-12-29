@@ -53,8 +53,7 @@ const prefs = {
 const ctx = new AudioContext(),
   clock = new Clock(ctx),
   draw = createScene($('#world'));
-let { buffer, chart } = demo(ctx),
-  key = 'demo',
+let buffer, chart, key,
   pending,
   mode = 'menu',
   run,
@@ -98,7 +97,40 @@ function home() {
     };
   }
 }
-home();
+function akatsuki() {
+  key = 'demo';
+  ({ buffer, chart } = demo(ctx));
+  home();
+}
+
+async function boss(saved) {
+  modal.close();
+  menu.inert = true;
+  $('#info strong').textContent = 'Boss 1';
+  $('#info small').textContent = 'Chargement…';
+  try {
+    const load = async path => {
+      const response = await fetch('./tracks/boss1.' + path, { signal: AbortSignal.timeout(30000) });
+      if (!response.ok) throw new Error(response.statusText);
+      return path === 'mp3' ? ctx.decodeAudioData(await response.arrayBuffer()) : response.json();
+    };
+    [buffer, chart] = await Promise.all([key === 'boss1' ? buffer : load('mp3'), saved || load('json')]);
+    key = 'boss1';
+    home();
+  } catch (error) {
+    console.error(error);
+    akatsuki();
+    panel('Boss 1 indisponible', '<p>Vérifiez votre connexion puis réessayez.</p>', [
+      ['Réessayer', () => boss(saved)],
+      ['Jouer à Akatsuki', home],
+    ]);
+  } finally {
+    menu.inert = false;
+  }
+}
+if (new URLSearchParams(location.search).get('track') === 'akatsuki') akatsuki();
+else boss();
+
 function panel(title, body, buttons) {
   modal.innerHTML = '<h2>' + title + '</h2>' + body;
   for (const [name, fn] of buttons) {
@@ -112,20 +144,15 @@ function panel(title, body, buttons) {
 }
 $('#track').onclick = async () => {
   const buttons = [
-    [
-      'Akatsuki · Original',
-      () => {
-        key = 'demo';
-        ({ buffer, chart } = demo(ctx));
-        home();
-      },
-    ],
+    ['Boss 1 · Original', () => boss()],
+    ['Akatsuki · Original', akatsuki],
   ];
   for (const id of await read('charts')) {
     const saved = await read('charts', id);
     buttons.push([
       saved.name + ' · ' + saved.difficulty,
       async () => {
+        if (id === 'boss1') return boss(saved);
         const data = id === 'demo' ? demo(ctx).buffer : await ctx.decodeAudioData(await (await read('audio', id)).arrayBuffer());
         key = id;
         chart = saved;

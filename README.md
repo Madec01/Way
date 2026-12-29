@@ -6,7 +6,9 @@ Prototype mobile en vue de profil. Ouvrir dans Chrome récent avec WebGL 2, de p
 
 ## Première course
 
-Akatsuki est un métronome de test à percussions synthétiques de 32 secondes, à 120 BPM. Le soleil change de couleur au point fort à 16 secondes. Le disque ouvre la bibliothèque. Les curseurs ouvrent les réglages. Pour calibrer, taper huit fois sur les clics avec le casque utilisé pour jouer.
+**Boss 1** est sélectionné au démarrage. Ce morceau de 2 min 27 s à 130 BPM propose 81 gestes en Accessible, 123 en Normal et 154 en Expert. Le MP3 et les partitions sont séparés dans `tracks/`. Les modifications dans le studio restent locales. Utiliser le disque pour retrouver l’original ou les versions enregistrées.
+
+[Akatsuki](https://madec01.github.io/Way/?track=akatsuki) est un métronome de test à percussions synthétiques de 32 secondes, à 120 BPM. Le soleil change de couleur au point fort à 16 secondes. Le disque ouvre la bibliothèque. Les curseurs ouvrent les réglages. Pour calibrer, taper huit fois sur les clics avec le casque utilisé pour jouer.
 
 Attendre que le cercle se referme sur le symbole au niveau du coureur. Un geste suffit, où que soit le doigt.
 

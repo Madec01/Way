@@ -13,7 +13,9 @@ async function check(browser) {
       return start.apply(this, args);
     };
   });
-  await page.goto(process.argv[2] || 'http://localhost:4173/');
+  const url = new URL(process.argv[2] || 'http://localhost:4173/');
+  url.searchParams.set('track', 'akatsuki');
+  await page.goto(url.href);
   await page.click('#options');
   await page.check('#low');
   await page.click('text=Retour');
@@ -64,6 +66,12 @@ async function check(browser) {
   await page.waitForFunction(
     () => document.querySelector('#record b')?.textContent !== '0' && document.querySelector('#info strong').textContent === 'Akatsuki'
   );
+  url.searchParams.delete('track');
+  await page.goto(url.href);
+  await page.waitForFunction(() => document.querySelector('#info small').textContent.includes('2:27'));
+  assert.equal(await page.locator('#info strong').textContent(), 'Boss 1');
+  await page.tap('#play');
+  await page.waitForSelector('#game');
   assert.deepEqual(errors, []);
   console.log('Offline restart and saved record OK');
 }
