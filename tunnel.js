@@ -1,7 +1,8 @@
+import { prepareWorld, voyage } from './voyage.js';
 import { band, palette } from './spectrum.js';
 import { geometry, target, incoming, directionAngle } from './orbs.js';
-const canvas = document.querySelector('canvas'),
-  c = canvas.getContext('2d', { alpha: false });
+const canvas = document.getElementById('field'),
+  c = canvas.getContext('2d', { alpha: true });
 const colors = { tap: '#23eaff', cut: '#ff3959', hold: '#ffb830', flow: '#b665ff' };
 const tau = Math.PI * 2,
   clamp = x => Math.min(1, Math.max(0, x));
@@ -11,6 +12,7 @@ const bg = new Image(),
 bg.src = 'rift.png';
 orb.src = 'orb.png';
 export const ready = Promise.all([bg.decode(), orb.decode()]).then(() => {
+  if (!reduced) prepareWorld();
   // Bake small textures once, keeping the white specular detail.
   for (const kind of Object.keys(colors)) {
     const a = document.createElement('canvas');
@@ -106,7 +108,8 @@ function music(t, beats, fx) {
         }
         break;
       case 'bass':
-        if (cue.end > t || age < 1) m.bass = Math.max(m.bass, strength * Math.exp(-5 * age), cue.end > t ? strength * 0.48 : 0);
+        if (cue.end > t || age < 1)
+          m.bass = Math.max(m.bass, strength * Math.exp(-5 * age), cue.end > t ? strength * 0.48 : 0);
         break;
       case 'rise':
         if (p < 1) {
@@ -138,27 +141,27 @@ function resonance(t, spectrum, walls, edge, bright) {
   if (!spectrum || !bright) return;
   for (let i = 0; i < 21; i++) {
     const z = (i / 20) ** 1.65;
-    const time = t - z * .33;
+    const time = t - z * 0.33;
     const low = band(spectrum, time, 0);
     const mid = band(spectrum, time, 1);
     const high = band(spectrum, time, 2);
-    const dx = W * (.075 + .435 * z);
-    const base = Y + H * (.018 + .156 * z);
-    const height = H * (.11 + .89 * z) * (.055 + .23 * mid + .075 * high);
-    const thick = V * (.0025 + .012 * z);
+    const dx = W * (0.075 + 0.435 * z);
+    const base = Y + H * (0.018 + 0.156 * z);
+    const height = H * (0.11 + 0.89 * z) * (0.055 + 0.23 * mid + 0.075 * high);
+    const thick = V * (0.0025 + 0.012 * z);
     for (const sign of [-1, 1]) {
       const x = X + sign * dx;
-      const top = x - sign * height * .38;
-      c.globalAlpha = bright * (.08 + .32 * mid);
+      const top = x - sign * height * 0.38;
+      c.globalAlpha = bright * (0.08 + 0.32 * mid);
       line(x, base, top, base - height, walls, thick * 3.3);
-      c.globalAlpha = bright * (.15 + .72 * mid);
+      c.globalAlpha = bright * (0.15 + 0.72 * mid);
       line(x, base, top, base - height, walls, thick);
-      c.globalAlpha = bright * high * .92;
+      c.globalAlpha = bright * high * 0.92;
       line(top, base - height, top - sign * thick, base - height - thick * 2.7, edge, thick);
-      c.globalAlpha = bright * low * .54;
-      line(x, base, x - sign * height * .28, base + height * (.15 + .63 * low), walls, thick * .82);
-      c.globalAlpha = bright * low * .85;
-      line(x, base, x + sign * dx * .047, base + H * .007 * z, '#dbfcff', thick);
+      c.globalAlpha = bright * low * 0.54;
+      line(x, base, x - sign * height * 0.28, base + height * (0.15 + 0.63 * low), walls, thick * 0.82);
+      c.globalAlpha = bright * low * 0.85;
+      line(x, base, x + sign * dx * 0.047, base + H * 0.007 * z, '#dbfcff', thick);
     }
   }
 }
@@ -166,11 +169,31 @@ function resonance(t, spectrum, walls, edge, bright) {
 function portal(t, beats, fx, preview, spectrum, track) {
   const m = music(t, beats, fx);
   const [primary, secondary] = palette[track] || palette.boss1;
-  const low = band(spectrum, t, 0), mid = band(spectrum, t, 1), high = band(spectrum, t, 2);
+  const low = band(spectrum, t, 0),
+    mid = band(spectrum, t, 1),
+    high = band(spectrum, t, 2);
   if (spectrum) {
     m.silence *= 1 - Math.max(low, mid, high);
     m.bass = low;
-    m.intensity = .55 * mid + .45 * high;
+    m.intensity = 0.55 * mid + 0.45 * high;
+  }
+  if (!preview && !reduced && voyage(track, t, W, H, beats, fx, m, mid, high)) {
+    c.clearRect(0, 0, W, H);
+    const tint = c.createLinearGradient(0, 0, 0, H);
+    tint.addColorStop(0, '#000419c4');
+    tint.addColorStop(0.33, '#01051a0a');
+    tint.addColorStop(0.72, '#0207205c');
+    tint.addColorStop(1, '#010418ca');
+    c.fillStyle = tint;
+    c.fillRect(0, 0, W, H);
+    if (m.silence) {
+      c.fillStyle = 'rgba(1,4,24,' + 0.52 * m.silence + ')';
+      c.fillRect(0, 0, W, H);
+    }
+    if (m.impact) glow(X, Y, V * 0.91, secondary, m.impact * 0.63);
+    if (m.snare) glow(X + m.side * W * 0.4, H * 0.3, V * 0.42, secondary, m.snare * 0.64);
+    if (m.halo) glow(X, Y, V * 0.37, primary, m.halo * 0.44);
+    return;
   }
   const width = Math.max(W, H * 1.35);
   const pulse = m.pulse * 0.36 + m.bass * 0.56 + m.kick * 0.18;
@@ -225,11 +248,11 @@ function portal(t, beats, fx, preview, spectrum, track) {
   resonance(t, spectrum, walls, edge, bright);
   if (spectrum) {
     c.globalAlpha = bright;
-    glow(X, Y, V * (.25 + low * .49), walls, low * .47);
+    glow(X, Y, V * (0.25 + low * 0.49), walls, low * 0.47);
     for (const sign of [-1, 1]) {
-      glow(X + sign * W * .44, H * .29, V * .54, edge, .46 * high);
-      c.globalAlpha = bright * low * .7;
-      line(X, Y, X + sign * W * .63, H * .94, walls, V * (.002 + low * .009));
+      glow(X + sign * W * 0.44, H * 0.29, V * 0.54, edge, 0.46 * high);
+      c.globalAlpha = bright * low * 0.7;
+      line(X, Y, X + sign * W * 0.63, H * 0.94, walls, V * (0.002 + low * 0.009));
       c.globalAlpha = bright;
     }
   }
@@ -281,7 +304,8 @@ function portal(t, beats, fx, preview, spectrum, track) {
       const x = X + s * W * (0.155 + 0.18 * m.climb);
       const y = H * (0.68 - 0.62 * m.climb);
       glow(x, y, 0.16 * V, '#81eaff', 0.6);
-      for (let j = 0; j < 6; j++) line(x + j * s * V * 0.028, y, x + j * s * V * 0.028, y + (0.05 + j * 0.032) * V, walls, 2);
+      for (let j = 0; j < 6; j++)
+        line(x + j * s * V * 0.028, y, x + j * s * V * 0.028, y + (0.05 + j * 0.032) * V, walls, 2);
     }
   }
   const density = preview ? 0.49 : m.intensity;
@@ -468,8 +492,17 @@ function flow(n, t) {
   if (n.finishDirection && n.end - t < 0.55) {
     arrow(head.x, head.y, r, n.finishDirection, n.side);
   }
-  const prompt = lost ? 'REVIENS' : release ? (n.solo ? 'FIN' : n.finishDirection ? 'TRANCHE' : 'RELÂCHE') :
-    Math.max(0, n.end - now).toFixed(1).replace('.', ',') + ' s';
+  const prompt = lost
+    ? 'REVIENS'
+    : release
+      ? n.solo
+        ? 'FIN'
+        : n.finishDirection
+          ? 'TRANCHE'
+          : 'RELÂCHE'
+      : Math.max(0, n.end - now)
+          .toFixed(1)
+          .replace('.', ',') + ' s';
   label(u, v, r, prompt, ink, lost || release, points);
   c.restore();
 }
@@ -494,6 +527,13 @@ function ball(n, t, preview) {
     c.stroke();
   }
   c.restore();
+  if (!preview) {
+    const shadow = c.createRadialGradient(u, v, R * 0.7, u, v, R * 1.65);
+    shadow.addColorStop(0, '#00031ecc');
+    shadow.addColorStop(1, '#00031e00');
+    c.fillStyle = shadow;
+    c.fillRect(u - 2 * R, v - 2 * R, 4 * R, 4 * R);
+  }
   glow(u, v, R * 1.65, color, 0.85);
   c.save();
   c.translate(u, v + R * 1.09);
@@ -517,10 +557,10 @@ function ball(n, t, preview) {
     c.globalAlpha = clamp((p - 0.42) * 3);
     // Close the countdown ring around the stationary pad at the audio onset.
     const halo = R * (1.07 + Math.max(0, d) * 1.4);
-    if (!preview && Math.abs(d) < .1) {
+    if (!preview && Math.abs(d) < 0.1) {
       c.save();
       c.globalAlpha *= 1 - Math.abs(d) * 10;
-      ring(u, v, R * 1.09, 'white', R * .105);
+      ring(u, v, R * 1.09, 'white', R * 0.105);
       c.restore();
     }
     ring(u, v, halo, color, R * 0.065);
@@ -551,8 +591,10 @@ function ball(n, t, preview) {
 function burst({ note: n, time, hit }, t) {
   const p = (t - time) / 0.43;
   if (p < 0 || p > 1) return;
-  const { x, y, r } = n.contact && (n.kind === 'tap' || n.kind === 'cut')
-    ? n.contact : target(W, H, n, n.kind === 'flow' && hit ? n.end : time),
+  const { x, y, r } =
+      n.contact && (n.kind === 'tap' || n.kind === 'cut')
+        ? n.contact
+        : target(W, H, n, n.kind === 'flow' && hit ? n.end : time),
     color = hit ? (n.kind === 'flow' ? '#72ffea' : colors[n.kind]) : '#ff633a';
   c.save();
   c.globalAlpha = 1 - p;
@@ -609,8 +651,10 @@ export function render(t, notes, bursts, preview = false, beats, fx = [], spectr
   for (const side of [-1, 1]) {
     const next = notes.find(n => n.side === side && !n.done);
     if (next?.kind === 'flow' && next.id != null) continue;
-    const { x, y, r } = next?.kind === 'flow' && next.time - t < (next.approach ?? 1.65) ?
-      target(W, H, next, next.time) : geometry(W, H, side);
+    const { x, y, r } =
+      next?.kind === 'flow' && next.time - t < (next.approach ?? 1.65)
+        ? target(W, H, next, next.time)
+        : geometry(W, H, side);
     ring(x, y, r * 1.07, '#b1ebff60', 1.5);
   }
   for (let i = notes.length - 1; i >= 0; i--) {

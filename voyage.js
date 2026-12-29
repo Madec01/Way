@@ -1,0 +1,370 @@
+import { worlds, flight, meshFor } from './worlds.js';
+
+const uniforms = `
+precision highp float;
+precision highp int;
+uniform vec2 size;
+uniform vec3 mainColor, accent, bands;
+uniform float time, travel, opening, burst, beat;
+uniform int world;
+`;
+const noise = `
+float hash(vec2 p){
+  vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
+float noise2(vec2 p){
+  vec2 i=floor(p), f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+float mist(vec2 p){
+  return .54*noise2(p)+.28*noise2(p*2.7)+.13*noise2(p*6.2)+.05*noise2(p*14.);
+}
+`;
+const skyVertex = `#version 300 es
+void main(){
+  vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+  gl_Position=vec4(p,1.,1.);
+}`;
+const skyFragment =
+  `#version 300 es
+` +
+  uniforms +
+  noise +
+  `
+out vec4 color;
+void main(){
+  vec2 uv=gl_FragCoord.xy/size;
+  vec2 p=(uv-vec2(.5,.634))*vec2(size.x/size.y,1.);
+  float r=length(p);
+  vec3 col=vec3(.009,.013,.054);
+  float neb=mist(p*vec2(3.2,6.)+vec2(time*.013,0.));
+  float height=world==3?.115:.064;
+  vec2 q=p-vec2(0.,height);
+  float radius=(world==3?.115:.09)+.055*opening+.004*beat;
+  float d=length(q)/radius;
+  vec3 sun=world==2?vec3(1.,.84,.49):accent;
+  if(world==1) sun=vec3(1.,.24,.037);
+  col+=mix(mainColor,sun,.55)*exp(-4.3*r)*(.31+neb*.49);
+  col+=sun*exp(-abs(p.y)*10.)*(.25+.8*neb)*exp(-abs(p.x)*1.8);
+  col+=mainColor*pow(neb,3.)*(world==3?1.3:.43);
+  vec2 st=p*235.+time*.13;
+  float star=hash(floor(st));
+  col+=step(.985,star)*(1.-smoothstep(.0,.32,length(fract(st)-.5)))*(.33+bands.z);
+  if(world==3){
+    vec2 v=mat2(.97,-.24,.24,.97)*q;
+    float plane=abs(v.y+.036*exp(-abs(v.x)*13.));
+    col+=mix(accent,mainColor,neb)*.012/(plane+.003)*exp(-abs(v.x)*4.);
+    col*=smoothstep(.79,.88,d);
+    col+=vec3(.91,.8,1.)*.024/(abs(d-.91)+.018);
+    col+=mainColor*exp(-abs(d-1.)*4.)*.52;
+  } else {
+    col+=sun*.27/(.15+abs(d-1.));
+    vec3 core=mix(sun,vec3(1.,.98,.83),smoothstep(-.8,1.1,q.y/radius));
+    if(world==0 && q.y<0.) core*=.36+.64*smoothstep(.15,.23,fract(p.y*73.));
+    col=mix(col,core*1.35,1.-smoothstep(.975,1.,d));
+    if(world==1) col+=sun*pow(neb,2.)*.88;
+    col+=vec3(.27,.12,.17)*smoothstep(.41,.78,neb)*exp(-abs(p.y)*3.);
+  }
+  color=vec4(col,1.);
+}`;
+const vertex =
+  `#version 300 es
+` +
+  uniforms +
+  `
+layout(location=0) in vec3 point;
+layout(location=1) in vec4 data;
+out vec3 local;
+out float depth;
+flat out int kind;
+flat out float light;
+void main(){
+  float z=mod(data.x-travel+6.,144.)-6.+point.z;
+  vec2 p=point.xy;
+  float side=data.w;
+  kind=int(data.y);
+  light=data.z;
+  local=vec3(point.xy,z+travel);
+  if(abs(side)==1.){
+    if(world==2){
+      float a=abs(point.x)-2.3;
+      float wave=sin(.22*local.z-time*1.8+a*.47)+.4*sin(.53*local.z+time*2.3-a);
+      p.y+=a*(.17+.08*bands.x)*wave+.15*bands.y;
+      p.x+=side*.24*a*cos(time+local.z*.15);
+    }
+    if(world==3){
+      float angle=time*.11+data.x*.065;
+      p=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*p;
+      p*=1.+opening*1.3;
+    }else{
+      p.x+=side*opening*(8.+.11*z);
+      if(world==1) p.y+=burst*(6.+5.*sin(data.x))+bands.x*.3;
+      if(world==0) p.xy*=1.+.024*bands.x;
+      p.y+=opening*(world==0?2.:-3.);
+    }
+  }
+  if(world==1 && side==0.) p.x*=1.+opening*.68;
+  if(side==3.){
+    p*=1.+burst*1.9;
+    if(world==1) p.y+=mod(time*1.8+data.x,10.)-4.;
+    light*=.6+bands.z+burst;
+  }
+  float bend=.015*sin(time*.45+.03*z)*max(z,0.);
+  p.x+=bend;
+  depth=z;
+  float focal=1.48;
+  gl_Position=vec4(p.x*focal*size.y/size.x,p.y*focal+.268*z,.994*z-.4,z);
+}`;
+const fragment =
+  `#version 300 es
+` +
+  uniforms +
+  noise +
+  `
+in vec3 local;
+in float depth;
+flat in int kind;
+flat in float light;
+out vec4 color;
+void main(){
+  vec3 col=mix(vec3(.016,.022,.066),mainColor,.16)*light;
+  if(kind==1 || kind==2) col=(kind==1?mainColor:accent)*light*(.74+.32*beat+.46*bands.y)+vec3(.13)*bands.z;
+  if(kind==3){
+    vec2 p=vec2(local.x+local.z,local.y)*vec2(3.2,2.);
+    float k=hash(floor(p));
+    float lamp=step(.51,k)*step(.25,fract(p.x))*step(.62,fract(p.y));
+    col+=mix(mainColor,accent,step(.86,k))*lamp*light;
+    col+=mainColor*.11*light;
+  }
+  if(kind==4){
+    float h=noise2(local.xy*1.5+local.z*.5);
+    float crack=abs(h-.5);
+    col=vec3(.12,.049,.093)*light+mainColor*(.015/(crack+.013))*(.53+bands.x);
+    col+=accent*step(crack,.012)*.51;
+  }
+  if(kind==5){
+    vec2 sea=vec2(abs(local.x)*2.1,local.z*1.25);
+    float ripple=sin(sea.y*.45+sea.x*.54-time*1.8);
+    float crest=.5+.5*sin(sea.x*.23+.22*local.z-time*1.8);
+    float threads=abs(fract(sea.x+sin(sea.y*.4+time)*.46)-.5);
+    float sheen=.017/(threads+.046);
+    col=mix(vec3(.016,.03,.18),mainColor,.065+.14*crest);
+    col+=mix(accent,mainColor,crest)*(sheen+.068*ripple+.13*pow(crest,5.));
+    col*=smoothstep(1.9,5.,abs(local.x))*.68+.32;
+  }
+  float fog=smoothstep(12.,132.,depth);
+  col=mix(col,mainColor*.32+accent*.18+vec3(.09,.06,.12),fog);
+  if(world!=3) col+=mainColor*.11*exp(-abs(local.y+2.)*.55);
+  if(world==1) col+=accent*.26*exp(-abs(local.y+2.)*.55);
+  col=mix(col,accent*.28+mainColor*.23,smoothstep(118.,137.,depth));
+  color=vec4(col,1.);
+}`;
+// Perspective-projected water/road intersects the passing geometry at y=-2.3.
+const floorFragment =
+  `#version 300 es
+` +
+  uniforms +
+  noise +
+  `
+out vec4 color;
+void main(){
+  vec2 p=(gl_FragCoord.xy/size-vec2(.5,.634))*vec2(size.x/size.y,1.);
+  if(p.y>=-.013 || world==3) discard;
+  float z=-1.702/p.y;
+  float x=p.x*z/.74;
+  float y=z+travel;
+  gl_FragDepth=.997-.2/z;
+  vec2 pos=vec2(x,y);
+  float n=noise2(pos*vec2(.77,5.));
+  float h=noise2(pos*vec2(.37,1.3)+time*.35);
+  float reflection=exp(-abs(x)*.32)*(n*.8+.28);
+  vec3 col=vec3(.01,.021,.065);
+  if(world==0){
+    vec2 grid=abs(fract(pos/vec2(1.6,4.))-.5);
+    col+=mainColor*.075*step(min(grid.x,grid.y),.016);
+    float rail=abs(abs(x)-4.5);
+    col+=mainColor*.066/(rail+.046)*(.59+beat*.55);
+    col+=accent*.41*exp(-abs(abs(x)-3.7)*11.);
+    col+=accent*reflection*.52;
+    col+=mainColor*.28*n*exp(-abs(abs(x)-5.));
+    float bars=pow(.5+.5*cos(.94*y),4.);
+    col+=mainColor*(.09+.34*bars)*exp(-abs(abs(x)-4.5)*.8)*(.7+beat);
+    col+=accent*bars*.13*exp(-abs(x)*.24);
+  }else if(world==1){
+    float lava=abs(.6*h+.4*n-.5);
+    col+=mainColor*(.018/(.024+lava)+reflection*.68)*(.62+bands.x*.49);
+    col+=accent*.59*step(lava,.015);
+  }else{
+    col+=mainColor*(.18*n+.28*h+.12)*(.53+bands.x*.38);
+    col+=vec3(1.,.89,.63)*reflection*(.19+.57*h);
+    col+=accent*pow(n,5.)*.36;
+    col+=mainColor*.2*exp(-abs(abs(x)-2.4)*1.5);
+    col+=accent*.16*noise2(pos*vec2(4.,2.));
+  }
+  col=mix(col,accent*.45+mainColor*.45+vec3(.15),smoothstep(14.,106.,z));
+  color=vec4(col,1.);
+}`;
+// Bloom is confined to the world buffer. Gesture symbols stay crisp.
+const composite = `#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 size;
+uniform sampler2D scene;
+out vec4 color;
+void main(){
+  vec2 uv=gl_FragCoord.xy/size;
+  vec3 c=textureLod(scene,uv,0.).rgb;
+  vec3 nearGlow=textureLod(scene,uv,2.4).rgb;
+  vec3 haze=textureLod(scene,uv,4.6).rgb;
+  c+=max(nearGlow-.145,0.)*.36+max(haze-.093,0.)*.47;
+  c*=1.-.84*dot(uv-.5,uv-.5);
+  color=vec4(c,1.);
+}`;
+
+function create(canvas) {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
+  if (!gl) return null;
+  function program(vs, fs) {
+    const p = gl.createProgram();
+    for (const [type, src] of [
+      [gl.VERTEX_SHADER, vs],
+      [gl.FRAGMENT_SHADER, fs],
+    ]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, src);
+      gl.compileShader(shader);
+      gl.attachShader(p, shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      throw Error(
+        gl.getProgramInfoLog(p) +
+          gl
+            .getAttachedShaders(p)
+            .map(s => gl.getShaderInfoLog(s))
+            .join(' ')
+      );
+    }
+    const names = ['size', 'time', 'travel', 'opening', 'burst', 'beat', 'world', 'mainColor', 'accent', 'bands'];
+    return { p, ...Object.fromEntries(names.map(name => [name, gl.getUniformLocation(p, name)])) };
+  }
+  const sky = program(skyVertex, skyFragment),
+    ground = program(skyVertex, floorFragment),
+    geometry = program(vertex, fragment);
+  const finish = program(skyVertex, composite);
+  const target = gl.createFramebuffer(),
+    depth = gl.createRenderbuffer(),
+    texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  for (const i of [0, 1]) {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, i ? 4 : 3, gl.FLOAT, false, 28, i ? 12 : 0);
+  }
+  let active,
+    count,
+    colors,
+    last = -10,
+    budget = 680000,
+    slow = 0;
+  return (track, t, w, h, beats, fx, m, mid, high) => {
+    if (gl.isContextLost()) return false;
+    const world = worlds[track] ?? worlds.boss1;
+    if (active !== world) {
+      const vertices = meshFor(world.id);
+      gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+      count = vertices.length / 7;
+      active = world;
+      colors = world.colors.map(s =>
+        s
+          .slice(1)
+          .match(/../g)
+          .map(c => parseInt(c, 16) / 255)
+      );
+      last = -10;
+    }
+    const dt = t - last;
+    if (dt >= 0 && dt < 0.014 && canvas.width > 0) return true;
+    if (dt > 0.038 && dt < 0.5) slow++;
+    else slow = Math.max(0, slow - 1);
+    if (slow >= 10 && budget > 165000) {
+      budget = Math.floor(budget * 0.55);
+      slow = 0;
+    }
+    const scale = Math.min(devicePixelRatio, 1.35, Math.sqrt(budget / (w * h)));
+    const width = Math.round(w * scale),
+      height = Math.round(h * scale);
+    const bloom = budget > 275000;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, bloom ? target : null);
+    if (canvas.width !== width || canvas.height !== height || last === -10) {
+      canvas.width = width;
+      canvas.height = height;
+      gl.viewport(0, 0, width, height);
+      if (bloom) {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, width, height);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+      }
+    }
+    last = t;
+    const { open, burst, distance } = flight(t, beats, fx, world);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);
+    for (const u of [sky, ground, geometry]) {
+      if (u === ground) {
+        gl.enable(gl.DEPTH_TEST);
+        if (world.id === 3) continue;
+      }
+      gl.useProgram(u.p);
+      gl.uniform2f(u.size, width, height);
+      gl.uniform1i(u.world, world.id);
+      gl.uniform1f(u.time, t);
+      gl.uniform1f(u.travel, distance);
+      gl.uniform1f(u.opening, open);
+      gl.uniform1f(u.burst, burst);
+      gl.uniform1f(u.beat, Math.max(m.kick, m.pulse * 0.72));
+      gl.uniform3fv(u.mainColor, colors[0]);
+      gl.uniform3fv(u.accent, colors[1]);
+      gl.uniform3f(u.bands, m.bass, mid, high);
+      gl.drawArrays(gl.TRIANGLES, 0, u === geometry ? count : 3);
+    }
+    if (bloom) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(finish.p);
+      gl.uniform2f(finish.size, width, height);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    return true;
+  };
+}
+
+let draw;
+export function prepareWorld() {
+  const canvas = document.getElementById('voyage');
+  if (!canvas) return;
+  try {
+    draw = create(canvas);
+  } catch (e) {
+    console.warn('RIFT • rendu allégé', e);
+  }
+  canvas.onwebglcontextlost = e => {
+    e.preventDefault();
+    draw = null;
+  };
+  canvas.onwebglcontextrestored = prepareWorld;
+}
+export function voyage(...args) {
+  return draw?.(...args) ?? false;
+}

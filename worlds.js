@@ -1,0 +1,162 @@
+// One periodic mesh per world. Local z is relative to each object's centre,
+// so whole objects recycle behind the camera without tearing at the horizon.
+const TAU = Math.PI * 2;
+export const worlds = {
+  boss1: { id: 0, colors: ['#22eaff', '#ff285b'], speed: 13 },
+  boss3: { id: 1, colors: ['#ff4a19', '#ffbd4b'], speed: 10 },
+  mywork: { id: 2, colors: ['#18ffe1', '#5aafff'], speed: 9 },
+  28012022: { id: 3, colors: ['#a477ff', '#58eaff'], speed: 15 },
+};
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = x => {
+  x = clamp(x);
+  return x * x * (3 - 2 * x);
+};
+
+// Evaluate on the song clock. A seek or a missed frame never changes the route.
+export function flight(t, beats, fx, world) {
+  let open = 0,
+    thrust = 0,
+    burst = 0;
+  // Every 16 measures, reveal the landscape for the second half of a phrase.
+  for (let i = 48; i < (beats?.length ?? 0); i += 64) {
+    const start = beats[i],
+      end = beats[i + 12] ?? start + 5;
+    open = Math.max(open, 0.83 * ease((t - start) / 1.6) * ease((end - t) / 1.5));
+  }
+  for (const cue of fx) {
+    if (cue.time > t) break;
+    if (cue.type !== 'drop') continue;
+    const age = t - cue.time;
+    open = Math.max(open, ease(age / 0.65) * ease((9 - age) / 3));
+    burst = Math.max(burst, ease(age / 0.4) * ease((3.5 - age) / 3));
+    thrust += 17 * (1 - Math.exp(-age * 0.85));
+  }
+  return { open, burst, distance: t * world.speed + thrust };
+}
+
+export function meshFor(id) {
+  let seed = 12019 + id,
+    origin = 0,
+    tag = 0;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const out = [];
+  function tri(a, b, c, k = 0, light = 1) {
+    for (const p of [a, b, c]) out.push(...p, origin, k, light, tag);
+  }
+  function quad(a, b, c, d, k, l) {
+    tri(a, b, c, k, l);
+    tri(a, c, d, k, l);
+  }
+  // Bevelled segmented ribs with an inset luminous strip.
+  function rib(a, b, w, depth, k) {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const point = (p, u, z) => [p[0] + ((a[1] - b[1]) * u) / len, p[1] + ((b[0] - a[0]) * u) / len, z];
+    const strip = (u, v, z, h, m, l) => quad(point(a, u, z), point(b, u, z), point(b, v, h), point(a, v, h), m, l);
+    strip(-w, w, 0, 0, 0, 0.4);
+    strip(-w, -w, 0, depth, 0, 0.78);
+    strip(w, w, 0, depth, 0, 0.28);
+    strip(-w, -w * 0.7, -0.01, -0.01, 0, 1.3);
+    strip(-w * 0.54, -w * 0.07, -0.02, -0.02, k, 1);
+    strip(w * 0.75, w, -0.02, -0.02, k, 0.4);
+  }
+  function rock(x, y, r, h, hot) {
+    const sides = 6,
+      top = [x + (random() - 0.5) * r, y + h, 0],
+      base = [x, y - h * 0.85, 0];
+    const points = Array.from({ length: sides }, (_, j) => {
+      const a = (j * TAU) / sides,
+        size = r * (0.78 + random() * 0.4);
+      return [x + Math.cos(a) * size, y + random() * h * 0.35, Math.sin(a) * size];
+    });
+    for (let j = 0; j < sides; j++) {
+      const a = points[j],
+        b = points[(j + 1) % sides];
+      tri(a, b, top, hot ? 4 : 0, 0.22 + random() * 0.8);
+      tri(a, b, base, 0, 0.16 + random() * 0.48);
+      if (random() < 0.39) {
+        const sliver = a.map((v, i) => v * 0.94 + b[i] * 0.06);
+        tri(a, sliver, top, hot ? 1 : 2, 0.8);
+      }
+    }
+  }
+  for (const side of [-1, 1]) {
+    if (id === 0) {
+      for (let i = 0; i < 96; i++) {
+        origin = i * 1.5;
+        const x = side * (8 + random() * 22),
+          w = 1 + random() * 3,
+          h = 2 + random() * 21;
+        quad([x, -3, 0], [x + w, -3, 0], [x + w, h, 0], [x, h, 0], 3, 0.85);
+        quad([x, -3, 0], [x, -3, w], [x, h, w], [x, h, 0], 3, 0.55);
+        quad([x + w, -3, 0], [x + w, -3, w], [x + w, h, w], [x + w, h, 0], 3, 0.42);
+        quad([x, h - 0.14, -0.02], [x + w, h - 0.14, -0.02], [x + w, h, -0.02], [x, h, -0.02], 2, 0.93);
+      }
+      tag = side;
+      for (let i = 0; i < 24; i++) {
+        origin = i * 6;
+        const pts = [
+          [5, -2.5],
+          [6, 0.2],
+          [3.5, 3.8],
+          [0.01, 3.8],
+        ].map(([x, y]) => [x * side, y]);
+        for (let j = 0; j < 3; j++) rib(pts[j], pts[j + 1], 0.26, 0.62, j === 2 ? 2 : 1);
+        rib([5.42 * side, -0.55], [5.98 * side, 0.1], 0.42, 1.4, 2);
+      }
+    } else if (id === 1) {
+      for (let i = 0; i < 115; i++) {
+        origin = (i * 144) / 115;
+        const x = 6 + random() * 26;
+        rock(side * x, -2.8, Math.min(x - 3, 1 + random() * 6), 3 + random() * x * 0.78, true);
+      }
+      tag = side;
+      for (let i = 0; i < 46; i++) {
+        origin = (i * 144) / 46;
+        rock(side * (3.7 + random() * 3.5), -2.7, 0.45 + random(), 1.2 + random() * 4.1, true);
+      }
+    } else if (id === 2) {
+      tag = side;
+      for (let i = 0; i < 180; i++) {
+        origin = i * 0.8;
+        // A rolling pair of translucent-looking fans, animated in vertex space.
+        for (let j = 0; j < 12; j++) {
+          const point = (k, z) => [side * (2.3 + k * 0.8), -2.18 + k * 0.23, z];
+          quad(point(j, 0), point(j + 1, 0), point(j + 1, 0.81), point(j, 0.81), 5, 0.45 + j * 0.035);
+          quad(point(j, -0.01), point(j + 1, -0.01), point(j + 1, 0.027), point(j, 0.027), 1, 0.74);
+          if (j % 3 === 0) quad(point(j, 0), point(j + 0.064, 0), point(j + 0.064, 0.81), point(j, 0.81), 2, 0.86);
+        }
+      }
+    } else {
+      for (let i = 0; i < 148; i++) {
+        origin = random() * 144;
+        const r = 0.18 + random() ** 3 * 2.7;
+        rock(side * (5 + r + random() * 22), random() * 30 - 14, r, r * (0.5 + random()), false);
+      }
+      tag = side;
+      for (let i = 0; i < 12; i++) {
+        origin = i * 12;
+        for (let j = 0; j < 24; j++) {
+          const point = k => {
+            const a = (k / 24 - 0.5) * Math.PI;
+            return [side * 6.4 * Math.cos(a), 6.4 * Math.sin(a)];
+          };
+          if (j % 6 !== 0) rib(point(j), point(j + 0.97), 0.12, 0.24, j % 6 === 1 ? 2 : 1);
+        }
+      }
+    }
+    tag = 0;
+  }
+  // Fragments drift apart at the drop and reform around the flight path.
+  tag = 3;
+  for (let i = 0; i < 380; i++) {
+    origin = random() * 144;
+    const a = TAU * random(),
+      r = 2.8 + random() * 12,
+      x = r * Math.cos(a),
+      y = r * Math.sin(a),
+      s = 0.012 + random() * 0.052;
+    tri([x - s, y, 0], [x + s, y, 0], [x, y + s * 2, 0.24 + random() * 0.9], i % 3 === 0 ? 2 : 1, 1);
+  }
+  return new Float32Array(out);
+}

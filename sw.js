@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-13';
+const version = 'way-run-14';
 const files = [
   './',
   'tracks/boss1.json',
@@ -21,6 +21,8 @@ const files = [
   'sync.js',
   'orbs.js',
   'tunnel.js',
+  'voyage.js',
+  'worlds.js',
   'spectrum.js',
   'rift.png',
   'orb.png',
@@ -49,14 +51,20 @@ self.addEventListener('activate', e =>
 self.addEventListener('fetch', e => {
   const request = e.request;
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
-  e.respondWith((async () => {
-    const cache = await caches.open(version);
-    const hit = await cache.match(request, { ignoreSearch: true });
-    if (hit) return hit;
-    const response = await fetch(request);
-    if (response.status === 200 && request.url.startsWith(self.registration.scope + 'tracks/')) {
-      try { await cache.put(request, response.clone()); } catch { /* Storage quota: keep playing online. */ }
-    }
-    return response;
-  })());
+  e.respondWith(
+    (async () => {
+      const cache = await caches.open(version);
+      const hit = await cache.match(request, { ignoreSearch: true });
+      if (hit) return hit;
+      const response = await fetch(request);
+      if (response.status === 200 && request.url.startsWith(self.registration.scope + 'tracks/')) {
+        try {
+          await cache.put(request, response.clone());
+        } catch {
+          /* Storage quota: keep playing online. */
+        }
+      }
+      return response;
+    })()
+  );
 });

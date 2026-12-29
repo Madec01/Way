@@ -37,3 +37,9 @@ Servir avec `python3 -m http.server 4312`. Avec Node 22+, lancer `npm test`. Ave
 [Rapport musical et tests](VALIDATION.md) · [Données Boss 1](tracks/boss1) · [Schéma v2](offline/rift.schema.json)
 
 Les images rift.png et orb.png ont été générées pour le projet. Barlow est sous OFL. Le [runner précédent](https://madec01.github.io/Way/runner.html) et sa [documentation](RUNNER.md) restent disponibles en ligne. Three.js est sous licence MIT. Les MP3 fournis ne sont pas placés sous la licence des outils.
+
+## V14 · Immersion
+
+La partie utilise deux surfaces indépendantes. WebGL 2 affiche les décors 3D sous le canevas des gestes. Le menu, les appareils sans WebGL 2 et les appareils configurés pour réduire les animations gardent le fond illustré. La résolution du décor et la diffusion des lumières s’adaptent si les images prennent trop de temps à calculer.
+
+Les arches de Boss 1 s’ouvrent sur une ville, Boss 3 traverse un canyon de lave, Mywork suit les vagues et 28012022 · Remastered passe entre les anneaux d’un trou noir. Les sommets, les matériaux et la trajectoire sont construits dans worlds.js et voyage.js. La position de la caméra dans le parcours est exprimée par le défilement du monde. Le calcul utilise directement le temps du morceau, les battements, les fréquences et les drops. Le décor ne modifie ni les dates des gestes ni les coordonnées tactiles.
