@@ -27,7 +27,7 @@ function refreshInstall() {
   const done = installed || standalone.matches;
   install.disabled = done;
   if (done) install.textContent = '✓ Installé';
-  else if (!install.querySelector('svg')) install.textContent = 'Installer WAY';
+  else if (!install.querySelector('svg')) install.textContent = 'Installer RIFT';
 }
 refreshInstall();
 standalone.addEventListener('change', refreshInstall);
@@ -46,7 +46,7 @@ window.addEventListener('beforeinstallprompt', event => {
 function instructions() {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   show(
-    'Installer WAY',
+    'Installer RIFT',
     ios
       ? 'Dans Safari, ouvrez Partager, choisissez « Sur l’écran d’accueil », puis « Ajouter ».'
       : 'Ouvrez cette page directement dans Chrome. Touchez ⋮ puis « Ajouter à l’écran d’accueil » et « Installer ». Si vous êtes dans une autre application, utilisez son menu pour ouvrir le lien dans Chrome.'
@@ -100,7 +100,7 @@ function reached(worker, states) {
 }
 
 update.onclick = async () => {
-  if (!workers) return show('Mise à jour', 'Ouvrez WAY dans un navigateur compatible en HTTPS.');
+  if (!workers) return show('Mise à jour', 'Ouvrez RIFT dans un navigateur compatible en HTTPS.');
   const status = show('Mise à jour', 'Recherche en cours…');
   update.disabled = true;
   try {
@@ -129,7 +129,7 @@ update.onclick = async () => {
       }
     } else {
       if (candidate) await reached(candidate, ['activated']);
-      status.textContent = 'WAY est à jour.';
+      status.textContent = 'RIFT est à jour.';
     }
   } catch {
     if (dialog.open && (status.isConnected || !dialog.querySelector('button'))) {
@@ -142,5 +142,5 @@ update.onclick = async () => {
 
 if (sessionStorage.wayUpdated === 'yes') {
   sessionStorage.removeItem('wayUpdated');
-  show('Mise à jour terminée', 'WAY est à jour. Vos morceaux et vos records sont conservés.');
+  show('Mise à jour terminée', 'RIFT est à jour. Vos morceaux et vos records sont conservés.');
 }

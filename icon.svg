@@ -1,5 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#051524"/>
-<circle cx="266" cy="236" r="172" fill="#fc3625"/>
-<path transform="translate(48 145) scale(2.35)" fill="#fff" d="M5 4H36L43 65L74 4H102L110 65L143 4H176L116 102H87L79 48L49 102H19Z"/>
+  <defs>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2=".5">
+      <stop stop-color="#36faff"/><stop offset=".5" stop-color="#459aff"/><stop offset="1" stop-color="#db51ff"/>
+    </linearGradient>
+    <radialGradient id="night">
+      <stop offset=".35" stop-color="#040821"/><stop offset=".7" stop-color="#102854"/><stop offset="1" stop-color="#040819"/>
+    </radialGradient>
+    <path id="gate" d="M-230 256-95 34H95L230 256 95 478H-95Z" transform="translate(256)"/>
+    <path id="arch" d="M65 170 124 72H388L447 170M65 342 124 440H388L447 342"/>
+  </defs>
+  <rect width="512" height="512" fill="url(#night)"/>
+  <g stroke="url(#neon)" fill="none" stroke-linejoin="round">
+    <use href="#gate" opacity=".22" stroke-width="5"/>
+    <use href="#arch" stroke-width="22" opacity=".15"/>
+    <use href="#arch" stroke-width="7"/>
+    <path d="M108 169 148 105H364L404 169M108 343 148 407H364L404 343" stroke-width="4" opacity=".55"/>
+    <path d="M154 166 171 138H341L358 166M154 346 171 374H341L358 346" stroke-width="3" opacity=".4"/>
+  </g>
+  <g transform="translate(106 199) scale(.9) skewX(-12)" fill="white">
+    <path fill-rule="evenodd" d="M0 126V0H72Q114 0 114 40Q114 69 88 78L115 126H71L49 84H38V126ZM38 30V55H62Q76 55 76 42Q76 30 62 30Z"/>
+    <path fill="#54faff" d="M125 0H163V126H125Z"/>
+    <path d="M176 126V0H268V33H214V52H262V83H214V126Z"/>
+    <path d="M276 0H382V33H348V126H310V33H276Z"/>
+  </g>
 </svg>

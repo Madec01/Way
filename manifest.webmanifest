@@ -1,6 +1,6 @@
 {
-  "name": "WAY • RIFT",
-  "short_name": "WAY",
+  "name": "RIFT",
+  "short_name": "RIFT",
   "lang": "fr",
   "display": "standalone",
   "scope": "./",
@@ -8,7 +8,7 @@
   "background_color": "#061623",
   "theme_color": "#071724",
   "icons": [
-    { "src": "icon192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "rift-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "rift-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

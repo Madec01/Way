@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-19';
+const version = 'way-run-20';
 const files = [
   './',
   'tracks/boss1.json',
@@ -38,8 +38,8 @@ const files = [
   'orb.png',
   'barlow.woff2',
 
-  'icon192.png',
-  'icon512.png',
+  'rift-192.png',
+  'rift-512.png',
   'manifest.webmanifest',
 ];
 self.addEventListener('install', e =>
