@@ -47,7 +47,7 @@ body {
   font-family: Barlow, sans-serif;
 }
 #menu button,
-#modal button,
+:is(#modal, #app-dialog) button,
 #pause {
   font: inherit;
   text-transform: uppercase;
@@ -67,12 +67,12 @@ body {
   padding: 0;
 }
 #menu button:hover,
-#modal button:hover,
+:is(#modal, #app-dialog) button:hover,
 #pause:hover {
   background: #254151;
 }
 #menu button:active,
-#modal button:active {
+:is(#modal, #app-dialog) button:active {
   transform: scale(0.97);
 }
 #menu button:focus-visible,
@@ -218,7 +218,7 @@ footer svg {
   border: 1px solid #fff6 !important;
 }
 #menu .primary,
-#modal .primary {
+:is(#modal, #app-dialog) .primary {
   background: var(--red);
   border: none !important;
   flex: 1.5;
@@ -226,7 +226,7 @@ footer svg {
   height: auto;
 }
 #menu .primary:hover,
-#modal .primary:hover {
+:is(#modal, #app-dialog) .primary:hover {
   background: #ff5843;
 }
 #menu footer {
@@ -241,7 +241,7 @@ footer svg {
 #menu footer svg {
   color: var(--ice);
 }
-#modal {
+:is(#modal, #app-dialog) {
   padding: 1.65em;
   width: min(92vw, 440px);
   background: #071928fa;
@@ -253,21 +253,21 @@ footer svg {
     sans-serif;
   max-height: 92dvh;
 }
-#modal::backdrop {
+:is(#modal, #app-dialog)::backdrop {
   background: #020b16a6;
   backdrop-filter: blur(6px);
 }
-#modal h2 {
+:is(#modal, #app-dialog) h2 {
   margin: 0 0 0.6em;
   text-transform: uppercase;
   font-size: 2em;
 }
-#modal p {
+:is(#modal, #app-dialog) p {
   font: 15px/1.5 Arial;
   color: #c3dce5;
 }
-#modal label,
-#modal button {
+:is(#modal, #app-dialog) label,
+:is(#modal, #app-dialog) button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -275,17 +275,17 @@ footer svg {
   margin: 0.5em 0;
   padding: 0.28em 0;
 }
-#modal button {
+:is(#modal, #app-dialog) button {
   padding: 0.69em;
   background: #193447;
   justify-content: center;
   overflow-wrap: anywhere;
 }
-#modal input {
+:is(#modal, #app-dialog) input {
   accent-color: var(--ice);
   max-width: 45%;
 }
-#modal b {
+:is(#modal, #app-dialog) b {
   color: var(--ice);
 }
 #game {
@@ -407,7 +407,7 @@ footer svg {
   #record {
     font-size: 12px;
   }
-  #modal {
+  :is(#modal, #app-dialog) {
     font-size: 15px;
     padding: 1em;
   }
@@ -447,7 +447,7 @@ footer svg {
 }
 #menu #app-actions button {
   position: relative;
-  min-height: clamp(38px, 5.6vh, 52px);
+  min-height: clamp(44px, 5.6vh, 52px);
   padding: 0 0.9em;
   border: 1px solid #ffffff59;
   white-space: nowrap;

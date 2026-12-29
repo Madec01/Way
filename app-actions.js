@@ -1,6 +1,6 @@
 const install = document.querySelector('#install');
 const update = document.querySelector('#update');
-const dialog = document.querySelector('#modal');
+const dialog = document.querySelector('#app-dialog');
 const standalone = matchMedia('(display-mode: standalone)');
 let promptEvent;
 let installed = navigator.standalone === true;
@@ -24,7 +24,10 @@ function show(title, text, close = true) {
 }
 
 function refreshInstall() {
-  install.hidden = installed || standalone.matches;
+  const done = installed || standalone.matches;
+  install.disabled = done;
+  if (done) install.textContent = '✓ Installé';
+  else if (!install.querySelector('svg')) install.textContent = 'Installer WAY';
 }
 refreshInstall();
 standalone.addEventListener('change', refreshInstall);
@@ -46,7 +49,7 @@ function instructions() {
     'Installer WAY',
     ios
       ? 'Dans Safari, ouvrez Partager, choisissez « Sur l’écran d’accueil », puis « Ajouter ».'
-      : 'Ouvrez le menu de Chrome ou Edge, puis choisissez « Installer WAY » ou « Ajouter à l’écran d’accueil ». Si WAY est déjà installé, ouvrez-le depuis vos applications.'
+      : 'Ouvrez cette page directement dans Chrome. Touchez ⋮ puis « Ajouter à l’écran d’accueil » et « Installer ». Si vous êtes dans une autre application, utilisez son menu pour ouvrir le lien dans Chrome.'
   );
 }
 
@@ -119,6 +122,7 @@ update.onclick = async () => {
       try {
         candidate.postMessage('APPLY_UPDATE');
         await reached(candidate, ['activated']);
+        sessionStorage.wayUpdated = 'yes';
         location.reload();
       } finally {
         dialog.removeEventListener('cancel', lock, true);
@@ -135,3 +139,8 @@ update.onclick = async () => {
     update.disabled = false;
   }
 };
+
+if (sessionStorage.wayUpdated === 'yes') {
+  sessionStorage.removeItem('wayUpdated');
+  show('Mise à jour terminée', 'WAY est à jour. Vos morceaux et vos records sont conservés.');
+}

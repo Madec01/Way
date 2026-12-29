@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#071724" />
+    <title>Installer et mettre à jour WAY</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon192.png" />
+    <style>
+      @font-face {font-family: Barlow; src: url(barlow.woff2)}
+      body {margin:0; color:white; background:#061623; font:16px/1.5 system-ui}
+      body::before {content:''; position:fixed; inset:0; z-index:-1; background:linear-gradient(#00152233,#061623ed 70%),url(horizon.png) 66% center/cover}
+      main {display:grid; place-items:center; min-height:100svh}
+      article,dialog {box-sizing:border-box; width:min(92vw,410px); padding:24px; color:white; background:#061623f5; border:1px solid #65ffef66; border-radius:14px}
+      article {margin:20px auto}
+      h1,h2,button,a {font:22px Barlow,sans-serif; text-transform:uppercase; letter-spacing:.04em}
+      h1,h2 {font-size:32px; margin:0}
+      img {float:left; margin-right:14px; border-radius:10px}
+      p {color:#c3dce5; font-size:15px}
+      article > p:first-of-type {margin-top:4px}
+      button,a {display:block; width:100%; text-align:center; text-decoration:none; padding:14px 0; margin-top:12px; border-radius:6px; cursor:pointer; color:white; background:#163249; border:0}
+      #install {background:#65ffef; color:#061623}
+      #update.ready {outline:2px solid #ff613b}
+      button:disabled {opacity:.72; cursor:default}
+      a {background:#e53320}
+      dialog::backdrop {background:#001222cf}
+      summary {cursor:pointer; color:#65ffef; padding:16px 0 0}
+    </style>
+  </head>
+  <body>
+    <main>
+      <article>
+        <img src="icon192.png" width="64" height="64" alt="" />
+        <h1>WAY</h1>
+        <p>Rhythm Runner</p>
+        <button id="install">Installer WAY</button>
+        <button id="update">Mettre à jour</button>
+        <details>
+          <summary>Comment installer le jeu ?</summary>
+          <p>Sur Android, ouvrez cette page dans Chrome, puis touchez ⋮ → Ajouter à l’écran d’accueil → Installer.</p>
+          <p>Sur iPhone ou iPad, ouvrez cette page dans Safari, puis touchez Partager → Sur l’écran d’accueil → Ajouter.</p>
+          <p>Si WAY est déjà installé, utilisez le même navigateur pour le mettre à jour, puis fermez et rouvrez le jeu.</p>
+        </details>
+        <a href="./">Jouer</a>
+      </article>
+    </main>
+    <dialog id="app-dialog"></dialog>
+    <script type="module" src="app-actions.js"></script>
+  </body>
+</html>

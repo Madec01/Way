@@ -16,7 +16,7 @@
       <div id="dusk"></div>
     </div>
     <canvas id="world"></canvas>
-    <main id="menu" inert>
+    <main id="menu">
       <header>
         <div id="record"></div>
         <div id="app-actions">
@@ -29,12 +29,12 @@
             Mettre à jour
           </button>
         </div>
-        <div class="tools">
+        <div class="tools" inert>
           <button id="sound" aria-label="Son"></button><button id="options" aria-label="Réglages"></button
           ><button id="full" aria-label="Plein écran"></button>
         </div>
       </header>
-      <section class="home">
+      <section class="home" inert>
         <div class="brand">
           <svg viewBox="0 0 380 106" fill="currentColor" aria-label="WAY" role="img">
             <path d="M5 4H36L43 65L74 4H102L110 65L143 4H176L116 102H87L79 48L49 102H19Z" />
@@ -71,8 +71,9 @@
       <div id="tip"></div>
     </div>
     <dialog id="modal"></dialog>
+    <dialog id="app-dialog"></dialog>
     <div id="studio" hidden></div>
-    <script type="module" src="pwa.js"></script>
+    <script type="module" src="app-actions.js"></script>
     <script type="module" src="main.js"></script>
   </body>
 </html>

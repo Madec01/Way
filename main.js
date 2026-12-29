@@ -95,7 +95,7 @@ $('#sound').onclick = () => {
 };
 $('#full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
 function home() {
-  menu.inert = false;
+  $('.home').inert = $('.tools').inert = false;
   mode = 'menu';
   clock.pause();
   modal.close();
@@ -124,7 +124,7 @@ function akatsuki() {
 
 async function boss(saved) {
   modal.close();
-  menu.inert = true;
+  $('.home').inert = $('.tools').inert = true;
   $('#info strong').textContent = 'Boss 1';
   $('#info small').textContent = 'Chargement…';
   try {
@@ -144,7 +144,7 @@ async function boss(saved) {
       ['Jouer à Akatsuki', home],
     ]);
   } finally {
-    menu.inert = false;
+    $('.home').inert = $('.tools').inert = false;
   }
 }
 if (new URLSearchParams(location.search).get('track') === 'akatsuki') akatsuki();

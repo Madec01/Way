@@ -1,6 +1,8 @@
 # WAY • Rhythm Runner
 
 [Jouer sur GitHub Pages](https://madec01.github.io/Way/) · [Ancienne version complète](https://github.com/Madec01/Way/tree/archive/way-classic)
+[Installer ou mettre à jour WAY](https://madec01.github.io/Way/install.html) directement dans Chrome sur Android ou Safari sur iPhone. Cette page fonctionne même si le chargement du jeu échoue.
+
 
 Prototype mobile en vue de profil. Ouvrir dans Chrome récent avec WebGL 2, de préférence en paysage. Sur Android, toucher **Installer** à l’accueil puis confirmer dans Chrome. Si le navigateur ne propose pas l’installation directe, le bouton affiche les instructions. La première visite nécessite une connexion. Le service worker met en cache le jeu entier.
 

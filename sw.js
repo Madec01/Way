@@ -1,14 +1,15 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-05';
+const version = 'way-run-06';
 const files = [
   './',
   'tracks/boss1.json',
   'tracks/boss1.mp3',
   'index.html',
+  'install.html',
   'audio.js',
   'analysis.js',
   'main.js',
-  'pwa.js',
+  'app-actions.js',
   'input.js',
   'symbols.js',
   'editor.js',
