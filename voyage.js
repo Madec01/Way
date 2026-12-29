@@ -9,7 +9,11 @@ uniform vec2 size;
 uniform vec3 mainColor, accent, bands;
 uniform float time, travel, opening, burst, beat, movement;
 uniform int world;
-uniform vec2 camera;
+uniform vec2 camera,response;
+float echoLight(float d){
+ float wave=response.y<0.?0.:exp(-abs(d-160.*response.y)*.21)*(1.-smoothstep(.26,.44,response.y));
+ return wave*.75+response.x*.21*exp(-abs(d)*.045);
+}
 uniform float torsion, chapter, streak;
 float storm(){return smoothstep(0.,1.,chapter)-smoothstep(1.,2.,chapter);}
 float ruins(){return smoothstep(1.,2.,chapter)-smoothstep(2.,3.,chapter);}
@@ -312,6 +316,7 @@ void main(){
     col+=mix(mainColor,accent,facet)*prism*(.055+.42*pow(facet,12.))*(.6+bands.z);
   }
   if(world==4)col=mix(col,vec3(.76,.38,.11),storm()*.82*smoothstep(2.,40.,depth));
+  col+=echoLight(depth)*(accent+col)*.6;
   float fog=smoothstep(12.,132.,depth);
   col=mix(col,mainColor*.32+accent*.18+vec3(.09,.06,.12),fog);
   if(world!=3) col+=mainColor*.11*exp(-abs(local.y+2.)*.55);
@@ -380,6 +385,7 @@ void main(){
     col=mix(col,clouds,finale()*.78);
   }
   if(world==1)col=mix(col,mainColor*(.18+.36*n)+accent*reflection*.45,ruins()+finale());
+  col+=echoLight(abs(y))*(mainColor+col);
   float pathLight=abs(abs(x)-2.4-.55*sin(.3*y));
   col+=smoothstep(.8,1.,streak)*mix(mainColor,accent,h)*.07/(pathLight+.08);
   color=vec4(col,1.);
@@ -428,6 +434,7 @@ function create(canvas) {
     }
     const names = [
       'camera',
+      'response',
       'torsion',
       'chapter',
       'streak',
@@ -519,11 +526,12 @@ function create(canvas) {
     const trance = m.energy.trance ?? 0;
     const chapter = m.chapter;
     const colors = hues(track, chapter);
-    const power = Math.max(m.energy.power, Math.max(0, trance - 0.4) * 1.5);
+    const power = Math.max(0, trance - 0.4) * 1.5;
     const neon = colors.map((rgb, j) =>
       rgb.map((v, i) => {
         const base = v + ((m.energy.palette?.[j][i] ?? v) - v) * (m.energy.tint ?? 0) * 0.24;
-        return base + ((j ? [1, 0.22, 0.71] : [0.25, 1, 0.95])[i] - base) * power * 0.85;
+        const mastered = base + ((j ? [1, 0.22, 0.71] : [0.25, 1, 0.95])[i] - base) * power * 0.85;
+        return mastered + ([1, 0.63, 0.17][i] - mastered) * m.energy.power * 0.48;
       })
     );
     gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -535,6 +543,7 @@ function create(canvas) {
       }
       gl.useProgram(u.p);
       gl.uniform2f(u.size, width, height);
+      gl.uniform2f(u.response, m.energy.impact ?? 0, m.energy.resonance ?? -1);
       gl.uniform1i(u.world, world.id);
       gl.uniform2f(u.camera, (m.energy.roll ?? 0) + (m.energy.spin ?? 0), m.energy.dive ?? 0);
       gl.uniform1f(u.chapter, chapter);

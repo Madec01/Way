@@ -119,7 +119,7 @@ test('Trance builds and fades identically at different frame rates', () => {
     for (let i = 1; i <= fps; i++) s.state(1 + i / fps, 0);
     return s.level;
   });
-  assert.ok(levels[0] < 0.4 && Math.max(...levels) - Math.min(...levels) < 1e-6);
+  assert.ok(levels[0] > 0.65 && levels[0]<0.8 && Math.max(...levels) - Math.min(...levels) < 1e-6);
 });
 test('Trance grows by five milestones and fades after a miss', () => {
   const trance = new Trance();

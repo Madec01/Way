@@ -1,3 +1,4 @@
+import { lesson, instruction } from './lesson.js';
 import { itinerary, routeTimes } from './itinerary.js';
 import { freestyle } from './resonance.js';
 let freeMode = false,
@@ -85,6 +86,7 @@ async function choose(id) {
     $('start').disabled =
     $('zen').disabled =
     $('free').disabled =
+    $('learn').disabled =
     $('sample').disabled =
     $('openStudio').disabled =
       true;
@@ -99,7 +101,21 @@ async function choose(id) {
       ).join('');
       music = await audio.decodeAudioData(bytes);
     }
-    const level = await generated(select.value, id, music, sha);
+    const mode = select.value;
+    const [level, arrangement] = await Promise.all([
+      generated(mode, id, music, sha),
+      read('solo/' + mode + '.rift.json', id).then(r => r.json()),
+    ]);
+    if (
+      arrangement.track !== id ||
+      arrangement.difficulty !== mode ||
+      arrangement.audio.sha256 !== sha ||
+      arrangement.arrangement !== 'solo'
+    )
+      throw Error('Partition Solo incompatible');
+    level.soloNotes = arrangement.notes;
+    if (!localStorage.riftCamera26 && localStorage.riftAutoMotion !== 'off')
+      setCamera(mode === 'accessible' ? 'stable' : 'immersive');
     current = level;
     preloadScenes(id);
     buffer = music;
@@ -111,7 +127,7 @@ async function choose(id) {
       Math.floor(music.duration / 60) +
       ':' +
       String(Math.floor(music.duration % 60)).padStart(2, '0');
-    $('sample').hidden = id !== 'boss1';
+    $('learn').hidden = $('sample').hidden = id !== 'boss1';
     showBest();
   } catch (e) {
     if (current) {
@@ -126,6 +142,7 @@ async function choose(id) {
       $('start').disabled =
       $('zen').disabled =
       $('free').disabled =
+      $('learn').disabled =
       $('sample').disabled =
       $('openStudio').disabled =
         !current;
@@ -148,7 +165,7 @@ hand.onchange = () => {
 };
 hand.onchange();
 const record = () =>
-  'way.rift.v30.' +
+  (solo.checked || ['expert', 'rift'].includes(current.difficulty) ? 'way.rift.v32.' : 'way.rift.v30.') +
   current.track +
   '.' +
   current.difficulty +
@@ -219,21 +236,23 @@ function feedback(note, time, value) {
     pulse(
       paired
         ? [12, 22, 18]
-        : note.kind === 'flow'
-          ? [10, 18, 14]
-          : note.kind === 'hold'
-            ? 24
-            : note.kind === 'cut'
-              ? 17
-              : value === 1
-                ? 10
-                : 6
+        : note.resonant
+          ? [22, 24, 35]
+          : note.kind === 'flow'
+            ? [10, 18, 14]
+            : note.kind === 'hold'
+              ? 24
+              : note.kind === 'cut'
+                ? 17
+                : value === 1
+                  ? 10
+                  : 6
     );
   }
   if (zen) return;
-  const loose = hit && Math.abs(note.down - note.time) > session.mode.catch;
+  const loose = hit && Math.abs(note.offset) > session.mode.catch;
   $('verdict').textContent = loose
-    ? note.down < note.time
+    ? note.offset < 0
       ? 'En avance'
       : 'En retard'
     : hit
@@ -290,7 +309,7 @@ $('travel').onclick = () => {
         const begin = times[i],
           until = times[i + 1] ?? buffer.duration;
         // Keep the entire release of any phrase crossing the chapter boundary.
-        const end = current.notes.reduce(
+        const end = (solo.checked ? current.soloNotes : current.notes).reduce(
           (last, n) => (n.time >= begin && n.time < until ? Math.max(last, n.end + 0.65) : last),
           until
         );
@@ -306,6 +325,14 @@ $('travel').onclick = () => {
 
 function locationTitle(level, t) {
   const node = $('district');
+  node.classList.toggle('lesson', !!level.lesson);
+  if (level.lesson) {
+    const text = instruction(t);
+    if (node.textContent !== text) node.textContent = text;
+    node.hidden = !text;
+    node.style.opacity = 1;
+    return;
+  }
   const times = routeTimes(level.track, level.beats, level.fx);
   if (!times || camera.value === 'off' || t < startTime()) {
     node.hidden = true;
@@ -361,12 +388,12 @@ async function start(resume = false) {
     const level = draft ?? current;
     energy = new Euphoria(level, songTime);
     session = new Session(
-      level.notes,
+      solo.checked && !draft ? level.soloNotes : level.notes,
       feedback,
       level.difficulty,
-      solo.checked && (!draft || draft.sample),
+      !draft?.lesson && solo.checked && (!draft || draft.sample),
       energy,
-      !draft || draft.sample ? hand.value : 0
+      draft?.lesson ? '0' : !draft || draft.sample ? hand.value : 0
     );
     if (!draft || draft.sample) markResonance(session.notes, level.fx);
     session.zen = zen;
@@ -438,6 +465,7 @@ function report() {
       Math.round(100 * stats.accuracy) +
       ' % · Combo max ×' +
       session.best +
+      (session.precisionMode ? ' · Série parfaite ×' + session.bestPerfect : '') +
       (best ? ' ★ Record' : '')
   );
   $('breakdown').replaceChildren(
@@ -585,7 +613,7 @@ board.onpointerdown = e => {
   }
   if (n && n.kind !== 'tap') {
     pulse(9);
-    $('verdict').textContent = n.kind === 'flow' ? 'Suis la traîne' : labels[n.kind];
+    $('verdict').textContent = n.kind === 'flow' ? 'Suis le ruban' : labels[n.kind];
     $('verdict').style.color = '#a4ffef';
     hintUntil = songTime() + 0.25;
   }
@@ -682,10 +710,10 @@ function frame() {
             : 'Vise les cercles'
         : next.path
           ? next.id == null
-            ? 'Attrape la bille'
+            ? 'Pose au début du ruban'
             : session.hand
               ? 'Glisse sur le rail'
-              : 'Suis la traîne'
+              : 'Suis le ruban'
           : next.resonant
             ? 'Résonance · Maintiens'
             : labels[next.kind]
@@ -744,7 +772,23 @@ try {
     choose(song.value).catch(console.warn);
   };
   select.onchange = () => choose(current.track).catch(console.warn);
-  $('sample').disabled = false;
+  $('learn').disabled = $('sample').disabled = false;
+  $('learn').onclick = async () => {
+    const chosen = current;
+    $('learn').disabled = true;
+    try {
+      await audio.resume();
+      const chart = await generated('normal');
+      if (state !== 'home' || chosen !== current || song.disabled) return;
+      draft = lesson(chart, buffer);
+      await start();
+    } catch {
+      home();
+      $('best').textContent = 'Tutoriel indisponible';
+    } finally {
+      $('learn').disabled = song.disabled;
+    }
+  };
   $('sample').onclick = async () => {
     await audio.resume();
     draft = { ...(await generated('reference')), sample: true, start: 0, end: 30, music: buffer };

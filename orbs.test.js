@@ -470,3 +470,20 @@ test('Quad keeps adjacent arrivals separate on phones and tablets', async () => 
     }
   }
 });
+test('Precision modes activate early catches without preserving combo or perfect chain', () => {
+  for (const mode of ['accessible', 'normal', 'expert', 'rift']) {
+    const run = new Session(
+      [1, 3, 5].map(time => ({ time, kind: 'tap', side: -1 })),
+      undefined,
+      mode
+    );
+    for (const [i, t] of [1, 3, 3.9].entries()) {
+      const p = incoming(844, 390, run.notes[i], t);
+      run.press(-1, t, i, p.x, p.y, p.r, { width: 844, height: 390 });
+    }
+    assert.equal(run.notes[2].value, 0.2);
+    assert.equal(run.bestPerfect, 2);
+    assert.equal(run.perfectChain, 0);
+    assert.equal(run.combo, run.precisionMode ? 0 : 3);
+  }
+});

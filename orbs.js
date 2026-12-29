@@ -126,8 +126,10 @@ function arrangeQuad(notes) {
       const start = n.path[0];
       for (const p of n.path) {
         const f = (p.time - n.time) / (n.end - n.time);
-        // Follow the original melodic bends while crossing to the other pad.
-        p.lane = Math.max(0, Math.min(1, lane + (1 - 2 * lane) * f + (start.y - p.y) * 1.3 * Math.sin(Math.PI * f)));
+        // Time crosses the pair of pads. Pitch bends the path vertically.
+        p.lane = lane + (1 - 2 * lane) * f;
+        const contour = p.y - start.y;
+        p.bend = Math.sin(Math.PI * f) * Math.max(-0.2, Math.min(0.13, contour * 0.72));
       }
     }
     if (prev && n.kind === 'tap' && prev.kind === 'tap' && prev.lane !== lane && gap >= 0.33 && gap <= 1.2) {
@@ -157,7 +159,11 @@ export function target(w, h, n, t) {
   const a = path[lo],
     b = path[hi];
   const f = Math.max(0, Math.min(1, (t - a.time) / (b.time - a.time || 1)));
-  if (n.quad) return quadPad(w, h, n.side, a.lane + f * (b.lane - a.lane));
+  if (n.quad) {
+    const pad = quadPad(w, h, n.side, a.lane + f * (b.lane - a.lane));
+    pad.y += Math.min(w, h) * (a.bend + f * (b.bend - a.bend));
+    return pad;
+  }
   if (n.hand) return rail(w, h, n.hand, a.lane + f * (b.lane - a.lane));
   return { x: w * (a.x + f * (b.x - a.x)), y: h * (a.y + f * (b.y - a.y)), r: g.r };
 }
@@ -290,6 +296,8 @@ export class Session {
     this.feedback = feedback;
     this.mode = difficulty === 'rift' ? modes.expert : modes[difficulty.toLowerCase()] || modes.normal;
     for (const n of this.notes) n.cueWindow = this.perfectWindow;
+    this.precisionMode = this.mode === modes.expert;
+    this.perfectChain = this.bestPerfect = 0;
     this.points = this.combo = this.best = this.credit = 0;
   }
 
@@ -311,11 +319,22 @@ export class Session {
     n.done = true;
     n.reason = value ? 'hit' : reason;
     n.value = value;
-    this.combo = value ? this.combo + 1 : 0;
+    // Always activate a caught orb. Outside the timing window a rescue
+    // earns partial credit, but no combo or Euphoria charge in precision modes.
+    const rescued =
+      this.precisionMode &&
+      value &&
+      (value < 0.6 ||
+        (longNote(n) && Math.abs(n.down - n.time) > this.mode.window + eps) ||
+        Math.abs(n.offset) > this.mode.window + eps);
+    this.perfectChain = value === 1 ? this.perfectChain + 1 : 0;
+    this.bestPerfect = Math.max(this.bestPerfect, this.perfectChain);
+    this.combo = value && !rescued ? this.combo + 1 : 0;
     this.best = Math.max(this.best, this.combo);
     this.credit += value;
-    n.multiplier = this.energy?.score(t, value) ?? 1;
-    if (!this.zen) this.points += n.multiplier * Math.round(value * (1000 + 25 * Math.min(20, this.combo)));
+    n.multiplier = this.energy?.score(t, rescued ? 0 : value) ?? 1;
+    const precisionBonus = this.precisionMode ? Math.min(200, 10 * Math.max(0, this.perfectChain - 1)) : 0;
+    if (!this.zen) this.points += n.multiplier * Math.round(value * (1000 + 25 * Math.min(20, this.combo) + precisionBonus));
     this.feedback(n, t, value);
   }
 

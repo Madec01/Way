@@ -55,8 +55,10 @@ const assert = require('node:assert/strict');
         const level = await (
           await fetch('tracks/boss1/' + (mode === 'reference' ? '' : 'v30/') + mode + '.rift.json')
         ).json();
+        const assisted = document.querySelector('#solo').checked && mode !== 'reference';
+        const chart = assisted ? await (await fetch('tracks/boss1/solo/' + mode + '.rift.json')).json() : level;
         const { notes } = new Session(
-          level.notes,
+          chart.notes,
           undefined,
           level.difficulty,
           document.querySelector('#solo').checked,

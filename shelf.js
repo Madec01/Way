@@ -41,7 +41,7 @@ function profile() {
   tracks.forEach((id, i) => {
     const name = $('song').options[i].text;
     const records = [];
-    for (const edition of ['v30', 'v2'])
+    for (const edition of ['v32', 'v30', 'v2'])
       for (const mode in names)
         for (const [suffix, label] of [
           ['', 'Complet'],
@@ -54,7 +54,19 @@ function profile() {
           const key = 'way.rift.' + edition + '.' + id + '.' + mode + suffix;
           const points = Number(localStorage.getItem(key));
           if (points || all[key])
-            records.push([(edition === 'v2' ? 'V29 · ' : '') + names[mode] + ' · ' + label, points, all[key]?.grade]);
+            records.push([
+              (edition === 'v2'
+                ? 'V29 · '
+                : edition === 'v30' &&
+                    (suffix.includes('solo') || suffix.includes('hand') || mode === 'expert' || mode === 'rift')
+                  ? 'V30 · '
+                  : '') +
+                names[mode] +
+                ' · ' +
+                label,
+              points,
+              all[key]?.grade,
+            ]);
         }
     if (!records.length) records.push(['Aucun record', 0, '']);
     for (const [mode, points, grade] of records) {
@@ -222,7 +234,14 @@ export function library(audio, clock) {
       );
     for (const [i, b] of [...$('covers').children].entries()) b.setAttribute('aria-pressed', i === index);
     for (const b of $('modes').children) b.setAttribute('aria-pressed', mode.value === b.dataset.mode);
-    const { notes } = new Session(chart.notes, undefined, chart.difficulty, $('solo').checked, null, $('hand').value);
+    const { notes } = new Session(
+      $('solo').checked ? chart.soloNotes : chart.notes,
+      undefined,
+      chart.difficulty,
+      $('solo').checked,
+      null,
+      $('hand').value
+    );
     $('amount').textContent = notes.length + ' gestes';
     $('gestures').replaceChildren(
       ...[

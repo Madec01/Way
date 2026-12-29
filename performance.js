@@ -94,7 +94,7 @@ export class Trance {
     const target = stage / thresholds.length;
     const elapsed = this.last == null ? 0 : Math.max(0, t - this.last);
     this.last = t;
-    this.level += (target - this.level) * (1 - Math.exp(-elapsed / (target > this.level ? 0.24 : 0.8)));
+    this.level += (target - this.level) * (1 - Math.exp(-elapsed / (target > this.level ? 0.24 : 3.2)));
     return this.level;
   }
 }

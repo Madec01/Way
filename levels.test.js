@@ -31,14 +31,22 @@ for (const track of ['boss1', 'boss3', 'mywork', '28012022', 'desert3', 'attract
     assert.ok(notes.some((n, i) => n.time === notes[i-1]?.time));
     assert.ok(notes.some(n => n.kind === 'flow' && notes.some(m => m.time > n.time && m.time < n.end && m.side !== n.side)));
   });
-  for (const key of ['accessible', 'normal', 'expert', 'rift', 'reference']) {
+  for (const key of ['accessible', 'normal', 'expert', 'rift', 'reference','solo/accessible','solo/normal','solo/expert','solo/rift']) {
     if (key === 'reference' && track !== 'boss1') continue;
-    const chart = JSON.parse(read((key === 'reference' ? '' : 'v30/') + key + '.rift.json'));
+    const solo=key.startsWith('solo/');
+    const chart = JSON.parse(read((key === 'reference' || solo ? '' : 'v30/') + key + '.rift.json'));
+    if(solo)test(track+' '+key+' • dedicated Solo retains authored notes and isolated ribbons',()=>{
+      const original=JSON.parse(read('v30/'+chart.difficulty+'.rift.json'));
+      const prior=new Session(original.notes,undefined,chart.difficulty,true);
+      assert.equal(chart.arrangement,'solo');
+      assert.ok(chart.notes.length>=prior.notes.length);
+      assert.equal(new Session(chart.notes,undefined,chart.difficulty,true).notes.length,chart.notes.length);
+    });
     test(track + " " + key + ' • identity, provenance, independent hands and spatial limits', () => {
       assert.equal(chart.audio.sha256, sha);
       assert.equal(chart.track, track);
-      assert.equal(chart.spectrum.rgb.length % 3, 0);
-      assert.ok(Math.abs(chart.spectrum.rgb.length / 3 * chart.spectrum.step - chart.audio.duration) < .03);
+      if(!solo){assert.equal(chart.spectrum.rgb.length % 3, 0);
+      assert.ok(Math.abs(chart.spectrum.rgb.length / 3 * chart.spectrum.step - chart.audio.duration) < .03);}
       assert.equal(validateNotes(chart.notes, chart.audio.duration, chart.difficulty, chart.bpm), '');
       for (const n of chart.notes) {
         const e = refs.get(n.sourceId);
@@ -71,7 +79,7 @@ for (const track of ['boss1', 'boss3', 'mywork', '28012022', 'desert3', 'attract
     for (const fps of [30, 60, 120])
       test(track + " " + key + ' • ' + fps + ' fps, complete chart', () => {
         const size = { width: 844, height: 390 };
-        const run = new Session(chart.notes, () => {}, chart.difficulty);
+        const run = new Session(chart.notes, () => {}, chart.difficulty,solo);
         const actions = [];
         for (const n of run.notes) {
           const point = t => target(size.width, size.height, n, t);
@@ -157,4 +165,18 @@ test('Use a consistent Bluetooth timestamp even for delayed input', () => {
   const now = performance.now();
   const audio = {currentTime: 5.46, outputLatency: .42, getOutputTimestamp: () => ({contextTime: 5, performanceTime: now})};
   assert.ok(Math.abs(outputTime(audio, now - 180) - 4.82) < 1e-8);
+});
+
+import {lesson, instruction} from './lesson.js';
+import {markResonance} from './performance.js';
+test('Boss 1 • guided Duo uses real attacks and a musical resonance',()=>{
+ const chart=JSON.parse(readFileSync('tracks/boss1/v30/normal.rift.json'));
+ const tutorial=lesson(chart);
+ const s=new Session(tutorial.notes,undefined,tutorial.difficulty);
+ markResonance(s.notes,chart.fx);
+ assert.equal(tutorial.end,45);
+ assert.equal(s.notes.length,18);
+ assert.equal(s.notes.filter(n=>n.time===30.54).length,2);
+ assert.equal(s.notes.find(n=>n.resonant).time,20.934);
+ for(const n of s.notes)assert.ok(instruction(n.time)&&n.end<45);
 });

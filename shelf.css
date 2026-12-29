@@ -900,3 +900,21 @@ body.trance #power span {
     padding-inline: 0.4em;
   }
 }
+#home #learn {
+  font: italic 700 clamp(11px, 1em, 16px) Barlow;
+  color: #b7ffff;
+  border: 1px solid #85edff70;
+  padding: .38em .7em;
+  border-radius: 2em;
+  background: #0c264e;
+  white-space: nowrap;
+}
+#district.lesson {
+  letter-spacing: .06em;
+  background: #06102cde;
+  padding: .45em 1em;
+  border-radius: 2em;
+  max-width: 95vw;
+  text-align: center;
+  white-space: normal;
+}

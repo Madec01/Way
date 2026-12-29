@@ -1,10 +1,11 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-31';
+const version = 'way-run-32';
 const files = [
   './',
   'tracks/boss1.json',
   'tracks/boss1/music.mp3',
   'tracks/boss1/analysis.json',
+  ...['accessible','normal','expert','rift'].map(key=>'tracks/boss1/solo/'+key+'.rift.json'),
   'tracks/boss1/v30/accessible.rift.json',
   'tracks/boss1/v30/normal.rift.json',
   'tracks/boss1/v30/expert.rift.json',
@@ -28,7 +29,7 @@ const files = [
 
   'shelf.css',
   'shelf.js',
-  'rift.js',
+  'rift.js','lesson.js',
   'resonance.js',
   'atelier.js',
   'analysis.js',

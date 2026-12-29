@@ -2,6 +2,14 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V32 • Gestes et Flow solo
+
+Sur **Boss 1**, touche **Tutoriel · 45 s** pour essayer 18 gestes en Duo avec les fenêtres de la difficulté Accessible. La leçon suit le MP3 original et ne modifie aucun record.
+
+Chaque morceau possède désormais quatre partitions Solo. Avec les dépendances Python de l’analyse installées, exécuter `python offline/solo.py tracks/boss1` ou `python offline/solo.py` pour tout le catalogue. Le script lit les partitions V30 et les analyses locales, sélectionne les phrases à tracer puis restitue des attaques mélodiques et rythmiques dans les espaces disponibles. Les fichiers `tracks/<morceau>/solo/*.rift.json` partagent le MP3, le spectre et les événements de décor de la version complète. Sur Boss 1, le mode Solo propose 185 gestes en Normal et 342 en RIFT. Les anciens records restent dans le profil.
+
+En Expert et RIFT, les Parfaits consécutifs donnent un bonus croissant de 10 points par geste à partir du deuxième, plafonné à 200 avant multiplicateur. Le décor prend des teintes dorées en Euphorie. La Transe colore progressivement le monde en turquoise et magenta et retombe doucement après une erreur.
+
 ### V31 • Voyage
 
 Choisis un morceau puis touche **Voyage** à côté du nombre de gestes. Les cinq cartes permettent de commencer une étape en entraînement, avec la difficulté et les commandes choisies. Une phrase commencée avant la frontière peut se terminer après celle-ci. Les entraînements ne modifient pas les records. Pour jouer tout le voyage, utilise **RIFT** sur la fiche du morceau.
@@ -61,9 +69,9 @@ Boss 1, Boss 3, Mywork, 28012022 · Remastered, Desert 3, Attraction 2, EVI 6 et
 **Quand frapper ?** Le cercle coloré reste sur la cible. Le cercle blanc rétrécit autour de lui. Frapper quand les deux se rejoignent et que la cible s’illumine. Ce repère suit le temps du morceau avec le réglage de décalage visuel.
 
 - Toucher le point bleu au contact avec le repère.
-- Couper la bille rouge en traversant son centre dans le sens de la flèche.
-- Maintenir la bille dorée et relâcher à la fin du décompte.
-- Attraper la bille violette (∿), puis garder le doigt sur le bord lumineux de sa traîne qui se déforme avec la mélodie. Relâcher à la fin ou trancher si une flèche finale apparaît.
+- Couper le cristal rouge en traversant son centre dans le sens de la flèche.
+- Maintenir l’anneau doré et relâcher à la fin du décompte.
+- Poser le doigt au début du ruban violet (∿), puis suivre la portion lumineuse sur le tracé déjà visible. Relâcher à la fin ou trancher si une flèche finale apparaît.
 
 Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. La souris permet de tester une main. La pause est accessible par P. Les vibrations sont facultatives et dépendent de l’appareil.
 
@@ -71,11 +79,11 @@ Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. L
 
 **Flow solo** est activé par défaut sur l’accueil. Les autres frappes disparaissent pendant le Flow et la traîne se termine automatiquement si elle a été suivie. Un intervalle de 800 ms du même côté et 550 ms de l’autre permet de replacer les doigts. Décocher cette case pour retrouver la chorégraphie complète. L’Atelier teste toujours la partition intégrale.
 
-Un contact direct sur une bille visible l’active dès son approche. Le repère fixe accepte aussi une anticipation de 500 ms. Après le temps, une bille peut rester jusqu’à 550 ms, moins si le geste se termine ou si une autre bille arrive sur le même repère. En dehors de la fenêtre habituelle, un geste correct rapporte moins de points et conserve le combo. Les coupes et maintiens nécessitent toujours leur geste.
+Un contact direct sur une bille visible l’active dès son approche. Le repère fixe accepte aussi une anticipation de 500 ms. Après le temps, une bille peut rester jusqu’à 550 ms, moins si le geste se termine ou si une autre bille arrive sur le même repère. En dehors de la fenêtre habituelle, un geste correct rapporte moins de points et conserve le combo en Accessible et Normal. En Expert et RIFT, il interrompt le combo. Les coupes et maintiens nécessitent toujours leur geste.
 
 ## Mouvements automatiques
 
-Dans **Réglages** ou en pause, le menu **Caméra** propose **Immersifs · 360°** par défaut pour les rotations complètes. Avec **Horizon stable**, l’horizon reste droit même pendant les gestes, les couleurs continuent de suivre la musique et le défilement garde une vitesse constante réduite. **Décor fixe** arrête le défilement. **Doux** autorise de petites inclinaisons. Le choix reste enregistré sur l’appareil.
+Dans **Réglages** ou en pause, le menu **Caméra** propose **Immersifs · 360°** par défaut pour les rotations complètes sauf en Accessible, où l’horizon démarre stable. Un choix explicite prime sur les réglages par défaut. Avec **Horizon stable**, l’horizon reste droit même pendant les gestes, les couleurs continuent de suivre la musique et le défilement garde une vitesse constante réduite. **Décor fixe** arrête le défilement. **Doux** autorise de petites inclinaisons. Le choix reste enregistré sur l’appareil.
 
 Le décor suit la grille réelle du morceau, même sans toucher l’écran. Les billes et les repères restent indépendants de la caméra. Le rendu léger remplace les tours complets par des inclinaisons. La préférence système de réduction des animations désactive ces mouvements.
 

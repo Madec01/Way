@@ -488,6 +488,12 @@ function sustain(n, t, p, u, v, R) {
   const progress = clamp((t - n.time) / total);
   const release = active && n.end - t <= (n.releaseWindow ?? 0.1);
   const amber = orbInk(n);
+  if (active) {
+    c.beginPath();
+    c.arc(u, v, R * 0.69 * Math.sqrt(progress), 0, tau);
+    c.fillStyle = release ? 'white' : amber;
+    c.fill();
+  }
   ring(u, v, R * 0.35, 'white', R * 0.098);
   ring(u, v, R * 0.145, 'white', R * 0.074);
   if (active) {
@@ -521,129 +527,66 @@ function sustain(n, t, p, u, v, R) {
   }
 }
 
-// The incoming tail unfolds only on contact. Its leading section samples
-// the next musical contour, then narrows back into the tunnel.
+// Preview and progress use the same fixed screen path as the touch judge.
 function flow(n, t, power) {
-  const age = Math.max(0, t - n.down);
-  const open = reduced ? 1 : 1 - Math.pow(1 - clamp(age / 0.32), 3);
-  const now = Math.max(n.time, Math.min(n.end, t));
-  const head = target(W, H, n, now);
-  const { r } = head;
+  const active = n.id != null;
+  const now = Math.max(n.time, Math.min(t, n.end));
+  const at = time => target(W, H, n, time);
+  const { x, y, r } = at(now);
+  const end = at(n.end);
+  const points = (n.path ?? Array.from({ length: 41 }, (_, i) => ({ time: n.time + ((n.end - n.time) * i) / 40 }))).map(
+    ({ time }) => ({ ...at(time), time })
+  );
   const lost = n.outside != null;
-  const ink = lost ? '#ff8049' : '#50ffe9';
-  const release = n.end - t <= n.releaseWindow;
-  const points = [];
-  const length = clamp((n.end - now) / 0.66);
-  const tail = new Path2D();
-  const stripes = [new Path2D(), new Path2D()];
-  const pull = lost || reduced ? 0 : 0.24 * open * n.quality;
-  const u = head.x + (n.contact.x - head.x) * (1 - open) + (n.px - head.x) * pull;
-  const v = head.y + (n.contact.y - head.y) * (1 - open) + (n.py - head.y) * pull;
-  for (let i = 0; i <= 40; i++) {
-    const f = i / 40;
-    const ahead = target(W, H, n, now + f * 1.65);
-    const bend = open * (1 - f * f);
-    const depth = f * (1 - open + open * f) * length;
-    const x = u + (X - u) * depth + (ahead.x - head.x) * bend;
-    const y = v + (Y - v) * depth + (ahead.y - head.y) * bend;
-    points.push({ x, y });
-    tail.lineTo(x, y);
-    const spread = r * (reduced ? 0.32 : 0.32 + 0.09 * Math.sin(f * 13 - t * 5)) * (1 - f) * open;
-    stripes[0].lineTo(x, y - spread);
-    stripes[1].lineTo(x, y + spread);
-  }
+  const release = n.end - t <= (n.releaseWindow ?? 0.1);
+  const ink = lost ? '#ff9654' : '#63ffeb';
   c.save();
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  function paint(path, width, color) {
-    c.strokeStyle = color;
+  c.lineCap = c.lineJoin = 'round';
+  c.globalAlpha = active ? 1 : 0.76 * clamp(((n.approach ?? 1.65) - (n.time - t)) * 4);
+  function strip(a, b, width, color) {
+    const start = at(a),
+      finish = at(b);
+    c.beginPath();
+    c.moveTo(start.x, start.y);
+    for (const q of points) if (q.time > a && q.time < b) c.lineTo(q.x, q.y);
+    c.lineTo(finish.x, finish.y);
     c.lineWidth = r * width;
-    c.stroke(path);
+    c.strokeStyle = color;
+    c.stroke();
   }
-  const end = points.at(-1);
-  const gradient = (color, fade) => {
-    const g = c.createLinearGradient(u, v, end.x, end.y);
-    g.addColorStop(0, color);
-    g.addColorStop(0.52, fade);
-    g.addColorStop(1, '#9635ff00');
-    return g;
-  };
-  paint(tail, 1.03, gradient('#b849ff73', '#7329f84d'));
-  paint(tail, 0.69, gradient('#3a107c', '#401899b0'));
-  paint(tail, 0.49, gradient('#f5baff', '#a340ffbd'));
-  paint(tail, 0.22, gradient('#fffaff', '#eca7ffca'));
-  for (const strand of stripes) paint(strand, 0.045, gradient('#fffaff', '#d289ff9c'));
-
-  if (!reduced && !lost) {
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 16; i++) {
-      const f = (i / 16 + age * 0.68) % 1;
-      const a = points[Math.floor(f * 40)];
-      const offset = Math.sin(i * 2.4 + age * 5) * r * 0.58 * (1 - f);
-      c.globalAlpha = open * (1 - f);
-      glow(a.x, a.y + offset, r * 0.16, i % 2 ? '#9cfaff' : '#f6caff', 0.95);
-    }
-    c.restore();
+  strip(n.time, n.end, 0.7, '#120932ca');
+  strip(n.time, n.end, 0.55, '#ce96ff');
+  strip(n.time, n.end, 0.48, '#7138da');
+  strip(n.time, n.end, 0.13, '#e3ceff');
+  if (active) {
+    const progress = n.time + (n.progress ?? 0) * (n.end - n.time);
+    strip(n.time, progress, 0.48, ink);
+    strip(n.time, progress, 0.13, 'white');
+    const a = Math.max(n.time, now - 0.16),
+      b = Math.min(n.end, now + 0.17);
+    strip(a, b, 0.88 + power * 0.1, lost ? '#ff924a70' : '#9affff66');
+    strip(a, b, 0.34, lost ? ink : 'white');
   }
-  // The wide, illuminated seam is centred on the absolute judgement point.
-  const wake = new Path2D();
-  for (let i = 0; i <= 16; i++) {
-    const p = target(W, H, n, now - (16 - i) * 0.03);
-    wake.lineTo(p.x, p.y);
-  }
-  wake.lineTo(u, v);
-  if (!lost && !reduced) {
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    glow(n.px, n.py, r * 0.9, ink, 0.68);
-    for (let i = 0; i < 20; i++) {
-      const phase = (i * 0.381 + t * 1.63) % 1;
-      const p = target(W, H, n, now - phase * 0.56);
-      const a = i * 2.4 + phase * 3;
-      c.globalAlpha = 1 - phase;
-      const dx = Math.cos(a) * phase * r * 0.82,
-        dy = Math.sin(a) * phase * r * 0.82;
-      line(p.x + dx, p.y + dy, p.x + dx * 1.19, p.y + dy * 1.19, ink, r * 0.063);
-    }
-    c.restore();
-  }
-  if (!lost) {
-    paint(wake, 0.46, '#29ffc967');
-    paint(wake, 0.14, '#aaffef');
-  }
-  const a = points[5];
-  const angle = Math.atan2(a.y - v, a.x - u);
+  const before = at(n.end - 0.12),
+    angle = Math.atan2(end.y - before.y, end.x - before.x);
   c.save();
-  c.translate(u, v);
+  c.translate(end.x, end.y);
   c.rotate(angle);
-  c.lineCap = 'butt';
-  glow(0, 0, r * 1.65, ink, 0.64);
-  line(0, -r * 0.53, 0, r * 0.53, ink, r * 0.26);
-  line(0, -r * 0.53, 0, r * 0.53, 'white', r * 0.075);
-  for (const side of [-1, 1]) {
-    const edge = new Path2D();
-    edge.moveTo(-r * 0.46, r * side * 0.45);
-    edge.quadraticCurveTo(0, r * side * 0.76, r * 0.62, r * side * 0.38);
-    paint(edge, 0.14, ink);
-    paint(edge, 0.055, 'white');
-  }
+  line(0, -0.4 * r, 0, 0.4 * r, '#fff', 0.11 * r);
   c.restore();
-  if (n.finishDirection && n.end - t < 0.55) {
-    arrow(head.x, head.y, r, n.finishDirection, n.side);
-  }
-  const prompt = lost
-    ? 'REVIENS'
-    : release
-      ? n.solo
-        ? 'FIN'
-        : n.finishDirection
-          ? 'TRANCHE'
-          : 'RELÂCHE'
-      : Math.max(0, n.end - now)
-          .toFixed(1)
-          .replace('.', ',') + ' s';
-  label(u, v, r, prompt, ink, lost || release, points);
+  if (n.finishDirection && n.end - t < 0.55) arrow(end.x, end.y, r, n.finishDirection, n.side);
+  const prompt = !active
+    ? 'POSE'
+    : lost
+      ? 'REVIENS'
+      : release
+        ? n.solo
+          ? 'FIN'
+          : n.finishDirection
+            ? 'TRANCHE'
+            : 'RELÂCHE'
+        : (n.end - now).toFixed(1).replace('.', ',') + ' s';
+  if (active || (n.time - t < 0.74 && t < n.time + 0.5)) label(x, y, r, prompt, active ? ink : '#e9cbff', lost || release, points);
   c.restore();
 }
 // Keep the beat reference in screen space, independent of orb growth and camera roll.
@@ -695,13 +638,46 @@ function orderBadge(n, rank, repeat) {
   c.restore();
 }
 
+function crystal(r) {
+  const verts = [
+    [-1.09, 0],
+    [-0.55, -0.81],
+    [0.47, -0.81],
+    [1.16, 0],
+    [0.47, 0.81],
+    [-0.55, 0.81],
+  ];
+  c.save();
+  c.scale(r, r);
+  const body = new Path2D();
+  for (const [x, y] of verts) body.lineTo(x, y);
+  body.closePath();
+  c.fillStyle = '#be083d';
+  c.fill(body);
+  const facets = ['#ff7892', '#ffd2d4', '#ff385b', '#970530', '#ff3058', '#fb1246'];
+  for (let i = 0; i < 6; i++) {
+    const a = verts[i],
+      b = verts[(i + 1) % 6];
+    c.beginPath();
+    c.moveTo(...a);
+    c.lineTo(...b);
+    for (const [x, y] of [b, a]) c.lineTo(0.65 * x, 0.6 * y);
+    c.closePath();
+    c.fillStyle = facets[i];
+    c.fill();
+  }
+  c.lineWidth = 0.035;
+  c.strokeStyle = '#ffdadb';
+  c.stroke(body);
+  c.restore();
+}
 function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
   const { x: u, y: v, r: R, p } = incoming(W, H, n, t, preview || n.id != null);
   const color = orbInk(n);
 
   c.save();
   const start = origin(W, H, n);
-  c.globalAlpha = clamp(p * 6) * (rank === 1 ? 1 : rank === 2 ? 0.61 : 0.28);
+  c.globalAlpha = clamp(p * (n.kind === 'cut' ? 10 : 6)) * (rank === 1 ? 1 : rank === 2 ? 0.61 : 0.28);
   // A short wake stays with the orb and never reaches across the playfield.
   if (!reduced && n.id == null && p < 1) {
     const dx = start.x - u,
@@ -732,22 +708,56 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
   c.restore();
   c.save();
   c.translate(u, v);
-  c.rotate(reduced ? 0 : t * n.side * 0.58);
-  c.beginPath();
-  c.arc(0, 0, R, 0, tau);
-  c.clip();
-  c.globalAlpha *= 0.88;
-  c.drawImage(textures[n.resonant ? 'pearl' : n.kind], -R, -R, 2 * R, 2 * R);
-  if (!reduced) {
-    c.rotate(-t * n.side * 0.58);
-    c.globalCompositeOperation = 'screen';
-    c.save();
-    c.scale(-1, 1);
-    c.globalAlpha *= 0.38;
-    c.drawImage(reflective ? reflection : bg, -R, -R, 2 * R, 2 * R);
-    c.restore();
-    const shimmer = clamp(1 - Math.abs(t - n.time) / 0.22);
-    glow(R * (-0.32 + 0.045 * shimmer * Math.cos(52 * t)), R * (-0.46 + 0.06 * Math.sin(t * 4)), 0.32 * R, '#ffffff', 0.72);
+  if (n.kind === 'cut') {
+    c.rotate(directionAngle(n.direction));
+    crystal(R);
+  } else if (n.kind === 'hold' && !n.resonant) {
+    const gold = c.createConicGradient(-0.6, 0, 0);
+    ['#fff8ce', '#ff9500', '#ffe580', '#ea6600', '#fff8ce'].forEach((col, i) => gold.addColorStop(i / 4, col));
+    c.fillStyle = '#311624';
+    c.beginPath();
+    c.arc(0, 0, 0.86 * R, 0, tau);
+    c.fill();
+    ring(0, 0, 0.84 * R, gold, 0.32 * R);
+    ring(0, 0, 0.68 * R, '#fff9b2', 0.04 * R);
+  } else if (n.kind === 'flow') {
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-R * 0.86, R * 0.32);
+    c.bezierCurveTo(-R * 0.22, -R * 1.52, R * 0.22, R * 1.52, R * 0.86, -R * 0.32);
+    for (const [width, col] of [
+      [0.62, '#ebbaff'],
+      [0.54, '#8131ff'],
+      [0.13, 'white'],
+    ]) {
+      c.lineWidth = R * width;
+      c.strokeStyle = col;
+      c.stroke();
+    }
+  } else {
+    c.rotate(reduced ? 0 : t * n.side * 0.58);
+    c.beginPath();
+    c.arc(0, 0, R, 0, tau);
+    c.clip();
+    c.globalAlpha *= 0.88;
+    c.drawImage(textures[n.resonant ? 'pearl' : n.kind], -R, -R, 2 * R, 2 * R);
+    if (!reduced) {
+      c.rotate(-t * n.side * 0.58);
+      c.globalCompositeOperation = 'screen';
+      c.save();
+      c.scale(-1, 1);
+      c.globalAlpha *= 0.38;
+      c.drawImage(reflective ? reflection : bg, -R, -R, 2 * R, 2 * R);
+      c.restore();
+      const shimmer = clamp(1 - Math.abs(t - n.time) / 0.22);
+      glow(
+        R * (-0.32 + 0.045 * shimmer * Math.cos(52 * t)),
+        R * (-0.46 + 0.06 * Math.sin(t * 4)),
+        0.32 * R,
+        '#ffffff',
+        0.72
+      );
+    }
   }
   if (!preview && n.id == null && rank === 1) {
     const delta = n.time - t;
@@ -756,7 +766,7 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     glow(0, 0, R * 0.98, '#ffffff', 0.84 * clamp(1 - Math.abs(delta) / 0.085));
   }
   c.restore();
-  if (power && !reduced) {
+  if (power && !reduced && n.kind === 'tap') {
     c.save();
     c.globalAlpha *= power;
     const iridescent = c.createConicGradient(t * 2, u, v);
@@ -764,7 +774,7 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     ring(u, v, R * 1.04, iridescent, R * 0.115);
     c.restore();
   }
-  ring(u, v, R, '#ffffffcc', Math.max(1, R * 0.022));
+  if (n.kind === 'tap' || n.kind === 'hold') ring(u, v, R, '#ffffffcc', Math.max(1, R * 0.022));
   if (n.kind === 'cut' && n.id != null) {
     ring(u, v, R * 1.13, '#ffbbd6', R * 0.11);
   }
@@ -778,26 +788,7 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     c.fill();
   }
 
-  if (n.kind === 'flow') {
-    c.beginPath();
-    c.moveTo(u - R * 0.62, v + R * 0.17);
-    c.bezierCurveTo(u - R * 0.22, v - R, u + R * 0.22, v + R, u + R * 0.62, v - R * 0.17);
-    c.strokeStyle = 'white';
-    c.lineWidth = R * 0.16;
-    c.stroke();
-  }
-  if (n.kind === 'cut') {
-    c.save();
-    c.translate(u, v);
-    c.rotate(directionAngle(n.direction));
-    for (const s of [-1, 1]) {
-      line(s * R * 0.5, 0, s * R * 0.71, -R * 0.085, '#ffefff', R * 0.04);
-      line(s * R * 0.71, -R * 0.085, s * R * 0.98, 0, '#ffd3ee', R * 0.035);
-      line(s * R * 0.76, -R * 0.064, s * R * 0.82, R * 0.22, '#ffaea1', R * 0.021);
-    }
-    c.restore();
-    arrow(u, v, R, n.direction, n.side);
-  }
+  if (n.kind === 'cut') arrow(u, v, Math.max(R * 1.21, 12), n.direction, n.side);
   if (n.kind === 'hold') sustain(n, t, p, u, v, R);
   c.restore();
 }
@@ -841,18 +832,14 @@ function linkHits(bursts, t) {
     if (!left || !right || p < 0 || p >= 1) continue;
     c.save();
     c.globalCompositeOperation = 'lighter';
-    for (const s of [-1, 1]) {
-      c.beginPath();
-      c.moveTo(left.x, left.y);
-      c.quadraticCurveTo(X, (left.y + right.y) / 2 + s * V * 0.42 * Math.sin(Math.PI * p), right.x, right.y);
-      c.globalAlpha = (1 - p) * 0.42;
-      c.strokeStyle = '#a477ff';
-      c.lineWidth = V * 0.032;
-      c.stroke();
-      c.globalAlpha = 1 - p;
-      c.strokeStyle = '#dbffff';
-      c.lineWidth = V * 0.006;
-      c.stroke();
+    const x = (left.x + right.x) / 2,
+      y = (left.y + right.y) / 2;
+    const distance = Math.hypot(left.x - x, left.y - y);
+    c.globalAlpha = 0.55 * (1 - p);
+    for (const source of [left, right]) ring(source.x, source.y, distance * p * 2, '#acffff', V * 0.009);
+    if (p > 0.5) {
+      glow(x, y, V * 0.29, '#cdfbff', 1 - p);
+      ring(x, y, V * (p - 0.5) * 0.57, 'white', V * 0.013);
     }
     c.restore();
   }
@@ -915,6 +902,10 @@ function burst({ note: n, time, hit }, t) {
       } else if (n.kind === 'hold') {
         const h = y + dy * 0.62 - 1.6 * r * p;
         line(x + dx * 0.7, h, x + dx * 0.7, h + r * 0.3 * (1 - p), i % 3 ? color : '#fffbea', 2);
+      } else if (n.kind === 'cut') {
+        const sx = Math.cos(n.angle) * r,
+          sy = Math.sin(n.angle) * r;
+        line(x + dx + sx * 2 * p, y + dy + sy * 2 * p, x + dx + sx * 3 * p, y + dy + sy * 3 * p, i % 3 ? color : 'white', 2);
       } else line(x + dx, y + dy, x + dx * 1.16, y + dy * 1.16, i % 3 ? color : 'white', 2 + (i % 3));
     }
     if (n.kind === 'cut' || n.sliced) {
@@ -926,18 +917,11 @@ function burst({ note: n, time, hit }, t) {
           c.translate(0, sign * p * r * 1.6);
           c.rotate(sign * p * 0.65);
           c.beginPath();
-          c.arc(0, 0, r, 0, Math.PI, sign < 0);
-          c.closePath();
-          // Vector shells keep the additive pass free of rectangular bitmap edges.
-          const glass = c.createRadialGradient(0, 0, 0, 0, 0, r);
-          glass.addColorStop(0, '#ff315b2a');
-          glass.addColorStop(0.76, '#eb003d85');
-          glass.addColorStop(1, '#ff4169');
-          c.fillStyle = glass;
-          c.fill();
-          c.strokeStyle = '#ff98aa';
-          c.lineWidth = r * 0.045;
-          c.stroke();
+          c.rect(-1.5 * r, sign > 0 ? 0 : -1.5 * r, 3 * r, 1.5 * r);
+          c.clip();
+          c.rotate(directionAngle(n.direction) - n.angle);
+          crystal(r);
+          c.rotate(n.angle - directionAngle(n.direction));
           line(-r, 0, r, 0, '#ffe9ee', r * 0.07);
           c.restore();
         }
@@ -1203,6 +1187,17 @@ export function render(
       opening: steady ? 0 : Math.max(automatic.opening, energy.opening ?? 0),
     };
   }
+  if (!preview && !reduced) {
+    let impact = 0,
+      resonance = -1;
+    for (const b of bursts) {
+      const age = t - b.time;
+      if (!b.hit || age < 0 || age > 0.45) continue;
+      if (b.note.resonant) resonance = age;
+      if (b.note.value === 1) impact = Math.max(impact, clamp(1 - age / 0.28) ** 2);
+    }
+    energy = { ...energy, impact, resonance };
+  }
   portal(t, beats, fx, preview, spectrum, track, energy);
   if (!energy.steady) rush(t, Math.max(energy.power, clamp(((energy.trance ?? 0) - 0.66) * 3)));
   if (preview) {
@@ -1253,6 +1248,23 @@ export function render(
     }
   }
   echoes(bursts, t, depth);
+  linkHits(bursts, t);
+  const density = notes.reduce((sum, n) => sum + clamp((0.88 - Math.abs(n.time - t - 0.25)) * 4), 0);
+  if (density > 2) {
+    for (const n of notes) {
+      const fade = clamp((0.91 - Math.abs(n.time - t - 0.26)) * 4);
+      if (!fade) continue;
+      const { x, y, r } = target(W, H, n, t);
+      c.save();
+      c.globalAlpha = 0.66 * fade * clamp(density - 2);
+      const shade = c.createRadialGradient(x, y, r * 0.85, x, y, r * 2.7);
+      shade.addColorStop(0, '#00031e');
+      shade.addColorStop(1, '#00031e00');
+      c.fillStyle = shade;
+      c.fillRect(x - 3 * r, y - 3 * r, r * 6, r * 6);
+      c.restore();
+    }
+  }
   const assistance = document.getElementById('guidance').value;
   if (assistance !== 'pulse') {
     const hand = notes[0]?.hand;
@@ -1307,11 +1319,11 @@ export function render(
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
-    if (n.id != null && n.kind === 'flow') flow(n, t, energy.power);
-    else ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);
+    if (n.kind === 'flow') flow(n, t, energy.power);
+    if (n.kind !== 'flow' || n.id == null) ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);
   }
   ribbons(trails, Math.max(energy.power, depth * 2));
-  linkHits(bursts, t);
+
   for (const b of bursts) burst(b, t);
   if (assistance === 'numbers') for (const { n, rank, repeat } of pads.values()) orderBadge(n, rank, repeat);
 }
