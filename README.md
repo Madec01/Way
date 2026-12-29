@@ -78,7 +78,7 @@ Servir avec `python3 -m http.server 4312`. Avec Node 22+, lancer `npm test`. Ave
 
 [Rapport musical et tests](VALIDATION.md) · [Données Boss 1](tracks/boss1) · [Schéma v2](offline/rift.schema.json)
 
-Les images rift.png et orb.png ont été générées pour le projet. Barlow est sous OFL. Le [runner précédent](https://madec01.github.io/Way/runner.html) et sa [documentation](RUNNER.md) restent disponibles en ligne. Three.js est sous licence MIT. Les MP3 fournis ne sont pas placés sous la licence des outils.
+Les images rift.png, orb.png et les quatre pochettes WebP de la V25 ont été générées pour le projet. Les pochettes de Desert 3, Attraction 2, EVI 6 et Zen sont indépendantes des images intégrées aux MP3. Barlow est sous OFL. Le [runner précédent](https://madec01.github.io/Way/runner.html) et sa [documentation](RUNNER.md) restent disponibles en ligne. Three.js est sous licence MIT. Les MP3 fournis ne sont pas placés sous la licence des outils.
 
 ## V14 · Immersion
 

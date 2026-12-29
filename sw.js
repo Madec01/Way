@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-24';
+const version = 'way-run-25';
 const files = [
   './',
   'tracks/boss1.json',
@@ -16,10 +16,10 @@ const files = [
   'app-actions.js',
   'rift.css',
   'covers.webp',
-  'tracks/desert3/cover.jpg',
-  'tracks/attraction2/cover.jpg',
-  'tracks/evi6/cover.jpg',
-  'tracks/zen/cover.jpg',
+  'tracks/desert3/cover.webp',
+  'tracks/attraction2/cover.webp',
+  'tracks/evi6/cover.webp',
+  'tracks/zen/cover.webp',
   'sky-boss1.webp',
   'sky-boss3.webp',
   'sky-mywork.webp',
