@@ -23,6 +23,12 @@ Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. L
 
 Un contact direct sur une bille visible l’active dès son approche. Le repère fixe accepte aussi une anticipation de 500 ms. Après le temps, une bille peut rester jusqu’à 550 ms, moins si le geste se termine ou si une autre bille arrive sur le même repère. En dehors de la fenêtre habituelle, un geste correct rapporte moins de points et conserve le combo. Les coupes et maintiens nécessitent toujours leur geste.
 
+## Mouvements automatiques
+
+Dans **Réglages**, choisir **Immersifs** pour les virages, les ouvertures et les rotations à 360° sur les drops. **Doux** atténue les mouvements et garde l’horizon à l’endroit. **Désactivés** revient au décor précédent, avec ses pulsations musicales. Les mouvements tactiles de Fusion et Freestyle se règlent séparément en pause.
+
+Le décor suit la grille réelle du morceau, même sans toucher l’écran. Les billes et les repères restent indépendants de la caméra. Le rendu léger remplace les tours complets par des inclinaisons. La préférence système de réduction des animations désactive ces mouvements.
+
 ## Fusion · Billes + mix
 
 Choisir **Fusion** pour jouer la même partition que dans **Jouer** avec les effets tactiles de Freestyle. Les difficultés, le choix de la main, Flow solo, le score et les records restent communs aux deux modes. Les essais dans l’Atelier et l’extrait manuel conservent le mix classique.

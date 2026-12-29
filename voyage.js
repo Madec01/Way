@@ -8,6 +8,7 @@ uniform vec3 mainColor, accent, bands;
 uniform float time, travel, opening, burst, beat;
 uniform int world;
 uniform vec2 camera;
+uniform float torsion;
 mat2 roll(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 vec2 viewPlane(vec2 p){return roll(-camera.x)*(p-vec2(0.,camera.y*.13));}
 `;
@@ -115,6 +116,14 @@ void main(){
     p*=1.+burst*1.9;
     if(world==1) p.y+=mod(time*1.8+data.x,10.)-4.;
     light*=.6+bands.z+burst;
+  }
+  // Shift successive structures by increasing angles down the tunnel.
+  if(abs(side)==1. || side==3.){
+    float depthMix=smoothstep(1.,48.,z);
+    float pitch=world==2?.4:1.;
+    p=roll(torsion*depthMix*pitch)*p;
+    if(world==2) p.y+=abs(torsion)*max(0.,abs(p.x)-2.)*.48;
+    if(world==1) p.y+=abs(torsion)*depthMix*5.;
   }
   float bend=.015*sin(time*.45+.03*z)*max(z,0.);
   p.x+=bend;
@@ -256,7 +265,20 @@ function create(canvas) {
             .join(' ')
       );
     }
-    const names = ['camera','size', 'time', 'travel', 'opening', 'burst', 'beat', 'world', 'mainColor', 'accent', 'bands'];
+    const names = [
+      'camera',
+      'torsion',
+      'size',
+      'time',
+      'travel',
+      'opening',
+      'burst',
+      'beat',
+      'world',
+      'mainColor',
+      'accent',
+      'bands',
+    ];
     return { p, ...Object.fromEntries(names.map(name => [name, gl.getUniformLocation(p, name)])) };
   }
   const sky = program(skyVertex, skyFragment),
@@ -327,7 +349,10 @@ function create(canvas) {
     const { open, burst, distance } = flight(t, beats, fx, world);
     const power = m.energy.power;
     const neon = colors.map((rgb, j) =>
-      rgb.map((v, i) => v + ((j ? [1, 0.22, 0.71] : [0.25, 1, 0.95])[i] - v) * power * 0.85)
+      rgb.map((v, i) => {
+        const base = v + ((m.energy.palette?.[j][i] ?? v) - v) * (m.energy.tint ?? 0);
+        return base + ((j ? [1, 0.22, 0.71] : [0.25, 1, 0.95])[i] - base) * power * 0.85;
+      })
     );
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);
@@ -339,10 +364,11 @@ function create(canvas) {
       gl.useProgram(u.p);
       gl.uniform2f(u.size, width, height);
       gl.uniform1i(u.world, world.id);
-      gl.uniform2f(u.camera,m.energy.roll??0,m.energy.dive??0);
+      gl.uniform2f(u.camera, (m.energy.roll ?? 0) + (m.energy.spin ?? 0), m.energy.dive ?? 0);
+      gl.uniform1f(u.torsion, m.energy.twist ?? 0);
       gl.uniform1f(u.time, t);
       gl.uniform1f(u.travel, distance + m.energy.extra);
-      gl.uniform1f(u.opening, Math.max(open, power * 0.55,m.energy.opening??0));
+      gl.uniform1f(u.opening, Math.max(open, power * 0.55, m.energy.opening ?? 0));
       gl.uniform1f(u.burst, Math.max(burst, power * 0.55));
       gl.uniform1f(u.beat, Math.max(m.kick, m.pulse * 0.72));
       gl.uniform3fv(u.mainColor, neon[0]);

@@ -1,3 +1,4 @@
+import { choreography } from './worlds.js';
 import { prepareWorld, voyage } from './voyage.js';
 import { band, palette } from './spectrum.js';
 import { geometry, rail, target, incoming, directionAngle, cueState } from './orbs.js';
@@ -208,6 +209,16 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
     if (m.halo) glow(X, Y, V * 0.37, primary, m.halo * 0.44);
     return;
   }
+  // The flat fallback banks through turns without the full 3D barrel roll.
+  c.save();
+  if (!preview && !reduced) {
+    const a = energy.roll + 0.22 * Math.sin(energy.spin);
+    const k = Math.abs(Math.cos(a)) + Math.abs(Math.sin(a)) * Math.max(W / H, H / W) + Math.abs(energy.dive) * 0.3;
+    c.translate(W / 2, H * (0.5 - energy.dive * 0.12));
+    c.rotate(-a);
+    c.scale(k * (1 + energy.opening * 0.38), k);
+    c.translate(-W / 2, -H / 2);
+  }
   const width = Math.max(W, H * 1.35);
   const pulse = m.pulse * 0.36 + m.bass * 0.56 + m.kick * 0.18;
   c.save();
@@ -248,7 +259,10 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
     c.restore();
   }
   if (m.halo) glow(X, Y, V * 0.62, '#ac66ff', 0.52 * m.halo);
-  if (reduced) return;
+  if (reduced) {
+    c.restore();
+    return;
+  }
 
   const walls = m.drop > 0.45 ? secondary : primary;
   const edge = m.drop > 0.45 ? primary : secondary;
@@ -331,6 +345,13 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
     const tip = p + p * p * (0.035 + 0.035 * density + 0.09 * m.drop);
     c.globalAlpha = p * 0.78 * Math.min(1, count - i) * bright;
     line(X + dx * p, Y + dy * p, X + dx * tip, Y + dy * tip, i % 3 ? walls : edge, 1 + p);
+  }
+  c.restore();
+  if (energy.tint) {
+    c.globalCompositeOperation = 'color';
+    c.globalAlpha = energy.tint * 0.52;
+    c.fillStyle = 'rgb(' + energy.palette[0].map(v => Math.round(v * 255)).join(',') + ')';
+    c.fillRect(0, 0, W, H);
   }
   c.restore();
 }
@@ -902,17 +923,17 @@ export function render(
     canvas.height = Math.round(H * scale);
   }
   c.setTransform(scale, 0, 0, scale, 0, 0);
-  if (energy.points && !reduced && document.getElementById('quality').value === 'lite') {
-    c.save();
-    const a = energy.roll;
-    const k = Math.abs(Math.cos(a)) + Math.abs(Math.sin(a)) * Math.max(W / H, H / W) + Math.abs(energy.dive) * 0.3;
-    c.translate(W / 2, H * (0.5 - energy.dive * 0.12));
-    c.rotate(-a);
-    c.scale(k, k);
-    c.translate(-W / 2, -H / 2);
-    portal(t, beats, fx, preview, spectrum, track, energy);
-    c.restore();
-  } else portal(t, beats, fx, preview, spectrum, track, energy);
+  if (!preview && !reduced) {
+    const automatic = choreography(t, beats, fx, track, document.getElementById('autoMotion').value);
+    energy = {
+      ...energy,
+      ...automatic,
+      roll: automatic.bank + (energy.roll ?? 0),
+      dive: automatic.dive + (energy.dive ?? 0),
+      opening: Math.max(automatic.opening, energy.opening ?? 0),
+    };
+  }
+  portal(t, beats, fx, preview, spectrum, track, energy);
   rush(t, energy.power);
   if (preview) {
     c.save();

@@ -23,6 +23,10 @@ let state = 'home',
 let current,
   countdown = 0;
 const shelf = library(audio, clock);
+$('autoMotion').value = localStorage.riftAutoMotion || 'immersive';
+$('autoMotion').onchange = () => {
+  localStorage.riftAutoMotion = $('autoMotion').value;
+};
 $('quality').value = localStorage.riftGraphics || 'auto';
 $('quality').onchange = () => {
   localStorage.riftGraphics = $('quality').value;

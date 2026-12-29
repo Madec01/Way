@@ -160,3 +160,68 @@ export function meshFor(id) {
   }
   return new Float32Array(out);
 }
+
+// Interpolate the actual beat grid, including tempo changes. No accumulated camera state.
+function beatPosition(t, beats) {
+  if (!beats?.length) return t * 2;
+  let lo = 0,
+    hi = beats.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (beats[mid] <= t) lo = mid + 1;
+    else hi = mid;
+  }
+  const i = Math.max(0, lo - 1);
+  const span = (beats[i + 1] ?? beats[i] + 0.5) - beats[i];
+  return i + (t - beats[i]) / Math.max(0.1, span);
+}
+
+const styles = [
+  { bank: 0.48, twist: 1.05, sky: [1, 0.32, 0.13], rim: [0.88, 0.2, 1] },
+  { bank: -0.57, twist: -0.65, sky: [0.96, 0.14, 0.53], rim: [0.36, 0.63, 1] },
+  { bank: 0.38, twist: 0.76, sky: [0.39, 0.45, 1], rim: [1, 0.68, 0.33] },
+  { bank: -0.68, twist: -1.38, sky: [0.12, 0.96, 0.8], rim: [1, 0.34, 0.64] },
+];
+
+export function choreography(t, beats, fx, track, mode = 'immersive') {
+  const id = worlds[track]?.id ?? 0;
+  const style = styles[id];
+  const strength = mode === 'off' ? 0 : mode === 'soft' ? 0.42 : 1;
+  const b = beatPosition(t, beats);
+  const phase = (TAU * b) / 16;
+  const fade = ease(t / 2) * strength;
+  let rise = 0,
+    spin = 0,
+    flare = 0,
+    until = -Infinity,
+    sign = Math.sign(style.bank);
+  for (const cue of fx) {
+    if (cue.time > t) break;
+    const age = t - cue.time;
+    if (cue.type === 'rise' && cue.end > cue.time) {
+      rise = Math.max(rise, ease(age / 0.75) * ease((cue.end + 0.9 - t) / 0.9));
+    }
+    if (cue.type !== 'drop') continue;
+    flare = Math.max(flare, ease(age / 0.65) * ease((8 - age) / 3));
+    // Adjacent drops share a roll. Complete it before returning to regular banking.
+    if (cue.time < until) continue;
+    const start = beatPosition(cue.time, beats);
+    const count = Math.max(12, Math.ceil(beatPosition(cue.time + 4.8, beats) - start));
+    const finish = beats[Math.ceil(start + count)] ?? cue.time + count * 0.5;
+    const duration = Math.max(4.8, finish - cue.time);
+    until = cue.time + duration;
+    if (age < duration && strength === 1 && cue.time >= 2) spin = sign * TAU * ease(age / duration);
+    sign *= -1;
+  }
+  const swell = 0.5 - 0.5 * Math.cos(phase);
+  const swing = Math.sin(phase) * 0.72 + 0.35 * Math.sin(phase * 0.5);
+  return {
+    bank: fade * style.bank * swing,
+    spin,
+    dive: fade * (0.46 * Math.sin(phase * 0.75) + 0.33 * rise - 0.28 * flare),
+    opening: fade * Math.min(0.86, 0.43 * swell ** 2 + 0.32 * rise + 0.25 * flare),
+    twist: fade * style.twist * Math.sin(phase * 0.5) * (0.6 + 0.4 * swell),
+    tint: fade * clamp((0.5 - 0.5 * Math.cos(phase * 0.5)) * 0.78 + 0.35 * rise + 0.7 * flare),
+    palette: [style.sky, style.rim],
+  };
+}

@@ -116,7 +116,7 @@
       <div id="mixControls" hidden>
         <p>Un doigt · Balance et filtres<br>Deux doigts · Écarte, tourne ou maintiens</p>
         <label>Effets audio <output id="soundDepthValue"></output><input type="range" min="0" max="100" id="soundDepth" value="85"></label>
-        <label>Mouvements du décor <output id="motionDepthValue"></output><input type="range" min="0" max="100" id="motionDepth" value="75"></label>
+        <label>Mouvements tactiles <output id="motionDepthValue"></output><input type="range" min="0" max="100" id="motionDepth" value="75"></label>
       </div>
       <button id="resume" class="primary">Reprendre</button><button id="again">Rejouer</button><button id="exit">Accueil</button>
     </dialog>
@@ -124,6 +124,7 @@
       <h2>Réglages</h2>
       <div class="row"><button id="install">Installer</button><button id="update">Mettre à jour</button></div>
       <label>Graphismes <select id="quality"><option value="auto">3D adaptative</option><option value="lite">Décor léger</option></select></label>
+      <label>Mouvements automatiques <select id="autoMotion"><option value="immersive">Immersifs · 360°</option><option value="soft">Doux</option><option value="off">Désactivés</option></select></label>
       <div id="settingsBody"></div>
       <label>Volume de la musique <input type="range" min="0" max="100" id="volume" /></label>
       <button id="calibrate">Calibrer au toucher</button>
