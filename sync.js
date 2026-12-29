@@ -1,0 +1,119 @@
+const $ = id => document.getElementById(id);
+export function outputTime(audio, timestamp = performance.now()) {
+  const stamp = audio.getOutputTimestamp?.();
+  if (stamp?.performanceTime > 0 && Math.abs(timestamp - stamp.performanceTime) < 500)
+    return stamp.contextTime + (timestamp - stamp.performanceTime) / 1000;
+  return audio.currentTime + (timestamp - performance.now()) / 1000 - (audio.outputLatency || 0);
+}
+export function settings(audio, clock) {
+  const dialog = $('settings'),
+    tuning = $('tuning'),
+    anchor = tuning.nextElementSibling;
+  const volume = $('volume'),
+    delay = $('delay');
+  const visual = $('visual');
+  visual.value = localStorage.riftVisual ?? 0;
+  visual.oninput = () => {
+    localStorage.riftVisual = visual.value;
+    $('visualMs').textContent = visual.value + ' ms';
+  };
+  visual.oninput();
+  volume.value = localStorage.riftVolume ?? 85;
+  volume.oninput = () => {
+    localStorage.riftVolume = volume.value;
+    clock.volume = Number(volume.value) / 100;
+  };
+  volume.oninput();
+  let sources = [],
+    timer,
+    first,
+    offsets,
+    used,
+    result;
+  function stop() {
+    clearTimeout(timer);
+    for (const osc of sources) osc.stop();
+    sources = [];
+    $('tapPad').hidden = true;
+  }
+  function reset() {
+    stop();
+    $('apply').hidden = true;
+    $('advice').textContent = 'Utilise le casque ou le haut-parleur prévu pour jouer.';
+  }
+  $('options').onclick = () => {
+    $('settingsBody').append(tuning);
+    tuning.hidden = false;
+    reset();
+    dialog.showModal();
+  };
+  dialog.onclose = () => {
+    reset();
+    anchor.before(tuning);
+  };
+  $('done').onclick = () => dialog.close();
+  $('reset').onclick = () => {
+    reset();
+    delay.value = 0;
+    delay.oninput();
+    visual.value = 0;
+    visual.oninput();
+  };
+  $('calibrate').onclick = async () => {
+    reset();
+    await audio.resume();
+    if (!dialog.open) return;
+    $('tapPad').scrollIntoView?.({ block: 'nearest' });
+    first = audio.currentTime + 0.85;
+    offsets = [];
+    used = new Set();
+    $('advice').textContent = 'Écoute deux clics, puis frappe huit fois au rythme du son.';
+    $('tapPad').hidden = false;
+    $('tapPad').scrollIntoView({ block: 'nearest' });
+    for (let i = 0; i < 12; i++) {
+      const osc = audio.createOscillator(),
+        gain = audio.createGain(),
+        at = first + i * 0.65;
+      osc.frequency.value = 960;
+      gain.gain.setValueAtTime(0.14, at);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
+      osc.connect(gain);
+      gain.connect(audio.destination);
+      osc.start(at);
+      osc.stop(at + 0.055);
+      sources.push(osc);
+    }
+    timer = setTimeout(() => {
+      stop();
+      $('advice').textContent = 'Pas assez de frappes. Relance le test.';
+    }, 8800);
+  };
+  $('tapPad').onpointerdown = e => {
+    const elapsed = outputTime(audio, e.timeStamp) - first,
+      i = Math.round(elapsed / 0.65);
+    if (i < 2 || i > 11 || used.has(i)) return;
+    used.add(i);
+    offsets.push(1000 * (elapsed - i * 0.65));
+    $('tapPad').textContent = offsets.length + ' / 8';
+    if (offsets.length === 8) {
+      stop();
+      offsets.sort((a, b) => a - b);
+      result = Math.max(-250, Math.min(350, Math.round((offsets[3] + offsets[4]) / 10) * 5));
+      $('advice').textContent =
+        'Décalage proposé • ' +
+        result +
+        ' ms' +
+        (offsets[6] - offsets[1] > 100 ? ' · Frappes irrégulières, refais le test pour comparer.' : '');
+      $('apply').hidden = false;
+    }
+  };
+  $('apply').onclick = () => {
+    delay.value = result;
+    delay.oninput();
+    reset();
+    $('advice').textContent = 'Décalage enregistré.';
+  };
+  $('calibrate').addEventListener('click', () => {
+    $('tapPad').textContent = 'Toucher à chaque clic';
+  });
+}

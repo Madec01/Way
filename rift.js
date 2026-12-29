@@ -1,3 +1,6 @@
+import { atelier } from './atelier.js';
+import { outputTime, settings } from './sync.js';
+let draft, openStudio;
 import { Clock } from './audio.js';
 import { chart, Session, geometry } from './orbs.js';
 import { ready, render } from './tunnel.js';
@@ -18,11 +21,7 @@ const labels = { tap: 'Toucher', cut: 'Trancher', hold: 'Maintenir' };
 const board = $('field');
 // Prefer the frame actually reaching the output device to the render head.
 function heard(timestamp = performance.now()) {
-  const stamp = audio.getOutputTimestamp?.();
-  const delta =
-    stamp?.performanceTime > 0 && Math.abs(timestamp - stamp.performanceTime) < 500
-      ? stamp.contextTime + (timestamp - stamp.performanceTime) / 1000 - clock.origin
-      : clock.time(timestamp) - (audio.outputLatency || 0);
+  const delta = outputTime(audio, timestamp) - clock.origin;
   return delta - Number($('delay').value) / 1000;
 }
 $('delay').value = localStorage.riftDelay || 0;
@@ -34,6 +33,7 @@ $('delay').oninput();
 $('buzz').checked = localStorage.riftBuzz !== 'off';
 $('buzz').onchange = () => (localStorage.riftBuzz = $('buzz').checked ? 'on' : 'off');
 $('vibration').hidden = !navigator.vibrate;
+settings(audio, clock);
 function pulse(duration) {
   if ($('buzz').checked && navigator.vibrate) navigator.vibrate(duration);
 }
@@ -46,6 +46,10 @@ function feedback(note, time, value) {
   bursts.push({ note, time, hit });
   if (hit) pulse(note.kind === 'cut' ? 22 : note.kind === 'hold' ? 16 : 10);
   $('verdict').textContent = hit ? (value === 1 ? 'Parfait' : value > 0.8 ? 'Excellent' : 'Correct') : 'Manqué';
+  if (hit && note.kind !== 'hold') {
+    const ms = Math.round((note.down - note.time) * 1000);
+    $('verdict').textContent += ' ' + (ms > 0 ? '+' : '') + ms + ' ms';
+  }
   $('verdict').style.color = hit ? '#8bfffc' : '#ff7169';
   $('score').textContent = fmt(session.points);
   $('combo').textContent = session.combo ? session.combo + ' ×' : '';
@@ -53,7 +57,7 @@ function feedback(note, time, value) {
 async function start(resume = false) {
   await audio.resume();
   if (!resume) {
-    session = new Session(chart(), feedback);
+    session = new Session(draft ? structuredClone(draft.notes) : chart(), feedback);
     bursts = [];
     frozen = 0;
     $('score').textContent = fmt(0);
@@ -63,7 +67,7 @@ async function start(resume = false) {
   $('home').hidden = $('apps').hidden = true;
   $('live').hidden = $('hud').hidden = false;
   state = 'play';
-  clock.play(buffer, resume ? Math.max(-1, frozen - 1.25) : 0);
+  clock.play(draft?.music ?? buffer, resume ? Math.max(-1.5, frozen - 1.25) : draft ? draft.start - 1.65 : 0);
 }
 function home() {
   state = 'home';
@@ -72,6 +76,10 @@ function home() {
   $('home').hidden = $('apps').hidden = false;
   $('live').hidden = $('hud').hidden = true;
   showBest();
+  if (draft) {
+    draft = null;
+    openStudio();
+  }
 }
 function panel(end = false) {
   if (state !== 'play') return;
@@ -81,14 +89,20 @@ function panel(end = false) {
   state = end ? 'end' : 'pause';
   $('resume').hidden = end;
   $('again').className = end ? 'primary' : '';
-  $('title').textContent = end ? 'Boss 1 · Résultat' : 'Pause';
+  $('exit').textContent = draft ? 'Atelier' : 'Accueil';
+  $('title').textContent = end ? (draft?.name ?? 'Boss 1') + ' · Résultat' : 'Pause';
   $('details').textContent = 'Reprise avec une seconde d’élan';
   if (end) {
     const accuracy = Math.round((session.credit / session.notes.length) * 100);
     const high = Number(localStorage.getItem(record));
-    if (session.points > high) localStorage.setItem(record, session.points);
+    if (!draft && session.points > high) localStorage.setItem(record, session.points);
     $('details').textContent =
-      fmt(session.points) + ' pts　·　' + accuracy + ' %\nCombo max ×' + session.best + (session.points > high ? '\nNouveau record !' : '');
+      fmt(session.points) +
+      ' pts　·　' +
+      accuracy +
+      ' %\nCombo max ×' +
+      session.best +
+      (!draft && session.points > high ? '\nNouveau record !' : '');
   } else {
     for (const n of session.notes)
       if (!n.done && n.id != null) {
@@ -154,6 +168,7 @@ let lastMenu = -100;
 function frame(ms) {
   requestAnimationFrame(frame);
   if (state === 'home') {
+    if ($('studio').open || $('settings').open) return;
     if (ms - lastMenu >= 32) {
       lastMenu = ms;
       render(ms / 1000, [], [], true);
@@ -167,18 +182,12 @@ function frame(ms) {
       session.notes.find(n => n.path && !n.done && n.id != null) ||
       session.notes.find(n => !n.done && n.id == null) ||
       session.notes.find(n => !n.done);
-    $('hint').textContent = next
-      ? next.time - t > 1.65
-        ? 'Vise les cercles'
-        : next.path
-          ? 'Suivre la courbe'
-          : labels[next.kind]
-      : 'Combo';
-    $('fill').style.width = Math.max(0, (t / 30) * 100) + '%';
+    $('hint').textContent = next ? (next.time - t > 1.65 ? 'Vise les cercles' : next.path ? 'Suis la trace' : labels[next.kind]) : 'Combo';
+    $('fill').style.width = Math.max(0, ((t - (draft?.start ?? 0)) / ((draft?.end ?? 30) - (draft?.start ?? 0))) * 100) + '%';
     if (!bursts.length || t < bursts.at(-1).time || t - bursts.at(-1).time > 0.48) $('verdict').textContent = '';
-    if (t >= 30) panel(true);
+    if (t >= (draft?.end ?? 30)) panel(true);
   }
-  render(t, session.notes, bursts);
+  render(t - Number($('visual').value) / 1000, session.notes, bursts, false, draft?.beats);
 }
 showBest();
 try {
@@ -195,6 +204,31 @@ try {
     ready,
   ]);
   buffer = music;
+  openStudio = atelier({
+    audio,
+    clock,
+    heard,
+    boss: buffer,
+    launch: level => {
+      draft = level;
+      start();
+    },
+  });
+  $('openStudio').onclick = openStudio;
+  $('openStudio').disabled = false;
+  function route() {
+    if (state !== 'home') return;
+    if (location.hash === '#atelier') {
+      if ($('settings').open) $('settings').close();
+      openStudio();
+    }
+    if (location.hash === '#reglages') {
+      if ($('studio').open) $('studio').close();
+      $('options').click();
+    }
+  }
+  window.addEventListener('hashchange', route);
+  route();
 
   requestAnimationFrame(frame);
   $('start').textContent = '▶　Jouer';

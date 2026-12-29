@@ -63,9 +63,15 @@ function glow(x, y, r, color, power) {
   c.restore();
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function portal(t) {
-  const strong = t >= 22.47,
-    beat = ((t - (t < 22.464 ? 0.384 : 0.31)) * 130) / 60,
+function portal(t, beats) {
+  let musicalBeat;
+  if (beats?.length > 1) {
+    let i = 1;
+    while (i < beats.length - 1 && t > beats[i]) i++;
+    musicalBeat = i - 1 + (t - beats[i - 1]) / Math.max(0.05, beats[i] - beats[i - 1]);
+  }
+  const strong = !beats && t >= 22.47,
+    beat = musicalBeat ?? ((t - (t < 22.464 ? 0.384 : 0.31)) * 130) / 60,
     pulse = Math.pow(1 - ((beat + 100) % 1), 4);
   const width = Math.max(W, H * 1.35);
   c.drawImage(bg, (W - width) / 2, 0, width, H);
@@ -78,7 +84,7 @@ function portal(t) {
   if (reduced) return;
   glow(X, Y, V * 0.44, strong ? '#ae62ff' : '#16bfff', pulse * 0.6);
   // Project successive portal edges and sparks from their depth.
-  const travel = beat / 8 + Math.max(0, t - 22.47) * 0.34;
+  const travel = beat / 8 + (strong ? Math.max(0, t - 22.47) * 0.34 : 0);
   c.save();
   c.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 5; i++) {
@@ -120,24 +126,48 @@ function ball(n, t, preview) {
     R = r * (0.08 + 0.92 * p) * (n.path ? 1 - 0.39 * clamp(-d * 6) : 1);
   c.save();
   c.globalAlpha = clamp(p * 6);
-  if (n.path && d < 0.95) {
+  if (n.path && d < 0.7) {
     c.save();
-    c.globalAlpha = clamp((0.95 - d) * 3);
-    c.beginPath();
-    for (let i = 0; i <= 64; i++) {
-      const a = target(W, H, n, n.time + (i / 64) * (n.end - n.time));
-      c.lineTo(a.x, a.y);
+    c.globalAlpha = clamp((0.7 - d) * 4);
+    const head = Math.min(n.end, t + 0.7);
+    c.lineCap = c.lineJoin = 'round';
+    function ribbon(from, to, width, ink) {
+      if (to <= from) return;
+      c.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const a = target(W, H, n, from + (i / 60) * (to - from));
+        c.lineTo(a.x, a.y);
+      }
+      c.strokeStyle = ink;
+      c.lineWidth = r * width;
+      c.stroke();
     }
-    c.lineCap = 'round';
-    c.lineWidth = 0.48 * r;
-    c.strokeStyle = '#bc67ff77';
-    c.stroke();
-    c.lineWidth = 0.05 * r;
-    c.strokeStyle = '#f7d7ff';
-    c.stroke();
-    const end = target(W, H, n, n.end);
-    ring(end.x, end.y, r * 0.31, 'white', 2);
+    const progress = Math.max(n.time, t);
+    ribbon(n.time, progress, 0.26, '#34efe57a');
+    ribbon(n.time, progress, 0.055, '#adfff2');
+    ribbon(progress, head, 0.65, '#8e35fe91');
+    ribbon(progress, head, 0.31, '#d088ffcc');
+    ribbon(progress, head, 0.068, '#fff');
+    const bead = target(W, H, n, head);
+    glow(bead.x, bead.y, r * 0.9, color, 0.82);
+    c.save();
+    c.beginPath();
+    c.arc(bead.x, bead.y, r * 0.3, 0, tau);
+    c.clip();
+    c.drawImage(textures.hold, bead.x - r * 0.31, bead.y - r * 0.31, r * 0.62, r * 0.62);
     c.restore();
+    ring(bead.x, bead.y, r * 0.285, 'white', 1.5);
+    c.restore();
+    if (d <= 0) {
+      ring(x, y, r * 0.54, n.outside != null ? '#ff8b38' : 'white', 3);
+      ring(x, y, r * 0.64, '#64fff3', 4, clamp(-d / (n.end - n.time)));
+      if (n.radius) {
+        const g = geometry(W, H, n.side);
+        glow(g.x + n.dx * r, g.y + n.dy * r, r * 0.52, '#65ffe1', 1);
+      }
+      c.restore();
+      return;
+    }
   }
   const trail = c.createLinearGradient(X, Y, u, v);
   trail.addColorStop(0, color + '00');
@@ -245,7 +275,7 @@ function burst({ note: n, time, hit }, t) {
   }
   c.restore();
 }
-export function render(t, notes, bursts, preview = false) {
+export function render(t, notes, bursts, preview = false, beats) {
   W = innerWidth;
   H = innerHeight;
   X = W / 2;
@@ -257,7 +287,7 @@ export function render(t, notes, bursts, preview = false) {
     canvas.height = Math.round(H * scale);
   }
   c.setTransform(scale, 0, 0, scale, 0, 0);
-  portal(t);
+  portal(t, beats);
   if (preview) {
     c.save();
     c.translate(0, H * (W < H ? -0.24 : W / H < 1.6 ? -0.29 : -0.075));

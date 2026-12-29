@@ -59,3 +59,19 @@ test('Flow • consecutive notes on each side leave time to lift', () => {
     }
   }
 });
+import { validateNotes } from './atelier.js';
+test('Atelier • accepts the RIFT chart and flags overlapping fingers, impossible ribbons and late endings', () => {
+  const notes = chart();
+  assert.equal(validateNotes(notes, 30), '');
+  assert.ok(validateNotes([notes[0], notes[0]], 30));
+  assert.ok(validateNotes([{ ...notes[6], waves: 3 }], 30));
+  assert.ok(validateNotes(notes, 29));
+});
+test('Ribbon • continuous path spans the play area and alternates lateral motion', () => {
+  for (const n of chart().filter(x => x.path)) {
+    const xy = Array.from({ length: 101 }, (_, i) => position(n, n.time + (i * (n.end - n.time)) / 100));
+    assert.ok(xy.at(-1)[1] < -3);
+    assert.ok(xy.some(([x], i) => i && x < xy[i - 1][0]));
+    assert.ok(xy.some(([x], i) => i && x > xy[i - 1][0]));
+  }
+});

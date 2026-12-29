@@ -42,9 +42,10 @@
               <path d="M2 14 14 2M4 2h10v10" stroke="currentColor" stroke-width="2.5" fill="none" /></svg
           ></em>
           Trancher</span
-        ><span><em>◎</em> Tenir / suivre</span>
+        ><span><em>◎</em> Tenir / tracer</span>
       </div>
       <button class="primary" id="start" disabled>Chargement…</button>
+      <div class="row shortcuts"><button id="openStudio" disabled>Atelier</button><button id="options">Réglages</button></div>
       <small id="best"></small>
     </main>
     <section id="live" hidden><strong id="verdict"></strong><b id="combo"></b><small id="hint"></small></section>
@@ -53,11 +54,85 @@
       <p id="details"></p>
       <div id="tuning">
         <label id="vibration"><input type="checkbox" id="buzz" /> Vibrations</label>
-        <label for="delay">Décalage des billes · <output id="ms"></output></label>
+        <label for="delay">Décalage global · <output id="ms"></output></label>
         <input id="delay" type="range" min="-250" max="350" step="5" value="0" />
-        <small>Vers + si les billes arrivent trop tôt</small>
+        <small>Vers + si tes frappes sont en retard sur le son</small>
+        <label for="visual">Image seule · <output id="visualMs"></output></label>
+        <input id="visual" type="range" min="-200" max="200" step="5" value="0" />
+        <small>Vers + si les billes arrivent trop tôt à l’écran</small>
       </div>
       <button id="resume" class="primary">Reprendre</button><button id="again">Rejouer</button><button id="exit">Accueil</button>
+    </dialog>
+    <dialog id="settings">
+      <h2>Réglages</h2>
+      <div id="settingsBody"></div>
+      <label>Volume de la musique <input type="range" min="0" max="100" id="volume" /></label>
+      <button id="calibrate">Calibrer au toucher</button>
+      <p id="advice">Utilise le casque ou le haut-parleur prévu pour jouer.</p>
+      <button id="tapPad" hidden>Toucher à chaque clic</button>
+      <button id="apply" hidden>Appliquer</button>
+      <div class="row"><button id="reset">Remettre à zéro</button><button id="done" class="primary">Terminé</button></div>
+    </dialog>
+    <dialog id="studio">
+      <div class="row">
+        <button id="back">‹ Accueil</button><b>RIFT / Atelier</b>
+        <select id="projects" aria-label="Niveaux sauvegardés"></select>
+        <button id="audioFile">+ Audio</button>
+        <input hidden id="audioInput" type="file" accept="audio/*,.wav,.mp3" />
+        <button id="save">Enregistrer</button>
+        <button id="export">Exporter</button><button id="import">Ouvrir JSON</button>
+        <input hidden id="jsonInput" type="file" accept=".json" />
+      </div>
+      <div class="row">
+        <input id="name" aria-label="Titre du niveau" maxlength="64" />
+        <span id="meta"></span>
+        <button id="playback">Écouter</button>
+        <button id="zoomOut" aria-label="Dézoomer">−</button><button id="zoomIn" aria-label="Zoomer">+</button>
+        <select id="snap" aria-label="Magnétisme">
+          <option value="free">Libre</option>
+          <option value="beats">Temps</option>
+          <option value="half">½ temps</option>
+          <option value="accents">Attaques</option>
+        </select>
+        <button id="test" class="primary">Tester ici</button>
+      </div>
+      <canvas id="wave" aria-label="Forme d’onde et gestes à gauche et à droite"></canvas>
+      <input type="range" id="scrub" min="0" step=".001" aria-label="Position dans le morceau" />
+      <div class="row">
+        <label>Seconde <input type="number" step=".001" min="0" id="at" /></label>
+        <select id="kind" aria-label="Geste">
+          <option value="tap">Toucher</option>
+          <option value="cut">Trancher</option>
+          <option value="hold">Maintenir</option>
+          <option value="trace">Ruban</option>
+        </select>
+        <select id="side" aria-label="Pouce">
+          <option value="-1">Gauche</option>
+          <option value="1">Droite</option>
+        </select>
+        <label id="durationRow">Durée <input id="duration" type="number" min=".25" step=".05" value="2" /></label>
+        <label id="wavesRow"
+          >Ondes
+          <select id="waves">
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+          </select></label
+        >
+        <button id="add">Ajouter</button><button id="editNote">Modifier</button><button id="copy">Dupliquer</button
+        ><button id="remove">Supprimer</button>
+      </div>
+      <div class="row">
+        <button id="markA">A</button><button id="markB">B</button><label><input id="loop" type="checkbox" /> Boucle</label>
+        <button id="earlier">−10 ms</button><button id="later">+10 ms</button><button id="generate">Générer</button
+        ><button id="clear">Vider</button><button id="undo">Annuler</button><button id="whole">Jouer tout</button>
+      </div>
+      <div id="message" role="status"></div>
+      <div class="row"><button class="pad" id="leftPad">● Gauche</button><button class="pad" id="rightPad">Droite ●</button></div>
+      <p>
+        Touche l’onde pour te déplacer ou une bille pour la modifier. Pendant l’écoute, joue sur les deux touches pour enregistrer le geste
+        choisi. Les fichiers restent sur cet appareil.
+      </p>
     </dialog>
     <dialog id="app-dialog"></dialog>
     <script type="module" src="app-actions.js"></script>

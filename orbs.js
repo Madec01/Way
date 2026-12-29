@@ -1,6 +1,5 @@
 // Boss 1, seconds in the decoded MP3. The left/right tokens are thumb assignments.
-// Capitals are cuts. Each path knot is [audio time, inward distance, vertical
-// distance], with distances in target radii, independent of screen density.
+// A trace lasts until the finger reaches the end of the ribbon.
 const score = [
   [2.23, 'l'],
   [3.876, 'r'],
@@ -8,15 +7,7 @@ const score = [
   [5.438, 'r'],
   [5.877, 'L'],
   [7.283, 'l'],
-  [
-    7.742,
-    'r',
-    [
-      [8.072, 0.45, -0.35],
-      [8.97, 1.45, -1.62],
-      [9.588, 1.64, -0.51],
-    ],
-  ],
+  [7.742, 'r', 9.588, true],
   [9.588, 'l', 10.566],
   [11.404, 'R'],
   [12.821, 'l'],
@@ -24,16 +15,7 @@ const score = [
   [13.739, 'l'],
   [14.337, 'r'],
   [14.876, 'L'],
-  [
-    15.136,
-    'r',
-    [
-      [15.744, 0.57, -1.35],
-      [16.961, 1.62, -0.91],
-      [17.61, 1.51, -0.47],
-      [18.817, 0.32, 0.05],
-    ],
-  ],
+  [15.136, 'r', 18.817, true],
   [16.961, 'l'],
   [18.817, 'L'],
   [19.765, 'r'],
@@ -61,26 +43,23 @@ const score = [
 ];
 export const windowSec = 0.175;
 export function chart() {
-  return score.flatMap(([time, token, tail]) =>
+  return score.flatMap(([time, token, end, path]) =>
     [...token].map(s => ({
       time,
       side: s.toLowerCase() === 'l' ? -1 : 1,
-      kind: tail ? 'hold' : s === s.toUpperCase() ? 'cut' : 'tap',
-      end: Array.isArray(tail) ? tail.at(-1)[0] : tail || time,
-      path: Array.isArray(tail) ? [[time, 0, 0], ...tail] : null,
+      kind: end ? 'hold' : s === s.toUpperCase() ? 'cut' : 'tap',
+      end: end ?? time,
+      path: !!path,
     }))
   );
 }
+// Trace coordinates are expressed in target radii. The guide draws ahead
+// of the judgement cursor, so the player always follows a visible mark.
 export function position(n, t) {
   if (!n.path) return [0, 0];
-  const path = n.path;
-  let i = 1;
-  while (i < path.length - 1 && t > path[i][0]) i++;
-  const a = path[i - 1],
-    b = path[i],
-    p = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])));
-  const k = p * p * (3 - 2 * p);
-  return [-n.side * (a[1] + (b[1] - a[1]) * k), a[2] + (b[2] - a[2]) * k];
+  const p = Math.min(1, Math.max(0, (t - n.time) / (n.end - n.time)));
+  const waves = n.waves ?? (n.end - n.time > 2.6 ? 2 : 1);
+  return [-n.side * (2.15 * p + (n.amplitude ?? 0.78) * Math.sin(2 * Math.PI * waves * p)), -3.48 * p];
 }
 export function target(w, h, n, t) {
   const g = geometry(w, h, n.side),
@@ -134,7 +113,7 @@ export class Session {
   track(n, t) {
     if (!n.path || !n.radius) return;
     const [x, y] = position(n, t);
-    if (Math.hypot(n.dx - x, n.dy - y) < 1.02) n.outside = null;
+    if (Math.hypot(n.dx - x, n.dy - y) < 0.94) n.outside = null;
     else if (n.outside == null) n.outside = t;
     else if (t - n.outside > 0.17) this.judge(n, t, false);
   }
