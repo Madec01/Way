@@ -166,8 +166,9 @@ function resonance(t, spectrum, walls, edge, bright) {
   }
 }
 
-function portal(t, beats, fx, preview, spectrum, track) {
+function portal(t, beats, fx, preview, spectrum, track, energy) {
   const m = music(t, beats, fx);
+  m.energy = energy;
   const [primary, secondary] = palette[track] || palette.boss1;
   const low = band(spectrum, t, 0),
     mid = band(spectrum, t, 1),
@@ -393,6 +394,21 @@ function sustain(n, t, p, u, v, R) {
   ring(u, v, R * 0.35, 'white', R * 0.098);
   ring(u, v, R * 0.145, 'white', R * 0.074);
   if (active) {
+    if (!reduced) {
+      glow(u, v, R * (0.66 + progress), amber, 0.35 + progress * 0.48);
+      for (let i = 0; i < 14; i++) {
+        const a = i * 2.4 + t * 2.6,
+          dist = R * (1.72 - 0.93 * ((i * 0.36 + t * 1.37) % 1));
+        line(
+          u + Math.cos(a) * dist,
+          v + Math.sin(a) * dist,
+          u + Math.cos(a + 0.12) * dist * 0.94,
+          v + Math.sin(a + 0.12) * dist * 0.94,
+          amber,
+          R * (0.02 + 0.039 * progress)
+        );
+      }
+    }
     // Let the circumference finish exactly at the release beat.
     ring(u, v, R * 1.21, '#190b29', R * 0.175);
     ring(u, v, R * 1.21, amber + '80', R * 0.109);
@@ -410,8 +426,8 @@ function sustain(n, t, p, u, v, R) {
 
 // The incoming tail unfolds only on contact. Its leading section samples
 // the next musical contour, then narrows back into the tunnel.
-function flow(n, t) {
-  if (n.id == null) return ball(n, t, false);
+function flow(n, t, power) {
+  if (n.id == null) return ball(n, t, false, power);
   const age = Math.max(0, t - n.down);
   const open = reduced ? 1 : 1 - Math.pow(1 - clamp(age / 0.32), 3);
   const now = Math.max(n.time, Math.min(n.end, t));
@@ -424,8 +440,9 @@ function flow(n, t) {
   const length = clamp((n.end - now) / 0.66);
   const tail = new Path2D();
   const stripes = [new Path2D(), new Path2D()];
-  const u = head.x + (n.contact.x - head.x) * (1 - open);
-  const v = head.y + (n.contact.y - head.y) * (1 - open);
+  const pull = lost || reduced ? 0 : 0.24 * open * n.quality;
+  const u = head.x + (n.contact.x - head.x) * (1 - open) + (n.px - head.x) * pull;
+  const v = head.y + (n.contact.y - head.y) * (1 - open) + (n.py - head.y) * pull;
   for (let i = 0; i <= 40; i++) {
     const f = i / 40;
     const ahead = target(W, H, n, now + f * 1.65);
@@ -468,6 +485,21 @@ function flow(n, t) {
     wake.lineTo(p.x, p.y);
   }
   wake.lineTo(u, v);
+  if (!lost && !reduced) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    glow(n.px, n.py, r * 0.9, ink, 0.68);
+    for (let i = 0; i < 20; i++) {
+      const phase = (i * 0.381 + t * 1.63) % 1;
+      const p = target(W, H, n, now - phase * 0.56);
+      const a = i * 2.4 + phase * 3;
+      c.globalAlpha = 1 - phase;
+      const dx = Math.cos(a) * phase * r * 0.82,
+        dy = Math.sin(a) * phase * r * 0.82;
+      line(p.x + dx, p.y + dy, p.x + dx * 1.19, p.y + dy * 1.19, ink, r * 0.063);
+    }
+    c.restore();
+  }
   if (!lost) {
     paint(wake, 0.46, '#29ffc967');
     paint(wake, 0.14, '#aaffef');
@@ -506,7 +538,7 @@ function flow(n, t) {
   label(u, v, r, prompt, ink, lost || release, points);
   c.restore();
 }
-function ball(n, t, preview) {
+function ball(n, t, preview, power = 0) {
   const { x: u, y: v, r: R, p } = incoming(W, H, n, t, preview || n.id != null);
   const color = colors[n.kind];
   const d = n.time - t;
@@ -548,6 +580,14 @@ function ball(n, t, preview) {
   c.clip();
   c.drawImage(textures[n.kind], -R, -R, 2 * R, 2 * R);
   c.restore();
+  if (power && !reduced) {
+    c.save();
+    c.globalAlpha *= power;
+    const iridescent = c.createConicGradient(t * 2, u, v);
+    ['#ff89ff', '#a2fffe', '#fff092', '#ba9bff', '#ff89ff'].forEach((col, i) => iridescent.addColorStop(i / 4, col));
+    ring(u, v, R * 1.04, iridescent, R * 0.115);
+    c.restore();
+  }
   ring(u, v, R, '#ffffffcc', Math.max(1, R * 0.022));
   if (n.kind === 'cut' && n.id != null) {
     ring(u, v, R * 1.13, '#ffbbd6', R * 0.11);
@@ -588,6 +628,73 @@ function ball(n, t, preview) {
   if (n.kind === 'hold') sustain(n, t, p, u, v, R);
   c.restore();
 }
+function ribbons(trails, power) {
+  if (reduced || !trails) return;
+  const now = performance.now();
+  c.save();
+  c.lineCap = 'round';
+  c.globalCompositeOperation = 'lighter';
+  for (const trail of trails.values()) {
+    const points = trail.points;
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1],
+        b = points[i];
+      const life = clamp(1 - (now - b.t) / (180 + power * 90));
+      if (!life || b.t - a.t > 130) continue;
+      const speed = Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, b.t - a.t);
+      const width = V * (0.011 + 0.014 * clamp(speed)) * life * (1 + power * 0.6);
+      c.globalAlpha = life * 0.43;
+      line(a.x, a.y, b.x, b.y, colors[trail.kind], width * 2.7);
+      c.globalAlpha = life * 0.82;
+      line(a.x, a.y, b.x, b.y, colors[trail.kind], width);
+      line(a.x, a.y, b.x, b.y, 'white', width * 0.29);
+    }
+  }
+  c.restore();
+}
+function linkHits(bursts, t) {
+  if (reduced) return;
+  for (let i = 1; i < bursts.length; i++) {
+    const a = bursts[i - 1],
+      b = bursts[i];
+    if (!a.hit || !b.hit || a.note.side === b.note.side || Math.abs(a.note.time - b.note.time) > 0.035) continue;
+    const left = a.note.contact,
+      right = b.note.contact;
+    const p = (t - b.time) / 0.38;
+    if (!left || !right || p < 0 || p >= 1) continue;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (const s of [-1, 1]) {
+      c.beginPath();
+      c.moveTo(left.x, left.y);
+      c.quadraticCurveTo(X, (left.y + right.y) / 2 + s * V * 0.42 * Math.sin(Math.PI * p), right.x, right.y);
+      c.globalAlpha = (1 - p) * 0.42;
+      c.strokeStyle = '#a477ff';
+      c.lineWidth = V * 0.032;
+      c.stroke();
+      c.globalAlpha = 1 - p;
+      c.strokeStyle = '#dbffff';
+      c.lineWidth = V * 0.006;
+      c.stroke();
+    }
+    c.restore();
+  }
+}
+function rush(t, power) {
+  if (reduced || !power) return;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 56; i++) {
+    const a = i * 2.39996,
+      f = (i * 0.382 + t * 1.65) % 1;
+    const dx = Math.cos(a) * W * 0.72,
+      dy = Math.sin(a) * H * 0.88;
+    c.globalAlpha = power * 0.65 * Math.sin(Math.PI * f);
+    const k = 0.23 + f * 0.79;
+    line(X + dx * k, Y + dy * k, X + dx * (k + 0.12 * f), Y + dy * (k + 0.12 * f), i % 2 ? '#ff8ade' : '#5fffee', 1 + 2 * f);
+  }
+  c.restore();
+}
 function burst({ note: n, time, hit }, t) {
   const p = (t - time) / 0.43;
   if (p < 0 || p > 1) return;
@@ -602,12 +709,30 @@ function burst({ note: n, time, hit }, t) {
   if (n.kind !== 'flow') ring(x, y, r * (1 + p * 0.8), color, r * 0.07 * (1 - p));
   if (hit && !reduced) {
     c.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 24; i++) {
+    const strength = 0.55 + 0.45 * n.value;
+    if (n.kind === 'hold' || n.kind === 'tap') {
+      ring(x, y, r * (0.4 + p * 2.25), color, r * 0.07 * (1 - p) * strength);
+      if (n.kind === 'hold') ring(x, y, r * (0.5 + p * 1.8), '#fffbb0', r * 0.045);
+    }
+    for (let i = 0; i < Math.min(42, Math.round((n.multiplier === 2 ? 40 : 24) * strength)); i++) {
       const a = i * 2.4,
         k = r * (0.65 + (1 - (1 - p) ** 3) * (1 + (i % 6) * 0.3)),
         dx = Math.cos(a) * k,
         dy = Math.sin(a) * k;
-      line(x + dx, y + dy, x + dx * 1.16, y + dy * 1.16, i % 3 ? color : 'white', 2 + (i % 3));
+      if (n.kind === 'tap') {
+        c.save();
+        c.translate(x + dx * strength, y + dy * strength + p * p * r * 0.72);
+        c.rotate(a + p * (i % 2 ? 4 : -4));
+        const l = r * (0.13 + 0.044 * (i % 5)) * (1 - p);
+        c.beginPath();
+        c.moveTo(l, 0);
+        c.lineTo(-l * 0.6, l * 0.39);
+        c.lineTo(-l, -l * 0.18);
+        c.closePath();
+        c.fillStyle = i % 4 ? color : '#eaffff';
+        c.fill();
+        c.restore();
+      } else line(x + dx, y + dy, x + dx * 1.16, y + dy * 1.16, i % 3 ? color : 'white', 2 + (i % 3));
     }
     if (n.kind === 'cut' || n.sliced) {
       c.translate(x, y);
@@ -618,7 +743,8 @@ function burst({ note: n, time, hit }, t) {
           c.translate(0, sign * p * r * 1.6);
           c.rotate(sign * p * 0.65);
           c.beginPath();
-          c.rect(-r, 0, r * 2, r * sign);
+          c.arc(0, 0, r, 0, Math.PI, sign < 0);
+          c.closePath();
           c.clip();
           c.drawImage(textures.cut, -r, -r, r * 2, r * 2);
           c.restore();
@@ -628,7 +754,18 @@ function burst({ note: n, time, hit }, t) {
   }
   c.restore();
 }
-export function render(t, notes, bursts, preview = false, beats, fx = [], spectrum, track) {
+export function render(
+  t,
+  notes,
+  bursts,
+  preview = false,
+  beats,
+  fx = [],
+  spectrum,
+  track,
+  energy = { power: 0, extra: 0 },
+  trails
+) {
   W = innerWidth;
   H = innerHeight;
   X = W / 2;
@@ -640,7 +777,8 @@ export function render(t, notes, bursts, preview = false, beats, fx = [], spectr
     canvas.height = Math.round(H * scale);
   }
   c.setTransform(scale, 0, 0, scale, 0, 0);
-  portal(t, beats, fx, preview, spectrum, track);
+  portal(t, beats, fx, preview, spectrum, track, energy);
+  rush(t, energy.power);
   if (preview) {
     c.save();
     c.translate(0, H * (W < H ? -0.24 : W / H < 1.6 ? -0.29 : -0.075));
@@ -660,8 +798,10 @@ export function render(t, notes, bursts, preview = false, beats, fx = [], spectr
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
-    if (n.kind === 'flow') flow(n, t);
-    else ball(n, t, false);
+    if (n.kind === 'flow') flow(n, t, energy.power);
+    else ball(n, t, false, energy.power);
   }
+  ribbons(trails, energy.power);
+  linkHits(bursts, t);
   for (const b of bursts) burst(b, t);
 }

@@ -1,3 +1,6 @@
+import { Euphoria, results } from './performance.js';
+let energy, excerpt, wasActive;
+const trails = new Map();
 import { atelier } from './atelier.js';
 import { outputTime, settings, suggestDelay } from './sync.js';
 let draft, openStudio;
@@ -13,7 +16,8 @@ let state = 'home',
   bursts = [],
   frozen = 0;
 let current;
-const song = $('song'), select = $('difficulty');
+const song = $('song'),
+  select = $('difficulty');
 async function read(path, id = current.track) {
   const r = await fetch('tracks/' + id + '/' + path);
   if (!r.ok) throw Error(path);
@@ -22,7 +26,12 @@ async function read(path, id = current.track) {
 async function generated(mode, id = current.track, music = buffer, sha = current.audio.sha256) {
   if (!['accessible', 'normal', 'expert', 'reference'].includes(mode)) throw Error('Difficulté inconnue');
   const level = await (await read(mode + '.rift.json', id)).json();
-  if (level.version !== 2 || level.track !== id || level.audio.sha256 !== sha || Math.abs(level.audio.duration - music.duration) > 0.1)
+  if (
+    level.version !== 2 ||
+    level.track !== id ||
+    level.audio.sha256 !== sha ||
+    Math.abs(level.audio.duration - music.duration) > 0.1
+  )
     throw Error('Audio et partition incompatibles');
   return level;
 }
@@ -31,10 +40,13 @@ async function choose(id) {
   song.disabled = select.disabled = $('start').disabled = $('sample').disabled = $('openStudio').disabled = true;
   $('start').textContent = 'Chargement…';
   try {
-    let music = buffer, sha = current?.audio.sha256;
+    let music = buffer,
+      sha = current?.audio.sha256;
     if (id !== current?.track) {
       const bytes = await (await read('music.mp3', id)).arrayBuffer();
-      sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
+      sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b =>
+        b.toString(16).padStart(2, '0')
+      ).join('');
       music = await audio.decodeAudioData(bytes);
     }
     const level = await generated(select.value, id, music, sha);
@@ -42,7 +54,11 @@ async function choose(id) {
     buffer = music;
     localStorage.riftSong = song.value = id;
     localStorage.riftMode = select.value;
-    $('metadata').textContent = Math.round(level.bpm) + ' BPM / ' + Math.floor(music.duration / 60) + ':' +
+    $('metadata').textContent =
+      Math.round(level.bpm) +
+      ' BPM / ' +
+      Math.floor(music.duration / 60) +
+      ':' +
       String(Math.floor(music.duration % 60)).padStart(2, '0');
     $('sample').hidden = id !== 'boss1';
     showBest();
@@ -67,7 +83,8 @@ solo.onchange = () => {
 };
 const record = () => 'way.rift.v2.' + current.track + '.' + current.difficulty + (solo.checked ? '.solo' : '');
 let samples = [];
-const endTime = () => draft?.end ?? buffer.duration;
+const startTime = () => excerpt?.start ?? draft?.start ?? 0;
+const endTime = () => excerpt?.end ?? draft?.end ?? buffer.duration;
 const songTime = timestamp => outputTime(audio, timestamp) - clock.origin;
 
 const fmt = n =>
@@ -114,12 +131,43 @@ function feedback(note, time, value) {
     samples.push(note.offset * 1000 + Number($('delay').value));
   }
   hintUntil = now + 0.48;
-  if (hit) pulse(note.kind === 'cut' ? 22 : note.kind === 'hold' ? 16 : 10);
+  if (hit) {
+    const paired = bursts.some(
+      b => b.hit && b.note.side !== note.side && Math.abs(b.note.time - note.time) < 0.035 && b.note !== note
+    );
+    pulse(
+      paired
+        ? [12, 22, 18]
+        : note.kind === 'flow'
+          ? [10, 18, 14]
+          : note.kind === 'hold'
+            ? 24
+            : note.kind === 'cut'
+              ? 17
+              : value === 1
+                ? 10
+                : 6
+    );
+  }
   const loose = hit && Math.abs(note.down - note.time) > session.mode.catch;
-  $('verdict').textContent = loose ? (note.down < note.time ? 'En avance' : 'En retard') : hit ? (value === 1 ? 'Parfait' : value > 0.8 ? 'Excellent' : 'Correct') : ({
-    direction: 'Sens inverse', outside: 'Hors de la trace', early: 'Relâché trop tôt',
-    late: 'Relâché trop tard', slice: 'Glisse sur la flèche', miss: 'Trop tard'
-  }[note.reason] ?? 'Manqué');
+  $('verdict').textContent = loose
+    ? note.down < note.time
+      ? 'En avance'
+      : 'En retard'
+    : hit
+      ? value === 1
+        ? 'Parfait'
+        : value > 0.8
+          ? 'Excellent'
+          : 'Correct'
+      : ({
+          direction: 'Sens inverse',
+          outside: 'Hors de la trace',
+          early: 'Relâché trop tôt',
+          late: 'Relâché trop tard',
+          slice: 'Glisse sur la flèche',
+          miss: 'Trop tard',
+        }[note.reason] ?? 'Manqué');
   if (hit && !loose && note.kind !== 'hold') {
     const ms = Math.round(note.offset * 1000);
     $('verdict').textContent += ' ' + (ms > 0 ? '+' : '') + ms + ' ms';
@@ -133,7 +181,10 @@ async function start(resume = false) {
   if (!resume) {
     samples = [];
     const level = draft ?? current;
-    session = new Session(level.notes, feedback, level.difficulty, solo.checked && (!draft || draft.sample));
+    energy = new Euphoria(level, songTime);
+    session = new Session(level.notes, feedback, level.difficulty, solo.checked && (!draft || draft.sample), energy);
+    if (excerpt) session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
+    wasActive = false;
     lastDraw = undefined;
     hintUntil = 0;
     bursts = [];
@@ -141,15 +192,18 @@ async function start(resume = false) {
     $('score').textContent = fmt(0);
     $('combo').textContent = $('verdict').textContent = '';
   }
+  trails.clear();
   $('panel').close();
   $('home').hidden = $('apps').hidden = true;
   $('live').hidden = $('hud').hidden = false;
   state = 'play';
-  clock.play(draft?.music ?? buffer, resume ? Math.max(-1.5, frozen - 1.25) : draft ? draft.start - 1.65 : 0);
+  clock.play(draft?.music ?? buffer, resume ? Math.max(-1.5, frozen - 1.25) : draft || excerpt ? startTime() - 1.65 : 0);
 }
 function home() {
+  excerpt = null;
   state = 'home';
   clock.pause();
+  trails.clear();
   $('panel').close();
   $('home').hidden = $('apps').hidden = false;
   $('live').hidden = $('hud').hidden = true;
@@ -160,28 +214,75 @@ function home() {
     if (!sample) openStudio();
   }
 }
+function report() {
+  const stats = results(session.notes, startTime(), endTime());
+  const high = Number(localStorage.getItem(record()));
+  const best = !excerpt && !draft && session.points > high;
+  if (best) localStorage.setItem(record(), session.points);
+  const grade = document.createElement('b');
+  grade.textContent = stats.grade;
+  $('details').replaceChildren(
+    grade,
+    ' ' +
+      fmt(session.points) +
+      ' pts · ' +
+      Math.round(100 * stats.accuracy) +
+      ' % · Combo max ×' +
+      session.best +
+      (best ? ' ★ Record' : '')
+  );
+  $('breakdown').replaceChildren(
+    ...Object.entries(stats.kinds).map(([kind, g]) => {
+      const item = document.createElement('span');
+      item.className = kind;
+      item.textContent =
+        { tap: 'Tap', cut: 'Slice', hold: 'Hold', flow: 'Flow' }[kind] + ' ' + Math.round((100 * g.hits) / g.total) + ' %';
+      return item;
+    })
+  );
+  $('timeline').replaceChildren(
+    ...stats.bins.map(bin => {
+      const bar = document.createElement('i');
+      const ratio = bin.total ? bin.sum / bin.total : 0;
+      bar.style.height = (bin.total ? 12 + 88 * ratio : 4) + '%';
+      bar.style.background = !bin.total ? '#42607a' : ratio >= 0.85 ? '#68ffde' : ratio >= 0.6 ? '#ffcd72' : '#ff6384';
+      bar.title = Math.floor(bin.time) + ' s · ' + (bin.total ? Math.round(ratio * 100) + ' %' : '—');
+      return bar;
+    })
+  );
+  const time = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const stops = $('stops');
+  stops.firstElementChild.textContent = time(startTime());
+  stops.lastElementChild.textContent = time(endTime());
+  $('practice').replaceChildren();
+  if (!excerpt)
+    for (const range of stats.practice) {
+      const button = document.createElement('button');
+      button.textContent = 'Travailler ' + time(range.start) + ' – ' + time(range.end);
+      button.onclick = () => {
+        excerpt = range;
+        start();
+      };
+      $('practice').append(button);
+    }
+  $('practice').hidden = !$('practice').childElementCount;
+}
 function panel(end = false) {
   if (state !== 'play') return;
   frozen = songTime();
   clock.pause();
   $('tuning').hidden = end;
+  $('panel').classList.toggle('result', end);
+  $('report').hidden = !end;
+  $('again').textContent = excerpt ? 'Rejouer le passage' : 'Rejouer';
   state = end ? 'end' : 'pause';
   $('resume').hidden = end;
   $('again').className = end ? 'primary' : '';
   $('exit').textContent = draft && !draft.sample ? 'Atelier' : 'Accueil';
-  $('title').textContent = end ? (draft?.name ?? current.name) + ' · Résultat' : 'Pause';
+  $('title').textContent = end ? (excerpt ? 'Entraînement' : (draft?.name ?? current.name) + ' · Résultat') : 'Pause';
   $('details').textContent = 'Reprise avec une seconde d’élan';
   if (end) {
-    const accuracy = Math.round((session.credit / session.notes.length) * 100);
-    const high = Number(localStorage.getItem(record()));
-    if (!draft && session.points > high) localStorage.setItem(record(), session.points);
-    $('details').textContent =
-      fmt(session.points) +
-      ' pts　·　' +
-      accuracy +
-      ' %\nCombo max ×' +
-      session.best +
-      (!draft && session.points > high ? '\nNouveau record !' : '');
+    report();
   } else {
     for (const n of session.notes)
       if (!n.done && n.id != null) {
@@ -232,8 +333,20 @@ board.onpointerdown = e => {
   const { r } = geometry(innerWidth, innerHeight, side);
   if (e.isTrusted) board.setPointerCapture(e.pointerId);
   const t = heard(e.timeStamp);
-  const n = session.press(side, t, e.pointerId, e.clientX, e.clientY, r,
-    { width: innerWidth, height: innerHeight }, lastDraw ?? t);
+  const n = session.press(
+    side,
+    t,
+    e.pointerId,
+    e.clientX,
+    e.clientY,
+    r,
+    { width: innerWidth, height: innerHeight },
+    lastDraw ?? t
+  );
+  if (n) {
+    if (trails.size >= 8) trails.delete(trails.keys().next().value);
+    trails.set(e.pointerId, { kind: n.kind, points: [{ x: e.clientX, y: e.clientY, t: performance.now() }] });
+  }
   if (!n) {
     const next = session.notes.find(a => !a.done && a.id == null && a.side === side && a.time > t);
     if (next && next.time - t < 0.55) {
@@ -250,12 +363,25 @@ board.onpointerdown = e => {
   }
 };
 function move(e) {
+  const trail = trails.get(e.pointerId);
+  if (state === 'play' && trail && !trail.ended) {
+    trail.points.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    if (trail.points.length > 24) trail.points.shift();
+  }
   if (state === 'play')
-    session.move(e.pointerId, heard(e.timeStamp), e.clientX, e.clientY, Math.max(14, Math.min(innerHeight, innerWidth) * 0.045));
+    session.move(
+      e.pointerId,
+      heard(e.timeStamp),
+      e.clientX,
+      e.clientY,
+      Math.max(14, Math.min(innerHeight, innerWidth) * 0.045)
+    );
 }
 board.onpointermove = move;
 board.onpointerup = e => {
   move(e);
+  const trail = trails.get(e.pointerId);
+  if (trail) trail.ended = true;
   if (state === 'play') session.release(e.pointerId, heard(e.timeStamp));
 };
 board.onpointercancel = () => panel();
@@ -272,7 +398,9 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => {
   if (state === 'play') session.release(e.code, heard(e.timeStamp));
 });
-let lastMenu = -100, lastDraw, hintUntil = 0;
+let lastMenu = -100,
+  lastDraw,
+  hintUntil = 0;
 function frame(ms) {
   requestAnimationFrame(frame);
   if (state === 'home') {
@@ -290,8 +418,16 @@ function frame(ms) {
       session.notes.find(n => n.path && !n.done && n.id != null) ||
       session.notes.find(n => !n.done && n.id == null) ||
       session.notes.find(n => !n.done);
-    $('hint').textContent = next ? (next.time - t > 1.65 ? 'Vise les cercles' : next.path ? (next.id == null ? 'Attrape la bille' : 'Suis la traîne') : labels[next.kind]) : 'Combo';
-    $('fill').style.width = Math.max(0, ((t - (draft?.start ?? 0)) / (endTime() - (draft?.start ?? 0))) * 100) + '%';
+    $('hint').textContent = next
+      ? next.time - t > 1.65
+        ? 'Vise les cercles'
+        : next.path
+          ? next.id == null
+            ? 'Attrape la bille'
+            : 'Suis la traîne'
+          : labels[next.kind]
+      : 'Combo';
+    $('fill').style.width = Math.max(0, ((t - startTime()) / (endTime() - startTime())) * 100) + '%';
     if (t >= hintUntil) $('verdict').textContent = '';
     if (t >= endTime()) {
       session.tick(endTime() + 1);
@@ -301,7 +437,14 @@ function frame(ms) {
   lastDraw = t - Number($('visual').value) / 1000;
   const level = draft ?? current;
   bursts = bursts.filter(b => lastDraw - b.time <= 0.45);
-  render(lastDraw, session.notes, bursts, false, level.beats, level.fx, level.spectrum, level.track);
+  const power = energy.state(t);
+  const gauge = $('power');
+  gauge.firstElementChild.style.transform = 'scaleX(' + power.fill + ')';
+  gauge.lastElementChild.textContent = power.active ? 'EUPHORIE ×2' : power.ready ? 'PRÊT' : '';
+  gauge.classList.toggle('active', power.active);
+  if (power.active && !wasActive && state === 'play') pulse([12, 25, 22]);
+  wasActive = power.active;
+  render(lastDraw, session.notes, bursts, false, level.beats, level.fx, level.spectrum, level.track, power, trails);
 }
 try {
   await ready;

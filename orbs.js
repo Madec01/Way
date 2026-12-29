@@ -119,7 +119,8 @@ export function incoming(w, h, n, t, pinned = false) {
   return {
     x: w / 2 + (end.x - w / 2) * p,
     y: h * 0.366 + (end.y - h * 0.366) * p,
-    r: end.r * (0.08 + 0.92 * p), p
+    r: end.r * (0.08 + 0.92 * p),
+    p,
   };
 }
 
@@ -153,15 +154,19 @@ function soloArrangement(notes) {
 }
 
 export class Session {
-  constructor(notes, feedback = () => {}, difficulty = 'normal', solo = false) {
+  constructor(notes, feedback = () => {}, difficulty = 'normal', solo = false, energy = null) {
+    this.energy = energy;
     this.notes = notes.map(normalizeNote).sort((a, b) => a.time - b.time);
     if (solo) this.notes = soloArrangement(this.notes);
     // Retire lingering balls before the next one reaches the same pad.
     const next = new Map();
     for (let i = this.notes.length - 1; i >= 0; i--) {
       const n = this.notes[i];
-      n.expires = Math.min(n.time + 0.55, (next.get(n.side) ?? Infinity) - 0.1,
-        longNote(n) ? n.time + (n.end - n.time) * 0.55 : Infinity);
+      n.expires = Math.min(
+        n.time + 0.55,
+        (next.get(n.side) ?? Infinity) - 0.1,
+        longNote(n) ? n.time + (n.end - n.time) * 0.55 : Infinity
+      );
       next.set(n.side, n.time);
     }
     this.feedback = feedback;
@@ -186,13 +191,23 @@ export class Session {
     this.combo = value ? this.combo + 1 : 0;
     this.best = Math.max(this.best, this.combo);
     this.credit += value;
-    this.points += Math.round(value * (1000 + 25 * Math.min(20, this.combo)));
+    n.multiplier = this.energy?.score(t, value) ?? 1;
+    this.points += n.multiplier * Math.round(value * (1000 + 25 * Math.min(20, this.combo)));
     this.feedback(n, t, value);
   }
 
   press(side, t, id, x, y, radius, viewport, visualTime = t) {
     if (this.notes.some(a => !a.done && a.id === id)) return;
     const { width: w, height: h } = viewport || {};
+    const resume = this.notes.find(
+      a => !a.done && a.side === side && a.detached != null && t >= a.detached && t - a.detached <= 0.2
+    );
+    if (resume && this.quality(resume, t, x, y) > 0) {
+      this.integrate(resume, t, x, y);
+      Object.assign(resume, { id, detached: null, last: t, px: x, py: y, recovered: true });
+      this.track(resume, t);
+      return resume;
+    }
     let n,
       distance = Infinity;
     for (const a of this.notes) {
@@ -235,6 +250,7 @@ export class Session {
       py: y,
       outside: null,
       recovered: false,
+      detached: null,
       progress: 0,
       quality: 1,
       coverage: 1,
@@ -260,7 +276,14 @@ export class Session {
     // Allow the thumb to settle after catching the moving ball.
     if (n.kind === 'hold' && Math.hypot(n.x - x, n.y - y) <= p.r * 0.7) return 1;
     const settle = Math.min(1, Math.max(0, 1 - (t - Math.max(n.time, n.down)) / 0.24));
-    const gap = Math.hypot(x - p.x, y - p.y);
+    let gap = Math.hypot(x - p.x, y - p.y);
+    // A soft corridor follows the same authored curve, never the initial touch.
+    if (n.kind === 'flow' && gap > p.r * 0.4) {
+      for (const dt of [-0.105, 0.075]) {
+        const nearby = target(n.w, n.h, n, t + dt);
+        gap = Math.min(gap, Math.hypot(x - nearby.x, y - nearby.y) + 0.16 * p.r);
+      }
+    }
     const d = Math.min(gap, Math.hypot(x - n.x, y - n.y) + (1 - settle) * gap) / (p.r * (n.solo ? 1.65 : this.mode.radius));
     return Math.max(0, Math.min(1, (1 - d) / 0.65));
   }
@@ -327,8 +350,11 @@ export class Session {
     let crossing = threshold;
     if (n.w && !n.finishDirection) {
       const pad = target(n.w, n.h, n, n.time);
-      const p = Math.hypot(start.x - pad.x, start.y - pad.y) > pad.r &&
-        Math.hypot(start.x - n.contact.x, start.y - n.contact.y) < n.contact.r ? n.contact : pad;
+      const p =
+        Math.hypot(start.x - pad.x, start.y - pad.y) > pad.r &&
+        Math.hypot(start.x - n.contact.x, start.y - n.contact.y) < n.contact.r
+          ? n.contact
+          : pad;
       const cx = p.x - start.x,
         cy = p.y - start.y;
       const along = (cx * dx + cy * dy) / d;
@@ -341,7 +367,8 @@ export class Session {
     n.crossing = n.last + (t - n.last) * f;
     n.offset = n.crossing - (n.finishDirection ? n.end : n.time);
     const angleScore = n.angleError <= this.mode.degrees * 0.55 ? 1 : 0.85;
-    const grade = t - start.t <= 0.32 ? Math.min(angleScore, n.finishDirection ? this.timing(n.offset) : this.attack(n.offset)) : 0;
+    const grade =
+      t - start.t <= 0.32 ? Math.min(angleScore, n.finishDirection ? this.timing(n.offset) : this.attack(n.offset)) : 0;
     if (n.finishDirection && grade) {
       n.sliced = true;
       this.finish(n, t, grade);
@@ -364,6 +391,13 @@ export class Session {
     if (!longNote(n) || n.finishDirection) return this.judge(n, t, 0, 'slice');
     this.integrate(n, t, n.px, n.py);
     this.track(n, t);
+    if (n.solo && t < n.end - 0.3 && n.detached == null) {
+      n.detached = t;
+      n.outside = t;
+      n.id = Symbol('reconnect');
+      n.last = t;
+      return;
+    }
     n.offset = t - n.end;
     this.finish(n, t, n.solo && t >= n.end - 0.3 ? 1 : this.timing(n.offset));
   }
@@ -374,6 +408,10 @@ export class Session {
       if (n.id == null) {
         if (t > n.expires + eps) this.judge(n, t, 0, 'miss');
       } else if (longNote(n)) {
+        if (n.detached != null) {
+          if (t > n.detached + 0.2) this.judge(n, t, 0, 'early');
+          continue;
+        }
         if (n.solo && t >= n.end) {
           this.release(n.id, n.end);
           continue;

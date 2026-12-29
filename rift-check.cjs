@@ -16,7 +16,9 @@ const assert = require('node:assert/strict');
           window.musicTime = () => {
             const stamp = this.context.getOutputTimestamp();
             return (
-              (stamp.performanceTime ? stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000 : this.context.currentTime) -
+              (stamp.performanceTime
+                ? stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000
+                : this.context.currentTime) -
               args[0] +
               args[1]
             );
@@ -38,7 +40,7 @@ const assert = require('node:assert/strict');
     await page.tap(sample ? '#sample' : '#start');
     await page.waitForSelector('#pause');
     const count = await page.evaluate(
-      async mode => {
+      async ({ mode, practice }) => {
         const { Session, target, directionAngle } = await import('./orbs.js');
         const level = await (await fetch('tracks/boss1/' + mode + '.rift.json')).json();
         const { notes } = new Session(level.notes, undefined, level.difficulty, document.querySelector('#solo').checked);
@@ -51,13 +53,15 @@ const assert = require('node:assert/strict');
           }
           document
             .querySelector('#field')
-            .dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', pointerId: n.side + 2, clientX: x, clientY: y }));
+            .dispatchEvent(
+              new PointerEvent(type, { bubbles: true, pointerType: 'touch', pointerId: n.side + 2, clientX: x, clientY: y })
+            );
         }
         const timer = setInterval(() => {
           if (document.querySelector('dialog[open]')) return;
           const t = musicTime();
           for (const n of notes) {
-            if (n.done || t < n.time - 0.008) continue;
+            if (n.done || t < n.time - 0.008 || (practice && n.time > 23 && n.time < 25)) continue;
             if (!n.started) {
               send(n, 'pointerdown', n.time);
               n.started = true;
@@ -72,7 +76,7 @@ const assert = require('node:assert/strict');
         }, 6);
         return notes.length;
       },
-      sample ? 'reference' : 'normal'
+      { mode: sample ? 'reference' : 'normal', practice: !!process.env.PRACTICE }
     );
     console.log('Chart', count);
     await page.waitForFunction(() => musicTime() > 4.92);
@@ -97,6 +101,16 @@ const assert = require('node:assert/strict');
     await page.waitForSelector('#panel[open]', { timeout: 40000 });
     console.log(await page.innerText('#panel'));
     await snap('result');
+    if (process.env.PRACTICE) {
+      const first = page.locator('#practice button').first();
+      console.log(await first.innerText());
+      await first.tap();
+      await page.waitForSelector('#pause');
+      await page.waitForSelector('#panel[open]', { timeout: 60000 });
+      assert.match(await page.innerText('#title'), /entraînement/i);
+      await snap('practice');
+      console.log('Practice OK');
+    }
     await page.tap('#exit');
     await page.tap('#openStudio');
     await page.waitForSelector('#studio[open]');

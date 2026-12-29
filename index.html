@@ -27,7 +27,7 @@
         ><button id="full" aria-label="Plein écran">⛶</button>
       </div>
       <div id="hud" hidden>
-        <div id="bar"><div id="fill"></div></div>
+        <div id="bar"><div id="fill"></div><div id="power"><i></i><span></span></div></div>
         <b id="score">000 000</b
         ><button id="pause" aria-label="Pause">
           <svg width="16" height="18" viewBox="0 0 16 18"><path stroke="white" stroke-width="4" d="M4 1v16M12 1v16" /></svg>
@@ -70,6 +70,12 @@
     <dialog id="panel">
       <h1 id="title"></h1>
       <p id="details"></p>
+      <div id="report" hidden>
+        <div id="breakdown" aria-label="Gestes réussis par type"></div>
+        <div id="timeline" aria-label="Précision au fil du morceau"></div>
+        <div id="stops"><span></span>Précision<span></span></div>
+        <div id="practice"></div>
+      </div>
       <button id="suggest" hidden></button>
       <div id="tuning">
         <label id="vibration"><input type="checkbox" id="buzz" /> Vibrations</label>

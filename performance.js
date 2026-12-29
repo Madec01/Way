@@ -1,0 +1,83 @@
+// Pulses and score bonuses use absolute song seconds, never frame deltas.
+export class Euphoria {
+  constructor({ beats = [], fx = [] } = {}, clock) {
+    this.clock = clock;
+    this.beats = beats;
+    this.accents = fx.filter(c => ['kick', 'snare', 'drop'].includes(c.type));
+    this.charge = 0;
+    this.windows = [];
+  }
+
+  score(t, value) {
+    t = this.clock?.() ?? t;
+    const last = this.windows.at(-1);
+    if (last && t < last.end) return t >= last.start ? 2 : 1;
+    this.charge = Math.max(0, this.charge + (value || -0.5));
+    if (this.charge >= 7) {
+      const after = t + 0.075;
+      const upcoming = this.accents.filter(c => c.time >= after && c.time <= t + 2.4);
+      const accent = upcoming.find(c => c.type === 'drop') || upcoming.find(c => c.time <= t + 1.15);
+      const next = this.beats.find(b => b >= after && b <= t + 1.5);
+      const start = accent?.time ?? next ?? after;
+      const end = this.beats.find(b => b >= start + 6 && b < start + 7) ?? start + 6;
+      this.windows.push({ start, end });
+      this.charge = 0;
+    }
+    return 1;
+  }
+
+  state(t) {
+    let extra = 0,
+      power = 0,
+      active = false;
+    for (const { start, end } of this.windows) {
+      if (t < start) return { extra, power, active, ready: true, fill: 1 };
+      const duration = end - start;
+      const age = Math.min(duration, t - start);
+      // Integrate the speed boost so the scenery never jumps backwards.
+      extra += 7 * (age - (Math.sin((2 * Math.PI * age) / duration) * duration) / (2 * Math.PI));
+      if (t < end) {
+        active = true;
+        power = Math.min(1, age / 0.28, (end - t) / 0.55);
+        return { extra, power, active, fill: 1 - age / duration };
+      }
+    }
+    return { extra, power, active, fill: this.charge / 7 };
+  }
+}
+
+export function results(notes, start, end) {
+  const count = Math.max(1, Math.min(32, Math.ceil((end - start) / 2)));
+  const bins = Array.from({ length: count }, (_, i) => ({ time: start + ((end - start) * i) / count, total: 0, sum: 0 }));
+  const kinds = {};
+  let credit = 0;
+  for (const n of notes) {
+    const group = (kinds[n.kind] ??= { total: 0, hits: 0 });
+    group.total++;
+    if (n.value > 0) group.hits++;
+    const bin = bins[Math.max(0, Math.min(count - 1, Math.floor((count * (n.time - start)) / (end - start || 1))))];
+    bin.total++;
+    bin.sum += n.value || 0;
+    credit += n.value || 0;
+  }
+  const accuracy = credit / (notes.length || 1);
+  const grade = ['S+', 'S', 'A', 'B', 'C', 'D'][
+    [0.98, 0.93, 0.85, 0.7, 0.5, 0].findIndex(x => Math.round(accuracy * 100) >= Math.round(x * 100))
+  ];
+  // Rank contiguous passages by lost credit, keeping separate sections.
+  const ranges = [];
+  for (const n of notes) {
+    if (n.value === 1) continue;
+    const from = Math.max(start, Math.min(n.time - 3, end - 12));
+    const until = Math.min(from + 12, end);
+    const group = notes.filter(q => q.time >= from && q.time < until);
+    const loss = group.reduce((sum, q) => sum + 1 - (q.value || 0), 0);
+    ranges.push({ start: from, end: Math.min(end, Math.max(until, ...group.map(q => q.end + 0.55))), until, loss });
+  }
+  const practice = [];
+  for (const r of ranges.sort((a, b) => b.loss - a.loss)) {
+    if (practice.every(q => q.end <= r.start || q.start >= r.end)) practice.push(r);
+    if (practice.length === 2) break;
+  }
+  return { accuracy, grade, kinds, bins, practice };
+}

@@ -43,3 +43,11 @@ Les images rift.png et orb.png ont été générées pour le projet. Barlow est 
 La partie utilise deux surfaces indépendantes. WebGL 2 affiche les décors 3D sous le canevas des gestes. Le menu, les appareils sans WebGL 2 et les appareils configurés pour réduire les animations gardent le fond illustré. La résolution du décor et la diffusion des lumières s’adaptent si les images prennent trop de temps à calculer.
 
 Les arches de Boss 1 s’ouvrent sur une ville, Boss 3 traverse un canyon de lave, Mywork suit les vagues et 28012022 · Remastered passe entre les anneaux d’un trou noir. Les sommets, les matériaux et la trajectoire sont construits dans worlds.js et voyage.js. La position de la caméra dans le parcours est exprimée par le défilement du monde. Le calcul utilise directement le temps du morceau, les battements, les fréquences et les drops. Le décor ne modifie ni les dates des gestes ni les coordonnées tactiles.
+
+## V15 · Sensations
+
+Les touches font éclater la bille en fragments, les coupes séparent ses deux moitiés et les doubles frappes créent une onde entre les mains. Le Hold concentre des étincelles. Les traînées suivent les doigts et la vitesse des gestes. En Flow solo, le doigt peut reprendre le courant dans les 200 ms après une brève perte de contact. Le retour haptique dépend du navigateur et du réglage Vibrations. Aucun son de frappe ne se superpose à la musique.
+
+La jauge d’Euphorie se remplit en fonction de la précision. Sept gestes parfaits suffisent. Un raté retire une demi-unité. Une fois la jauge pleine, le prochain accent proche ou battement lance un bonus ×2 d’environ six secondes. Seul le décor accélère. Les nouveaux points sont comparés aux records existants qui restent enregistrés. La précision et le grade de D à S+ restent indépendants du multiplicateur.
+
+L’écran de résultats distingue le taux de réussite par geste et la précision chronologique. Les barres basses désignent les passages à reprendre. Les boutons « Travailler » relancent jusqu’à deux segments avec un temps de préparation. L’entraînement ne modifie aucun record. Pour le tester dans Chromium avec des erreurs simulées, lancer `SAMPLE=1 SOLO=1 PRACTICE=1 node rift-check.cjs http://localhost:4312/`.

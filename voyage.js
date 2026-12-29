@@ -318,6 +318,10 @@ function create(canvas) {
     }
     last = t;
     const { open, burst, distance } = flight(t, beats, fx, world);
+    const power = m.energy.power;
+    const neon = colors.map((rgb, j) =>
+      rgb.map((v, i) => v + ((j ? [1, 0.22, 0.71] : [0.25, 1, 0.95])[i] - v) * power * 0.85)
+    );
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);
     for (const u of [sky, ground, geometry]) {
@@ -329,12 +333,12 @@ function create(canvas) {
       gl.uniform2f(u.size, width, height);
       gl.uniform1i(u.world, world.id);
       gl.uniform1f(u.time, t);
-      gl.uniform1f(u.travel, distance);
-      gl.uniform1f(u.opening, open);
-      gl.uniform1f(u.burst, burst);
+      gl.uniform1f(u.travel, distance + m.energy.extra);
+      gl.uniform1f(u.opening, Math.max(open, power * 0.55));
+      gl.uniform1f(u.burst, Math.max(burst, power * 0.55));
       gl.uniform1f(u.beat, Math.max(m.kick, m.pulse * 0.72));
-      gl.uniform3fv(u.mainColor, colors[0]);
-      gl.uniform3fv(u.accent, colors[1]);
+      gl.uniform3fv(u.mainColor, neon[0]);
+      gl.uniform3fv(u.accent, neon[1]);
       gl.uniform3f(u.bands, m.bass, mid, high);
       gl.drawArrays(gl.TRIANGLES, 0, u === geometry ? count : 3);
     }

@@ -572,3 +572,41 @@ header { pointer-events: none; }
 .solo small { margin-left: auto; font-size: .86em; letter-spacing: 0; text-transform: none; }
 #panel #suggest { width: 100%; color: #75faff; margin-bottom: .5em; }
 #voyage { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+#power {
+  position:absolute; top:10px; height:5px; width:100%;
+  background:#c7aeff35; border-radius:8px;
+}
+#power i {
+  display:block; height:100%; transform-origin:left; border-radius:inherit;
+  background:linear-gradient(90deg,#49ffef,#ae97ff,#ff83ec);
+  box-shadow:0 0 9px #b88dff;
+}
+#power.active i {background:linear-gradient(90deg,#fff1ad,#ff77c9,#72ffff)}
+#power span {display:block;text-align:center;margin-top:4px;color:#ffe4fc;font-size:12px;text-shadow:0 1px 5px #050619}
+#panel.result {
+  width:min(94vw,560px);
+  padding:clamp(10px,3vh,24px);
+  background:radial-gradient(ellipse at 0 0,#223665,#070f27 73%);
+}
+#panel.result h1 {font-size:clamp(15px,4.2vh,23px);color:#bae6ff}
+.result #details {font:italic clamp(14px,4.4vh,24px) Barlow,sans-serif}
+.result #details b {
+  display:inline-block; font-size:2em;line-height:1;
+  color:#90fff4;margin-right:12px;vertical-align:middle;text-shadow:0 0 18px #42f5ff77;
+}
+#breakdown,#practice,#timeline { display:flex;gap:6px;justify-content:center; }
+#breakdown span {flex:1;background:#000a2080;border-radius:6px;padding:.45em 0;letter-spacing:0;font-size:clamp(12px,3.8vh,17px)}
+#breakdown .tap {color:#58ebff}
+#breakdown .cut {color:#ff8195}
+#breakdown .hold {color:#ffcc74}
+#breakdown .flow {color:#daaaff}
+#timeline {height:clamp(32px,11vh,68px);align-items:end;gap:3px;margin:12px 0 5px;border-bottom:1px solid #5486b0}
+#timeline i {flex:1;border-radius:3px 3px 0 0;opacity:.92}
+#panel.result button {font-size:clamp(12px,3.6vh,17px);min-height:36px;padding:7px;letter-spacing:.04em}
+#panel.result #practice button {flex:1;color:#ffdd97;border-color:#ffc56670;}
+#panel.result #again,#panel.result #exit {width:48%}
+#stops { display:flex;justify-content:space-between;color:#bad3ed;font-size:11px;letter-spacing:.08em }
+@media (max-height: 390px) {
+  #panel.result {padding:8px 12px}
+  #timeline {height:28px;margin-top:8px}
+}
