@@ -2,6 +2,16 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### RIFT V29
+
+Dans **Réglages → Aide visuelle** ou en pause pendant une partie, choisis **Chiffres et cercles** (par défaut), **Cercles seuls** ou **Billes seules**. La lumière se resserre vers le cœur de la prochaine bille. Deux 1 se jouent ensemble. Ce choix reste sur l’appareil.
+
+En 3D adaptative, les paysages évoluent en cinq étapes calées sur les battements et les changements de section. Sur Desert 3, traverse les dunes, la tempête, les ruines, l’éclipse et la nuit étoilée. Garde **Horizon stable** pour éviter les rotations. **Décor fixe** fige le paysage.
+
+La **Transe** enrichit les traînées à 10 réussites, ajoute des particules à 25, transforme les matières à 50, dessine des aurores à 75 et illumine le paysage à 100. Les effets dépendent des réglages de rendu et de mouvement.
+
+**Résonance** est un maintien blanc qui se termine sur un accent. Garde le doigt posé jusqu’au signal de relâchement pour envoyer une onde lumineuse. Le barème reste celui des maintiens dorés. Essaie Boss 1 en Normal vers 21 secondes.
+
 Balayer la pochette, toucher une miniature ou utiliser les flèches du clavier pour changer de morceau. **Préécoute** lance un extrait de 15 secondes. Chaque changement de titre lance son extrait en fondu jusqu’à ce que tu coupes le son ou quittes la bibliothèque. **RIFT** lance un décompte de trois temps avant le morceau.
 
 [Profil](https://madec01.github.io/Way/#profil) affiche les records existants par difficulté et par mode. Les grades, le meilleur combo et les totaux de parties et de gestes réussis sont comptabilisés localement depuis la V16, à la fin des morceaux complets. Dans **Réglages**, tu peux installer ou mettre à jour le jeu et choisir un rendu graphique allégé.

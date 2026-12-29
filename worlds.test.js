@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { worlds, flight, meshFor, choreography } from './worlds.js';
+import { worlds, flight, meshFor, choreography, passage } from './worlds.js';
 
 for (const [name, world] of Object.entries(worlds)) {
   test(name + ' • fixed mesh budget and deterministic scenery', () => {
@@ -70,4 +70,11 @@ test('Stable horizon keeps colour changes but removes turns, rolls and dives', (
     }
     assert.ok(tint > 0.5);
   }
+});
+test('Desert 3 follows the same journey after a seek', () => {
+  const { beats, fx } = JSON.parse(readFileSync('tracks/desert3/normal.rift.json'));
+  const phase = t => passage(t, beats, fx);
+  assert.deepEqual([193, 11, 49, 91, 163].map(phase), [4, 0, 1, 2, 3]);
+  assert.ok(phase(161.332) > 2.5 && phase(161.332) < 3);
+  for (let t = 0; t < 193; t++) assert.ok(phase(t + 1) >= phase(t));
 });

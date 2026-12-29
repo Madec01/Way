@@ -224,6 +224,23 @@ export function meshFor(id) {
     }
     tag = 0;
   }
+  // The buried temple rises after the sandstorm. Separate tag keeps
+  // its masonry out of the moving dunes and the gesture layer.
+  if (id === 4) {
+    for (const side of [-1, 1]) {
+      tag = side * 2;
+      for (let i = 0; i < 12; i++) {
+        origin = i * 12;
+        const x = side * 5.8;
+        rib([x, -4], [x, 6], 0.72, 1.7, 2);
+        for (let j = 0; j < 3; j++) {
+          const y = 5.1 + j * 0.55;
+          rib([side * (4.4 - j * 0.42), y], [side * 7.2, y], 0.24, 2, 1);
+        }
+        if (i % 3 !== 1) rib([x, 6.6], [0, 6.6], 0.45, 1.3, 2);
+      }
+    }
+  }
   // Fragments drift apart at the drop and reform around the flight path.
   tag = 3;
   for (let i = 0; i < 380; i++) {
@@ -307,4 +324,21 @@ export function choreography(t, beats, fx, track, mode = 'immersive') {
       clamp((0.5 - 0.5 * Math.cos(phase * 0.5)) * 0.78 + 0.35 * rise + 0.7 * flare),
     palette: [style.sky, style.rim],
   };
+}
+
+// Anchor each transition in the actual beat map. Cache only the four boundaries.
+const routes = new WeakMap();
+export function passage(t, beats, fx) {
+  if (!beats?.length) return 0;
+  let route = routes.get(beats);
+  if (!route || route.fx !== fx) {
+    const at = f => beats[Math.floor((beats.length - 1) * f)];
+    const peak = fx.find(e => e.type === 'drop' && e.time >= at(0.53) && e.time <= at(0.82))?.time ?? at(0.68);
+    const times = [at(0.18), at(0.37), peak, at(0.91)];
+    route = { fx, times };
+    routes.set(beats, route);
+  }
+  let phase = 0;
+  for (const time of route.times) phase += ease((t - time + 3) / 4);
+  return phase;
 }

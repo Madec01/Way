@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Euphoria, results, Trance, Haptics } from './performance.js';
+import { Euphoria, results, Trance, Haptics, markResonance } from './performance.js';
 import { Session, target } from './orbs.js';
 
 test('Euphoria waits for drop, doubles only points and leaves no jump in the scenery', () => {
@@ -114,10 +114,36 @@ test('Haptics pulse once per accent and skip old cues after a jump', () => {
 test('Trance builds and fades identically at different frame rates', () => {
   const levels = [30, 60, 120].map(fps => {
     const s = new Trance();
-    for (let i = 0; i <= fps; i++) s.state(i / fps, 30);
+    for (let i = 0; i <= fps; i++) s.state(i / fps, 100);
     assert.ok(s.level > 0.9);
     for (let i = 1; i <= fps; i++) s.state(1 + i / fps, 0);
     return s.level;
   });
   assert.ok(levels[0] < 0.4 && Math.max(...levels) - Math.min(...levels) < 1e-6);
+});
+test('Trance grows by five milestones and fades after a miss', () => {
+  const trance = new Trance();
+  let t = 0;
+  for (const combo of [0, 10, 25, 50, 75, 100]) {
+    trance.state(t++, combo);
+    assert.equal(trance.milestone, combo);
+  }
+  const before = trance.level;
+  assert.ok(trance.state(t, 0) < before && trance.level > 0);
+  assert.equal(trance.milestone, 0);
+});
+test('Resonance selects only spaced holds ending on accents, leaving chart data intact', () => {
+  const notes = [4, 13, 16, 24, 51, 100, 145].map(time => ({ time, end: time + 1, kind: 'hold', side: -1 }));
+  notes[1].kind = 'flow';
+  const copy = structuredClone(notes);
+  const session = new Session(notes, () => {}, 'normal');
+  markResonance(
+    session.notes,
+    [5, 14, 17.05, 25, 52.12, 101, 146].map(time => ({ type: 'snare', time }))
+  );
+  assert.deepEqual(
+    session.notes.filter(n => n.resonant).map(n => n.time),
+    [16, 100, 145]
+  );
+  assert.deepEqual(notes, copy);
 });

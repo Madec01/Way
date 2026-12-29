@@ -83,11 +83,15 @@ export function results(notes, start, end) {
 }
 
 // A streak builds up in stages. After a miss let the colour fade over two seconds.
+export const thresholds = [10, 25, 50, 75, 100];
 export class Trance {
+  milestone = 0;
   level = 0;
   last = null;
   state(t, combo) {
-    const target = Math.min(1, combo / 30);
+    const stage = thresholds.filter(n => combo >= n).length;
+    this.milestone = thresholds[stage - 1] ?? 0;
+    const target = stage / thresholds.length;
     const elapsed = this.last == null ? 0 : Math.max(0, t - this.last);
     this.last = t;
     this.level += (target - this.level) * (1 - Math.exp(-elapsed / (target > this.level ? 0.24 : 0.8)));
@@ -112,5 +116,19 @@ export class Haptics {
     if (!held || !this.beats.some(b => b > from && b <= t)) return;
     if (held.kind === 'hold') return 9;
     if (held.quality > 0.4) return Math.round(5 + (11 * (t - held.time)) / (held.end - held.time));
+  }
+}
+
+// Visual variant only. Mark session copies before excerpt filtering so practice
+// and full runs always show the same pearls.
+export function markResonance(notes, fx = []) {
+  const accents = fx.filter(e => ['kick', 'snare', 'drop'].includes(e.type));
+  let next = 12,
+    count = 0;
+  for (const n of notes) {
+    if (n.kind !== 'hold' || n.time < next || !accents.some(e => Math.abs(e.time - n.end) <= 0.09)) continue;
+    n.resonant = true;
+    next = n.end + 35;
+    if (++count === 3) break;
   }
 }

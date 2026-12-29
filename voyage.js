@@ -1,4 +1,4 @@
-import { worlds, flight, meshFor } from './worlds.js';
+import { worlds, flight, meshFor, passage } from './worlds.js';
 
 const uniforms = `
 precision highp float;
@@ -8,7 +8,11 @@ uniform vec3 mainColor, accent, bands;
 uniform float time, travel, opening, burst, beat, movement;
 uniform int world;
 uniform vec2 camera;
-uniform float torsion;
+uniform float torsion, chapter, streak;
+float storm(){return smoothstep(0.,1.,chapter)-smoothstep(1.,2.,chapter);}
+float ruins(){return smoothstep(1.,2.,chapter)-smoothstep(2.,3.,chapter);}
+float climax(){return smoothstep(2.,3.,chapter)-smoothstep(3.,4.,chapter);}
+float finale(){return smoothstep(3.,4.,chapter);}
 mat2 roll(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 vec2 viewPlane(vec2 p){return roll(-camera.x)*(p-vec2(0.,camera.y*.13));}
 `;
@@ -73,7 +77,37 @@ void main(){
     if(world==1) col+=sun*pow(neb,2.)*.88;
     col+=vec3(.27,.12,.17)*smoothstep(.41,.78,neb)*exp(-abs(p.y)*3.);
   }
-  if(world==4) col+=sun*exp(-abs(p.y)*9.)*(.25+.32*neb);
+  // Five phases, from the native horizon to a night sky.
+  if(world==4) {
+    col+=sun*exp(-abs(p.y)*9.)*(.25+.32*neb);
+    float dust=mist(vec2(p.x*3.+time*.27,p.y*10.+time*.18));
+    col=mix(col,vec3(1.,.51,.18)*(.42+dust),storm()*(.52+.36*dust));
+    col+=accent*ruins()*.14/(1.+abs(p.y)*7.);
+  }
+  if(world==0 || world==6){
+    float ray=abs(fract(p.x*6.+.5)-.5);
+    col+=accent*ruins()*.013/(ray+.016)*smoothstep(.0,.18,p.y);
+  }
+  if(world==2 || world==7){
+    float arc=length(p*vec2(.88,1.)-vec2(0.,-.08));
+    col+=mix(mainColor,accent,neb)*ruins()*.005/(abs(arc-.41)+.008);
+  }
+  if(world==3 || world==5){
+    vec2 axis=mat2(.81,.586,-.586,.81)*q;
+    col+=accent*ruins()*.008/(.007+abs(length(axis*vec2(1.,4.))-.31));
+  }
+  float veil=max(climax(),smoothstep(.8,1.,streak)*.86);
+  float night=finale();
+  float disc=length(p-vec2(0.,.20))/.178;
+  col=mix(col,vec3(.009,.013,.046)+mainColor*neb*neb*.34,(.81*veil+.94*night)*(1.-.6*veil*night));
+  float corona=.012/(.009+abs(disc-1.));
+  col+=veil*sun*corona*(.54+neb+.17*bands.x);
+  col*=mix(1.,smoothstep(.945,.99,disc),veil);
+  col+=veil*vec3(1.,.88,.75)*exp(-abs(disc-1.)*80.);
+  col+=(night+.3*veil)*step(.972,star)*(1.-smoothstep(.0,.36,length(fract(st)-.5)))*(.6+bands.z);
+  col+=night*vec3(.31,.43,1.)*pow(neb,3.)*1.6;
+  if(world==1)col+=storm()*vec3(1.,.14,.02)*neb*neb;
+
   if(world==7) {
     float curtain=.28+.09*sin(p.x*7.+time*.23)+neb*.17;
     col+=mix(mainColor,accent,neb)*exp(-abs(p.y-curtain)*7.)*(.3+bands.y)*(.25+neb);
@@ -98,7 +132,19 @@ void main(){
   kind=int(data.y);
   light=data.z;
   local=vec3(point.xy,z+travel);
+  if(abs(side)==2.) {
+    p.y-=13.*(1.-ruins());
+  }
   if(abs(side)==1.){
+    float reveal=smoothstep(.0,1.,chapter);
+    float expansion=smoothstep(.8,1.,streak);
+    p.x*=1.+movement*(.37*storm()+.65*finale()+.8*expansion);
+    if(world==0) p.y+=movement*(3.*storm()+5.*climax());
+    if(world==1) p.y+=movement*ruins()*(3.+sin(data.x)*2.);
+    if(world==2) p.y+=movement*ruins()*sin(data.x*.26)*2.;
+    if(world==4) p.y-=11.*(1.-reveal+finale());
+    if(world==6) p.y*=1.+movement*ruins()*.6;
+    if(world==7) p.y+=movement*(3.5*storm()+1.3*ruins());
     if(world==2){
       float a=abs(point.x)-2.3;
       float wave=sin(.22*local.z-time*1.8+a*.47)+.4*sin(.53*local.z+time*2.3-a);
@@ -108,6 +154,7 @@ void main(){
     if(world==7) p.y+=.55*sin(time*.8+local.z*.09)+movement*bands.y*.35;
     if(world==6) p.y+=movement*bands.x*.48+opening*6.;
     if(world==3 || world==5){
+      p.y*=1.+movement*ruins()*.65;
       float angle=world==5 ? -time*.18+data.x*.08726646 : time*.11+data.x*.065;
       p=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*p;
       p*=1.+opening*1.3;
@@ -177,6 +224,13 @@ void main(){
     col+=mix(accent,mainColor,crest)*(sheen+.068*ripple+.13*pow(crest,5.));
     col*=smoothstep(1.9,5.,abs(local.x))*.68+.32;
   }
+  // Refractive facets appear at x50 and fully illuminate at x100.
+  float prism=smoothstep(.4,.6,streak);
+  if(prism>0. && kind!=1 && kind!=2){
+    float facet=.5+.5*cos(dot(local,vec3(.98,1.52,.38))+time*.55);
+    col+=mix(mainColor,accent,facet)*prism*(.055+.42*pow(facet,12.))*(.6+bands.z);
+  }
+  if(world==4)col=mix(col,vec3(.76,.38,.11),storm()*.82*smoothstep(2.,40.,depth));
   float fog=smoothstep(12.,132.,depth);
   col=mix(col,mainColor*.32+accent*.18+vec3(.09,.06,.12),fog);
   if(world!=3) col+=mainColor*.11*exp(-abs(local.y+2.)*.55);
@@ -231,6 +285,9 @@ void main(){
     col+=accent*.16*noise2(pos*vec2(4.,2.));
   }
   col=mix(col,accent*.45+mainColor*.45+vec3(.15),smoothstep(14.,106.,z));
+  if(world==4)col=mix(col,vec3(.06,.08,.23)+.12*h*accent,finale()*.87);
+  float pathLight=abs(abs(x)-2.4-.55*sin(.3*y));
+  col+=smoothstep(.8,1.,streak)*mix(mainColor,accent,h)*.07/(pathLight+.08);
   color=vec4(col,1.);
 }`;
 // Bloom is confined to the world buffer. Gesture symbols stay crisp.
@@ -278,6 +335,8 @@ function create(canvas) {
     const names = [
       'camera',
       'torsion',
+      'chapter',
+      'streak',
       'size',
       'time',
       'travel',
@@ -360,7 +419,8 @@ function create(canvas) {
     const { open, burst, distance } = flight(t, beats, fx, world);
     const { steady, fixed } = m.energy;
     const trance = m.energy.trance ?? 0;
-    const power = Math.max(m.energy.power, trance * 0.8);
+    const chapter = fixed ? 0 : passage(t, beats, fx);
+    const power = Math.max(m.energy.power, Math.max(0, trance - 0.4) * 1.5);
     const neon = colors.map((rgb, j) =>
       rgb.map((v, i) => {
         const base = v + ((m.energy.palette?.[j][i] ?? v) - v) * (m.energy.tint ?? 0);
@@ -378,6 +438,8 @@ function create(canvas) {
       gl.uniform2f(u.size, width, height);
       gl.uniform1i(u.world, world.id);
       gl.uniform2f(u.camera, (m.energy.roll ?? 0) + (m.energy.spin ?? 0), m.energy.dive ?? 0);
+      gl.uniform1f(u.chapter, chapter);
+      gl.uniform1f(u.streak, trance);
       gl.uniform1f(u.torsion, m.energy.twist ?? 0);
       gl.uniform1f(u.time, fixed ? 0 : steady ? t * 0.28 : t);
       gl.uniform1f(u.travel, fixed ? 0 : steady ? t * world.speed * 0.36 : distance + m.energy.extra);

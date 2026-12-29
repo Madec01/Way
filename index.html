@@ -120,6 +120,7 @@
       <div id="mixControls" hidden>
         <p id="freeGuide">Un doigt · Balance et filtres<br>Deux doigts · Écarte, tourne ou maintiens</p>
         <label id="audioEffects">Effets audio <output id="soundDepthValue"></output><input type="range" min="0" max="100" id="soundDepth" value="85"></label>
+        <label id="guideRow">Aide visuelle <select id="pauseGuide"></select></label>
         <label>Caméra <select id="pauseMotion"></select></label>
         <label>Mouvements tactiles <output id="motionDepthValue"></output><input type="range" min="0" max="100" id="motionDepth" value="75"></label>
       </div>
@@ -130,6 +131,7 @@
       <div class="row"><button id="install">Installer</button><button id="update">Mettre à jour</button></div>
       <label>Graphismes <select id="quality"><option value="auto">3D adaptative</option><option value="lite">Décor léger</option></select></label>
       <label>Caméra <select id="autoMotion"><option value="stable">Horizon stable</option><option value="immersive">Immersifs · 360°</option><option value="soft">Doux</option><option value="off">Décor fixe</option></select></label>
+      <label>Aide visuelle <select id="guidance"><option value="numbers">Chiffres et cercles</option><option value="rings">Cercles seuls</option><option value="pulse">Billes seules</option></select></label>
       <div id="settingsBody"></div>
       <label>Volume de la musique <input type="range" min="0" max="100" id="volume" /></label>
       <button id="calibrate">Calibrer au toucher</button>

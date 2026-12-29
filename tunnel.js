@@ -4,7 +4,8 @@ import { band, palette } from './spectrum.js';
 import { geometry, quadPad, rail, target, origin, priorities, incoming, directionAngle, cueState } from './orbs.js';
 const canvas = document.getElementById('field'),
   c = canvas.getContext('2d', { alpha: true });
-const colors = { tap: '#23eaff', cut: '#ff3959', hold: '#ffb830', flow: '#b665ff' };
+const orbInk = n => (n.resonant ? colors.pearl : colors[n.kind]);
+const colors = { pearl: '#e6fcff', tap: '#23eaff', cut: '#ff3959', hold: '#ffb830', flow: '#b665ff' };
 const tau = Math.PI * 2,
   clamp = x => Math.min(1, Math.max(0, x));
 const bg = new Image(),
@@ -12,6 +13,12 @@ const bg = new Image(),
   textures = {};
 bg.src = 'rift.png';
 orb.src = 'orb.png';
+const reflection = document.createElement('canvas');
+reflection.width = 96;
+reflection.height = 48;
+const mirror = reflection.getContext('2d');
+let reflectedAt = -Infinity,
+  reflective = false;
 let prepared = false;
 export function prepareGame() {
   if (!prepared && !reduced && document.getElementById('quality').value !== 'lite') {
@@ -38,6 +45,10 @@ export const ready = Promise.all([bg.decode(), orb.decode()]).then(() => {
       if (kind === 'flow') {
         data[i] = 0.65 * u + 0.35 * r;
         data[i + 1] = 0.32 * b + 0.68 * r;
+      }
+      if (kind === 'pearl') {
+        data[i] = 0.8 * b + 0.2 * r;
+        data[i + 1] = 0.9 * u + 0.1 * r;
       }
       if (kind === 'hold') {
         data[i] = u;
@@ -174,6 +185,7 @@ function resonance(t, spectrum, walls, edge, bright) {
 }
 
 function portal(t, beats, fx, preview, spectrum, track, energy) {
+  reflective = false;
   const m = music(t, beats, fx);
   m.energy = energy;
 
@@ -192,6 +204,11 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
     !reduced &&
     voyage(track, t, W, H, beats, fx, m, mid, high)
   ) {
+    reflective = true;
+    if (Math.abs(t - reflectedAt) > 0.16) {
+      mirror.drawImage(document.getElementById('voyage'), 0, 0, 96, 48);
+      reflectedAt = t;
+    }
     c.clearRect(0, 0, W, H);
     const tint = c.createLinearGradient(0, 0, 0, H);
     tint.addColorStop(0, '#000419c4');
@@ -423,7 +440,7 @@ function sustain(n, t, p, u, v, R) {
   const total = n.end - n.time;
   const progress = clamp((t - n.time) / total);
   const release = active && n.end - t <= (n.releaseWindow ?? 0.1);
-  const amber = colors.hold;
+  const amber = orbInk(n);
   ring(u, v, R * 0.35, 'white', R * 0.098);
   ring(u, v, R * 0.145, 'white', R * 0.074);
   if (active) {
@@ -431,7 +448,7 @@ function sustain(n, t, p, u, v, R) {
       glow(u, v, R * (0.66 + progress), amber, 0.35 + progress * 0.48);
       for (let i = 0; i < 14; i++) {
         const a = i * 2.4 + t * 2.6,
-          dist = R * (1.72 - 0.93 * ((i * 0.36 + t * 1.37) % 1));
+          dist = R * (n.resonant ? 2.3 : 1) * (1.72 - 0.93 * ((i * 0.36 + t * 1.37) % 1));
         line(
           u + Math.cos(a) * dist,
           v + Math.sin(a) * dist,
@@ -576,7 +593,7 @@ function cue(n, t) {
   if (!alpha) return;
   const { x, y, r } = target(W, H, n, n.time);
   const late = remaining < 0 && !perfect;
-  const ink = perfect && remaining <= 0 ? '#ffffff' : colors[n.kind];
+  const ink = perfect && remaining <= 0 ? '#ffffff' : orbInk(n);
   c.save();
   c.globalAlpha = alpha * (late ? 0.48 : 1);
   c.lineCap = 'round';
@@ -592,7 +609,7 @@ function cue(n, t) {
     if (perfect) {
       const peak = 1 - Math.abs(remaining) / (n.cueWindow ?? 0.055);
       ring(x, y, base, ink, r * (0.09 + 0.085 * peak));
-      ring(x, y, r * 1.24, colors[n.kind], r * 0.05);
+      ring(x, y, r * 1.24, orbInk(n), r * 0.05);
     }
   }
   c.restore();
@@ -619,18 +636,19 @@ function orderBadge(n, rank, repeat) {
   c.restore();
 }
 
-function ball(n, t, preview, power = 0, rank = 1) {
+function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
   const { x: u, y: v, r: R, p } = incoming(W, H, n, t, preview || n.id != null);
-  const color = colors[n.kind];
+  const color = orbInk(n);
 
   c.save();
   const start = origin(W, H, n);
-  c.globalAlpha = clamp(p * 6) * (rank === 1 ? 1 : rank === 2 ? 0.72 : 0.34);
+  c.globalAlpha = clamp(p * 6) * (rank === 1 ? 1 : rank === 2 ? 0.61 : 0.28);
   // A short wake stays with the orb and never reaches across the playfield.
   if (!reduced && n.id == null && p < 1) {
-    const dx = start.x - u, dy = start.y - v;
+    const dx = start.x - u,
+      dy = start.y - v;
     const length = Math.hypot(dx, dy);
-    const reach = Math.min(length, 2.8 * R);
+    const reach = Math.min(length, (2.8 + 1.6 * clamp(depth * 5)) * R);
     if (reach > R) {
       c.save();
       c.translate(u, v);
@@ -659,7 +677,25 @@ function ball(n, t, preview, power = 0, rank = 1) {
   c.beginPath();
   c.arc(0, 0, R, 0, tau);
   c.clip();
-  c.drawImage(textures[n.kind], -R, -R, 2 * R, 2 * R);
+  c.globalAlpha *= 0.88;
+  c.drawImage(textures[n.resonant ? 'pearl' : n.kind], -R, -R, 2 * R, 2 * R);
+  if (!reduced) {
+    c.rotate(-t * n.side * 0.58);
+    c.globalCompositeOperation = 'screen';
+    c.save();
+    c.scale(-1, 1);
+    c.globalAlpha *= 0.38;
+    c.drawImage(reflective ? reflection : bg, -R, -R, 2 * R, 2 * R);
+    c.restore();
+    const shimmer = clamp(1 - Math.abs(t - n.time) / 0.22);
+    glow(R * (-0.32 + 0.045 * shimmer * Math.cos(52 * t)), R * (-0.46 + 0.06 * Math.sin(t * 4)), 0.32 * R, '#ffffff', 0.72);
+  }
+  if (!preview && n.id == null && rank === 1) {
+    const delta = n.time - t;
+    const wave = clamp(delta / 0.78);
+    if (delta >= 0 && !reduced) ring(0, 0, R * (0.17 + 0.8 * wave), '#ffffffba', Math.max(1, R * 0.065) * (1 - wave));
+    glow(0, 0, R * 0.98, '#ffffff', 0.84 * clamp(1 - Math.abs(delta) / 0.085));
+  }
   c.restore();
   if (power && !reduced) {
     c.save();
@@ -784,7 +820,7 @@ function burst({ note: n, time, hit }, t) {
       n.contact && (n.kind === 'tap' || n.kind === 'cut')
         ? n.contact
         : target(W, H, n, n.kind === 'flow' && hit ? n.end : time),
-    color = hit ? (n.kind === 'flow' ? '#72ffea' : colors[n.kind]) : '#ff633a';
+    color = hit ? (n.kind === 'flow' ? '#72ffea' : orbInk(n)) : '#ff633a';
   c.save();
   c.globalAlpha = 1 - p;
   glow(x, y, r * 1.7, color, 0.65);
@@ -814,6 +850,12 @@ function burst({ note: n, time, hit }, t) {
         c.fillStyle = i % 4 ? color : '#eaffff';
         c.fill();
         c.restore();
+      } else if (n.kind === 'flow') {
+        const theta = a + 2.6 * p;
+        glow(x + Math.cos(theta) * k, y + Math.sin(theta) * k, 0.19 * r, i % 2 ? color : '#d2aaff', 0.9);
+      } else if (n.kind === 'hold') {
+        const h = y + dy * 0.62 - 1.6 * r * p;
+        line(x + dx * 0.7, h, x + dx * 0.7, h + r * 0.3 * (1 - p), i % 3 ? color : '#fffbea', 2);
       } else line(x + dx, y + dy, x + dx * 1.16, y + dy * 1.16, i % 3 ? color : 'white', 2 + (i % 3));
     }
     if (n.kind === 'cut' || n.sliced) {
@@ -917,8 +959,9 @@ function touchWaves(m, t, spectrum) {
 function quadPads(notes, t) {
   c.save();
   for (const side of [-1, 1]) {
-    const from = notes.find(n => n.side === side && n.value && n.link && !n.link.done &&
-      t >= n.time && t < n.link.time && notes.includes(n.link));
+    const from = notes.find(
+      n => n.side === side && n.value && n.link && !n.link.done && t >= n.time && t < n.link.time && notes.includes(n.link)
+    );
     for (const lane of [0, 1]) {
       const { x, y, r } = quadPad(W, H, side, lane);
       c.beginPath();
@@ -948,6 +991,11 @@ function echoes(bursts, t, depth) {
     const { x, y, r } =
       n.kind === 'hold' || n.kind === 'flow' ? target(W, H, n, n.end) : (n.contact ?? target(W, H, n, n.time));
     c.globalAlpha = (1 - p) ** 2 * (0.64 + 0.35 * depth);
+    if (n.resonant) {
+      const radius = r + W * 0.74 * (1 - (1 - p) ** 2);
+      ring(x, y, radius, '#aeecff60', r * 0.44);
+      ring(x, y, radius, '#ffffffaa', r * 0.07);
+    }
     if (n.kind === 'cut') {
       const d = Math.hypot(W, H),
         dx = Math.cos(n.angle) * d,
@@ -963,7 +1011,7 @@ function echoes(bursts, t, depth) {
       const k = 1 - (1 - p) ** 3;
       const u = x + (X - x) * k,
         v = y + (Y - y) * k;
-      const ink = colors[n.kind];
+      const ink = orbInk(n);
       if (n.kind === 'hold') {
         line(x, y, u, v, ink, r * 0.55 * (1 - p));
         line(x, y, u, v, '#fff2bb', r * 0.12);
@@ -980,10 +1028,10 @@ function echoes(bursts, t, depth) {
 }
 
 function aurora(t, level) {
-  if (reduced || level < 0.38) return;
+  if (reduced || level <= 0.6) return;
   c.save();
   c.globalCompositeOperation = 'lighter';
-  const power = clamp((level - 0.38) / 0.62);
+  const power = clamp((level - 0.6) / 0.2);
   for (let i = 0; i < 4; i++) {
     const ink = ['#47ebff', '#728eff', '#d275ff', '#8efadd'][i];
     const g = c.createLinearGradient(0, 0, 0, H * 0.48);
@@ -1056,63 +1104,98 @@ export function render(
     if (!energy.fusion) return;
   }
   const depth = energy.trance ?? 0;
-  aurora(t, depth);
-  echoes(bursts, t, depth);
-  const hand = notes[0]?.hand;
-  if (notes[0]?.quad) quadPads(notes, t);
-  else if (hand) {
-    const next = notes.find(n => !n.done);
-    for (const lane of [0, 1, 2]) {
-      const { x, y, r } = rail(W, H, hand, lane);
-      ring(x, y, r * 1.07, '#b1ebff70', 1.5);
-    }
-    if (next?.path && next.id != null) {
-      const ahead = target(W, H, next, t + 0.65);
-      glow(ahead.x, ahead.y, ahead.r * 1.1, '#7efffd', 0.32);
-    }
-  } else
-    for (const side of [-1, 1]) {
-      const next = notes.find(n => n.side === side && !n.done);
-      if (next?.kind === 'flow' && next.id != null) continue;
-      const { x, y, r } =
-        next?.kind === 'flow' && next.time - t < (next.approach ?? 1.65)
-          ? target(W, H, next, next.time)
-          : geometry(W, H, side);
-      ring(x, y, r * 1.07, '#b1ebff60', 1.5);
-    }
-  const queue = priorities(notes, t);
-  const pads = new Map();
-  for (const [n, rank] of queue) {
-    const dest = target(W, H, n, n.time);
-    const key = Math.round(dest.x) + ',' + Math.round(dest.y);
-    if (pads.has(key)) {
-      pads.get(key).repeat = true;
-      continue;
-    }
-    pads.set(key, { n, rank });
-    const ink = colors[n.kind];
-    const active = rank === 1;
-    const { x, y, r } = dest;
+  if (!reduced && depth > 0.2) {
+    const high = band(spectrum, t, 2);
     c.save();
-    const approach = clamp(1 - (n.time - t) / (n.approach ?? 1.65));
-    c.globalAlpha = clamp(approach * 6) * (active ? 1 : 0.55);
-    if (active) glow(x, y, r * 1.5, ink, 0.14 + 0.22 * approach);
-    // The timing circle takes over the rim as it closes.
-    c.globalAlpha *= active ? 1 - cueState(n, t).alpha : 1;
-    ring(x, y, r * 1.12, '#03081eb0', 4);
-    ring(x, y, r * 1.12, ink, active ? 2.5 : 1.5);
+    c.globalAlpha = clamp((depth - 0.2) * 5) * (0.36 + 0.52 * high);
+    for (let i = 0; i < 36; i++) {
+      const offset = ((i * 0.61803) % 1) * W * 0.24;
+      const y = H * (1 - ((i * 0.371 + t * 0.089) % 1));
+      glow(
+        i % 2 ? offset : W - offset,
+        y,
+        (2 + high * 5) * (1 + 0.5 * clamp((depth - 0.8) * 5)),
+        i % 3 ? '#aafaff' : '#ffc4ff',
+        0.92
+      );
+    }
     c.restore();
   }
+  aurora(t, depth);
+  if (!reduced) {
+    const held = notes.find(n => n.resonant && !n.done && n.id != null);
+    if (held) {
+      const { x, y, r } = target(W, H, held, t);
+      c.save();
+      c.globalAlpha = 0.44 * clamp((t - held.time) / 0.32);
+      const shade = c.createRadialGradient(x, y, r, x, y, 5 * r);
+      shade.addColorStop(0, '#02052500');
+      shade.addColorStop(1, '#020525');
+      c.fillStyle = shade;
+      c.fillRect(0, 0, W, H);
+      c.restore();
+    }
+  }
+  echoes(bursts, t, depth);
+  const assistance = document.getElementById('guidance').value;
+  if (assistance !== 'pulse') {
+    const hand = notes[0]?.hand;
+    if (notes[0]?.quad) quadPads(notes, t);
+    else if (hand) {
+      const next = notes.find(n => !n.done);
+      for (const lane of [0, 1, 2]) {
+        const { x, y, r } = rail(W, H, hand, lane);
+        ring(x, y, r * 1.07, '#b1ebff70', 1.5);
+      }
+      if (next?.path && next.id != null) {
+        const ahead = target(W, H, next, t + 0.65);
+        glow(ahead.x, ahead.y, ahead.r * 1.1, '#7efffd', 0.32);
+      }
+    } else
+      for (const side of [-1, 1]) {
+        const next = notes.find(n => n.side === side && !n.done);
+        if (next?.kind === 'flow' && next.id != null) continue;
+        const { x, y, r } =
+          next?.kind === 'flow' && next.time - t < (next.approach ?? 1.65)
+            ? target(W, H, next, next.time)
+            : geometry(W, H, side);
+        ring(x, y, r * 1.07, '#b1ebff60', 1.5);
+      }
+  }
+  const queue = priorities(notes, t);
+  const pads = new Map();
+  if (assistance !== 'pulse')
+    for (const [n, rank] of queue) {
+      const dest = target(W, H, n, n.time);
+      const key = Math.round(dest.x) + ',' + Math.round(dest.y);
+      if (pads.has(key)) {
+        pads.get(key).repeat = true;
+        continue;
+      }
+      pads.set(key, { n, rank });
+      const ink = orbInk(n);
+      const active = rank === 1;
+      const { x, y, r } = dest;
+      c.save();
+      const approach = clamp(1 - (n.time - t) / (n.approach ?? 1.65));
+      c.globalAlpha = clamp(approach * 6) * (active ? 1 : 0.55);
+      if (active) glow(x, y, r * 1.5, ink, 0.14 + 0.22 * approach);
+      // The timing circle takes over the rim as it closes.
+      c.globalAlpha *= active ? 1 - cueState(n, t).alpha : 1;
+      ring(x, y, r * 1.12, '#03081eb0', 4);
+      ring(x, y, r * 1.12, ink, active ? 2.5 : 1.5);
+      c.restore();
+    }
   // Draw the closing ring behind the gesture glyph, especially for slices.
   for (const { n, rank } of pads.values()) if (rank === 1) cue(n, t);
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
     if (n.id != null && n.kind === 'flow') flow(n, t, energy.power);
-    else ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0));
+    else ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);
   }
   ribbons(trails, Math.max(energy.power, depth * 2));
   linkHits(bursts, t);
   for (const b of bursts) burst(b, t);
-  for (const { n, rank, repeat } of pads.values()) orderBadge(n, rank, repeat);
+  if (assistance === 'numbers') for (const { n, rank, repeat } of pads.values()) orderBadge(n, rank, repeat);
 }

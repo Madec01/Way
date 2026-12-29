@@ -3,7 +3,7 @@ let freeMode = false,
   fusion = false,
   mix;
 import { library, saveRun, dissolve } from './shelf.js';
-import { Euphoria, results, Trance, Haptics } from './performance.js';
+import { Euphoria, results, Trance, Haptics, markResonance } from './performance.js';
 let energy,
   excerpt,
   wasActive,
@@ -28,6 +28,19 @@ let state = 'home',
 let current,
   countdown = 0;
 const shelf = library(audio, clock);
+const guide = $('guidance'),
+  pauseGuide = $('pauseGuide');
+pauseGuide.replaceChildren(...Array.from(guide.options, o => o.cloneNode(true)));
+guide.value = pauseGuide.value = localStorage.riftGuide || 'numbers';
+guide.onchange = pauseGuide.onchange = e => {
+  localStorage.riftGuide = guide.value = pauseGuide.value = e.target.value;
+};
+const guideText = () =>
+  ({
+    numbers: 'Vise le 1 · Deux 1 ensemble',
+    rings: 'Frappe quand les cercles se rejoignent',
+    pulse: 'Frappe quand la lumière atteint le cœur',
+  })[guide.value];
 const camera = $('autoMotion'),
   pauseCamera = $('pauseMotion');
 pauseCamera.replaceChildren(...Array.from(camera.options, o => o.cloneNode(true)));
@@ -294,6 +307,7 @@ async function start(resume = false) {
       energy,
       !draft || draft.sample ? hand.value : 0
     );
+    if (!draft || draft.sample) markResonance(session.notes, level.fx);
     session.zen = zen;
     if (excerpt) session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
     wasActive = false;
@@ -407,6 +421,7 @@ function panel(end = false) {
   frozen = songTime();
   clock.pause();
   stopMix();
+  $('guideRow').hidden = freeMode;
   $('mixControls').hidden = (!freeMode && !fusion) || end;
   $('tuning').hidden = end || freeMode;
   $('audioEffects').hidden = $('freeGuide').hidden = !freeMode;
@@ -421,7 +436,7 @@ function panel(end = false) {
   $('details').textContent = 'Reprise avec une seconde d’élan';
   if (fusion && !end) {
     $('title').textContent = current.name + (zen ? ' · Zen' : ' · RIFT');
-    $('details').textContent = 'Vise le 1 quand les cercles se rejoignent. Deux 1 se jouent ensemble.';
+    $('details').textContent = guideText();
   }
   if (freeMode) {
     $('title').textContent = current.name + ' · Freestyle';
@@ -598,19 +613,22 @@ function frame() {
       session.notes.find(n => !n.done);
     $('hint').textContent = next
       ? next.time - t > 1.65
-        ? session.hand
-          ? 'Vise le repère coloré'
-          : 'Vise les cercles'
+        ? guide.value === 'pulse'
+          ? 'Vise le cœur'
+          : session.hand
+            ? 'Vise le repère coloré'
+            : 'Vise les cercles'
         : next.path
           ? next.id == null
             ? 'Attrape la bille'
             : session.hand
               ? 'Glisse sur le rail'
               : 'Suis la traîne'
-          : labels[next.kind]
+          : next.resonant
+            ? 'Résonance · Maintiens'
+            : labels[next.kind]
       : 'Combo';
-    if (next && next.id == null && next.time - t > 0.15 && session.combo < 4)
-      $('hint').textContent = 'Vise le 1 · Deux 1 ensemble';
+    if (next && next.id == null && next.time - t > 0.15 && session.combo < 4) $('hint').textContent = guideText();
     $('fill').style.width = Math.max(0, ((t - startTime()) / (endTime() - startTime())) * 100) + '%';
     if (t >= hintUntil) $('verdict').textContent = '';
     if (t >= endTime()) {
@@ -623,11 +641,16 @@ function frame() {
   bursts = bursts.filter(b => lastDraw - b.time <= 0.45);
   const power = energy.state(t);
   const depth = trance.state(t, session.combo);
-  document.body.classList.toggle('trance', depth > 0.84);
+  document.body.classList.toggle('trance', depth > 0.55);
   const gauge = $('power');
   gauge.firstElementChild.style.transform = 'scaleX(' + power.fill + ')';
-  gauge.lastElementChild.textContent =
-    depth > 0.84 ? (power.active ? 'TRANSE ×2' : 'TRANSE') : power.active ? 'EUPHORIE ×2' : power.ready ? 'PRÊT' : '';
+  gauge.lastElementChild.textContent = power.active
+    ? 'EUPHORIE ×2'
+    : trance.milestone
+      ? 'TRANSE · ' + trance.milestone
+      : power.ready
+        ? 'PRÊT'
+        : '';
   gauge.classList.toggle('active', power.active);
   if (power.active && !wasActive && state === 'play') pulse([12, 25, 22]);
   wasActive = power.active;
