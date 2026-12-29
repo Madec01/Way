@@ -7,6 +7,9 @@ uniform vec2 size;
 uniform vec3 mainColor, accent, bands;
 uniform float time, travel, opening, burst, beat;
 uniform int world;
+uniform vec2 camera;
+mat2 roll(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+vec2 viewPlane(vec2 p){return roll(-camera.x)*(p-vec2(0.,camera.y*.13));}
 `;
 const noise = `
 float hash(vec2 p){
@@ -38,6 +41,7 @@ out vec4 color;
 void main(){
   vec2 uv=gl_FragCoord.xy/size;
   vec2 p=(uv-vec2(.5,.634))*vec2(size.x/size.y,1.);
+  p=viewPlane(p);
   float r=length(p);
   vec3 col=vec3(.009,.013,.054);
   float neb=mist(p*vec2(3.2,6.)+vec2(time*.013,0.));
@@ -115,7 +119,9 @@ void main(){
   float bend=.015*sin(time*.45+.03*z)*max(z,0.);
   p.x+=bend;
   depth=z;
+  p=roll(camera.x)*p;
   float focal=1.48;
+  p.y+=camera.y*.26*z/focal;
   gl_Position=vec4(p.x*focal*size.y/size.x,p.y*focal+.268*z,.994*z-.4,z);
 }`;
 const fragment =
@@ -172,6 +178,7 @@ const floorFragment =
 out vec4 color;
 void main(){
   vec2 p=(gl_FragCoord.xy/size-vec2(.5,.634))*vec2(size.x/size.y,1.);
+  p=viewPlane(p);
   if(p.y>=-.013 || world==3) discard;
   float z=-1.702/p.y;
   float x=p.x*z/.74;
@@ -249,7 +256,7 @@ function create(canvas) {
             .join(' ')
       );
     }
-    const names = ['size', 'time', 'travel', 'opening', 'burst', 'beat', 'world', 'mainColor', 'accent', 'bands'];
+    const names = ['camera','size', 'time', 'travel', 'opening', 'burst', 'beat', 'world', 'mainColor', 'accent', 'bands'];
     return { p, ...Object.fromEntries(names.map(name => [name, gl.getUniformLocation(p, name)])) };
   }
   const sky = program(skyVertex, skyFragment),
@@ -332,9 +339,10 @@ function create(canvas) {
       gl.useProgram(u.p);
       gl.uniform2f(u.size, width, height);
       gl.uniform1i(u.world, world.id);
+      gl.uniform2f(u.camera,m.energy.roll??0,m.energy.dive??0);
       gl.uniform1f(u.time, t);
       gl.uniform1f(u.travel, distance + m.energy.extra);
-      gl.uniform1f(u.opening, Math.max(open, power * 0.55));
+      gl.uniform1f(u.opening, Math.max(open, power * 0.55,m.energy.opening??0));
       gl.uniform1f(u.burst, Math.max(burst, power * 0.55));
       gl.uniform1f(u.beat, Math.max(m.kick, m.pulse * 0.72));
       gl.uniform3fv(u.mainColor, neon[0]);

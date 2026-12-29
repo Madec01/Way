@@ -769,6 +769,60 @@ function burst({ note: n, time, hit }, t) {
   }
   c.restore();
 }
+// Polar waveforms at the fingertips, with a stereo bridge between them.
+function touchWaves(m, t, spectrum) {
+  const low = band(spectrum, t, 0),
+    high = band(spectrum, t, 2);
+  const pts = m.points;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  if (m.power > 0) {
+    glow(W * 0.05, H * 0.5, V * 0.75, '#1aaaff', m.power * (1 - m.pan) * 0.34);
+    glow(W * 0.95, H * 0.5, V * 0.75, '#b144ff', m.power * (1 + m.pan) * 0.34);
+  }
+  if (pts.length === 2) {
+    const [a, b] = pts;
+    const gradient = c.createLinearGradient(a.x * V, a.y * V, b.x * V, b.y * V);
+    gradient.addColorStop(0, '#2cf3ff');
+    gradient.addColorStop(0.5, '#fff');
+    gradient.addColorStop(1, '#c45aff');
+    for (let j = 0; j < 3; j++) {
+      c.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const f = i / 100,
+          wave = Math.sin(f * Math.PI) * Math.sin(f * 13 + j * 0.75 + (reduced ? 0 : t * 5));
+        const strength = (0.025 + 0.055 * low) * m.motion;
+        c.lineTo(
+          (a.x + (b.x - a.x) * f - (b.y - a.y) * wave * strength) * V,
+          (a.y + (b.y - a.y) * f + (b.x - a.x) * wave * strength) * V
+        );
+      }
+      c.strokeStyle = gradient;
+      c.globalAlpha = (1 - 0.85 * m.spread) * (j ? 0.45 : 0.9);
+      c.lineWidth = j ? 1.5 : 3;
+      c.stroke();
+    }
+  }
+  c.globalAlpha = 1;
+  pts.forEach((p, i) => {
+    const x = p.x * V,
+      y = p.y * V,
+      r = V * (0.095 + low * 0.024 * m.motion);
+    const color = (pts.length > 1 ? i : x > W / 2) ? '#b562ff' : '#16dfff';
+    glow(x, y, r * 2, color, 0.65);
+    ring(x, y, r, '#ffffffaa', 1.5);
+    for (let k = 0; k < 64; k++) {
+      const a = (k * tau) / 64,
+        dx = Math.cos(a),
+        dy = Math.sin(a);
+      const pulse = reduced ? 0 : Math.sin(7 * a + t * 6);
+      const d = r * (1.17 + m.motion * (0.18 + pulse * 0.13 + high * 0.32) * (0.35 + (k % 4) / 4));
+      line(x + r * 1.08 * dx, y + r * 1.08 * dy, x + d * dx, y + d * dy, k % 4 ? color : '#e4ffff', 2);
+    }
+  });
+  c.restore();
+}
+
 export function render(
   t,
   notes,
@@ -792,7 +846,17 @@ export function render(
     canvas.height = Math.round(H * scale);
   }
   c.setTransform(scale, 0, 0, scale, 0, 0);
-  portal(t, beats, fx, preview, spectrum, track, energy);
+  if (energy.points && !reduced && document.getElementById('quality').value === 'lite') {
+    c.save();
+    const a = energy.roll;
+    const k = Math.abs(Math.cos(a)) + Math.abs(Math.sin(a)) * Math.max(W / H, H / W) + Math.abs(energy.dive) * 0.3;
+    c.translate(W / 2, H * (0.5 - energy.dive * 0.12));
+    c.rotate(-a);
+    c.scale(k, k);
+    c.translate(-W / 2, -H / 2);
+    portal(t, beats, fx, preview, spectrum, track, energy);
+    c.restore();
+  } else portal(t, beats, fx, preview, spectrum, track, energy);
   rush(t, energy.power);
   if (preview === 'shelf') {
     if (!reduced) {
@@ -817,6 +881,7 @@ export function render(
     c.restore();
     return;
   }
+  if (energy.points) return touchWaves(energy, t, spectrum);
   const hand = notes[0]?.hand;
   if (hand) {
     const start = rail(W, H, hand, 0),

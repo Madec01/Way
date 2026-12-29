@@ -21,6 +21,26 @@ Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. L
 
 Un contact direct sur une bille visible l’active dès son approche. Le repère fixe accepte aussi une anticipation de 500 ms. Après le temps, une bille peut rester jusqu’à 550 ms, moins si le geste se termine ou si une autre bille arrive sur le même repère. En dehors de la fenêtre habituelle, un geste correct rapporte moins de points et conserve le combo. Les coupes et maintiens nécessitent toujours leur geste.
 
+## Freestyle · Résonance
+
+Choisir l’un des quatre titres puis **Freestyle**. Le morceau joue sans score ni billes. Un casque stéréo facilite l’écoute des côtés. Commencer à volume modéré.
+
+| Geste | Effet |
+|---|---|
+| Glisser horizontalement | Atténuer le canal opposé et incliner le décor |
+| Monter ou descendre | Éclaircir le son ou filtrer les aigus et faire ressortir les graves |
+| Écarter deux doigts | Atténuer le centre et ouvrir le décor |
+| Rapprocher les doigts | Rétablir le centre |
+| Tourner deux doigts | Faire pivoter le décor et balayer la balance |
+| Maintenir deux doigts | Ajouter progressivement de la réverbération |
+| Relâcher | Revenir progressivement au mix d’origine |
+
+Dans **Pause**, ajuster séparément les effets audio et les mouvements du décor. Les réglages sont conservés sur l’appareil. Le mixage agit sur la lecture en cours, sans réécrire les MP3, les partitions ou les records. Le bouton **Jouer** utilise toujours la sortie classique.
+
+À 100 % d’intensité sonore et d’écartement, le traitement Mid/Side restitue uniquement la différence des deux canaux, en opposition de phase. Un passage mono ou une écoute en mono peuvent donc devenir silencieux. Le réglage initial de 85 % conserve une partie du centre. Le panoramique simule la rotation avec deux canaux.
+
+Le test Chromium `node resonance-check.cjs http://localhost:4148/` vérifie le traitement audio avec OfflineAudioContext, les interactions tactiles sur les quatre titres, le retour au jeu classique et le chargement hors ligne. Démarrer le serveur avec `python -m http.server 4148` à la racine du dépôt.
+
 ## Calibrage
 
 En pause ou en fin de partie, le jeu propose **Ajuster le toucher** après au moins huit frappes bleues si leur décalage médian est suffisamment stable et significatif. Le réglage reste facultatif et local. Pour le vérifier indépendamment du morceau, utiliser le test dans Réglages.

@@ -84,11 +84,11 @@ export class Clock {
     this.music.gain.value = Math.max(0, Math.min(1, v));
   }
 
-  play(buffer, start = 0) {
+  play(buffer, start = 0, destination = this.music) {
     this.pause();
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
-    source.connect(this.music);
+    source.connect(destination);
     const now = this.ctx.currentTime;
     this.origin = now - start;
     source.start(Math.max(now, this.origin), Math.max(0, start));

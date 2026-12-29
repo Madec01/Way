@@ -79,7 +79,7 @@
               <option value="1">Une main · Droite</option>
             </select>
           </div>
-          <div class="launch"><button class="primary" id="start" disabled>Chargement…</button><button id="sample" disabled>Extrait manuel<br>30 s</button></div>
+          <div class="launch"><button class="primary" id="start" disabled>Chargement…</button><button id="free" disabled>Freestyle</button><button id="sample" disabled>Extrait manuel<br>30 s</button></div>
         </div>
       </div>
     </main>
@@ -110,6 +110,11 @@
         <label for="visual">Image seule · <output id="visualMs"></output></label>
         <input id="visual" type="range" min="-200" max="200" step="5" value="0" />
         <small>Vers + si les billes arrivent trop tôt à l’écran</small>
+      </div>
+      <div id="mixControls" hidden>
+        <p>Un doigt · Balance et filtres<br>Deux doigts · Écarte, tourne ou maintiens</p>
+        <label>Effets audio <output id="soundDepthValue"></output><input type="range" min="0" max="100" id="soundDepth" value="85"></label>
+        <label>Mouvements du décor <output id="motionDepthValue"></output><input type="range" min="0" max="100" id="motionDepth" value="75"></label>
       </div>
       <button id="resume" class="primary">Reprendre</button><button id="again">Rejouer</button><button id="exit">Accueil</button>
     </dialog>
