@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071724" />
+    <title>WAY • Rhythm Runner</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon192.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="editor.css" />
+  </head>
+  <body>
+    <div id="sky">
+      <div id="sunrise"></div>
+      <div id="dusk"></div>
+    </div>
+    <canvas id="world"></canvas>
+    <main id="menu">
+      <header>
+        <div id="record"></div>
+        <div id="app-actions">
+          <button id="install">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg>
+            Installer
+          </button>
+          <button id="update">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-15-3m-1 5a8 8 0 0 0 15 3" /></svg>
+            Mettre à jour
+          </button>
+        </div>
+        <div class="tools" inert>
+          <button id="sound" aria-label="Son"></button><button id="options" aria-label="Réglages"></button
+          ><button id="full" aria-label="Plein écran"></button>
+        </div>
+      </header>
+      <section class="home" inert>
+        <div class="brand">
+          <svg viewBox="0 0 380 106" fill="currentColor" aria-label="WAY" role="img">
+            <path d="M5 4H36L43 65L74 4H102L110 65L143 4H176L116 102H87L79 48L49 102H19Z" />
+            <path d="M126 102L191 4H227L249 102H216L205 34L162 102Z" />
+            <path d="M174 102L202 59L208 102Z" fill="#ff3928" />
+            <path d="M235 4H270L291 44L329 4H373L304 73L298 102H264L271 71Z" />
+          </svg>
+          <div><i></i>RHYTHM RUNNER<i></i></div>
+        </div>
+        <button id="track">
+          <span id="disc"></span><span id="info"><strong></strong><small></small></span><span id="wave"></span><span id="switch"></span>
+        </button>
+        <nav id="levels"><button>Accessible</button><button>Normal</button><button>Expert</button></nav>
+        <div class="actions"><button id="play" class="primary">Jouer</button><button id="edit">Éditeur</button></div>
+      </section>
+      <footer></footer>
+    </main>
+    <div id="game" hidden>
+      <div id="hud">
+        <div>
+          <strong id="score"></strong>
+          <div id="hp"><div></div></div>
+        </div>
+        <div id="progress"><div></div></div>
+        <div id="stats"></div>
+        <button id="pause" aria-label="Pause"></button>
+      </div>
+      <div id="strike" aria-hidden="true"></div>
+      <div id="controls">
+        <div id="depth"></div>
+        <div id="moves"></div>
+      </div>
+      <div id="feedback"></div>
+      <div id="tip"></div>
+    </div>
+    <dialog id="modal"></dialog>
+    <dialog id="app-dialog"></dialog>
+    <div id="studio" hidden></div>
+    <script type="module" src="app-actions.js"></script>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

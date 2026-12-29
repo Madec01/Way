@@ -1,0 +1,266 @@
+@font-face {
+  font-family: Barlow;
+  src: url(barlow.woff2);
+}
+* {
+  box-sizing: border-box;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  color: white;
+  background: #04091a url(rift.png) center/100% 100% no-repeat fixed;
+  overflow: hidden;
+  font:
+    clamp(14px, 3.8vmin, 22px) Barlow,
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+header,
+.brand,
+#apps,
+#hud,
+.keys,
+.keys span,
+.track {
+  display: flex;
+  align-items: center;
+}
+header {
+  position: fixed;
+  top: max(env(safe-area-inset-top), 2vh);
+  left: max(env(safe-area-inset-left), 3vw);
+  right: max(env(safe-area-inset-right), 3vw);
+  justify-content: space-between;
+  text-shadow: 0 2px 6px #000;
+}
+.brand {
+  gap: 1em;
+  letter-spacing: 0.35em;
+}
+.brand svg {
+  width: clamp(56px, 10vw, 145px);
+}
+#apps,
+#hud {
+  gap: 1vw;
+}
+button {
+  color: white;
+  background: #071731dc;
+  border: 1px solid #a9eaff59;
+  border-radius: 6px;
+  min-height: 40px;
+  padding: 0.55em 1em;
+  text-transform: uppercase;
+  font: inherit;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+button:active {
+  transform: scale(0.97);
+}
+button:hover {
+  border-color: white;
+}
+#install,
+#update.ready {
+  color: #75faff;
+  border-color: #75faff;
+}
+#full,
+#pause {
+  font: bold 22px Arial;
+  width: 44px;
+  padding: 0;
+}
+#pause {
+  background: none;
+  border: none;
+}
+main,
+section {
+  position: fixed;
+  bottom: max(4vh, env(safe-area-inset-bottom));
+  text-align: center;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-shadow: 0 2px 6px #000;
+}
+main {
+  width: min(90vw, 95vh, 500px);
+  background: linear-gradient(120deg, #061328ee, #0c1731e8);
+  padding: 1em 1.4em;
+  border: 1px solid #8eebff57;
+  border-radius: 14px;
+  box-shadow: 0 10px 40px #0008;
+}
+.track,
+.keys {
+  justify-content: space-between;
+}
+.track {
+  font-size: 1.55em;
+  font-style: italic;
+}
+.track span,
+small {
+  font-size: 0.63em;
+  letter-spacing: 0.15em;
+  color: #c5e1ff;
+  font-style: normal;
+}
+.keys {
+  margin: 0.65em 0;
+  font-size: 0.95em;
+}
+.keys span {
+  gap: 0.4em;
+}
+em {
+  color: #4efaff;
+  font: bold 1.35em Arial;
+}
+span:nth-child(2) em {
+  color: #ff6274;
+}
+span:nth-child(3) em {
+  color: #cb8bff;
+}
+.primary {
+  width: 100%;
+  background: #75faff;
+  color: #05152a;
+  font-size: 1.18em;
+  letter-spacing: 0.18em;
+  border: none;
+  box-shadow: 0 0 24px #48f4ff30;
+}
+#best:empty {
+  display: none;
+}
+#best {
+  display: block;
+  margin-top: 0.7em;
+}
+#bar {
+  position: fixed;
+  left: 32%;
+  right: 32%;
+  background: #ffffff55;
+  height: 3px;
+}
+#fill {
+  height: 100%;
+  background: white;
+  box-shadow: 0 0 9px cyan;
+  position: relative;
+}
+#fill:after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: -3px;
+  width: 9px;
+  height: 9px;
+  background: white;
+  transform: rotate(45deg);
+}
+#score {
+  font: italic 1.5em Barlow;
+  letter-spacing: 0.13em;
+}
+section {
+  pointer-events: none;
+}
+section > * {
+  display: block;
+}
+#combo {
+  font: italic 2.4em Barlow;
+}
+#hint {
+  font-size: 0.85em;
+}
+#verdict {
+  font-size: 1.2em;
+  letter-spacing: 0.15em;
+}
+dialog {
+  background: #07162df7;
+  color: white;
+  text-align: center;
+  border: 1px solid #8efcff80;
+  border-radius: 12px;
+  width: min(90vw, 380px);
+  padding: 1.3em;
+}
+dialog::backdrop {
+  background: #020a1bbd;
+}
+dialog button {
+  width: 100%;
+  margin-top: 0.45em;
+}
+h1,
+h2,
+p {
+  margin: 0 0 0.4em;
+}
+p {
+  font: 16px/1.45 system-ui;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: pre-line;
+}
+@media (max-aspect-ratio: 1/1) {
+  .brand {
+    gap: 0.5em;
+    letter-spacing: 0.14em;
+  }
+  #apps button {
+    padding: 0 0.45em;
+    font-size: 12px;
+  }
+  #apps #full {
+    display: none;
+  }
+  #bar {
+    left: 3vw;
+    right: 3vw;
+    top: 10vh;
+  }
+  main {
+    bottom: 8vh;
+    padding: 1em;
+  }
+  .keys {
+    font-size: 0.84em;
+  }
+}
+@media (max-height: 360px) {
+  main {
+    font-size: 12px;
+    padding: 0.7em;
+  }
+  dialog {
+    padding: 0.75em;
+  }
+  dialog button {
+    padding: 0.35em;
+  }
+}

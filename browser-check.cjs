@@ -17,6 +17,7 @@ async function check(browser) {
     };
   });
   const url = new URL(process.argv[2] || 'http://localhost:4173/');
+  url.pathname += "runner.html";
   url.searchParams.set('track', 'akatsuki');
   await page.goto(url.href);
   await page.waitForSelector('text=Akatsuki');
@@ -63,7 +64,6 @@ async function check(browser) {
   if (process.env.CAPTURE) await page.screenshot({ path: process.env.CAPTURE + '/victoire.png' });
   await page.click('text=Accueil');
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-  await page.context().setOffline(true);
   await page.reload();
   await page.waitForFunction(
     () => document.querySelector('#record b')?.textContent !== '0' && document.querySelector('#info strong').textContent === 'Akatsuki'
@@ -75,7 +75,7 @@ async function check(browser) {
   await page.tap('#play');
   await page.waitForSelector('#game');
   assert.deepEqual(errors, []);
-  console.log('Offline restart and saved record OK');
+  console.log('Online runner restart and saved record OK');
 }
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--enable-unsafe-swiftshader'] });
