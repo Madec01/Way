@@ -1,45 +1,41 @@
-# WAY — roguelite à salles
+# WAY • Rhythm Runner
 
-Un roguelite d'action 2D vue de dessus, dans le navigateur. Quatre niveaux : ADMISSION, LA SERRE (débloquée après la salle 9 d'ADMISSION), LA CONCESSION, un western minier (débloqué après LA SERRE), et LE SÉRAIL, un palais oriental enseveli (débloqué après LA CONCESSION), 9 salles chacun (préparation, pièges, combats, coffres, mini-boss, salles modulaires, boss revanche), en un seul fichier `index.html` (Canvas 2D, JS vanilla, Web Audio, localStorage) + un dossier `assets/` (sprites CC0, vos musiques).
+[Jouer sur GitHub Pages](https://madec01.github.io/Way/) · [Ancienne version complète](https://github.com/Madec01/Way/tree/archive/way-classic)
 
-## Jouer
-Servir le dossier du dépôt (ex. `python3 -m http.server`) et ouvrir `index.html`. Ouvrir directement le fichier fonctionne aussi, mais certains navigateurs bloquent alors les musiques.
+Prototype mobile en vue de profil. Ouvrir dans Chrome récent avec WebGL 2, de préférence en paysage. Pour installer sur Android, ouvrir le menu de Chrome puis « Ajouter à l’écran d’accueil » ou « Installer ». La première visite nécessite une connexion. Le service worker met en cache le jeu entier. Pour appliquer une mise à jour après le téléchargement, fermer tous les onglets WAY et rouvrir le jeu.
 
-- ZQSD / WASD / flèches : déplacement · souris : visée · clic gauche : attaque (maintenir pour l'arc : charge)
-- clic droit / Espace / Maj : compétence active (dash, bouclier…) · E : interagir (coffre) · Échap / P : pause · F1 : panneau debug (mode Test)
-- **Tactile** (téléphone, tablette) : joystick à gauche pour se déplacer, visée automatique sur l'ennemi le plus proche ; à droite, TIR (maintenir), COMP. (compétence), E (coffre), II (pause). Option « tir automatique » dans le menu pause. Bouton ⛶ pour le plein écran.
-- **Zoom caméra** : la caméra suit le joueur ; zoom réglable dans le menu pause (1× à 2×, 1,5× par défaut en tactile). Plein écran depuis le menu principal, la pause ou le bouton tactile.
+## Première course
 
-## Musiques
-Déposez dans `assets/music/` les fichiers `menu.mp3`, `hub.mp3`, `biome1-1.mp3` (salles 1-4), `biome1-2.mp3` (salles 6-8 ; sans lui `biome1-1.mp3` reprend là où elle s'était arrêtée) et `boss1.mp3` (salles 5 et 9), puis `biome2-1.mp3` / `biome2-2.mp3` / `boss2.mp3` pour le biome suivant, etc. Noms en minuscules (GitHub Pages distingue la casse). Fichier absent : musique générative. Détails dans `assets/music/README.md`.
+Akatsuki est un métronome de test à percussions synthétiques de 32 secondes, à 120 BPM. Le soleil change de couleur au point fort à 16 secondes. Le disque ouvre la bibliothèque. Les curseurs ouvrent les réglages. Pour calibrer, taper huit fois sur les clics avec le casque utilisé pour jouer.
 
-Après un changement de piste, lancer `python3 dev/analyze_music.py` (dépend de `librosa`) : il écrit `assets/music/tempo.json` (BPM, premier temps, tonalité) que le jeu lit pour caler la **salle du tempo** sur la musique. Sans ce fichier, la salle bat sur un métronome interne à 120 BPM.
+Attendre que le cercle se referme sur le symbole au niveau du coureur. Un geste suffit, où que soit le doigt.
 
-## Objets au sol et apparence
-Bourses, arme d'essai (une par palier), allié temporaire et reliques d'une salle tombent des élites ou sont posés au sol. Le Passeur commence nu et s'habille avec ses greffes jusqu'au chevalier complet. Détails dans `CONTENT.md` §19.
+| Signal | Balayage ou toucher | Clavier |
+| --- | --- | --- |
+| Barrière orange | Haut | ↑ |
+| Portique violet | Bas | ↓ |
+| Pilier jaune | Gauche vers le fond ou droite vers l’avant | ← ou → |
+| Cristal turquoise | Toucher bref | Espace |
+| Pause | Bouton II | P ou Échap |
 
-## Défis de salle
-Salle 2 : salle aléatoire avec un défi garanti ; salle 6 : un défi peut s'ajouter (capture de zone, sol qui s'effondre, séquence d'interrupteurs, lumières coupées, chrono). Détails dans `CONTENT.md` §18.
+La trajectoire se recale après une collision. Le mode Normal donne Parfait à 40 ms, Excellent à 80 ms et Correct à 120 ms dans les deux sens. Huit parfaits consécutifs déclenchent l’euphorie. Les records sont locaux par morceau et difficulté.
 
-## Salle du tempo
-La salle 7 de chaque palier joue en rythme : compte à rebours sur une mesure, pièges qui frappent sur les temps, ennemis qui n'attaquent que sur les temps (noires en vague 1, croches ensuite) avec un voyant qui bat, vagues qui entrent sur le premier temps d'une mesure, porte qui s'ouvre sur la mesure. Tirer ou lancer sa compétence sur un temps donne +25 % (jusqu'à +50 % en série), une note de la gamme du morceau et un combo affiché ; jamais de malus hors rythme. Bonus d'XP à la fin selon le nombre d'actions en rythme, et « sans fausse note » si aucun coup reçu. Détails dans `CONTENT.md` §20.
+## Ajouter une composition
 
-## La musique respire
-Sons accordés sur la tonalité de la piste en cours (ramassages, interface, coffre, fin de salle, level-up, compétences), cascade de ramassage qui monte le long de la gamme. Vie sous 30 % : la musique s'étouffe et un cœur bat de plus en plus vite. Ralenti du temps : la bande freine. Frénésie : légère accélération. Entrée de boss : la musique coupe à la fin de la mesure, un souffle, puis le morceau de boss part sur son premier temps. Changement de piste sur la mesure, reprise calée sur un temps. Salle vidée : filtre fermé qui se rouvre en 4 s. Mort : la bande ralentit et descend, puis le hub. « Tape stop » sur les paliers de combo ≥ 10, les changements de phase de boss et ses grosses attaques sous 30 % de vie.
+1. Dans **Éditeur → + Audio**, ouvrir un MP3 ou WAV. Une première partition est générée dans la difficulté sélectionnée. L’analyse mesure les attaques, l’énergie des graves et des aigus et la périodicité locale sur des fenêtres glissantes. Les sections et le tempo restent des estimations. Les rythmes syncopés ou très libres peuvent produire des erreurs de phase ou d’octave.
+2. Choisir la difficulté. **Générer** remplace les événements de la difficulté active. Cliquer sur l’onde, régler le magnétisme, sélectionner un type et ajouter. Déplacer un repère ou ajuster ses propriétés. Le couloir indiqué est celui d’arrivée, numéroté de 1 à 3 à l’écran.
+3. Placer la tête au début du passage, presser A, puis faire de même avec B pour la fin. Cocher Boucle pour réécouter, ou **Tester le passage** pour s’entraîner sans élimination ni record. Corriger les alertes du validateur avant de jouer.
+4. **Enregistrer** conserve le projet dans ce navigateur. **Exporter** produit un JSON indépendant du son. Pour le déplacer sur un autre appareil, importer d’abord le même audio puis **Ouvrir JSON**. Garder les deux fichiers en lieu sûr. Effacer les données du site efface aussi les morceaux, réglages et records.
 
-## Boss en rythme
-Les boss (salles 5 et 9) jouent par phrases de 4 mesures : petites attaques sur les temps forts (puis sur les temps 1 et 3 sous 60 % de PV, chaque temps sous 30 %), une mesure d'annonce, la grosse attaque sur le temps fort de la dernière mesure, puis le boss « souffle » (faiblesse active) jusqu'à la phrase suivante. Sous 30 % les phrases passent à 2 mesures. La revanche de la salle 9 joue décalée d'un demi-temps. Une attaque libre hors rythme : un coup de pied si on colle le boss. Partition de la phrase dans le HUD, anneau de phrase autour du boss, bonus « en rythme » du joueur actif.
-
-## Menu, hub et histoire
-Le menu principal et le hub sont joués sur une scène d'attraction : le sujet, piloté par le bot, combat des ennemis des deux paliers derrière l'interface. Le menu se navigue au clavier (flèches, Entrée) ou à la souris. Les deux écrans battent avec `menu.mp3` : titre, cartouche, bouton principal, portrait et crédits pulsent sur chaque temps (temps fort plus marqué), et une onde part du centre de la scène à chaque mesure. Sans musique, ils battent à 120 BPM.
-
-## Modes
-- **Normal** : sauvegarde locale, 1 sujet et 2 armes débloqués, économie normale.
-- **Test** : tout débloqué, passifs au maximum, choix de la salle (1 à 9) et du niveau de départ sur l'écran de préparation, panneau debug (difficulté 0,5× → 3×, saut de salle, multiplicateurs XP/crédits, rareté forcée, invulnérabilité, spawn d'ennemi/piège, hitboxes, scores en direct, écran de test audio, autoplay).
-
-## Harness de test
-Dans la console : `await __autoplay({ seed: 42, timeScale: 20, render: false, weapon: 'weapon_pistol', skill: 'skill_dash', difficulty: 1 })`
-renvoie les stats de la run (salle atteinte, niveau, kills, dégâts subis, temps par salle, cause de fin).
+Le jeu ne téléverse aucun enregistrement. L’audio importé est stocké dans IndexedDB, décodé à la demande. Les pistes longues nécessitent de la mémoire, l’analyse est synchrone. Les données sont propres à l’origine du site et au profil du navigateur.
 
 ## Développement
-Les sources sont dans `dev/` (un fichier par module) et assemblées par `node dev/build.js` en `index.html`. Contenu déclaratif : `dev/content.js` (schéma dans `SCHEMA.md`). Documents : `PLAN.md`, `LORE.md`, `CONTENT.md`, `ASSETS.md`, `CREDITS.md`, `TEST-REPORT.md`.
+
+Servir la racine avec `python3 -m http.server 4173` puis ouvrir http://localhost:4173/. Lancer `npm test` avec Node 22 ou supérieur. Aucun build nécessaire. Pages publie la racine de main. Incrémenter la version dans sw.js et mettre sa liste à jour pour chaque livraison.
+
+- audio.js gère AudioContext, la piste de test et les effets. Le court générateur d’enveloppe vient du moteur audio historique de WAY.
+- engine.js évalue les gestes horodatés. input.js isole la détection. scene.js contient les maillages originaux, poses, éclairages, particules, instances et pools. horizon.png est un panorama original généré pour ce projet.
+- main.js pilote les écrans, la calibration et les effets à partir du temps audio. library.js sépare les fichiers et les partitions.
+- editor.js et analysis.js gèrent les pistes et la validation. Le JSON contient name, difficulty, bpm, beats, events, fx et éventuellement variants. Chaque action porte time, type, lane (0 à 2), lead, window (demi-fenêtre) et duration. Les temps sont en secondes. Les effets ont time, type et value. La vitesse déplace le décor indépendamment des arrivées.
+
+Three.js r169 est distribué sous MIT (THREE-LICENSE.txt). Barlow Condensed Bold est sous SIL OFL (OFL.txt). Les sources, tests, réglages et ressources de l’ancien roguelite restent accessibles au commit 45af106 sur la branche d’archive.

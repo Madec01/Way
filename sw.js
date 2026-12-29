@@ -1,0 +1,42 @@
+// A waiting worker replaces the entire bundle after the last open game closes.
+const version = 'way-run-01';
+const files = [
+  './',
+  'index.html',
+  'audio.js',
+  'analysis.js',
+  'main.js',
+  'input.js',
+  'editor.js',
+  'engine.js',
+  'library.js',
+  'three.js',
+  'scene.js',
+  'style.css',
+  'editor.css',
+  'barlow.woff2',
+  'horizon.png',
+  'icon192.png',
+  'icon512.png',
+  'manifest.webmanifest',
+];
+self.addEventListener('install', e =>
+  e.waitUntil(caches.open(version).then(cache => cache.addAll(files.map(path => new Request(path, { cache: 'reload' })))))
+);
+self.addEventListener('activate', e =>
+  e.waitUntil(
+    caches
+      .keys()
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('way-run-') && k !== version).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  )
+);
+self.addEventListener('fetch', e => {
+  if (e.request.method === 'GET' && e.request.url.startsWith(self.registration.scope))
+    e.respondWith(
+      caches
+        .open(version)
+        .then(cache => cache.match(e.request, { ignoreSearch: true }))
+        .then(hit => hit || fetch(e.request))
+    );
+});

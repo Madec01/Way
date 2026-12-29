@@ -4,3 +4,7 @@ undefined/
 dev/test/out/
 node_modules/
 .DS_Store
+*.mp3
+*.wav
+*.flac
+*.m4a
