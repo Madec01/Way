@@ -21,7 +21,23 @@ const mirror = reflection.getContext('2d');
 let reflectedAt = -Infinity,
   reflective = false;
 let prepared = false;
-export function prepareGame() {
+let lastSongFrame,
+  slowFrames = 0,
+  panoramaOnly = false;
+// Use actual playback intervals, not offline renders or the time spent paused.
+// Keep the lighter scene until the next run to avoid quality oscillations.
+export function paceFrame(t) {
+  const dt = t - lastSongFrame;
+  lastSongFrame = t;
+  if (!(dt > 0) || dt > 1.5) return;
+  slowFrames = Math.max(0, slowFrames + (dt > 0.17 ? 3 : dt > 0.068 ? 1 : -1));
+  if (slowFrames >= 6) panoramaOnly = true;
+}
+
+export function prepareGame(resume = false) {
+  lastSongFrame = undefined;
+  slowFrames = 0;
+  if (!resume) panoramaOnly = false;
   if (!prepared && !reduced && document.getElementById('quality').value !== 'lite') {
     prepared = true;
     prepareWorld();
@@ -246,12 +262,13 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
   }
   if (
     !preview &&
+    !panoramaOnly &&
     document.getElementById('quality')?.value !== 'lite' &&
     !reduced &&
     voyage(track, t, W, H, beats, fx, m, mid, high)
   ) {
     reflective = true;
-    if (Math.abs(t - reflectedAt) > (limited ? 0.55 : 0.16)) {
+    if (!limited && Math.abs(t - reflectedAt) > 0.16) {
       mirror.drawImage(document.getElementById('voyage'), 0, 0, 96, 48);
       reflectedAt = t;
     }

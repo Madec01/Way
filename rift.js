@@ -20,7 +20,7 @@ import { outputTime, settings, suggestDelay } from './sync.js';
 let draft, openStudio;
 import { Clock } from './audio.js';
 import { Session, geometry, directionAngle } from './orbs.js';
-import { ready, render, prepareGame, preloadScenes } from './tunnel.js';
+import { ready, render, prepareGame, paceFrame, preloadScenes } from './tunnel.js';
 const $ = id => document.getElementById(id);
 const audio = new AudioContext(),
   clock = new Clock(audio);
@@ -389,7 +389,7 @@ function stopMix() {
 }
 async function start(resume = false) {
   await audio.resume();
-  prepareGame();
+  prepareGame(resume);
   fusion = !freeMode && (!draft || draft.sample);
   document.body.classList.toggle('zen', zen);
   if (!resume) {
@@ -702,6 +702,7 @@ function frame() {
   if (state !== 'play') return;
   frameId = requestAnimationFrame(frame);
   const t = state === 'play' ? songTime() : frozen;
+  paceFrame(t);
   locationTitle(draft ?? current, t);
   if (freeMode) {
     if (!mix) return;
