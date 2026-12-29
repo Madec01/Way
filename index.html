@@ -9,6 +9,7 @@
     <link rel="icon" href="icon192.png" />
     <link rel="stylesheet" href="rift.css" />
     <link rel="stylesheet" href="atelier.css" />
+    <link rel="stylesheet" href="shelf.css" />
   </head>
   <body>
     <canvas id="voyage" aria-hidden="true"></canvas>
@@ -22,10 +23,6 @@
           <path d="M235 4H270L291 44L329 4H373L304 73L298 102H264L271 71Z" /></svg
         ><i>RIFT</i>
       </div>
-      <div id="apps">
-        <button id="install">Installer</button><button id="update">Mettre à jour</button
-        ><button id="full" aria-label="Plein écran">⛶</button>
-      </div>
       <div id="hud" hidden>
         <div id="bar"><div id="fill"></div><div id="power"><i></i><span></span></div></div>
         <b id="score">000 000</b
@@ -35,37 +32,58 @@
       </div>
     </header>
     <main id="home">
-      <div class="track">
-        <select id="song" aria-label="Morceau" disabled>
-          <option value="boss1">Boss 1</option>
-          <option value="boss3">Boss 3</option>
-          <option value="mywork">Mywork</option>
-          <option value="28012022">28012022 · Remastered</option>
-        </select>
-        <span id="metadata"></span>
+      <div class="topline">
+        <div class="signature"><b>R<span>I</span>FT</b><i>WAY</i></div>
+        <nav>
+          <button id="library" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 5v14M8 3v18m5-18v18m4-17 4 15"/></svg>Jouer</button>
+          <button id="openStudio" disabled><svg viewBox="0 0 24 24"><path d="M3 9h6m4 0h8M3 16h10m4 0h4M9 6v6m8 1v6"/></svg>Atelier</button>
+          <button id="openProfile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>Profil</button>
+          <button id="options"><svg viewBox="0 0 24 24"><path d="M5 5 9 5 11 2h2l2 3h4l2 4-2 3 2 3-2 4h-4l-2 3h-2l-2-3H5l-2-4 2-3-2-3Z"/><circle cx="12" cy="12" r="3"/></svg>Réglages</button>
+        </nav>
+        <div id="apps">
+          <button id="sound" aria-pressed="false" disabled><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="muteMark" d="m16 10 5 5m0-5-5 5"/></svg><span>Préécoute</span></button>
+          <button id="full" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+        </div>
       </div>
-      <div class="row levels">
-        <select aria-label="Difficulté" id="difficulty">
-          <option value="accessible">Accessible</option>
-          <option value="normal" selected>Normal</option>
-          <option value="expert">Expert</option></select
-        ><button id="sample" disabled>Extrait manuel · 30 s</button>
+      <div class="shelf">
+        <div class="deck">
+          <div class="record">
+            <button id="prev" aria-label="Morceau précédent">‹</button>
+            <div id="cover" class="art"><div id="wavelet"></div></div>
+            <button id="next" aria-label="Morceau suivant">›</button>
+          </div>
+          <div id="covers"></div>
+        </div>
+        <div class="info">
+          <div class="eyebrow"><span id="trackIndex"></span><span id="best"></span></div>
+          <div class="songTitle">
+            <h1 id="trackTitle">Boss 1</h1>
+            <select id="song" aria-label="Morceau" disabled>
+              <option value="boss1">Boss 1</option>
+              <option value="boss3">Boss 3</option>
+              <option value="mywork">Mywork</option>
+              <option value="28012022">28012022 · Remastered</option>
+            </select>
+          </div>
+          <div class="metrics"><span id="metadata"></span><span id="amount"></span></div>
+          <div id="modes" role="group" aria-label="Difficulté">
+            <button data-mode="accessible">Accessible</button><button data-mode="normal">Normal</button><button data-mode="expert">Expert</button>
+          </div>
+          <select id="difficulty" aria-label="Difficulté" hidden><option value="accessible">Accessible</option><option value="normal" selected>Normal</option><option value="expert">Expert</option></select>
+          <div id="gestures"></div>
+          <label class="solo"><input type="checkbox" id="solo" checked /> Flow solo <small>Sans frappes simultanées</small></label>
+          <div class="launch"><button class="primary" id="start" disabled>Chargement…</button><button id="sample" disabled>Extrait manuel<br>30 s</button></div>
+        </div>
       </div>
-      <div class="keys">
-        <span><em>●</em> Toucher</span
-        ><span
-          ><em
-            ><svg width="16" height="16" viewBox="0 0 16 16" style="display: block">
-              <path d="M2 14 14 2M4 2h10v10" stroke="currentColor" stroke-width="2.5" fill="none" /></svg
-          ></em>
-          Trancher</span
-        ><span><em style="color: #ffbe50">◎</em> Tenir</span><span><em style="color: #dc91ff">∿</em> Flow</span>
-      </div>
-      <label class="solo"><input type="checkbox" id="solo" checked /> Flow solo <small>Sans frappes simultanées</small></label>
-      <button class="primary" id="start" disabled>Chargement…</button>
-      <div class="row shortcuts"><button id="openStudio" disabled>Atelier</button><button id="options">Réglages</button></div>
-      <small id="best"></small>
     </main>
+    <div id="countdown" hidden></div>
+    <dialog id="profile">
+      <h2>Mon profil</h2>
+      <div id="totals"></div>
+      <div id="history"></div>
+      <p>Records sur cet appareil · Statistiques de jeu depuis la V16</p>
+      <button id="closeProfile" class="primary">Retour</button>
+    </dialog>
     <section id="live" hidden><strong id="verdict"></strong><b id="combo"></b><small id="hint"></small></section>
     <dialog id="panel">
       <h1 id="title"></h1>
@@ -90,6 +108,8 @@
     </dialog>
     <dialog id="settings">
       <h2>Réglages</h2>
+      <div class="row"><button id="install">Installer</button><button id="update">Mettre à jour</button></div>
+      <label>Graphismes <select id="quality"><option value="auto">3D adaptative</option><option value="lite">Décor léger</option></select></label>
       <div id="settingsBody"></div>
       <label>Volume de la musique <input type="range" min="0" max="100" id="volume" /></label>
       <button id="calibrate">Calibrer au toucher</button>

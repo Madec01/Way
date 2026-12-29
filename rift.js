@@ -1,3 +1,4 @@
+import { library, saveRun, dissolve } from './shelf.js';
 import { Euphoria, results } from './performance.js';
 let energy, excerpt, wasActive;
 const trails = new Map();
@@ -15,7 +16,13 @@ let state = 'home',
   session,
   bursts = [],
   frozen = 0;
-let current;
+let current,
+  countdown = 0;
+const shelf = library(audio, clock);
+$('quality').value = localStorage.riftGraphics || 'auto';
+$('quality').onchange = () => {
+  localStorage.riftGraphics = $('quality').value;
+};
 const song = $('song'),
   select = $('difficulty');
 async function read(path, id = current.track) {
@@ -56,7 +63,7 @@ async function choose(id) {
     localStorage.riftMode = select.value;
     $('metadata').textContent =
       Math.round(level.bpm) +
-      ' BPM / ' +
+      ' BPM　 /　 ' +
       Math.floor(music.duration / 60) +
       ':' +
       String(Math.floor(music.duration % 60)).padStart(2, '0');
@@ -119,8 +126,7 @@ function pulse(duration) {
   if ($('buzz').checked && navigator.vibrate) navigator.vibrate(duration);
 }
 function showBest() {
-  const high = Number(localStorage.getItem(record()));
-  $('best').textContent = high ? 'Record · ' + fmt(high) : '';
+  shelf.update(current, buffer, record());
 }
 function feedback(note, time, value) {
   const hit = value > 0;
@@ -192,14 +198,22 @@ async function start(resume = false) {
     $('score').textContent = fmt(0);
     $('combo').textContent = $('verdict').textContent = '';
   }
+  const launch = state === 'home' && (!draft || draft.sample);
+  shelf.stop();
+  if (launch) dissolve();
+  countdown = launch ? 60 / ((draft ?? current).bpm || 120) : 0;
   trails.clear();
   $('panel').close();
   $('home').hidden = $('apps').hidden = true;
   $('live').hidden = $('hud').hidden = false;
   state = 'play';
-  clock.play(draft?.music ?? buffer, resume ? Math.max(-1.5, frozen - 1.25) : draft || excerpt ? startTime() - 1.65 : 0);
+  clock.play(
+    draft?.music ?? buffer,
+    resume ? Math.max(-1.5, frozen - 1.25) : draft || excerpt ? startTime() - Math.max(1.65, countdown * 3) : -countdown * 3
+  );
 }
 function home() {
+  $('countdown').hidden = true;
   excerpt = null;
   state = 'home';
   clock.pause();
@@ -219,6 +233,7 @@ function report() {
   const high = Number(localStorage.getItem(record()));
   const best = !excerpt && !draft && session.points > high;
   if (best) localStorage.setItem(record(), session.points);
+  if (!excerpt && !draft) saveRun(record(), stats.grade, session.best, session.notes);
   const grade = document.createElement('b');
   grade.textContent = stats.grade;
   $('details').replaceChildren(
@@ -269,6 +284,7 @@ function report() {
 }
 function panel(end = false) {
   if (state !== 'play') return;
+  $('countdown').hidden = true;
   frozen = songTime();
   clock.pause();
   $('tuning').hidden = end;
@@ -404,15 +420,18 @@ let lastMenu = -100,
 function frame(ms) {
   requestAnimationFrame(frame);
   if (state === 'home') {
-    if ($('studio').open || $('settings').open) return;
-    if (ms - lastMenu >= 32) {
+    if (document.querySelector('dialog[open]')) return;
+    if (ms - lastMenu >= 45) {
       lastMenu = ms;
-      render(ms / 1000, [], [], true);
+      render(shelf.frame(ms), [], [], 'shelf', current.beats, current.fx, current.spectrum, current.track);
     }
     return;
   }
   const t = state === 'play' ? songTime() : frozen;
   if (state === 'play') {
+    const count = $('countdown');
+    count.hidden = !(countdown && t < 0);
+    if (!count.hidden) count.textContent = Math.min(3, Math.ceil(-t / countdown));
     session.tick(t - Number($('delay').value) / 1000);
     const next =
       session.notes.find(n => n.path && !n.done && n.id != null) ||
@@ -485,8 +504,15 @@ try {
   $('openStudio').disabled = false;
   function route() {
     if (state !== 'home') return;
+    if ($('profile').open) $('profile').close();
+    if (location.hash === '#profil') {
+      $('studio').close();
+      $('settings').close();
+      $('openProfile').click();
+    }
     if (location.hash === '#atelier') {
       if ($('settings').open) $('settings').close();
+      shelf.stop();
       openStudio();
     }
     if (location.hash === '#reglages') {

@@ -1,0 +1,281 @@
+import { Session } from './orbs.js';
+import { band } from './spectrum.js';
+const $ = id => document.getElementById(id);
+const tracks = ['boss1', 'boss3', 'mywork', '28012022'];
+const themes = ['#69f5ff', '#ffac63', '#61ffdf', '#ceb0ff'];
+const offsets = [18, 48, 85, 33];
+const pos = i => (i % 2 ? '100%' : '0%') + ' ' + (i > 1 ? '100%' : '0%');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const statKey = 'way.rift.profile.16';
+const stats = () => JSON.parse(localStorage.getItem(statKey) || '{}');
+const names = { accessible: 'Accessible', normal: 'Normal', expert: 'Expert' };
+export function saveRun(key, grade, combo, notes) {
+  const all = stats(),
+    entry = (all[key] ??= { runs: 0, combo: 0, hits: 0, grade: 'D' });
+  entry.runs++;
+  entry.hits += notes.filter(n => n.value > 0).length;
+  entry.combo = Math.max(entry.combo, combo);
+  if (['D', 'C', 'B', 'A', 'S', 'S+'].indexOf(grade) > ['D', 'C', 'B', 'A', 'S', 'S+'].indexOf(entry.grade))
+    entry.grade = grade;
+  localStorage.setItem(statKey, JSON.stringify(all));
+}
+
+function profile() {
+  const all = stats();
+  const values = Object.values(all);
+  $('totals').replaceChildren(
+    ...['Parties', 'Combo max', 'Gestes réussis'].map((name, i) => {
+      const node = document.createElement('span');
+      const total = values.reduce((sum, r) => (i === 1 ? Math.max(sum, r.combo) : sum + (i ? r.hits : r.runs)), 0);
+      node.innerHTML = '<b>' + total.toLocaleString('fr-FR') + '</b>' + name;
+      return node;
+    })
+  );
+  $('history').replaceChildren();
+  tracks.forEach((id, i) => {
+    const name = $('song').options[i].text;
+    const records = [];
+    for (const mode in names)
+      for (const solo of [false, true]) {
+        const key = 'way.rift.v2.' + id + '.' + mode + (solo ? '.solo' : '');
+        const points = Number(localStorage.getItem(key));
+        if (points || all[key]) records.push([names[mode] + (solo ? ' · Solo' : ' · Complet'), points, all[key]?.grade]);
+      }
+    if (!records.length) records.push(['Aucun record', 0, '']);
+    for (const [mode, points, grade] of records) {
+      const row = document.createElement('article');
+      row.innerHTML = '<div class="art"></div><div></div><strong></strong>';
+      row.firstChild.style.setProperty('--pos', pos(i));
+      row.children[1].textContent = name;
+      const label = document.createElement('small');
+      label.textContent = mode;
+      row.children[1].append(label);
+      row.lastChild.textContent = (grade ? grade + '  ' : '') + (points ? points.toLocaleString('fr-FR') : '—');
+      $('history').append(row);
+    }
+  });
+  $('profile').showModal();
+}
+export function library(audio, clock) {
+  let index = -1,
+    level,
+    buffer,
+    player,
+    enabled = false,
+    pointer;
+  const song = $('song'),
+    mode = $('difficulty'),
+    cover = $('cover'),
+    sound = $('sound');
+  function silence(seconds = 0.26) {
+    if (!player) return;
+    const { gain, source } = player;
+    const t = audio.currentTime;
+    if (gain.gain.cancelAndHoldAtTime) gain.gain.cancelAndHoldAtTime(t);
+    else {
+      const current = gain.gain.value;
+      gain.gain.cancelScheduledValues(t);
+      gain.gain.setValueAtTime(current, t);
+    }
+    gain.gain.linearRampToValueAtTime(0, t + seconds);
+    source.stop(t + seconds);
+    player = null;
+    $('wavelet').replaceChildren();
+  }
+  function listen() {
+    silence(0.55);
+    if (!enabled || !buffer || document.hidden || $('home').hidden || document.querySelector('dialog[open]')) return;
+    const source = audio.createBufferSource(),
+      gain = audio.createGain();
+    const t = audio.currentTime,
+      offset = offsets[index];
+    source.buffer = buffer;
+    source.connect(gain).connect(clock.music);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.8, t + 0.52);
+    gain.gain.setValueAtTime(0.8, t + 14.2);
+    gain.gain.linearRampToValueAtTime(0, t + 15);
+    source.start(t, offset, 15);
+    player = { source, gain, t, offset };
+    $('wavelet').replaceChildren(...Array.from({ length: 48 }, () => document.createElement('i')));
+    source.onended = () => {
+      source.disconnect();
+      gain.disconnect();
+      if (player?.source === source) {
+        player = null;
+        $('wavelet').replaceChildren();
+        sound.querySelector('span').textContent = 'Réécouter';
+      }
+    };
+    sound.querySelector('span').textContent = 'Couper';
+  }
+  function stop() {
+    enabled = false;
+    silence();
+    sound.setAttribute('aria-pressed', 'false');
+    sound.querySelector('span').textContent = 'Préécoute';
+    $('muteMark').setAttribute('d', 'm16 10 5 5m0-5-5 5');
+  }
+  sound.onclick = async () => {
+    if (player) return stop();
+    await audio.resume();
+    enabled = true;
+    sound.setAttribute('aria-pressed', 'true');
+    $('muteMark').setAttribute('d', 'M16 8q4 4 0 8m3-11q7 7 0 14');
+    listen();
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
+  for (const id of ['openStudio', 'openProfile', 'options', 'sample', 'start']) $(id).addEventListener('click', stop);
+  $('openProfile').onclick = profile;
+  $('closeProfile').onclick = () => $('profile').close();
+  function pick(i) {
+    if (song.disabled || index < 0) return;
+    const choice = tracks[(i + tracks.length) % tracks.length];
+    if (choice === level.track) return;
+    song.value = choice;
+    song.dispatchEvent(new Event('change'));
+  }
+  $('prev').onclick = () => pick(index - 1);
+  $('next').onclick = () => pick(index + 1);
+  $('library').onclick = () => {
+    $('home').scrollTop = 0;
+    cover.focus();
+  };
+  cover.tabIndex = 0;
+  cover.setAttribute('role', 'group');
+  const deck = document.querySelector('.deck');
+  deck.onpointerdown = e => {
+    if (e.button !== 0) return;
+    pointer = e.clientX;
+    if (e.target === cover) cover.setPointerCapture(e.pointerId);
+  };
+  deck.onpointerup = e => {
+    if (pointer != null && Math.abs(e.clientX - pointer) > 40) pick(index + (e.clientX > pointer ? -1 : 1));
+    pointer = null;
+  };
+  deck.onpointercancel = () => {
+    pointer = null;
+  };
+  window.addEventListener('keydown', e => {
+    if ($('home').hidden || document.querySelector('dialog[open]') || e.target.tagName === 'SELECT') return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') pick(index + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+  tracks.forEach((id, i) => {
+    const b = document.createElement('button');
+    b.className = 'art';
+    b.setAttribute('aria-label', song.options[i].text);
+    b.style.setProperty('--pos', pos(i));
+    b.onclick = () => pick(i);
+    $('covers').append(b);
+  });
+  for (const b of $('modes').children)
+    b.onclick = () => {
+      if (mode.disabled || mode.value === b.dataset.mode) return;
+      mode.value = b.dataset.mode;
+      mode.dispatchEvent(new Event('change'));
+    };
+  function update(chart, music, key) {
+    const changed = index !== tracks.indexOf(chart.track);
+    level = chart;
+    buffer = music;
+    index = tracks.indexOf(chart.track);
+    $('home').style.setProperty('--accent', themes[index]);
+    $('trackIndex').textContent = 'Piste 0' + (index + 1) + ' / 04';
+    $('trackTitle').textContent = chart.name;
+    $('trackTitle').classList.toggle('long', index === 3);
+    const high = Number(localStorage.getItem(key)),
+      grade = stats()[key]?.grade;
+    $('best').textContent = high ? 'Record · ' + high.toLocaleString('fr-FR') + (grade ? ' · ' + grade : '') : '';
+    cover.style.setProperty('--pos', pos(index));
+    cover.setAttribute('aria-label', chart.name + ' · Balayer pour changer de morceau');
+    if (changed && !reduce.matches)
+      cover.animate(
+        [
+          { opacity: 0.25, transform: 'rotateY(-18deg) translateX(4%) scale(.91)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 420, easing: 'ease-out' }
+      );
+    for (const [i, b] of [...$('covers').children].entries()) b.setAttribute('aria-pressed', i === index);
+    for (const b of $('modes').children) b.setAttribute('aria-pressed', mode.value === b.dataset.mode);
+    const { notes } = new Session(chart.notes, undefined, chart.difficulty, $('solo').checked);
+    $('amount').textContent = notes.length + ' gestes';
+    $('gestures').replaceChildren(
+      ...[
+        ['tap', '●', 'Tap', '#55eaff'],
+        [
+          'cut',
+          '<svg viewBox="0 0 16 16" width="1em" height="1em" style="vertical-align:middle"><path d="M2 14L14 2M4 2H14V12" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>',
+          'Slice',
+          '#ff6481',
+        ],
+        ['hold', '◎', 'Hold', '#ffbe55'],
+        ['flow', '∿', 'Flow', '#da9bff'],
+      ].map(([kind, icon, label, color]) => {
+        const el = document.createElement('span');
+        el.innerHTML =
+          '<i style="color:' + color + '">' + icon + '</i>' + label + ' ' + notes.filter(n => n.kind === kind).length;
+        return el;
+      })
+    );
+    sound.disabled = false;
+    if (changed) listen();
+  }
+  function frame(ms) {
+    if (player) {
+      const t = player.offset + audio.currentTime - player.t;
+      let i = 0;
+      for (const b of $('wavelet').children) {
+        b.style.transform = 'scaleY(' + (0.06 + 0.94 * band(level.spectrum, t - 0.016 * i, i % 3)) + ')';
+        i++;
+      }
+      return t;
+    }
+    return offsets[index] + ms * 0.00025;
+  }
+  return { update, frame, stop };
+}
+
+export function dissolve() {
+  if (reduce.matches) return;
+  const cover = $('cover'),
+    box = cover.getBoundingClientRect();
+  const i = tracks.indexOf($('song').value);
+  const size = box.width / 9;
+  for (let y = 0; y < 9; y++)
+    for (let x = 0; x < 9; x++) {
+      const tile = document.createElement('div');
+      tile.className = 'fragment';
+      Object.assign(tile.style, {
+        width: size + 'px',
+        height: size + 'px',
+        left: box.left + x * size + 'px',
+        top: box.top + y * size + 'px',
+        backgroundSize: box.width * 2 + 'px auto',
+        backgroundPosition: -x * size - (i % 2) * box.width + 'px ' + (-y * size - (i > 1 ? box.width : 0)) + 'px',
+      });
+      document.body.append(tile);
+      const dx = (x - 4) * size,
+        dy = (y - 4) * size;
+      const a = tile.animate(
+        [
+          { opacity: 1, transform: 'none' },
+          {
+            opacity: 0,
+            transform: 'translate(' + dx * 1.1 + 'px,' + dy * 1.3 + 'px) rotate(' + (x - y) * 10 + 'deg) scale(.05)',
+          },
+        ],
+        { duration: 420, delay: (x + y) * 7, fill: 'both', easing: 'ease-in' }
+      );
+      a.onfinish = () => tile.remove();
+    }
+  $('voyage').animate(
+    [
+      { transform: 'scale(1.42)', opacity: 0.2 },
+      { transform: 'scale(1)', opacity: 1 },
+    ],
+    { duration: 950, easing: 'ease-out' }
+  );
+}

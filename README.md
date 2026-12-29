@@ -2,7 +2,11 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-Choisir le morceau dans le sélecteur au-dessus de la difficulté. Boss 1, Boss 3, Mywork et 28012022 · Remastered ont chacun une analyse hors ligne et trois partitions. La PWA conserve les morceaux et difficultés déjà ouverts sous réserve de place disponible. Après une mise à jour, les ouvrir une première fois en ligne. Commencer en paysage. Sélectionner Accessible, Normal ou Expert pour jouer le morceau entier. Pour Boss 1, le bouton Extrait manuel donne accès à une interprétation alternative des 30 premières secondes, sans record. Les anciens records et les niveaux stockés dans IndexedDB sont conservés. Les nouveaux records sont séparés par difficulté.
+Balayer la pochette, toucher une miniature ou utiliser les flèches du clavier pour changer de morceau. **Préécoute** lance un extrait de 15 secondes. Chaque changement de titre lance son extrait en fondu jusqu’à ce que tu coupes le son ou quittes la bibliothèque. **Jouer** lance un décompte de trois temps avant le morceau.
+
+[Profil](https://madec01.github.io/Way/#profil) affiche les records existants par difficulté et par mode. Les grades, le meilleur combo et les totaux de parties et de gestes réussis sont comptabilisés localement depuis la V16, à la fin des morceaux complets. Dans **Réglages**, tu peux installer ou mettre à jour le jeu et choisir un rendu graphique allégé.
+
+Boss 1, Boss 3, Mywork et 28012022 · Remastered ont chacun une analyse hors ligne et trois partitions. La PWA conserve les morceaux et difficultés déjà ouverts sous réserve de place disponible. Après une mise à jour, les ouvrir une première fois en ligne. Commencer en paysage. Sélectionner Accessible, Normal ou Expert pour jouer le morceau entier. Pour Boss 1, le bouton Extrait manuel donne accès à une interprétation alternative des 30 premières secondes, sans record. Les anciens records et les niveaux stockés dans IndexedDB sont conservés. Les nouveaux records sont séparés par difficulté.
 
 - Toucher le point bleu au contact avec le repère.
 - Couper la bille rouge en traversant son centre dans le sens de la flèche.
