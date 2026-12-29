@@ -30,7 +30,7 @@ const { chromium } = require('playwright'),
     await tap('pause');
     await tap('exit');
     await p.waitForSelector('#studio[open]');
-    await p.setInputFiles('#audioInput', 'tracks/boss1.mp3');
+    await p.setInputFiles('#audioInput', 'tracks/boss1/music.mp3');
     await p.waitForSelector('text=Audio prêt', { timeout: 15000 });
     await p.fill('#name', 'Test 9');
     await tap('playback');

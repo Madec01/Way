@@ -2,7 +2,7 @@ import { atelier } from './atelier.js';
 import { outputTime, settings } from './sync.js';
 let draft, openStudio;
 import { Clock } from './audio.js';
-import { chart, Session, geometry } from './orbs.js';
+import { Session, geometry, directionAngle } from './orbs.js';
 import { ready, render } from './tunnel.js';
 const $ = id => document.getElementById(id);
 const audio = new AudioContext(),
@@ -12,16 +12,43 @@ let state = 'home',
   session,
   bursts = [],
   frozen = 0;
-const record = 'way.rift.boss1.flow';
+let current, fingerprint;
+const folder = 'tracks/boss1/';
+const levels = new Map();
+async function read(path) {
+  const r = await fetch(folder + path);
+  if (!r.ok) throw Error(path);
+  return r;
+}
+async function generated(mode) {
+  if (!['accessible', 'normal', 'expert', 'reference'].includes(mode)) throw Error('Difficulté inconnue');
+  if (levels.has(mode)) return levels.get(mode);
+  const level = await (await read(mode + '.rift.json')).json();
+  if (level.version !== 2 || level.audio.sha256 !== fingerprint || Math.abs(level.audio.duration - buffer.duration) > 0.1)
+    throw Error('Audio et partition incompatibles');
+  levels.set(mode, level);
+  return level;
+}
+const record = () => 'way.rift.v2.boss1.' + current.difficulty;
+const endTime = () => draft?.end ?? buffer.duration;
+const songTime = timestamp => outputTime(audio, timestamp) - clock.origin;
+
 const fmt = n =>
   String(n)
     .padStart(6, '0')
     .replace(/(...)$/, ' $1');
-const labels = { tap: 'Toucher', cut: 'Trancher', hold: 'Maintenir' };
+const labels = { tap: 'Toucher', cut: 'Trancher', hold: 'Maintenir', flow: 'Tracer' };
 const board = $('field');
+window.addEventListener('resize', () => {
+  if (
+    state === 'play' &&
+    session.notes.some(n => n.id != null && !n.done && n.kind === 'flow' && (n.w !== innerWidth || n.h !== innerHeight))
+  )
+    panel();
+});
 // Prefer the frame actually reaching the output device to the render head.
 function heard(timestamp = performance.now()) {
-  const delta = outputTime(audio, timestamp) - clock.origin;
+  const delta = songTime(timestamp);
   return delta - Number($('delay').value) / 1000;
 }
 $('delay').value = localStorage.riftDelay || 0;
@@ -38,7 +65,7 @@ function pulse(duration) {
   if ($('buzz').checked && navigator.vibrate) navigator.vibrate(duration);
 }
 function showBest() {
-  const high = Number(localStorage.getItem(record));
+  const high = Number(localStorage.getItem(record()));
   $('best').textContent = high ? 'Record · ' + fmt(high) : '';
 }
 function feedback(note, time, value) {
@@ -47,7 +74,7 @@ function feedback(note, time, value) {
   if (hit) pulse(note.kind === 'cut' ? 22 : note.kind === 'hold' ? 16 : 10);
   $('verdict').textContent = hit ? (value === 1 ? 'Parfait' : value > 0.8 ? 'Excellent' : 'Correct') : 'Manqué';
   if (hit && note.kind !== 'hold') {
-    const ms = Math.round((note.down - note.time) * 1000);
+    const ms = Math.round(note.offset * 1000);
     $('verdict').textContent += ' ' + (ms > 0 ? '+' : '') + ms + ' ms';
   }
   $('verdict').style.color = hit ? '#8bfffc' : '#ff7169';
@@ -57,7 +84,7 @@ function feedback(note, time, value) {
 async function start(resume = false) {
   await audio.resume();
   if (!resume) {
-    session = new Session(draft ? structuredClone(draft.notes) : chart(), feedback);
+    session = new Session((draft ?? current).notes, feedback, (draft ?? current).difficulty);
     bursts = [];
     frozen = 0;
     $('score').textContent = fmt(0);
@@ -77,25 +104,26 @@ function home() {
   $('live').hidden = $('hud').hidden = true;
   showBest();
   if (draft) {
+    const sample = draft.sample;
     draft = null;
-    openStudio();
+    if (!sample) openStudio();
   }
 }
 function panel(end = false) {
   if (state !== 'play') return;
-  frozen = heard();
+  frozen = songTime();
   clock.pause();
   $('tuning').hidden = end;
   state = end ? 'end' : 'pause';
   $('resume').hidden = end;
   $('again').className = end ? 'primary' : '';
-  $('exit').textContent = draft ? 'Atelier' : 'Accueil';
+  $('exit').textContent = draft && !draft.sample ? 'Atelier' : 'Accueil';
   $('title').textContent = end ? (draft?.name ?? 'Boss 1') + ' · Résultat' : 'Pause';
   $('details').textContent = 'Reprise avec une seconde d’élan';
   if (end) {
     const accuracy = Math.round((session.credit / session.notes.length) * 100);
-    const high = Number(localStorage.getItem(record));
-    if (!draft && session.points > high) localStorage.setItem(record, session.points);
+    const high = Number(localStorage.getItem(record()));
+    if (!draft && session.points > high) localStorage.setItem(record(), session.points);
     $('details').textContent =
       fmt(session.points) +
       ' pts　·　' +
@@ -136,11 +164,10 @@ board.oncontextmenu = e => e.preventDefault();
 board.onpointerdown = e => {
   if (state !== 'play' || e.button !== 0) return;
   const side = e.clientX < innerWidth / 2 ? -1 : 1;
-  const { x, y, r } = geometry(innerWidth, innerHeight, side);
-  if (Math.hypot(x - e.clientX, y - e.clientY) > r * 1.8) return;
+  const { r } = geometry(innerWidth, innerHeight, side);
   if (e.isTrusted) board.setPointerCapture(e.pointerId);
-  const n = session.press(side, heard(e.timeStamp), e.pointerId, e.clientX, e.clientY, r);
-  if (n?.kind === 'hold') pulse(9);
+  const n = session.press(side, heard(e.timeStamp), e.pointerId, e.clientX, e.clientY, r, { width: innerWidth, height: innerHeight });
+  if (n?.kind === 'hold' || n?.kind === 'flow') pulse(9);
 };
 function move(e) {
   if (state === 'play')
@@ -159,7 +186,8 @@ window.addEventListener('keydown', e => {
   const side = ['KeyF', 'KeyD'].includes(e.code) ? -1 : 1,
     t = heard(e.timeStamp);
   const n = session.press(side, t, e.code, 0, 0);
-  if (n?.kind === 'cut' && ['KeyD', 'KeyK'].includes(e.code)) session.move(e.code, t, side * 30, -30, 16);
+  if (n?.kind === 'cut' && ['KeyD', 'KeyK'].includes(e.code))
+    session.move(e.code, t, Math.cos(directionAngle(n.direction)) * 40, Math.sin(directionAngle(n.direction)) * 40, 16);
 });
 window.addEventListener('keyup', e => {
   if (state === 'play') session.release(e.code, heard(e.timeStamp));
@@ -175,40 +203,60 @@ function frame(ms) {
     }
     return;
   }
-  const t = state === 'play' ? heard() : frozen;
+  const t = state === 'play' ? songTime() : frozen;
   if (state === 'play') {
-    session.tick(t);
+    session.tick(t - Number($('delay').value) / 1000);
     const next =
       session.notes.find(n => n.path && !n.done && n.id != null) ||
       session.notes.find(n => !n.done && n.id == null) ||
       session.notes.find(n => !n.done);
     $('hint').textContent = next ? (next.time - t > 1.65 ? 'Vise les cercles' : next.path ? 'Suis la trace' : labels[next.kind]) : 'Combo';
-    $('fill').style.width = Math.max(0, ((t - (draft?.start ?? 0)) / ((draft?.end ?? 30) - (draft?.start ?? 0))) * 100) + '%';
+    $('fill').style.width = Math.max(0, ((t - (draft?.start ?? 0)) / (endTime() - (draft?.start ?? 0))) * 100) + '%';
     if (!bursts.length || t < bursts.at(-1).time || t - bursts.at(-1).time > 0.48) $('verdict').textContent = '';
-    if (t >= (draft?.end ?? 30)) panel(true);
+    if (t >= endTime()) {
+      session.tick(endTime() + 1);
+      panel(true);
+    }
   }
-  render(t - Number($('visual').value) / 1000, session.notes, bursts, false, draft?.beats);
+  render(t - Number($('visual').value) / 1000, session.notes, bursts, false, (draft ?? current).beats, (draft ?? current).fx);
 }
-showBest();
 try {
-  const load = async path => {
-    const r = await fetch('tracks/boss1.' + path);
-    if (!r.ok) throw Error(path);
-    return r;
+  const bytes = await (await read('music.mp3')).arrayBuffer();
+  fingerprint = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
+  buffer = await audio.decodeAudioData(bytes);
+  await ready;
+  const select = $('difficulty');
+  select.value = ['normal', 'expert', 'accessible'].includes(localStorage.riftMode) ? localStorage.riftMode : 'normal';
+  async function choose() {
+    $('start').disabled = true;
+    select.disabled = true;
+    try {
+      current = await generated(select.value);
+      localStorage.riftMode = select.value;
+      showBest();
+    } finally {
+      $('start').disabled = false;
+      select.disabled = false;
+    }
+  }
+  await choose();
+  select.onchange = choose;
+  $('sample').disabled = false;
+  $('sample').onclick = async () => {
+    await audio.resume();
+    draft = { ...(await generated('reference')), sample: true, start: 0, end: 30, music: buffer };
+    start();
   };
-  const [music] = await Promise.all([
-    load('mp3')
-      .then(r => r.arrayBuffer())
-      .then(a => audio.decodeAudioData(a)),
-
-    ready,
-  ]);
-  buffer = music;
   openStudio = atelier({
     audio,
     clock,
     heard,
+    songTime,
     boss: buffer,
+    level: () => current,
+    analysis: async () => (await read('analysis.json')).json(),
+    generated,
+    reference: () => generated('reference'),
     launch: level => {
       draft = level;
       start();

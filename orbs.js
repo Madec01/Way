@@ -61,74 +61,259 @@ export function position(n, t) {
   const waves = n.waves ?? (n.end - n.time > 2.6 ? 2 : 1);
   return [-n.side * (2.15 * p + (n.amplitude ?? 0.78) * Math.sin(2 * Math.PI * waves * p)), -3.48 * p];
 }
-export function target(w, h, n, t) {
-  const g = geometry(w, h, n.side),
-    [dx, dy] = position(n, t);
-  return { x: g.x + dx * g.r, y: g.y + dy * g.r, r: g.r };
-}
+
 export function geometry(w, h, side) {
   const v = Math.min(w, h);
   return { x: w * (0.5 + side * (w < h ? 0.28 : 0.3)), y: h * 0.69, r: v * 0.128 };
 }
+
+const angles = { 'up-left': -135, 'up-right': -45, up: -90, 'down-left': 135, 'down-right': 45 };
+export function directionAngle(direction) {
+  return (angles[direction] * Math.PI) / 180;
+}
+
+// V1 ribbons used target radii instead of screen coordinates. Bake their shape
+// at the original 16:9 aspect ratio once. Never rewrite the source project.
+export function normalizeNote(source) {
+  const n = { ...source, end: source.end ?? source.time };
+  if (n.kind === 'slice') n.kind = 'cut';
+  if (n.kind === 'cut') n.direction ??= n.side === -1 ? 'up-left' : 'up-right';
+  if (Array.isArray(source.path)) {
+    n.path = source.path.map(point => ({ ...point }));
+  } else if (source.path === true) {
+    n.kind = 'flow';
+    n.path = Array.from({ length: 49 }, (_, i) => {
+      const time = i === 48 ? n.end : n.time + ((n.end - n.time) * i) / 48;
+      const p = target(16, 9, source, time);
+      return { time, x: p.x / 16, y: p.y / 9 };
+    });
+  }
+  return n;
+}
+
+export function target(w, h, n, t) {
+  const g = geometry(w, h, n.side);
+  const path = n.path;
+  if (!Array.isArray(path) || !path.length) {
+    const [dx, dy] = position(n, t);
+    return { x: g.x + dx * g.r, y: g.y + dy * g.r, r: g.r };
+  }
+  // The renderer and judgement share exactly the same time interpolation.
+  let lo = 0,
+    hi = path.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (path[mid].time > t) hi = mid;
+    else lo = mid;
+  }
+  const a = path[lo],
+    b = path[hi];
+  const f = Math.max(0, Math.min(1, (t - a.time) / (b.time - a.time || 1)));
+  return { x: w * (a.x + f * (b.x - a.x)), y: h * (a.y + f * (b.y - a.y)), r: g.r };
+}
+
+const modes = {
+  accessible: { window: 0.21, radius: 1.4, degrees: 54, coverage: 0.54 },
+  normal: { window: windowSec, radius: 1.2, degrees: 38, coverage: 0.67 },
+  expert: { window: 0.135, radius: 1, degrees: 26, coverage: 0.8 },
+};
+const eps = 1e-8;
+const longNote = n => n.kind === 'hold' || n.kind === 'flow';
+
 export class Session {
-  constructor(notes, feedback) {
-    this.notes = notes;
+  constructor(notes, feedback = () => {}, difficulty = 'normal') {
+    this.notes = notes.map(normalizeNote).sort((a, b) => a.time - b.time);
     this.feedback = feedback;
+    this.mode = modes[difficulty.toLowerCase()] || modes.normal;
     this.points = this.combo = this.best = this.credit = 0;
   }
-  judge(n, t, hit) {
+
+  timing(delta) {
+    const d = (Math.abs(delta) * windowSec) / this.mode.window;
+    return d <= 0.055 + eps ? 1 : d <= 0.105 + eps ? 0.85 : d <= windowSec + eps ? 0.6 : 0;
+  }
+
+  judge(n, t, value, reason) {
     if (n.done) return;
     n.done = true;
-    const d = Math.abs(n.down - n.time);
-    const value = !hit ? 0 : d <= 0.055 ? 1 : d <= 0.105 ? 0.85 : 0.6;
-    this.combo = hit ? this.combo + 1 : 0;
+    n.reason = value ? 'hit' : reason;
+    n.value = value;
+    this.combo = value ? this.combo + 1 : 0;
     this.best = Math.max(this.best, this.combo);
     this.credit += value;
     this.points += Math.round(value * (1000 + 25 * Math.min(20, this.combo)));
     this.feedback(n, t, value);
   }
-  press(side, t, id, x, y, radius) {
-    const n = this.notes.find(a => !a.done && a.id == null && a.side === side && Math.abs(t - a.time) <= windowSec);
+
+  press(side, t, id, x, y, radius, viewport) {
+    if (this.notes.some(a => !a.done && a.id === id)) return;
+    const { width: w, height: h } = viewport || {};
+    let n,
+      distance = Infinity;
+    for (const a of this.notes) {
+      if (a.done || a.id != null || a.side !== side) continue;
+      const d = t - a.time;
+      if (d < -(a.kind === 'cut' ? 0.25 : this.mode.window) - eps || d > this.mode.window + eps || Math.abs(d) >= distance) continue;
+      if (a.kind === 'flow' && !(w && h)) continue;
+      if (w && h) {
+        const p = target(w, h, a, a.time);
+        if (Math.hypot(x - p.x, y - p.y) > p.r * (longNote(a) ? this.mode.radius : 1.8)) continue;
+        radius = p.r;
+      }
+      n = a;
+      distance = Math.abs(d);
+    }
     if (!n) return;
-    Object.assign(n, { id, down: t, x, y, radius, dx: 0, dy: 0, outside: null });
-    if (n.kind === 'tap') this.judge(n, t, true);
+    Object.assign(n, {
+      id,
+      down: t,
+      offset: t - n.time,
+      x,
+      y,
+      radius,
+      w,
+      h,
+      last: t,
+      px: x,
+      py: y,
+      outside: null,
+      recovered: false,
+      progress: 0,
+      quality: 1,
+      coverage: 1,
+      total: 0,
+      count: 0,
+      releaseWindow: this.mode.window,
+      sliced: false,
+      stroke: null,
+    });
+    if (n.kind === 'tap') this.judge(n, t, this.timing(n.offset));
+    if (longNote(n)) this.track(n, t);
     return n;
   }
-  move(id, t, x, y, threshold) {
-    const n = this.notes.find(n => !n.done && n.id === id);
-    if (!n) return;
-    const dx = (x - n.x) * n.side,
-      dy = n.y - y,
-      d = Math.hypot(dx, dy);
-    if (n.kind === 'cut' && d >= threshold) {
-      n.angle = Math.atan2(-dy, dx * n.side);
-      this.judge(n, t, t - n.down <= 0.32 && (dx + dy) / d > 1.02);
+
+  // Always compare with the authored position, never with a path translated
+  // to the initial finger. Include an inner plateau for small tracking noise.
+  quality(n, t, x, y) {
+    if (!n.w) {
+      // With no viewport a stationary Hold can still measure drift from contact.
+      return n.radius && Math.hypot(x - n.x, y - n.y) > n.radius * this.mode.radius ? 0 : 1;
     }
-    if (n.path && n.radius) {
-      n.dx = (x - n.x) / n.radius;
-      n.dy = (y - n.y) / n.radius;
-      this.track(n, t);
-    } else if (n.kind === 'hold' && d > threshold * 5) this.judge(n, t, false);
+    const p = target(n.w, n.h, n, t);
+    const d = Math.hypot(x - p.x, y - p.y) / (p.r * this.mode.radius);
+    return Math.max(0, Math.min(1, (1 - d) / 0.65));
   }
+
   track(n, t) {
-    if (!n.path || !n.radius) return;
-    const [x, y] = position(n, t);
-    if (Math.hypot(n.dx - x, n.dy - y) < 0.94) n.outside = null;
-    else if (n.outside == null) n.outside = t;
-    else if (t - n.outside > 0.17) this.judge(n, t, false);
+    n.quality = this.quality(n, t, n.px, n.py);
+    if (n.w) {
+      n.fingerX = n.px / n.w;
+      n.fingerY = n.py / n.h;
+    }
+    if (!n.quality) n.outside ??= t;
+    else {
+      if (n.outside != null) n.recovered = true;
+      n.outside = null;
+      n.progress = Math.max(n.progress, Math.min(1, (t - n.time) / (n.end - n.time)));
+    }
   }
+
+  // Integrate the pointer stream on a fixed song-time grid, never on RAF.
+  // Beyond a normal event gap, hold the last sample until motion resumes.
+  integrate(n, t, x, y) {
+    const start = Math.max(n.down, n.time) + 0.065;
+    const until = Math.min(t, n.end);
+    const span = Math.min(0.08, t - n.last);
+    for (let at = start + n.count / 120; at < until; at = start + n.count / 120) {
+      const f = span > 0 ? Math.max(0, 1 - (t - at) / span) : 0;
+      n.total += this.quality(n, at, n.px + f * (x - n.px), n.py + f * (y - n.py));
+      n.count++;
+    }
+    if (n.count) n.coverage = n.total / n.count;
+  }
+
+  move(id, t, x, y, threshold = 16) {
+    const n = this.notes.find(a => !a.done && a.id === id);
+    if (!n || t < n.last) return;
+    if (longNote(n)) {
+      this.integrate(n, t, x, y);
+      n.px = x;
+      n.py = y;
+      this.track(n, t);
+      if (n.finishDirection && t >= n.end - n.releaseWindow) {
+        const p = target(n.w, n.h, n, n.end);
+        // Only arm the outgoing stroke once the finger reaches the final bead.
+        if (!n.stroke && Math.hypot(x - p.x, y - p.y) < threshold * 0.75) n.stroke = { x, y, t };
+        if (n.stroke) this.slice(n, t, x, y, threshold, n.stroke);
+      }
+    } else this.slice(n, t, x, y, threshold, { x: n.x, y: n.y, t: n.down });
+    n.last = t;
+    n.px = x;
+    n.py = y;
+  }
+
+  slice(n, t, x, y, threshold, start) {
+    const dx = x - start.x,
+      dy = y - start.y;
+    const d = Math.hypot(dx, dy);
+    if (d < threshold) return;
+    n.angle = Math.atan2(dy, dx);
+    const expected = directionAngle(n.finishDirection || n.direction);
+    n.angleError = (Math.acos(Math.cos(n.angle - expected)) * 180) / Math.PI;
+    if (!(n.angleError <= this.mode.degrees + eps)) return this.judge(n, t, 0, 'direction');
+    // If starting away from center, the stroke must cross its perpendicular
+    // plane inside the target. From center use the first threshold crossing.
+    let crossing = threshold;
+    if (n.w && !n.finishDirection) {
+      const p = target(n.w, n.h, n, n.time);
+      const cx = p.x - start.x,
+        cy = p.y - start.y;
+      const along = (cx * dx + cy * dy) / d;
+      if (Math.abs(cx * dy - cy * dx) / d > p.r || along < -p.r) return this.judge(n, t, 0, 'outside');
+      crossing = Math.max(crossing, along);
+      if (d < crossing) return;
+    }
+    const prev = Math.hypot(n.px - start.x, n.py - start.y);
+    const f = Math.min(1, Math.max(0, (crossing - prev) / (d - prev || 1)));
+    n.crossing = n.last + (t - n.last) * f;
+    n.offset = n.crossing - (n.finishDirection ? n.end : n.time);
+    const angleScore = n.angleError <= this.mode.degrees * 0.55 ? 1 : 0.85;
+    const grade = t - start.t <= 0.32 ? Math.min(angleScore, this.timing(n.offset)) : 0;
+    if (n.finishDirection && grade) {
+      n.sliced = true;
+      this.finish(n, t, grade);
+    } else this.judge(n, t, grade, 'timing');
+  }
+
+  finish(n, t, exit) {
+    n.releaseTime = t;
+    if (t - n.down < 0.4 * (n.end - n.time)) return this.judge(n, t, 0, 'early');
+    if (!exit) return this.judge(n, t, 0, t < n.end ? 'early' : 'late');
+    if (n.coverage < this.mode.coverage || (!n.quality && !n.sliced)) return this.judge(n, t, 0, 'outside');
+    const trace = n.coverage > 0.965 ? 1 : n.coverage;
+    const value = 0.25 * this.timing(n.down - n.time) + 0.5 * trace + 0.25 * exit;
+    this.judge(n, t, value);
+  }
+
   release(id, t) {
-    for (const n of this.notes) if (n.id === id && !n.done) this.judge(n, t, n.kind === 'hold' && t >= n.end - 0.08);
+    const n = this.notes.find(a => !a.done && a.id === id);
+    if (!n) return;
+    if (!longNote(n) || n.finishDirection) return this.judge(n, t, 0, 'slice');
+    this.integrate(n, t, n.px, n.py);
+    this.track(n, t);
+    n.offset = t - n.end;
+    this.finish(n, t, this.timing(n.offset));
   }
+
   tick(t) {
     for (const n of this.notes) {
       if (n.done) continue;
       if (n.id == null) {
-        if (t > n.time + windowSec) this.judge(n, t, false);
-      } else if (n.kind === 'hold') {
+        if (t > n.time + this.mode.window + eps) this.judge(n, t, 0, 'miss');
+      } else if (longNote(n)) {
         this.track(n, t);
-        if (t >= n.end) this.judge(n, t, true);
-      } else if (t > n.down + 0.32) this.judge(n, t, false);
+        if (t > n.end + n.releaseWindow + eps) this.judge(n, t, 0, 'late');
+      } else if (t > Math.min(n.down + 0.32, n.time + this.mode.window) + eps) this.judge(n, t, 0, 'timing');
     }
   }
 }

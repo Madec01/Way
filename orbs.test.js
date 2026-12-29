@@ -1,16 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { chart, Session, position } from './orbs.js';
-const { beats } = JSON.parse(readFileSync('tracks/boss1.json'));
-const make = () => new Session(chart(beats), () => {});
+import { chart, Session, position, target, normalizeNote, directionAngle } from './orbs.js';
+const make = () => new Session(chart(), () => {});
+const screen = { width: 844, height: 390 };
+const point = (n, t) => target(screen.width, screen.height, n, t);
+function start(run, n, shift = 0, time = n.time) {
+  const { x, y, r } = point(n, n.time);
+  return run.press(n.side, time, n.side, x + shift * r, y, r, screen);
+}
+function follow(run, n, t, shift = 0) {
+  const { x, y, r } = point(n, t);
+  run.move(n.side, t, x + shift * r, y, 18);
+}
 test('RIFT • same two-thumb score at independent frame rates', () => {
   for (const fps of [15, 30, 60, 120]) {
     const run = make(),
       actions = [];
     for (const n of run.notes) {
-      actions.push([n.time, () => run.press(n.side, n.time, n.side, 0, 0)]);
-      if (n.kind === 'cut') actions.push([n.time + 0.14, () => run.move(n.side, n.time + 0.14, 30 * n.side, -30, 18)]);
+      actions.push([n.time, () => start(run, n)]);
+      if (n.kind === 'cut') {
+        const { x, y } = point(n, n.time);
+        actions.push([n.time + 0.08, () => run.move(n.side, n.time + 0.08, x + 30 * n.side, y - 30, 18)]);
+      }
+      if (n.kind === 'flow') {
+        for (let t = n.time; t < n.end; t += 1 / 60) {
+          const sample = t;
+          actions.push([sample, () => follow(run, n, sample)]);
+        }
+      }
+      if (n.end > n.time) actions.push([n.end, () => run.release(n.side, n.end)]);
     }
     actions.sort((a, b) => a[0] - b[0]);
     for (let i = 0; i <= 30 * fps; i++) {
@@ -38,15 +56,15 @@ test('Flow • stationary finger fails, following the arc passes', () => {
   for (const follow of [true, false]) {
     const run = make(),
       note = run.notes.find(n => n.path);
-    run.press(note.side, note.time, 8, 0, 0, 50);
+    start(run, note);
     for (let t = note.time; t < note.end; t += 0.02) {
-      if (follow) {
-        const [x, y] = position(note, t);
-        run.move(8, t, x * 50, y * 50, 18);
-      }
+      const p = point(note, t);
+      if (follow) run.move(note.side, t, p.x, p.y, 18);
       run.tick(t);
     }
     run.tick(note.end);
+    assert.equal(note.done, undefined);
+    run.release(note.side, note.end);
     assert.equal(run.credit, follow ? 1 : 0);
   }
 });
@@ -74,4 +92,125 @@ test('Ribbon • continuous path spans the play area and alternates lateral moti
     assert.ok(xy.some(([x], i) => i && x < xy[i - 1][0]));
     assert.ok(xy.some(([x], i) => i && x > xy[i - 1][0]));
   }
+});
+
+const flow = {
+  time: 1,
+  end: 2,
+  kind: 'flow',
+  side: 1,
+  path: [
+    { time: 1, x: 0.75, y: 0.7 },
+    { time: 1.2, x: 0.6, y: 0.4 },
+    { time: 2, x: 0.85, y: 0.2 },
+  ],
+};
+test('Flow • absolute coordinates, clamped playback and lossless legacy conversion', () => {
+  const legacy = chart().find(n => n.path);
+  const backup = structuredClone(legacy);
+  const migrated = normalizeNote(legacy);
+  assert.deepEqual(legacy, backup);
+  assert.equal(migrated.kind, 'flow');
+  assert.deepEqual(normalizeNote(migrated), migrated);
+  assert.equal(target(1000, 500, flow, 0).x, 750);
+  assert.equal(target(1000, 500, flow, 3).x, 850);
+  const p = target(1000, 500, flow, 1.6);
+  assert(Math.abs(p.x - 725) < 1e-6 && Math.abs(p.y - 150) < 1e-6);
+});
+
+function trace(shift, drift = () => 0, release = 2) {
+  const run = new Session([flow]);
+  const n = start(run, flow, shift);
+  for (let i = 1; i <= 100; i++) {
+    const t = 1 + i / 100;
+    follow(run, n, t, drift(i));
+    run.tick(t);
+  }
+  run.release(1, release);
+  return n;
+}
+
+test('Flow • two different valid starters converge to identical absolute scoring', () => {
+  const a = trace(-1),
+    b = trace(0.9);
+  assert.equal(a.value, 1);
+  assert.equal(a.value, b.value);
+  assert.equal(a.coverage, b.coverage);
+  assert.equal(a.fingerX, b.fingerX);
+  assert.equal(trace(1, () => 1).value, 0);
+  assert.equal(start(new Session([flow]), flow, 1.5), undefined);
+});
+
+test('Flow • short excursion recovers, prolonged deviation and late release fail', () => {
+  const n = trace(0, i => (i > 30 && i < 44 ? 2 : 0));
+  assert(n.recovered && n.progress === 1 && n.value > 0 && n.value < 1);
+  assert.equal(trace(0, i => (i > 10 && i < 88 ? 2 : 0)).value, 0);
+  assert.equal(trace(0, undefined, 2.22).value, 0);
+  assert(trace(0, undefined, 2.12).value < 1);
+});
+
+test('Hold • early, late, absent and accurate release', () => {
+  for (const [t, grade] of [
+    [1.7, 0],
+    [2, 1],
+    [2.2, 0],
+    [null, 0],
+  ]) {
+    const run = new Session([{ side: -1, time: 1, end: 2, kind: 'hold' }]);
+    start(run, run.notes[0]);
+    if (t) run.release(-1, t);
+    run.tick(2.3);
+    assert.equal(run.credit, grade);
+    assert(run.notes[0].done);
+  }
+});
+
+test('Slice • five directions, crossing timestamp, angular error and difficulty', () => {
+  function cut(direction, angle, difficulty, t = 1.06) {
+    const run = new Session([{ side: 1, time: 1, kind: 'cut', direction }], undefined, difficulty);
+    const p = point(run.notes[0], 1);
+    const n = run.press(1, 0.94, 1, p.x, p.y, p.r, screen);
+    run.move(1, t, p.x + 36 * Math.cos(angle), p.y + 36 * Math.sin(angle), 18);
+    return n;
+  }
+  for (const dir of ['up', 'up-left', 'up-right', 'down-left', 'down-right']) {
+    const a = directionAngle(dir);
+    const n = cut(dir, a);
+    assert.equal(n.value, 1);
+    assert(Math.abs(n.crossing - 1) < 1e-6);
+    assert.equal(cut(dir, a + Math.PI).value, 0);
+    assert(cut(dir, a + 0.6, 'accessible').value > 0);
+    assert.equal(cut(dir, a + 0.6, 'expert').value, 0);
+    assert.equal(cut(dir, a, 'normal', 1.35).value, 0);
+  }
+});
+
+test('Flow → Slice • explicit exit required, only correct final direction scores', () => {
+  for (const sign of [1, 0, -1]) {
+    const run = new Session([{ ...flow, finishDirection: 'up' }]);
+    const n = start(run, flow);
+    for (let i = 1; i <= 100; i++) follow(run, n, 1 + i / 100);
+    const p = point(n, 2);
+    run.move(1, 2.04, p.x, p.y - sign * 35, 18);
+    run.release(1, 2.04);
+    assert.equal(!!n.value, sign === 1);
+  }
+});
+
+test('Slice • entering from outside the core judges the actual spatial crossing', () => {
+  const run = new Session([{ side: -1, time: 1, kind: 'cut', direction: 'up' }]);
+  const p = point(run.notes[0], 1);
+  const n = run.press(-1, 0.8, 1, p.x, p.y + 60, p.r, screen);
+  run.move(1, 0.9, p.x, p.y + 30, 18);
+  assert(!n.done);
+  run.move(1, 1.1, p.x, p.y - 30, 18);
+  assert.equal(n.crossing, 1);
+  assert.equal(n.value, 1);
+});
+
+test('Hold • late press immediately followed by early release cannot simulate a sustain', () => {
+  const run = new Session([{ side: -1, time: 1, end: 1.25, kind: 'hold' }]);
+  start(run, run.notes[0], 0, 1.15);
+  run.release(-1, 1.16);
+  assert.equal(run.credit, 0);
 });

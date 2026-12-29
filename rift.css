@@ -493,3 +493,50 @@ p {
     width: min(94vw, 540px);
   }
 }
+.levels {
+  display: flex;
+  gap: 6px;
+  margin-top: 0.4em;
+}
+.levels select,
+.levels button {
+  background: #102844;
+  color: #b9f8ff;
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 0.95em;
+  min-height: 36px;
+  border: 1px solid #65ffef70;
+  border-radius: 6px;
+  text-align: center;
+  text-transform: uppercase;
+  padding: 3px;
+}
+#home .keys {
+  font-size: 0.84em;
+}
+@media (max-height: 400px) {
+  #home {
+    font-size: clamp(11px, 3.55vh, 15px);
+    padding: 0.6em 1em;
+  }
+  #home button {
+    min-height: 32px;
+  }
+  #home .keys {
+    margin: 0.5em 0;
+  }
+}
+@media (max-height: 310px) {
+  #home {
+    bottom: 1vh;
+  }
+  .track {
+    font-size: 1.15em;
+  }
+  #home button,
+  .levels select {
+    min-height: 26px;
+  }
+}

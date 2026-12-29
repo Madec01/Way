@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WAY • RIFT 2",
+  "type": "object",
+  "required": ["version", "track", "difficulty", "audio", "notes"],
+  "properties": {
+    "version": { "const": 2 },
+    "track": { "type": "string", "minLength": 1 },
+    "difficulty": { "enum": ["accessible", "normal", "expert", "manual", "reference", "custom"] },
+    "audio": {
+      "type": "object",
+      "required": ["sha256", "duration"],
+      "properties": { "duration": { "type": "number", "exclusiveMinimum": 0 }, "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+    },
+    "beats": { "type": "array", "items": { "$ref": "#/$defs/time" } },
+    "fx": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["time", "type", "value"],
+        "properties": {
+          "time": { "$ref": "#/$defs/time" },
+          "type": { "enum": ["bass", "kick", "snare", "intensity", "drop", "rise", "halo", "silence"] },
+          "value": { "$ref": "#/$defs/unit" }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["time", "end", "side", "kind", "source", "confidence"],
+        "properties": {
+          "time": { "$ref": "#/$defs/time" },
+          "end": { "$ref": "#/$defs/time" },
+          "side": { "enum": [-1, 1] },
+          "kind": { "enum": ["tap", "cut", "hold", "flow"] },
+          "source": { "type": "string" },
+          "confidence": { "$ref": "#/$defs/unit" },
+          "direction": { "$ref": "#/$defs/angle" },
+          "finishDirection": { "$ref": "#/$defs/angle" },
+          "path": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["time", "x", "y"],
+              "properties": { "time": { "$ref": "#/$defs/time" }, "x": { "$ref": "#/$defs/unit" }, "y": { "$ref": "#/$defs/unit" } }
+            }
+          }
+        },
+        "allOf": [
+          { "if": { "properties": { "kind": { "const": "flow" } } }, "then": { "required": ["path"] } },
+          { "if": { "properties": { "kind": { "const": "cut" } } }, "then": { "required": ["direction"] } }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "time": { "type": "number", "minimum": 0 },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "angle": { "enum": ["up-left", "up-right", "up", "down-left", "down-right"] }
+  }
+}

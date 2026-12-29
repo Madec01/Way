@@ -129,7 +129,7 @@ async function boss(saved) {
   $('#info small').textContent = 'Chargement…';
   try {
     const load = async path => {
-      const response = await fetch('./tracks/boss1.' + path, { signal: AbortSignal.timeout(30000) });
+      const response = await fetch(path === 'mp3' ? './tracks/boss1/music.mp3' : './tracks/boss1.json', { signal: AbortSignal.timeout(30000) });
       if (!response.ok) throw new Error(response.statusText);
       return path === 'mp3' ? ctx.decodeAudioData(await response.arrayBuffer()) : response.json();
     };

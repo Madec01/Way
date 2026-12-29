@@ -1,27 +1,32 @@
 # WAY • RIFT
 
-[Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installation](https://madec01.github.io/Way/install.html)
+[Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-Le prototype de Boss 1 dure 30 secondes. Toucher le point bleu, trancher la flèche vers le haut et l’extérieur, maintenir le double cercle violet. Pour un ruban, poser le doigt au départ et suivre l’anneau blanc sur la trace ondulée. La bille guide dessine les 700 prochaines millisecondes. La trace déjà parcourue devient turquoise.
+**Boss 1** dure 2 min 27 s. Commencer en paysage. Sélectionner Accessible, Normal ou Expert pour jouer le morceau entier. Le bouton Extrait manuel donne accès à une interprétation alternative des 30 premières secondes, sans record. Les anciens records et les niveaux stockés dans IndexedDB sont conservés. Les nouveaux records sont séparés par difficulté.
 
-## Synchronisation
+- Toucher le point bleu au contact avec le repère.
+- Couper la bille rouge en traversant son centre dans le sens de la flèche.
+- Maintenir la bille dorée et relâcher à la fin du décompte.
+- Poser le doigt au départ du ruban violet et suivre la partie éclairée. Relâcher à la fin ou trancher si une flèche finale apparaît. Le trajet complet est affiché 1,65 s avant le début.
 
-Dans Réglages, écouter deux clics puis taper les huit suivants au rythme du son. Appliquer la médiane proposée, puis jouer quelques notes. Une valeur positive après une frappe signifie qu’elle était tardive. Le décalage global ajuste la détection et le rendu. Le curseur Image seule retarde le dessin quand on le pousse vers + et conserve le jugement. Les réglages sont conservés dans le navigateur. Recalibrer en changeant de système audio.
+Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. La souris permet de tester une main. La pause est accessible par P. Les vibrations sont facultatives et dépendent de l’appareil.
 
-## Créer un niveau
+## Calibrage
 
-1. Dans Atelier, modifier Boss 1 ou charger un MP3 ou WAV avec **+ Audio**. Les traits verticaux indiquent les temps estimés. Les repères jaunes montrent les attaques détectées.
-2. Choisir un geste et toucher Gauche ou Droite pendant l’écoute pour l’enregistrer. Le mode Libre conserve les temps de contact. Temps, ½ temps et Attaques alignent les gestes. Générer propose un brouillon qui remplace les notes, Annuler revient en arrière.
-3. Toucher une bille pour la sélectionner. La faire glisser ou utiliser ±10 ms. Pour changer le type, le côté, la durée ou les ondulations, régler les champs puis toucher Modifier.
-4. Toucher l’onde pour placer le curseur. Tester ici lance 12 secondes avec un élan de 1,65 s. Pour cibler une boucle, placer A puis B et cocher Boucle. Jouer tout lance la partition jusqu’à la dernière action. La pause permet de revenir à l’atelier.
-5. Donner un titre et enregistrer. L’audio et la partition restent dans IndexedDB sur cet appareil. Exporter donne un JSON sans musique. Pour transférer le niveau, ouvrir le même morceau puis Ouvrir JSON. Conserver les deux fichiers avant d’effacer les données du navigateur.
+Écouter deux clics puis taper les huit suivants dans Réglages. Appliquer le décalage tactile proposé. Un nombre positif après une frappe indique un geste tardif. Le réglage Image seule retarde le dessin quand on le pousse vers +. Aucun des deux réglages ne déplace la partition. Recalibrer en changeant de sortie audio.
 
-Au clavier, utiliser F et J pour toucher ou maintenir à gauche et à droite, D et K pour les coupes, P pour la pause. La reprise redonne un court élan avant les gestes restants. Le score est local. Le premier lancement demande une connexion. La version installée conserve le MP3 et les ressources de RIFT pour le jeu hors ligne.
+## Atelier
 
-Les 40 gestes sont écrits en secondes dans orbs.js à partir des attaques du MP3. Au clavier, maintenir J pendant ces courbes. Le contrôle de trajectoire est réservé au tactile et à la souris.
+1. Choisir Boss 1 et une difficulté ou ouvrir un MP3/WAV local. Pour un morceau personnel, importer ensuite son analysis.json et sa partition .rift.json produits par les [outils hors ligne](offline/README.md). L’audio local reste sur l’appareil.
+2. Choisir une mesure, une phrase ou une section. Utiliser les clics pour comparer les gestes au son. Le mode de comparaison superpose la génération ou la référence manuelle.
+3. Enregistrer avec les deux touches pendant l’écoute ou placer des gestes sur l’onde. Sélectionner une bille pour la déplacer, saisir une fin de maintien, modifier la direction ou dessiner un ruban puis appliquer. Les losanges signalent les faibles confiances.
+4. Verrouiller les passages à garder. Régénérer dans la zone choisie restaure la base automatique sur les portions libres. La génération complète s’effectue sur ordinateur. Tester ici lance le passage, Jouer tout lance le morceau.
+5. Enregistrer sous un nom distinct et exporter en JSON. Le projet reste dans ce navigateur. Garder séparément l’audio et la partition. Le chargement v1 convertit les anciens rubans en mémoire. Exporter une copie avant d’écraser un projet existant.
 
-La pause permet de désactiver les vibrations et d’ajuster le décalage. Augmenter de 20 ms si les billes précèdent le son, diminuer si elles arrivent après le son. RIFT utilise les horodatages de sortie Web Audio quand ils sont disponibles. La nouvelle partition a son propre record. Les textures rift.png et orb.png ont été générées pour ce prototype. tunnel.js dessine les projections, les halos et les effets sur Canvas 2D.
+## Vérification
 
-Servir le dépôt avec `python3 -m http.server 4312`. Lancer `npm test` puis, avec Playwright et Chromium installés, `node rift-check.cjs http://localhost:4312/`. Le cache se versionne dans sw.js. Barlow est sous licence OFL.
+Servir avec `python3 -m http.server 4312`. Avec Node 22+, lancer `npm test`. Avec Playwright et Chromium installés, lancer `node atelier-check.cjs` puis `node rift-check.cjs`. Ajouter `SAMPLE=1` pour la référence manuelle ou une URL en argument pour la version publiée. Le premier lancement de la PWA nécessite une connexion. Versionner le cache dans sw.js à chaque livraison.
 
-Le [runner et son éditeur](https://madec01.github.io/Way/runner.html) restent disponibles en ligne. Voir la [documentation historique](RUNNER.md) et la [branche sauvegardée](https://github.com/Madec01/Way/tree/archive/way-runner). Les partitions du runner ne pilotent pas les gestes de RIFT.
+[Rapport musical et tests](VALIDATION.md) · [Données Boss 1](tracks/boss1) · [Schéma v2](offline/rift.schema.json)
+
+Les images rift.png et orb.png ont été générées pour le projet. Barlow est sous OFL. Le [runner précédent](https://madec01.github.io/Way/runner.html) et sa [documentation](RUNNER.md) restent disponibles en ligne. Three.js est sous licence MIT. Le MP3 fourni n’est pas placé sous la licence des outils.
