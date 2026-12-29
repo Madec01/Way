@@ -34,7 +34,8 @@ const assert = require('node:assert/strict');
               edges.get(out[0]).length === 1 &&
               edges.get(out[0])[0] === this.context.destination
           );
-          this.context.getOutputTimestamp = () => ({ contextTime: args[0] + beat, performanceTime: performance.now() });
+          Object.defineProperty(this.context, 'currentTime', { configurable: true, get: () => args[0] + beat });
+          this.context.getOutputTimestamp = () => ({ contextTime: this.context.currentTime, performanceTime: performance.now() });
         }
         return start.apply(this, args);
       };

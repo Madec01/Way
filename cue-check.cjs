@@ -15,7 +15,8 @@ const assert = require('node:assert/strict');
       window.beat = 1.72;
       AudioBufferSourceNode.prototype.start = function (...args) {
         if (this.buffer.duration > 140) {
-          this.context.getOutputTimestamp = () => ({ contextTime: args[0] + beat, performanceTime: performance.now() });
+          Object.defineProperty(this.context, 'currentTime', { configurable: true, get: () => args[0] + beat });
+          this.context.getOutputTimestamp = () => ({ contextTime: this.context.currentTime, performanceTime: performance.now() });
         }
         return start.apply(this, args);
       };

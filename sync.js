@@ -1,9 +1,28 @@
 const $ = id => document.getElementById(id);
 export function outputTime(audio, timestamp = performance.now()) {
-  const stamp = audio.getOutputTimestamp?.();
-  if (stamp?.performanceTime > 0 && Math.abs(timestamp - stamp.performanceTime) < 500)
-    return stamp.contextTime + (timestamp - stamp.performanceTime) / 1000;
-  return audio.currentTime + (timestamp - performance.now()) / 1000 - (audio.outputLatency || 0);
+  // Some devices refresh performanceTime while contextTime stays frozen.
+  // Compare both clocks at the same instant, independently of touch-event age.
+  const head = audio.currentTime;
+  const now = performance.now();
+  const latency = audio.outputLatency;
+  const delay = Number.isFinite(latency) && latency >= 0 && latency <= 1 ? latency : 0;
+  let stamp;
+  try {
+    stamp = audio.getOutputTimestamp?.();
+  } catch {
+    // The output may be temporarily unavailable during a device change.
+  }
+  const age = now - stamp?.performanceTime;
+  if (stamp?.performanceTime > 0 && Math.abs(age) < 500 && Number.isFinite(stamp.contextTime)) {
+    const output = stamp.contextTime + age / 1000;
+    const lag = head - output;
+    // Allow Bluetooth buffering and render-quantum jitter. A valid output
+    // position cannot keep falling behind playback or lead it by seconds.
+    if (!Number.isFinite(head) || (lag >= -0.08 && lag <= Math.max(0.35, delay + 0.15))) {
+      return stamp.contextTime + (timestamp - stamp.performanceTime) / 1000;
+    }
+  }
+  return head - delay + (timestamp - now) / 1000;
 }
 export function settings(audio, clock) {
   const dialog = $('settings'),

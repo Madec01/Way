@@ -121,3 +121,20 @@ test('One-touch calibration • require a consistent offset, ignore outliers', (
   assert.equal(suggestDelay(taps, 80), null);
   assert.equal(suggestDelay([-80, 210, 230, -160, 190, 160, -130, -120], 0), null);
 });
+
+test('A stalled, invalid or missing output clock cannot trap the preroll', () => {
+  for (const contextTime of [0, 3, 500, NaN, undefined]) {
+    const now = performance.now();
+    const audio = { currentTime: 6, outputLatency: .15, getOutputTimestamp: () => ({contextTime, performanceTime: now}) };
+    assert.ok(Math.abs(outputTime(audio, now - 40) - 5.81) < .005);
+  }
+  for(const outputLatency of [-1, 200, Infinity, NaN]) {
+    const audio = {currentTime: 4, outputLatency, getOutputTimestamp(){ throw Error('route change'); }};
+    assert.ok(Math.abs(outputTime(audio) - 4) < .005);
+  }
+});
+test('Use a consistent Bluetooth timestamp even for delayed input', () => {
+  const now = performance.now();
+  const audio = {currentTime: 5.46, outputLatency: .42, getOutputTimestamp: () => ({contextTime: 5, performanceTime: now})};
+  assert.ok(Math.abs(outputTime(audio, now - 180) - 4.82) < 1e-8);
+});

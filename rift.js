@@ -332,7 +332,7 @@ function home() {
   freeMode = fusion = zen = false;
   document.body.classList.remove('zen', 'trance');
   $('power').hidden = false;
-  $('countdown').hidden = true;
+  hideCountdown();
   excerpt = null;
   state = 'home';
   clock.pause();
@@ -403,7 +403,7 @@ function report() {
 }
 function panel(end = false) {
   if (state !== 'play') return;
-  $('countdown').hidden = true;
+  hideCountdown();
   frozen = songTime();
   clock.pause();
   stopMix();
@@ -558,6 +558,13 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => {
   if (!freeMode && state === 'play') session.release(e.code, heard(e.timeStamp));
 });
+function hideCountdown() {
+  countdown = 0;
+  const count = $('countdown');
+  count.hidden = true;
+  count.textContent = '';
+}
+
 let frameId,
   lastDraw,
   hintUntil = 0;
@@ -574,9 +581,15 @@ function frame() {
     return;
   }
   if (state === 'play') {
-    const count = $('countdown');
-    count.hidden = !(countdown && t < 0);
-    if (!count.hidden) count.textContent = Math.min(3, Math.ceil(-t / countdown));
+    if (countdown) {
+      if (t >= 0) hideCountdown();
+      else {
+        const count = $('countdown');
+        count.hidden = false;
+        const digit = String(Math.min(3, Math.ceil(-t / countdown)));
+        if (count.textContent !== digit) count.textContent = digit;
+      }
+    }
     session.tick(t - Number($('delay').value) / 1000);
     pulse(haptics.tick(t, session.notes));
     const next =
