@@ -6,8 +6,16 @@
 | Boss 3 | 109,99 | 881 | 133 | 140 | 299 | 407 |
 | Mywork | 130,01 | 1 067 | 126 | 160 | 322 | 409 |
 | 28012022 · Remastered | 122,01 | 1 086 | 95 | 143 | 298 | 402 |
+| Desert 3 | 140,02 | 755 | 79 | 180 | 325 | 432 |
+| Attraction 2 | 130,58 | 960 | 130 | 136 | 282 | 348 |
+| EVI 6 | 130,01 | 807 | 157 | 171 | 309 | 401 |
+| Zen | 109,96 | 528 | 193 | 155 | 272 | 385 |
 
-Sur Boss 1 avant ajustement, la distance médiane des 423 attaques au pic de variation spectrale le plus proche était de 4,3 ms. Cette comparaison entre détecteurs ne mesure pas la latence du téléphone. Le recalage est local et préserve les départs éloignés de toute attaque nette. Les partitions des trois nouveaux titres sont générées et contrôlées automatiquement. La qualité musicale reste à juger à l’oreille.
+Les nombres de gestes indiquent les partitions intégrales avant les adaptations pour une main et Flow solo. Les quatre titres de la V24 conservent les octets des MP3 fournis, y compris les pochettes. Les simulations à 30, 60 et 120 images par seconde vérifient les gestes sur toute la durée de chaque difficulté. Les tests de position Quad et une main couvrent les deux orientations.
+
+Pour Attraction 2, le seuil absolu ne détectait aucun drop. Trois reprises relatives à 56,076 s, 103,864 s et 147,968 s déclenchent les ouvertures du décor. Le morceau contient peu de notes stables suffisamment longues pour un maintien. En Normal, les 282 gestes comprennent 210 frappes, 66 coupes et 6 Flow. Aucun maintien artificiel n’a été ajouté.
+
+Sur Boss 1 avant ajustement, la distance médiane des 423 attaques au pic de variation spectrale le plus proche était de 4,3 ms. Cette comparaison entre détecteurs ne mesure pas la latence du téléphone. Le recalage est local et préserve les départs éloignés de toute attaque nette. Les partitions des titres ajoutés sont générées et contrôlées automatiquement. La qualité musicale reste à juger à l’oreille.
 
 # Boss 1 • Rapport musical et validation
 

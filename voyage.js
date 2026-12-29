@@ -58,7 +58,7 @@ void main(){
   vec2 st=p*235.+time*.13;
   float star=hash(floor(st));
   col+=step(.985,star)*(1.-smoothstep(.0,.32,length(fract(st)-.5)))*(.33+bands.z);
-  if(world==3){
+  if(world==3 || world==5){
     vec2 v=mat2(.97,-.24,.24,.97)*q;
     float plane=abs(v.y+.036*exp(-abs(v.x)*13.));
     col+=mix(accent,mainColor,neb)*.012/(plane+.003)*exp(-abs(v.x)*4.);
@@ -72,6 +72,11 @@ void main(){
     col=mix(col,core*1.35,1.-smoothstep(.975,1.,d));
     if(world==1) col+=sun*pow(neb,2.)*.88;
     col+=vec3(.27,.12,.17)*smoothstep(.41,.78,neb)*exp(-abs(p.y)*3.);
+  }
+  if(world==4) col+=sun*exp(-abs(p.y)*9.)*(.25+.32*neb);
+  if(world==7) {
+    float curtain=.28+.09*sin(p.x*7.+time*.23)+neb*.17;
+    col+=mix(mainColor,accent,neb)*exp(-abs(p.y-curtain)*7.)*(.3+bands.y)*(.25+neb);
   }
   color=vec4(col,1.);
 }`;
@@ -100,8 +105,10 @@ void main(){
       p.y+=a*(.17+.08*bands.x)*wave+.15*bands.y;
       p.x+=side*.24*a*cos(time+local.z*.15);
     }
-    if(world==3){
-      float angle=time*.11+data.x*.065;
+    if(world==7) p.y+=.55*sin(time*.8+local.z*.09)+bands.y*.35;
+    if(world==6) p.y+=bands.x*.48+opening*6.;
+    if(world==3 || world==5){
+      float angle=world==5 ? -time*.18+data.x*.08726646 : time*.11+data.x*.065;
       p=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*p;
       p*=1.+opening*1.3;
     }else{
@@ -209,6 +216,9 @@ void main(){
     float bars=pow(.5+.5*cos(.94*y),4.);
     col+=mainColor*(.09+.34*bars)*exp(-abs(abs(x)-4.5)*.8)*(.7+beat);
     col+=accent*bars*.13*exp(-abs(x)*.24);
+  }else if(world==4){
+    float ripple=.5+.5*cos(y*3.1+sin(x*1.9+3.*n)*3.);
+    col+=mainColor*(.16+.42*h+.11*ripple)+accent*reflection*.45;
   }else if(world==1){
     float lava=abs(.6*h+.4*n-.5);
     col+=mainColor*(.018/(.024+lava)+reflection*.68)*(.62+bands.x*.49);

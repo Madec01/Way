@@ -12,5 +12,9 @@ export const palette = {
   boss1: ['#1edcff', '#ff475f'],
   boss3: ['#ff9140', '#ed42ff'],
   mywork: ['#2effbd', '#ffde73'],
+  desert3: ['#ffb443', '#ff7966'],
+  attraction2: ['#ffe2ba', '#9c87ff'],
+  evi6: ['#ff705a', '#ffc987'],
+  zen: ['#67ffe4', '#b69bff'],
   '28012022': ['#b490ff', '#62eaff']
 };

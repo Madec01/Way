@@ -2,6 +2,10 @@
 // so whole objects recycle behind the camera without tearing at the horizon.
 const TAU = Math.PI * 2;
 export const worlds = {
+  desert3: { id: 4, colors: ['#ff8842', '#ffdc74'], speed: 12 },
+  attraction2: { id: 5, colors: ['#ac8aff', '#ffe3b5'], speed: 11 },
+  evi6: { id: 6, colors: ['#ff453d', '#ffcd88'], speed: 14 },
+  zen: { id: 7, colors: ['#46ffce', '#9baaff'], speed: 7 },
   boss1: { id: 0, colors: ['#22eaff', '#ff285b'], speed: 13 },
   boss3: { id: 1, colors: ['#ff4a19', '#ffbd4b'], speed: 10 },
   mywork: { id: 2, colors: ['#18ffe1', '#5aafff'], speed: 9 },
@@ -81,7 +85,80 @@ export function meshFor(id) {
     }
   }
   for (const side of [-1, 1]) {
-    if (id === 0) {
+    if (id === 4) {
+      // Long wind-sculpted ridges, with a bright line on the crest.
+      const ridge = (i, k) => {
+        const a = (i * TAU) / 96;
+        const x = 6 + k * 4 + 1.3 * Math.sin(a * 3 + k);
+        return [
+          side * x,
+          -2.5 + k * (0.48 + 0.38 * Math.cos(2 * a + k * 0.92 + side)) + 1.8 * Math.sin(3 * a + k * 0.72 + side),
+        ];
+      };
+      for (let i = 0; i < 96; i++) {
+        origin = i * 1.5;
+        for (let k = 0; k < 11; k++) {
+          const a = [...ridge(i, k), 0],
+            b = [...ridge(i + 1, k), 1.5],
+            c = [...ridge(i + 1, k + 1), 1.5],
+            d = [...ridge(i, k + 1), 0];
+          quad(a, b, c, d, 5, 0.65 + 0.34 * Math.cos(k));
+          if (k % 3 === 0) quad(a, b, [b[0], b[1] + 0.065, 1.5], [a[0], a[1] + 0.065, 0], 2, 0.7);
+        }
+      }
+      tag = side;
+      for (let i = 0; i < 18; i++) {
+        origin = i * 8;
+        const x = side * (5 + random() * 3);
+        rib([x, -3], [x + side * 2, 2 + random() * 6], 0.23, 0.7, 1);
+      }
+    } else if (id === 5) {
+      // Two intertwined chains of broken elliptical arcs.
+      tag = side;
+      for (let i = 0; i < 32; i++) {
+        origin = i * 4.5;
+        const point = k => {
+          const a = (TAU * k) / 28;
+          return [side * 6.6 * Math.cos(a), side * 4.55 * Math.sin(a)];
+        };
+        for (let j = -5; j < 6; j++) rib(point(j), point(j + 1), j === 0 ? 0.27 : 0.09, 0.32, i % 3 === 0 ? 2 : 1);
+      }
+    } else if (id === 6) {
+      // A nave of paired pillars and pointed arches.
+      tag = side;
+      for (let i = 0; i < 24; i++) {
+        origin = i * 6;
+        const x = 4.8 + 0.65 * Math.sin((i * Math.PI) / 6);
+        for (let k = 0; k < 4; k++) {
+          const u = side * (x + k * 0.6);
+          rib([u, -3], [u, 3 + k * 1.3], 0.22, 0.72, k === 0 ? 2 : 1);
+        }
+        rib([x * side, 3], [side * 2.7, 5.6], 0.26, 0.5, 1);
+        rib([side * 2.7, 5.6], [0, 7.2], 0.16, 0.5, 2);
+      }
+    } else if (id === 7) {
+      // Floating islands with layers of luminous leaves.
+      for (let i = 0; i < 52; i++) {
+        origin = random() * 144;
+        rock(side * (8 + random() * 20), random() * 13 - 5, 1 + random() * 2, 0.45 + random() * 1.3, false);
+      }
+      tag = side;
+      for (let i = 0; i < 48; i++) {
+        origin = i * 3;
+        const a = (i * TAU) / 12;
+        const point = (k, w) => [
+          side * (3.4 + 6 * k + Math.sin(a)),
+          -2.6 + (4 + 3 * Math.cos(a)) * k + w * Math.sin(k * Math.PI),
+          k * 3,
+        ];
+        for (let j = 0; j < 8; j++) {
+          const f = j / 8,
+            g = (j + 1) / 8;
+          quad(point(f, -0.68), point(f, 0.68), point(g, 0.68), point(g, -0.68), 5, 0.72);
+          quad(point(f, -0.045), point(f, 0.045), point(g, 0.045), point(g, -0.045), (i % 2) + 1, 0.9);
+        }
+      }
+    } else if (id === 0) {
       for (let i = 0; i < 96; i++) {
         origin = i * 1.5;
         const x = side * (8 + random() * 22),
@@ -181,6 +258,10 @@ const styles = [
   { bank: -0.57, twist: -0.65, sky: [0.96, 0.14, 0.53], rim: [0.36, 0.63, 1] },
   { bank: 0.38, twist: 0.76, sky: [0.39, 0.45, 1], rim: [1, 0.68, 0.33] },
   { bank: -0.68, twist: -1.38, sky: [0.12, 0.96, 0.8], rim: [1, 0.34, 0.64] },
+  { bank: 0.34, twist: 0.54, sky: [1, 0.34, 0.19], rim: [1, 0.85, 0.39] },
+  { bank: -0.64, twist: -1.19, sky: [0.56, 0.23, 1], rim: [1, 0.79, 0.51] },
+  { bank: 0.55, twist: 0.89, sky: [1, 0.15, 0.28], rim: [1, 0.71, 0.3] },
+  { bank: -0.32, twist: 0.44, sky: [0.07, 0.92, 0.72], rim: [0.71, 0.66, 1] },
 ];
 
 export function choreography(t, beats, fx, track, mode = 'immersive') {

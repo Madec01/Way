@@ -328,7 +328,16 @@ def compose(d, mode, track="boss1"):
     result = dict(
         version=2,
         track=track,
-        name={"boss1": "Boss 1", "boss3": "Boss 3", "mywork": "Mywork", "28012022": "28012022 · Remastered"}.get(track, track),
+        name={
+            "boss1": "Boss 1",
+            "boss3": "Boss 3",
+            "mywork": "Mywork",
+            "28012022": "28012022 · Remastered",
+            "desert3": "Desert 3",
+            "attraction2": "Attraction 2",
+            "evi6": "EVI 6",
+            "zen": "Zen",
+        }.get(track, track),
         difficulty=modes[mode],
         audio=d["audio"],
         bpm=d["bpm"],

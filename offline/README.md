@@ -8,6 +8,7 @@ source /tmp/way-audio/bin/activate
 uv pip install --prerelease=allow -r offline/requirements.txt
 uv pip install --no-deps basic-pitch==0.4.0
 export OPENBLAS_NUM_THREADS=1
+export NUMBA_CACHE_DIR="$(mktemp -d)"
 python offline/test_pipeline.py
 python offline/extract.py tracks/boss1/music.mp3 /tmp/boss.npz
 python offline/analyze.py /tmp/boss.npz tracks/boss1/analysis.json --source tracks/boss1/music.mp3
@@ -38,3 +39,7 @@ Essentia 2.1b6.dev1389 est sous AGPL-3.0-only. Respecter les obligations de cett
 
 
 Avec --source, une deuxième lecture du MP3 vérifie son empreinte et cherche les transitoires par variation spectrale sur un pas de 2 ms. Une attaque détectée à moins de 26 ms est ajustée. Un début de note estimé à moins de 38 ms d’une attaque est rapproché de celle-ci, sauf avec le MIDI. Le champ spectrum.rgb contient des triplets basses, médiums et aigus de 0 à 255, espacés de spectrum.step secondes. Ils pilotent le décor sans calculer de FFT en jeu.
+
+Pour les lots parallèles, créer un répertoire NUMBA_CACHE_DIR distinct par processus avant de lancer Python. Un ancien cache de compilation peut provoquer un arrêt natif dans localmax de Librosa. Estimer l’accordage sur au plus 6 000 trames régulièrement espacées permet de limiter la mémoire sans modifier la grille de la transcription.
+
+Quand les seuils absolus ne repèrent aucun drop, l’analyse compare les quatre mesures précédentes et les trois suivantes au quartile supérieur du titre. Ces reprises sont signalées par `detection: relative-return` dans les sections, afin de les distinguer d’un drop à forte variation absolue.

@@ -1,10 +1,16 @@
 import { Session } from './orbs.js';
 import { band } from './spectrum.js';
 const $ = id => document.getElementById(id);
-const tracks = ['boss1', 'boss3', 'mywork', '28012022'];
-const themes = ['#69f5ff', '#ffac63', '#61ffdf', '#ceb0ff'];
+const tracks = Array.from($('song').options, option => option.value);
+const themes = ['#69f5ff', '#ffac63', '#61ffdf', '#ceb0ff', '#ffd777', '#ffd6aa', '#ff9988', '#95ffed'];
 const offsets = [18, 48, 85, 33];
 const pos = i => (i % 2 ? '100%' : '0%') + ' ' + (i > 1 ? '100%' : '0%');
+const artwork = i => 'url(tracks/' + tracks[i] + '/cover.jpg)';
+function setArt(node, i) {
+  node.style.backgroundImage = i >= 4 ? artwork(i) : '';
+  node.style.backgroundSize = i >= 4 ? 'cover' : '';
+  node.style.setProperty('--pos', i >= 4 ? 'center' : pos(i));
+}
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const statKey = 'way.rift.profile.16';
 const stats = () => JSON.parse(localStorage.getItem(statKey) || '{}');
@@ -52,7 +58,7 @@ function profile() {
     for (const [mode, points, grade] of records) {
       const row = document.createElement('article');
       row.innerHTML = '<div class="art"></div><div></div><strong></strong>';
-      row.firstChild.style.setProperty('--pos', pos(i));
+      setArt(row.firstChild, i);
       row.children[1].textContent = name;
       const label = document.createElement('small');
       label.textContent = mode;
@@ -96,7 +102,9 @@ export function library(audio, clock) {
     const source = audio.createBufferSource(),
       gain = audio.createGain();
     const t = audio.currentTime,
-      offset = offsets[index];
+      offset =
+        offsets[index] ??
+        Math.max(0, Math.min(buffer.duration - 15, (level.fx.find(f => f.type === 'drop' && f.time > 12)?.time ?? 40) - 4));
     source.buffer = buffer;
     source.connect(gain).connect(clock.music);
     gain.gain.setValueAtTime(0, t);
@@ -176,7 +184,7 @@ export function library(audio, clock) {
     const b = document.createElement('button');
     b.className = 'art';
     b.setAttribute('aria-label', song.options[i].text);
-    b.style.setProperty('--pos', pos(i));
+    setArt(b, i);
     b.onclick = () => pick(i);
     $('covers').append(b);
   });
@@ -191,15 +199,16 @@ export function library(audio, clock) {
     level = chart;
     buffer = music;
     index = tracks.indexOf(chart.track);
-    if (changed) $('home').style.setProperty('--sky', 'url(sky-' + tracks[index] + '.webp)');
+    if (changed) $('home').style.setProperty('--sky', index >= 4 ? artwork(index) : 'url(sky-' + tracks[index] + '.webp)');
     $('home').style.setProperty('--accent', themes[index]);
-    $('trackIndex').textContent = 'Piste 0' + (index + 1) + ' / 04';
+    $('trackIndex').textContent =
+      'Piste ' + String(index + 1).padStart(2, '0') + ' / ' + String(tracks.length).padStart(2, '0');
     $('trackTitle').textContent = chart.name;
-    $('trackTitle').classList.toggle('long', index === 3);
+    $('trackTitle').classList.toggle('long', chart.name.length >= 12);
     const high = Number(localStorage.getItem(key)),
       grade = stats()[key]?.grade;
     $('best').textContent = high ? 'Record · ' + high.toLocaleString('fr-FR') + (grade ? ' · ' + grade : '') : '';
-    cover.style.setProperty('--pos', pos(index));
+    setArt(cover, index);
     cover.setAttribute('aria-label', chart.name + ' · Balayer pour changer de morceau');
     if (changed && !reduce.matches)
       cover.animate(
@@ -262,8 +271,12 @@ export function dissolve() {
         height: size + 'px',
         left: box.left + x * size + 'px',
         top: box.top + y * size + 'px',
-        backgroundSize: box.width * 2 + 'px auto',
-        backgroundPosition: -x * size - (i % 2) * box.width + 'px ' + (-y * size - (i > 1 ? box.width : 0)) + 'px',
+        backgroundImage: i >= 4 ? artwork(i) : '',
+        backgroundSize: box.width * (i >= 4 ? 1 : 2) + 'px auto',
+        backgroundPosition:
+          i >= 4
+            ? -x * size + 'px ' + -y * size + 'px'
+            : -x * size - (i % 2) * box.width + 'px ' + (-y * size - (i > 1 ? box.width : 0)) + 'px',
       });
       document.body.append(tile);
       const dx = (x - 4) * size,

@@ -68,9 +68,15 @@ def extract(path, out, seconds=None, stem=None):
     y = lr.resample(x, orig_sr=SR, target_sr=SR // 2)
     D = lr.stft(y, n_fft=2048, hop_length=441)
     harmonic, perc = lr.decompose.hpss(D, kernel_size=17)
+    # Bound piptrack's local-maximum buffer on long mixes. Only estimate
+    # tuning on a subset. Keep every frame for chroma and event timing.
+    power = abs(harmonic) ** 2
+    stride = max(1, (power.shape[1] + 5999) // 6000)
+    tuning = lr.estimate_tuning(S=np.asfortranarray(power[:, ::stride]), sr=SR // 2, n_fft=2048)
     chroma = lr.feature.chroma_stft(
-        S=abs(harmonic) ** 2, sr=SR // 2, n_fft=2048, hop_length=441
+        S=power, sr=SR // 2, n_fft=2048, hop_length=441, tuning=tuning
     )
+    del power
     mel = lr.istft(harmonic, hop_length=441, length=len(y))
     per = lr.istft(perc, hop_length=441, length=len(y))
     if stem:

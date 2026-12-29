@@ -329,6 +329,23 @@ def analyze(cache, midi_path=None, source=None):
                 seq["repeat"] = int(np.argmax(scores))
         sections.append(seq)
         vectors.append(vec)
+    # Some masters keep a narrow dynamic range. Find sustained returns
+    # after a quieter passage, relative to this track's own upper quartile.
+    if len(sections) >= 12 and not any(s["kind"] == "drop" for s in sections):
+        levels = np.array([s["intensity"] for s in sections])
+        upper = np.quantile(levels, 0.75)
+        previous = -20
+        for i in range(4, len(sections) - 2):
+            s = sections[i]
+            before = levels[i-4:i].mean()
+            after = levels[i:i+3].mean()
+            if (s["time"] - previous > 16 and s["attacks"] >= 4
+                and levels[i] - levels[i-1] > 0.035
+                and after >= max(0.26, 0.85 * upper)
+                and after - before > max(0.09, 0.24 * upper)):
+                s["kind"] = "drop"
+                s["detection"] = "relative-return"
+                previous = s["time"]
     return dict(
         version=2,
         audio=audio,

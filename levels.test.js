@@ -6,7 +6,7 @@ import { Session, target, directionAngle } from './orbs.js';
 import { validateNotes } from './atelier.js';
 import { band } from './spectrum.js';
 import { outputTime, suggestDelay } from './sync.js';
-for (const track of ['boss1', 'boss3', 'mywork', '28012022']) {
+for (const track of ['boss1', 'boss3', 'mywork', '28012022', 'desert3', 'attraction2', 'evi6', 'zen']) {
   const read = name => readFileSync('tracks/' + track + '/' + name);
   const sha = createHash('sha256').update(read('music.mp3')).digest('hex');
   const analysis = JSON.parse(read('analysis.json'));

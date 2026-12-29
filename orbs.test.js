@@ -288,7 +288,7 @@ test('Flow solo • no distractions, comfortable exit, automatic finish, unchang
 
 test('One hand • mirrored pads, no overlap, original timing and playable paths on every chart', async () => {
   const { readFileSync } = await import('node:fs');
-  for (const id of ['boss1', 'boss3', 'mywork', '28012022'])
+  for (const id of ['boss1', 'boss3', 'mywork', '28012022', 'desert3', 'attraction2', 'evi6', 'zen'])
     for (const difficulty of ['accessible', 'normal', 'expert']) {
       const { notes } = JSON.parse(
         readFileSync(new URL('./tracks/' + id + '/' + difficulty + '.rift.json', import.meta.url))
@@ -369,9 +369,9 @@ test('RIFT • fixed countdown closes on the note at every refresh rate and matc
   }
 });
 
-test('Quad preserves the twelve scores, projection and reachable hand zones', async () => {
+test('Quad preserves all scores, projection and reachable hand zones', async () => {
   const { readFileSync } = await import('node:fs');
-  for (const id of ['boss1', 'boss3', 'mywork', '28012022'])
+  for (const id of ['boss1', 'boss3', 'mywork', '28012022', 'desert3', 'attraction2', 'evi6', 'zen'])
     for (const difficulty of ['accessible', 'normal', 'expert']) {
       const { notes } = JSON.parse(
         readFileSync(new URL('./tracks/' + id + '/' + difficulty + '.rift.json', import.meta.url))

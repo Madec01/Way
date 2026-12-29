@@ -6,7 +6,7 @@ Balayer la pochette, toucher une miniature ou utiliser les flèches du clavier p
 
 [Profil](https://madec01.github.io/Way/#profil) affiche les records existants par difficulté et par mode. Les grades, le meilleur combo et les totaux de parties et de gestes réussis sont comptabilisés localement depuis la V16, à la fin des morceaux complets. Dans **Réglages**, tu peux installer ou mettre à jour le jeu et choisir un rendu graphique allégé.
 
-Boss 1, Boss 3, Mywork et 28012022 · Remastered ont chacun une analyse hors ligne et trois partitions. La PWA conserve les morceaux et difficultés déjà ouverts sous réserve de place disponible. Après une mise à jour, les ouvrir une première fois en ligne. Commencer en paysage. Sélectionner Accessible, Normal ou Expert pour jouer le morceau entier. Pour Boss 1, le bouton Extrait manuel donne accès à une interprétation alternative des 30 premières secondes, sans record. Les anciens records et les niveaux stockés dans IndexedDB sont conservés. Les nouveaux records sont séparés par difficulté.
+Boss 1, Boss 3, Mywork, 28012022 · Remastered, Desert 3, Attraction 2, EVI 6 et Zen ont chacun une analyse hors ligne et trois partitions. La PWA conserve les morceaux et difficultés déjà ouverts sous réserve de place disponible. Après une mise à jour, les ouvrir une première fois en ligne. Commencer en paysage. Sélectionner Accessible, Normal ou Expert pour jouer le morceau entier. Pour Boss 1, le bouton Extrait manuel donne accès à une interprétation alternative des 30 premières secondes, sans record. Les anciens records et les niveaux stockés dans IndexedDB sont conservés. Les nouveaux records sont séparés par difficulté.
 
 **Quand frapper ?** Le cercle coloré reste sur la cible. Le cercle blanc rétrécit autour de lui. Frapper quand les deux se rejoignent et que la cible s’illumine. Ce repère suit le temps du morceau avec le réglage de décalage visuel.
 
@@ -39,7 +39,7 @@ Garde une bleue sous le doigt pour tourner le décor. Une coupe rouge incline la
 
 ## Freestyle · Résonance
 
-Choisir l’un des quatre titres puis **Freestyle**. Le morceau joue sans score ni billes. Un casque stéréo facilite l’écoute des côtés. Commencer à volume modéré.
+Choisir l’un des huit titres puis **Freestyle**. Le morceau joue sans score ni billes. Un casque stéréo facilite l’écoute des côtés. Commencer à volume modéré.
 
 | Geste | Effet |
 |---|---|
@@ -84,7 +84,7 @@ Les images rift.png et orb.png ont été générées pour le projet. Barlow est 
 
 La partie utilise deux surfaces indépendantes. WebGL 2 affiche les décors 3D sous le canevas des gestes. Le menu, les appareils sans WebGL 2 et les appareils configurés pour réduire les animations gardent le fond illustré. La résolution du décor et la diffusion des lumières s’adaptent si les images prennent trop de temps à calculer.
 
-Les arches de Boss 1 s’ouvrent sur une ville, Boss 3 traverse un canyon de lave, Mywork suit les vagues et 28012022 · Remastered passe entre les anneaux d’un trou noir. Les sommets, les matériaux et la trajectoire sont construits dans worlds.js et voyage.js. La position de la caméra dans le parcours est exprimée par le défilement du monde. Le calcul utilise directement le temps du morceau, les battements, les fréquences et les drops. Le décor ne modifie ni les dates des gestes ni les coordonnées tactiles.
+Les arches de Boss 1 s’ouvrent sur une ville, Boss 3 traverse un canyon de lave, Mywork suit les vagues et 28012022 · Remastered passe entre les anneaux d’un trou noir. Desert 3 traverse les dunes, Attraction 2 les orbites entrelacées, EVI 6 une nef aux piliers lumineux et Zen des îles flottantes. Les sommets, les matériaux et la trajectoire sont construits dans worlds.js et voyage.js. La position de la caméra dans le parcours est exprimée par le défilement du monde. Le calcul utilise directement le temps du morceau, les battements, les fréquences et les drops. Le décor ne modifie ni les dates des gestes ni les coordonnées tactiles.
 
 ## V15 · Sensations
 

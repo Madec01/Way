@@ -222,10 +222,10 @@ body:has(#home:not([hidden])) header {
   background: #132648;
 }
 #covers {
-  gap: calc(1.8 * var(--u));
+  gap: min(1vw, 1.6vh);
 }
 #home #covers button {
-  width: clamp(38px, 10vh, 76px);
+  width: min(3.8vw, 10vh, 58px);
   aspect-ratio: 1;
   border-radius: 12%;
   opacity: 0.61;
@@ -561,7 +561,7 @@ body:has(#home:not([hidden])) header {
     gap: 1.6vh;
   }
   #home #covers button {
-    width: min(11vw, 5.6vh);
+    width: min(9.8vw, 5.6vh);
   }
   #home .record button {
     width: 40px;
