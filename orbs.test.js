@@ -289,9 +289,9 @@ test('Flow solo • no distractions, comfortable exit, automatic finish, unchang
 test('One hand • mirrored pads, no overlap, original timing and playable paths on every chart', async () => {
   const { readFileSync } = await import('node:fs');
   for (const id of ['boss1', 'boss3', 'mywork', '28012022', 'desert3', 'attraction2', 'evi6', 'zen'])
-    for (const difficulty of ['accessible', 'normal', 'expert']) {
+    for (const difficulty of ['accessible', 'normal', 'expert', 'rift']) {
       const { notes } = JSON.parse(
-        readFileSync(new URL('./tracks/' + id + '/' + difficulty + '.rift.json', import.meta.url))
+        readFileSync(new URL('./tracks/' + id + '/v30/' + difficulty + '.rift.json', import.meta.url))
       );
       const copy = JSON.stringify(notes);
       const [left, right] = [-1, 1].map(hand => new Session(notes, undefined, difficulty, false, null, hand));
@@ -350,7 +350,7 @@ test('One hand • cross screen centre, catch the horizontal Flow after a short 
 
 test('RIFT • fixed countdown closes on the note at every refresh rate and matches perfect timing', async () => {
   const { cueState } = await import('./orbs.js');
-  for (const difficulty of ['accessible', 'normal', 'expert']) {
+  for (const difficulty of ['accessible', 'normal', 'expert', 'rift']) {
     const session = new Session([{ side: -1, time: 5, kind: 'tap' }], undefined, difficulty);
     const [n] = session.notes;
     for (const fps of [30, 60, 120]) {
@@ -372,9 +372,9 @@ test('RIFT • fixed countdown closes on the note at every refresh rate and matc
 test('Quad preserves all scores, projection and reachable hand zones', async () => {
   const { readFileSync } = await import('node:fs');
   for (const id of ['boss1', 'boss3', 'mywork', '28012022', 'desert3', 'attraction2', 'evi6', 'zen'])
-    for (const difficulty of ['accessible', 'normal', 'expert']) {
+    for (const difficulty of ['accessible', 'normal', 'expert', 'rift']) {
       const { notes } = JSON.parse(
-        readFileSync(new URL('./tracks/' + id + '/' + difficulty + '.rift.json', import.meta.url))
+        readFileSync(new URL('./tracks/' + id + '/v30/' + difficulty + '.rift.json', import.meta.url))
       );
       const copy = JSON.stringify(notes);
       const run = new Session(notes, undefined, difficulty, false, null, 'quad');

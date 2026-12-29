@@ -65,8 +65,8 @@ async function read(path, id = current.track) {
   return r;
 }
 async function generated(mode, id = current.track, music = buffer, sha = current.audio.sha256) {
-  if (!['accessible', 'normal', 'expert', 'reference'].includes(mode)) throw Error('Difficulté inconnue');
-  const level = await (await read(mode + '.rift.json', id)).json();
+  if (!['accessible', 'normal', 'expert', 'rift', 'reference'].includes(mode)) throw Error('Difficulté inconnue');
+  const level = await (await read((mode === 'reference' ? '' : 'v30/') + mode + '.rift.json', id)).json();
   if (
     level.version !== 2 ||
     level.track !== id ||
@@ -144,7 +144,7 @@ hand.onchange = () => {
 };
 hand.onchange();
 const record = () =>
-  'way.rift.v2.' +
+  'way.rift.v30.' +
   current.track +
   '.' +
   current.difficulty +
@@ -200,7 +200,8 @@ function feedback(note, time, value) {
   const hit = value > 0;
   // The contact effect is immediate even with separate visual and input offsets.
   const now = songTime();
-  if (zen && !hit) return;
+  // Expired notes still count, but never stack stale flashes after a stalled frame.
+  if (!hit && (zen || (note.reason === 'miss' && time - note.expires > .12))) return;
   bursts.push({ note, time: now - Number($('visual').value) / 1000, hit });
   if (hit && note.kind === 'tap' && Math.abs(note.offset) < 0.32) {
     samples.push(note.offset * 1000 + Number($('delay').value));
@@ -494,8 +495,7 @@ board.oncontextmenu = e => e.preventDefault();
 board.onpointerdown = e => {
   if (state !== 'play' || e.button !== 0) return;
   if (e.isTrusted) board.setPointerCapture(e.pointerId);
-  mix?.input('down', e);
-  if (freeMode) return;
+  if (freeMode) return mix?.input('down', e);
   const side = session.hand || (e.clientX < innerWidth / 2 ? -1 : 1);
   const { r } = geometry(innerWidth, innerHeight, side);
   const t = heard(e.timeStamp);
@@ -509,8 +509,10 @@ board.onpointerdown = e => {
     { width: innerWidth, height: innerHeight },
     lastDraw ?? t
   );
+  // A cut belongs to the score. Never register its pointer as a camera gesture.
+  if (fusion && n?.kind !== 'cut') mix.input('down', e);
   if (n) {
-    if (fusion) mix.grab(e.pointerId, n);
+    if (fusion && n.kind !== 'cut') mix.grab(e.pointerId, n);
     if (trails.size >= 8) trails.delete(trails.keys().next().value);
     trails.set(e.pointerId, { note: n, kind: n.kind, points: [{ x: e.clientX, y: e.clientY, t: performance.now() }] });
   }
@@ -668,7 +670,7 @@ function frame() {
 }
 try {
   await ready;
-  select.value = ['normal', 'expert', 'accessible'].includes(localStorage.riftMode) ? localStorage.riftMode : 'normal';
+  select.value = ['normal', 'expert', 'accessible', 'rift'].includes(localStorage.riftMode) ? localStorage.riftMode : 'normal';
   try {
     await choose(localStorage.riftSong || 'boss1');
   } catch {

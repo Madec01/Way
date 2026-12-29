@@ -205,7 +205,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
     voyage(track, t, W, H, beats, fx, m, mid, high)
   ) {
     reflective = true;
-    if (Math.abs(t - reflectedAt) > 0.16) {
+    if (Math.abs(t - reflectedAt) > (limited ? 0.55 : 0.16)) {
       mirror.drawImage(document.getElementById('voyage'), 0, 0, 96, 48);
       reflectedAt = t;
     }
@@ -448,7 +448,7 @@ function sustain(n, t, p, u, v, R) {
       glow(u, v, R * (0.66 + progress), amber, 0.35 + progress * 0.48);
       for (let i = 0; i < 14; i++) {
         const a = i * 2.4 + t * 2.6,
-          dist = R * (n.resonant ? 2.3 : 1) * (1.72 - 0.93 * ((i * 0.36 + t * 1.37) % 1));
+          dist = R * (n.resonant ? 2.3 : 1.42) * (1.72 - 1.28 * ((i * 0.36 + t * 1.37) % 1));
         line(
           u + Math.cos(a) * dist,
           v + Math.sin(a) * dist,
@@ -527,6 +527,18 @@ function flow(n, t, power) {
   paint(tail, 0.22, gradient('#fffaff', '#eca7ffca'));
   for (const strand of stripes) paint(strand, 0.045, gradient('#fffaff', '#d289ff9c'));
 
+  if (!reduced && !lost) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 16; i++) {
+      const f = (i / 16 + age * 0.68) % 1;
+      const a = points[Math.floor(f * 40)];
+      const offset = Math.sin(i * 2.4 + age * 5) * r * 0.58 * (1 - f);
+      c.globalAlpha = open * (1 - f);
+      glow(a.x, a.y + offset, r * 0.16, i % 2 ? '#9cfaff' : '#f6caff', 0.95);
+    }
+    c.restore();
+  }
   // The wide, illuminated seam is centred on the absolute judgement point.
   const wake = new Path2D();
   for (let i = 0; i <= 16; i++) {
@@ -978,6 +990,54 @@ function quadPads(notes, t) {
   c.restore();
 }
 
+// The rift opens along the measured stroke. Its light travels outwards
+// in the scenery layer only, leaving pads and camera coordinates untouched.
+function fracture(x, y, r, angle, p) {
+  if (p >= 1) return;
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+  const reach = r * (1.9 + 5.6 * (1 - (1 - p) ** 3));
+  const width = r * (0.05 + 0.28 * Math.sin(Math.PI * p));
+  const start = -reach * 0.57;
+  const core = c.createLinearGradient(start, 0, reach, 0);
+  core.addColorStop(0, '#ff315900');
+  core.addColorStop(0.24, '#ff3679');
+  core.addColorStop(0.55, '#fff0ea');
+  core.addColorStop(0.84, '#ff5965');
+  core.addColorStop(1, '#ff194400');
+  c.globalAlpha *= 1 - p * p;
+  c.globalCompositeOperation = 'source-over';
+  c.beginPath();
+  c.moveTo(start, 0);
+  c.quadraticCurveTo(0, -width * 1.9, reach, 0);
+  c.quadraticCurveTo(0, width * 1.9, start, 0);
+  c.fillStyle = '#240021da';
+  c.fill();
+  c.globalCompositeOperation = 'lighter';
+  for (const sign of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(start, 0);
+    c.quadraticCurveTo(0, sign * width * 1.9, reach, 0);
+    c.strokeStyle = core;
+    c.lineWidth = r * 0.11;
+    c.stroke();
+    c.save();
+    c.globalAlpha *= 0.25;
+    c.lineWidth = r * 0.38;
+    c.stroke();
+    c.restore();
+    for (let i = 1; i <= 9; i++) {
+      const u = (i * 0.618) % 1,
+        px = start + (reach - start) * u;
+      const py = sign * (width + r * p * (1 + (i % 4)) * 0.58) * Math.sin(u * Math.PI);
+      line(px, py, px + r * 0.3, py + sign * r * 0.08, i % 3 ? '#ff4774' : '#fff4d4', r * 0.04);
+    }
+  }
+  glow(reach * 0.76, 0, r * 0.86, '#ff4360', 0.85);
+  c.restore();
+}
+
 // Send impacts into the world before drawing the notes so the hit plane stays legible.
 function echoes(bursts, t, depth) {
   if (reduced) return;
@@ -996,22 +1056,17 @@ function echoes(bursts, t, depth) {
       ring(x, y, radius, '#aeecff60', r * 0.44);
       ring(x, y, radius, '#ffffffaa', r * 0.07);
     }
-    if (n.kind === 'cut') {
-      const d = Math.hypot(W, H),
-        dx = Math.cos(n.angle) * d,
-        dy = Math.sin(n.angle) * d;
-      for (const s of [-1, 1]) {
-        const v = p * r * 0.9 * s;
-        const u = x - v * Math.sin(n.angle),
-          w = y + v * Math.cos(n.angle);
-        line(u - dx, w - dy, u + dx, w + dy, '#ff1757', r * 0.18 * (1 - p));
-        line(u - dx, w - dy, u + dx, w + dy, '#ffb0ca', 2);
-      }
+    if (n.kind === 'cut' || n.sliced) {
+      fracture(x, y, r, n.angle, p * 1.5);
     } else {
       const k = 1 - (1 - p) ** 3;
       const u = x + (X - x) * k,
         v = y + (Y - y) * k;
       const ink = orbInk(n);
+      if (n.kind === 'tap') {
+        ring(x, y, r * (1 + 4 * k), '#5bf5ff66', r * 0.22 * (1 - p));
+        ring(x, y, r * (1 + 4 * k), '#9affff', r * 0.036);
+      }
       if (n.kind === 'hold') {
         line(x, y, u, v, ink, r * 0.55 * (1 - p));
         line(x, y, u, v, '#fff2bb', r * 0.12);
@@ -1049,6 +1104,11 @@ function aurora(t, level) {
   c.restore();
 }
 
+// On slow devices shed pixel work before it can delay touch processing.
+// The field stays in CSS coordinates, including when the backing store shrinks.
+let lastPaint = 0,
+  pressure = 0,
+  limited = false;
 export function render(
   t,
   notes,
@@ -1066,7 +1126,15 @@ export function render(
   X = W / 2;
   Y = 0.366 * H;
   V = Math.min(W, H);
-  const scale = Math.min(1.7, devicePixelRatio, 1800 / Math.max(W, H));
+  const wall = performance.now();
+  const elapsed = wall - lastPaint;
+  lastPaint = wall;
+  if (!preview && elapsed < 1000) {
+    pressure = Math.min(24, Math.max(0, pressure + (elapsed > 55 ? 3 : elapsed < 28 ? -1 : 0)));
+    if (pressure >= 18) limited = true;
+    if (pressure === 0) limited = false;
+  }
+  const scale = Math.min(limited ? 1 : 1.7, devicePixelRatio, (limited ? 920 : 1800) / Math.max(W, H));
   if (canvas.width !== Math.round(W * scale) || canvas.height !== Math.round(H * scale)) {
     canvas.width = Math.round(W * scale);
     canvas.height = Math.round(H * scale);

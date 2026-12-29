@@ -34,16 +34,27 @@ const assert = require('node:assert/strict');
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
+    if (process.env.LITE) {
+      await page.tap('#options');
+      await page.selectOption('#quality', 'lite');
+      await page.tap('#done');
+    }
     if (process.env.HAND) await page.selectOption('#hand', process.env.HAND);
-    await snap('home');
+    const mode = process.env.MODE || 'normal';
+    await page.tap('[data-mode="' + mode + '"]');
+    await page.waitForSelector('#start:enabled');
+    assert.equal(await page.inputValue('#difficulty'), mode);
     const sample = !!process.env.SAMPLE;
     if (!process.env.SOLO && !process.env.HAND) await page.uncheck('#solo');
+    await snap('home');
     await page.tap(sample ? '#sample' : '#start');
     await page.waitForSelector('#pause');
     const count = await page.evaluate(
       async ({ mode, practice }) => {
         const { Session, target, directionAngle } = await import('./orbs.js');
-        const level = await (await fetch('tracks/boss1/' + mode + '.rift.json')).json();
+        const level = await (
+          await fetch('tracks/boss1/' + (mode === 'reference' ? '' : 'v30/') + mode + '.rift.json')
+        ).json();
         const { notes } = new Session(
           level.notes,
           undefined,
@@ -84,7 +95,7 @@ const assert = require('node:assert/strict');
         }, 6);
         return notes.length;
       },
-      { mode: sample ? 'reference' : 'normal', practice: !!process.env.PRACTICE }
+      { mode: sample ? 'reference' : mode, practice: !!process.env.PRACTICE }
     );
     console.log('Chart', count);
     await page.waitForFunction(() => musicTime() > 4.92);

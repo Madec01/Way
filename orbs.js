@@ -230,7 +230,7 @@ function soloArrangement(notes) {
 
 function oneHand(notes, hand, difficulty) {
   const out = [];
-  const interval = { accessible: 0.43, normal: 0.34, expert: 0.26 }[difficulty] ?? 0.34;
+  const interval = { accessible: 0.43, normal: 0.34, expert: 0.26, rift: 0.25 }[difficulty] ?? 0.34;
   // Retain the timing and accents of the original chart, give sustained gestures priority.
   const sorted = notes.sort(
     (a, b) => a.time - b.time || b.end - a.end || Number(b.kind === 'cut') - Number(a.kind === 'cut')
@@ -288,7 +288,7 @@ export class Session {
       next.set(n.side, n.time);
     }
     this.feedback = feedback;
-    this.mode = modes[difficulty.toLowerCase()] || modes.normal;
+    this.mode = difficulty === 'rift' ? modes.expert : modes[difficulty.toLowerCase()] || modes.normal;
     for (const n of this.notes) n.cueWindow = this.perfectWindow;
     this.points = this.combo = this.best = this.credit = 0;
   }

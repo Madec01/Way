@@ -55,8 +55,9 @@ test('Fusion • gestures retain their musical meaning and decay in audio time',
   assert.ok(f.apply(neutral(), 3).pan < 0);
   assert.equal(f.apply(neutral(), 3.4).pan, 0);
   f.accent({ kind: 'cut', angle: Math.PI / 4 }, false, 4);
-  assert.ok(f.apply(neutral(), 4).pan > 0);
-  assert.ok(f.apply(neutral(), 4).lift > 0);
+  assert.deepEqual(f.apply(neutral(), 4), neutral());
+  f.accent({ kind: 'cut', angle: -Math.PI / 4 }, true, 4);
+  assert.deepEqual(f.apply(neutral(), 4), neutral());
   f.accent({ kind: 'tap', side: -1 }, true, 5);
   assert.equal(f.apply(neutral(), 5).pan, 0);
   assert.ok(f.apply(neutral(), 5).spread > 0);

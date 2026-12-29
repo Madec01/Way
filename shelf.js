@@ -14,7 +14,7 @@ function setArt(node, i) {
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const statKey = 'way.rift.profile.16';
 const stats = () => JSON.parse(localStorage.getItem(statKey) || '{}');
-const names = { accessible: 'Accessible', normal: 'Normal', expert: 'Expert' };
+const names = { accessible: 'Accessible', normal: 'Normal', expert: 'Expert', rift: 'RIFT' };
 export function saveRun(key, grade, combo, notes) {
   const all = stats(),
     entry = (all[key] ??= { runs: 0, combo: 0, hits: 0, grade: 'D' });
@@ -41,19 +41,21 @@ function profile() {
   tracks.forEach((id, i) => {
     const name = $('song').options[i].text;
     const records = [];
-    for (const mode in names)
-      for (const [suffix, label] of [
-        ['', 'Complet'],
-        ['.solo', 'Solo'],
-        ['.hand-1', 'Gauche'],
-        ['.hand1', 'Droite'],
-        ['.quad', 'Quad'],
-        ['.quad.solo', 'Quad · Solo'],
-      ]) {
-        const key = 'way.rift.v2.' + id + '.' + mode + suffix;
-        const points = Number(localStorage.getItem(key));
-        if (points || all[key]) records.push([names[mode] + ' · ' + label, points, all[key]?.grade]);
-      }
+    for (const edition of ['v30', 'v2'])
+      for (const mode in names)
+        for (const [suffix, label] of [
+          ['', 'Complet'],
+          ['.solo', 'Solo'],
+          ['.hand-1', 'Gauche'],
+          ['.hand1', 'Droite'],
+          ['.quad', 'Quad'],
+          ['.quad.solo', 'Quad · Solo'],
+        ]) {
+          const key = 'way.rift.' + edition + '.' + id + '.' + mode + suffix;
+          const points = Number(localStorage.getItem(key));
+          if (points || all[key])
+            records.push([(edition === 'v2' ? 'V29 · ' : '') + names[mode] + ' · ' + label, points, all[key]?.grade]);
+        }
     if (!records.length) records.push(['Aucun record', 0, '']);
     for (const [mode, points, grade] of records) {
       const row = document.createElement('article');

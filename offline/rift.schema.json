@@ -6,7 +6,7 @@
   "properties": {
     "version": { "const": 2 },
     "track": { "type": "string", "minLength": 1 },
-    "difficulty": { "enum": ["accessible", "normal", "expert", "manual", "reference", "custom"] },
+    "difficulty": { "enum": ["accessible", "normal", "expert", "rift", "manual", "reference", "custom"] },
     "audio": {
       "type": "object",
       "required": ["sha256", "duration"],

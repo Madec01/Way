@@ -2,7 +2,26 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-### RIFT V29
+### RIFT V30
+
+Les huit morceaux proposent quatre difficultés. Accessible laisse de l’espace entre les gestes. Normal introduit les accords à deux pouces. Expert ajoute des attaques mélodiques secondaires et des séquences plus serrées. En RIFT, les rôles rythmiques et mélodiques changent de main toutes les 32 pulsations lorsque les pouces sont libres. Expert et RIFT partagent les mêmes tolérances tactiles.
+
+Pour la partition intégrale, sélectionne **Quad** ou **Duo** et décoche **Flow solo**. En mode une main, les accords sont adaptés. Le compteur de l’accueil indique le nombre de gestes réellement joués.
+
+| Morceau | Accessible | Normal | Expert | RIFT |
+|---|---:|---:|---:|---:|
+| 28012022 · Remastered | 173 | 335 | 457 | 636 |
+| Attraction 2 | 172 | 337 | 447 | 638 |
+| Boss 1 | 104 | 221 | 297 | 403 |
+| Boss 3 | 179 | 340 | 496 | 598 |
+| Desert 3 | 240 | 375 | 525 | 652 |
+| EVI 6 | 216 | 407 | 520 | 681 |
+| Mywork | 195 | 404 | 538 | 677 |
+| Zen | 190 | 334 | 461 | 603 |
+
+Les anciennes partitions restent dans chaque dossier de morceau. Les nouvelles sont dans le sous-dossier `v30/`. Les records antérieurs restent consultables sous **Profil** avec la mention V29. Les scores de la V30 sont enregistrés séparément.
+
+### Aides et effets
 
 Dans **Réglages → Aide visuelle** ou en pause pendant une partie, choisis **Chiffres et cercles** (par défaut), **Cercles seuls** ou **Billes seules**. La lumière se resserre vers le cœur de la prochaine bille. Deux 1 se jouent ensemble. Ce choix reste sur l’appareil.
 
@@ -16,7 +35,7 @@ Balayer la pochette, toucher une miniature ou utiliser les flèches du clavier p
 
 [Profil](https://madec01.github.io/Way/#profil) affiche les records existants par difficulté et par mode. Les grades, le meilleur combo et les totaux de parties et de gestes réussis sont comptabilisés localement depuis la V16, à la fin des morceaux complets. Dans **Réglages**, tu peux installer ou mettre à jour le jeu et choisir un rendu graphique allégé.
 
-Boss 1, Boss 3, Mywork, 28012022 · Remastered, Desert 3, Attraction 2, EVI 6 et Zen ont chacun une analyse hors ligne et trois partitions. La PWA conserve les morceaux et difficultés déjà ouverts sous réserve de place disponible. Après une mise à jour, les ouvrir une première fois en ligne. Commencer en paysage. Sélectionner Accessible, Normal ou Expert pour jouer le morceau entier. Pour Boss 1, le bouton Extrait manuel donne accès à une interprétation alternative des 30 premières secondes, sans record. Les anciens records et les niveaux stockés dans IndexedDB sont conservés. Les nouveaux records sont séparés par difficulté.
+Boss 1, Boss 3, Mywork, 28012022 · Remastered, Desert 3, Attraction 2, EVI 6 et Zen ont chacun une analyse hors ligne et quatre partitions. La PWA conserve les morceaux et difficultés déjà ouverts sous réserve de place disponible. Après une mise à jour, les ouvrir une première fois en ligne. Commencer en paysage. Sélectionner Accessible, Normal, Expert ou RIFT pour jouer le morceau entier. Pour Boss 1, le bouton Extrait manuel donne accès à une interprétation alternative des 30 premières secondes, sans record. Les anciens records et les niveaux stockés dans IndexedDB sont conservés. Les nouveaux records sont séparés par difficulté.
 
 **Quelle bille jouer ?** Le repère blanc **1** est prioritaire, le **2** annonce la suite. Deux **1** se jouent simultanément. **1 › 2** signifie que les deux gestes se succèdent dans la même zone. Le rang est commun aux deux mains et se met à jour dès la prise d’un maintien ou d’un Flow. Les billes en retard restent rattrapables après avoir cédé la priorité. En Quad, chaque zone a son propre axe d’arrivée.
 
@@ -31,7 +50,7 @@ Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. L
 
 **Une main** se choisit sur l’accueil dans le menu des zones. Sélectionner gauche ou droite. Trois repères apparaissent du côté du pouce choisi. Toucher le repère coloré au bon moment, couper les rouges selon leur flèche et suivre les Flow en glissant horizontalement. Les frappes qui se chevauchent ou sont trop proches sont retirées sans décaler les autres. Le mode active Flow solo et sépare les records de chaque main. Revenir à Duo ou Quad restaure la préférence précédente. L’Atelier garde la partition d’origine.
 
-**Flow solo** est activé par défaut sur l’accueil. Les autres frappes disparaissent pendant le Flow et la traîne se termine automatiquement si elle a été suivie. Un intervalle de 800 ms du même côté et 550 ms de l’autre permet de replacer les doigts. Décocher cette case pour retrouver la chorégraphie complète et les anciens records. L’Atelier teste toujours la partition intégrale.
+**Flow solo** est activé par défaut sur l’accueil. Les autres frappes disparaissent pendant le Flow et la traîne se termine automatiquement si elle a été suivie. Un intervalle de 800 ms du même côté et 550 ms de l’autre permet de replacer les doigts. Décocher cette case pour retrouver la chorégraphie complète. L’Atelier teste toujours la partition intégrale.
 
 Un contact direct sur une bille visible l’active dès son approche. Le repère fixe accepte aussi une anticipation de 500 ms. Après le temps, une bille peut rester jusqu’à 550 ms, moins si le geste se termine ou si une autre bille arrive sur le même repère. En dehors de la fenêtre habituelle, un geste correct rapporte moins de points et conserve le combo. Les coupes et maintiens nécessitent toujours leur geste.
 
@@ -47,7 +66,7 @@ Le décor suit la grille réelle du morceau, même sans toucher l’écran. Les 
 
 **Quad · 4 zones** place deux repères par pouce en conservant la main, l’instant et la durée de chaque geste. Sur certaines paires de bleues, une lueur apparaît dans la seconde zone après la première frappe. Glisse vers elle ou frappe les deux séparément. Le Flow traverse les deux zones du même pouce. Les records Quad sont séparés de ceux de **Duo · 2 zones**. Les nouvelles installations démarrent en Quad et les installations existantes conservent leur sélection.
 
-En caméra immersive, garde une bleue sous le doigt pour tourner le décor. Une coupe rouge incline la scène. Les séries prolongées déclenchent une montée progressive en **Transe** avec des traînées plus longues et un affichage discret. La pause permet de régler les mouvements tactiles et, sur les appareils compatibles, la durée des vibrations. Les maintiens et les Flow suivis vibrent en rythme.
+En caméra immersive, garde une bleue sous le doigt pour tourner le décor. Une coupe rouge ouvre une déchirure de lumière dans le sens du geste sans incliner la caméra. Les séries prolongées déclenchent une montée progressive en **Transe** avec des traînées plus longues et un affichage discret. La pause permet de régler les mouvements tactiles et, sur les appareils compatibles, la durée des vibrations. Les maintiens et les Flow suivis vibrent en rythme.
 
 ## Freestyle · Résonance
 

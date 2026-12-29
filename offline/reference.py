@@ -6,7 +6,7 @@ from compose import path, schema
 
 folder = Path("tracks/boss1")
 d = json.loads((folder / "analysis.json").read_text())
-ref = json.loads((folder / "normal.rift.json").read_text())
+ref = json.loads((folder / "v30" / "normal.rift.json").read_text())
 byid = {n["id"]: n for n in d["notes"] + d["accents"]}
 manual = []
 

@@ -53,7 +53,7 @@ class Pipeline(unittest.TestCase):
             )
         d["notes"] = [
             dict(
-                time=beats[27], id="bass", duration=0.4, amplitude=0.95, confidence=0.91
+                time=beats[27], id="bass", pitch=43, duration=0.4, amplitude=0.95, confidence=0.91
             )
         ]
         chart = compose(d, 1)

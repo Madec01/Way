@@ -4,7 +4,7 @@ const sort = (a, b) => a.time - b.time;
 const round = n => Math.round(n * 1000) / 1000;
 const clamp = (v, min, max) => Math.max(min, Math.min(v, max));
 const directions = { 'up-left': -135, 'up-right': -45, up: -90, 'down-left': 135, 'down-right': 45 };
-const difficulties = ['accessible', 'normal', 'expert'];
+const difficulties = ['accessible', 'normal', 'expert', 'rift'];
 const clone = structuredClone;
 const low = n => Number.isFinite(n.confidence) && n.confidence < 0.6;
 const overlaps = (n, a, b) => n.time < b && (n.end > a || n.time >= a);
@@ -15,8 +15,8 @@ const sideColor = side => (side < 0 ? '#67ede8' : '#c094ff');
 const interval = (n, difficulty, bpm) => {
   // A hold occupies the thumb until release. Leave extra travel after a ribbon
   // or a slash, and more recovery beats on the introductory chart.
-  const beats = { accessible: 0.82, normal: 0.66, expert: 0.48 }[difficulty] ?? 0.66;
-  const minimum = { accessible: 0.32, normal: 0.24, expert: 0.18 }[difficulty] ?? 0.24;
+  const beats = { accessible: 0.82, normal: 0.66, expert: 0.48, rift: 0.42 }[difficulty] ?? 0.66;
+  const minimum = { accessible: 0.32, normal: 0.24, expert: 0.18, rift: 0.18 }[difficulty] ?? 0.24;
   return clamp((beats * 60) / (bpm || 120), minimum, 0.47) + (n.kind === 'cut' ? 0.035 : isLong(n) ? 0.055 : 0);
 };
 export function validateNotes(notes, duration, difficulty = 'normal', bpm = 130) {
@@ -793,7 +793,7 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
       const time = p.time,
         tempo = marks.tempo?.findLast(m => m.time <= time)?.bpm || marks.bpm || 120;
       if (time < 1 || time > music.duration - 0.4 || low(p)) continue;
-      const space = (60 / tempo) * { accessible: 0.9, normal: 0.48, expert: 0.28 }[difficulty()];
+      const space = (60 / tempo) * { accessible: 0.9, normal: 0.48, expert: 0.28, rift: 0.24 }[difficulty()];
       if (list.length && time - list.at(-1).time < space) continue;
       const side = [hand, -hand].find(k => {
         const n = last.get(k);
@@ -1065,7 +1065,7 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
     draw();
     if (!$('flowEdit').hidden) drawCurve();
   });
-  $('studioLevel').replaceChildren(...difficulties.map((key, i) => new Option(['Accessible', 'Normal', 'Expert'][i], key)));
+  $('studioLevel').replaceChildren(...difficulties.map((key, i) => new Option(['Accessible', 'Normal', 'Expert', 'RIFT'][i], key)));
   const open = guard(async () => {
     dialog.showModal();
     if (!music || previousTrack !== level().track || (!project && !dirty && level().difficulty !== previousLevel)) await prepare(original(), null, level(), '');

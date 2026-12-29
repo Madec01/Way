@@ -11,9 +11,29 @@ for (const track of ['boss1', 'boss3', 'mywork', '28012022', 'desert3', 'attract
   const sha = createHash('sha256').update(read('music.mp3')).digest('hex');
   const analysis = JSON.parse(read('analysis.json'));
   const refs = new Map([...analysis.notes, ...analysis.accents, ...analysis.phrases].map(n => [n.id, n]));
-  for (const key of ['accessible', 'normal', 'expert', 'reference']) {
+  test(track + ' • V30 difficulty increases with and without assistance', () => {
+    const charts = ['accessible', 'normal', 'expert', 'rift'].map(key => {
+      const chart = JSON.parse(read('v30/' + key + '.rift.json'));
+      assert.equal(chart.difficulty, key);
+      assert.equal(chart.edition, 30);
+      if (key !== 'rift') assert.ok(chart.notes.length > JSON.parse(read(key + '.rift.json')).notes.length);
+      return chart;
+    });
+    for (const [solo, hand] of [[false, 'quad'], [true, 'quad'], [true, 1]]) {
+      let count = 0;
+      for (const chart of charts) {
+        const run = new Session(chart.notes, undefined, chart.difficulty, solo, null, hand);
+        assert.ok(run.notes.length > count);
+        count = run.notes.length;
+      }
+    }
+    const notes = charts.at(-1).notes;
+    assert.ok(notes.some((n, i) => n.time === notes[i-1]?.time));
+    assert.ok(notes.some(n => n.kind === 'flow' && notes.some(m => m.time > n.time && m.time < n.end && m.side !== n.side)));
+  });
+  for (const key of ['accessible', 'normal', 'expert', 'rift', 'reference']) {
     if (key === 'reference' && track !== 'boss1') continue;
-    const chart = JSON.parse(read(key + '.rift.json'));
+    const chart = JSON.parse(read((key === 'reference' ? '' : 'v30/') + key + '.rift.json'));
     test(track + " " + key + ' • identity, provenance, independent hands and spatial limits', () => {
       assert.equal(chart.audio.sha256, sha);
       assert.equal(chart.track, track);

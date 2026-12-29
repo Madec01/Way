@@ -178,13 +178,11 @@ export class Fusion {
     this.drops = fx.filter(c => c.type === 'drop').map(c => c.time);
   }
   accent(note, paired, now) {
-    const cut = note.kind === 'cut';
+    if (note.kind === 'cut' || note.sliced) return;
     this.last = {
       at: now,
-      pan: paired ? 0 : cut ? 0.44 * Math.cos(note.angle) : note.kind === 'tap' ? 0.22 * note.side : 0,
+      pan: paired ? 0 : note.kind === 'tap' ? 0.22 * note.side : 0,
       spread: paired ? 0.44 : note.kind === 'flow' ? 0.35 : 0,
-      lift: cut ? 0.26 : 0,
-      turn: cut ? 0.82 * Math.cos(note.angle) : 0,
     };
   }
   apply(raw, now) {
@@ -192,8 +190,6 @@ export class Fusion {
     if (a) {
       const k = Math.max(0, 1 - (now - a.at) / 0.28) ** 2;
       raw.pan = clamp(raw.pan + a.pan * k);
-      raw.turn += a.turn * k;
-      raw.lift = clamp(raw.lift + a.lift * k);
       raw.spread = Math.max(raw.spread, a.spread * k);
     }
     const t = this.clock();

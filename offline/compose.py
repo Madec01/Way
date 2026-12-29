@@ -7,7 +7,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from jsonschema import Draft202012Validator
 
-modes = ("accessible", "normal", "expert")
+modes = ("accessible", "normal", "expert", "rift")
 schema = Draft202012Validator(
     json.loads(Path(__file__).with_name("rift.schema.json").read_text())
 )
@@ -108,6 +108,14 @@ def compose(d, mode, track="boss1"):
             )
         )
 
+    # Keep the editor's global recovery floor even on local accelerations.
+    floor = min(
+        0.47,
+        max(
+            (0.32, 0.24, 0.18, 0.18)[mode],
+            60 / d["bpm"] * (0.82, 0.66, 0.48, 0.42)[mode],
+        ),
+    )
     used = {}
     for p in d["phrases"]:
         seg = p["segments"]
@@ -122,7 +130,7 @@ def compose(d, mode, track="boss1"):
             possible = [
                 s
                 for s in candidates
-                if 0.95 <= s[-1]["end"] - s[0]["time"] <= (2.65, 4.2, 5.6)[mode]
+                if 0.95 <= s[-1]["end"] - s[0]["time"] <= (2.65, 4.2, 5.6, 5.6)[mode]
                 and max(abs(a["pitch"] - b["pitch"]) for a, b in zip(s, s[1:])) <= 9
             ]
             if possible:
@@ -155,13 +163,13 @@ def compose(d, mode, track="boss1"):
                             ),
                             None,
                         )
-                        if mode == 2 and final:
+                        if mode >= 2 and final:
                             item.update(
                                 finishDirection="up-right" if side > 0 else "up-left",
                                 finalAccent=final["id"],
                             )
         for i, s in enumerate(seg):
-            if s["confidence"] < (0.6, 0.47, 0.42)[mode]:
+            if s["confidence"] < (0.54, 0.44, 0.42, 0.40)[mode]:
                 continue
             n = dict(s, id=s["ids"][0])
             if s["end"] - s["time"] >= 0.62:
@@ -180,15 +188,25 @@ def compose(d, mode, track="boss1"):
                     "melody",
                     preferred=side if i % 2 == 0 else -side,
                 )
+    # Bring out secondary instrumental lines between drum hits. Keep the
+    # strongest voice per onset and leave the lower-density sections open.
+    if mode >= 2:
+        for v in d["notes"]:
+            if v["duration"] < .105 or v["confidence"] < (.45 if mode == 2 else .35):
+                continue
+            if v["amplitude"] < (.42 if mode == 2 else .31):
+                continue
+            candidate(v, "tap", .32 * v["confidence"] + .49 * v["amplitude"],
+                      "melody", preferred=1 if v["pitch"] >= 60 else -1)
     # A note attack can corroborate an independent percussion transient.
     for a in d["accents"]:
         t = a["time"]
         strength = a["importance"]
-        if strength < (0.57, 0.405, 0.28)[mode]:
+        if strength < (0.48, 0.33, 0.26, 0.21)[mode]:
             continue
         cut = (
             a["type"] in ["snare", "impact", "cymbal"]
-            and strength > (0.82, 0.74, 0.665)[mode]
+            and strength > (0.79, 0.70, 0.645, 0.61)[mode]
             and t > 3
             and (t > 8 or a["strength"] > 0.83)
         )
@@ -224,8 +242,10 @@ def compose(d, mode, track="boss1"):
         ):
             continue
         spacing = max(
-            (0.53, 0.28, 0.175)[mode], beat * (1.55, 0.88, 0.53)[mode] * (1.43 - loud)
+            (0.395, 0.205, 0.151, 0.119)[mode], beat * (1.14, 0.65, 0.44, 0.32)[mode] * (1.43 - loud)
         )
+        if loud < .38 or section["kind"] in ("intro", "break"):
+            spacing = max(spacing, beat * (.92, .74, .6, .48)[mode])
         if any(abs(q["time"] - t) < spacing for q in notes):
             continue
         ongoing = [q for q in notes if q["time"] < n["end"] and q["end"] > t]
@@ -242,7 +262,7 @@ def compose(d, mode, track="boss1"):
         if any(
             n["kind"] == "cut"
             and q["kind"] == "cut"
-            and abs(t - q["time"]) < beat * (2.5, 1.58, 0.87)[mode]
+            and abs(t - q["time"]) < beat * (2.25, 1.35, 0.9, 0.75)[mode]
             for q in notes
         ):
             n["kind"] = "tap"
@@ -252,9 +272,11 @@ def compose(d, mode, track="boss1"):
                 if q["side"] != side:
                     continue
                 a, b = sorted([n, q], key=lambda v: v["time"])
-                gap = max(0.36, beat * (0.95, 0.7, 0.52)[mode]) + (
-                    0.11 if a["kind"] in ("cut", "flow", "hold") else 0
-                )
+                gap = max(
+                    floor,
+                    (0.39, 0.32, 0.255, 0.205)[mode],
+                    beat * (0.88, 0.67, 0.5, 0.42)[mode],
+                ) + (0.11 if a["kind"] in ("cut", "flow", "hold") else 0)
                 if b["time"] - a["end"] < gap:
                     return False
             return True
@@ -264,6 +286,10 @@ def compose(d, mode, track="boss1"):
             8 * (t - section["time"]) / max(0.1, section["end"] - section["time"])
         )
         pref = n.pop("preferred", pattern[pos % 8])
+        if mode == 3 and n["kind"] in ("tap", "cut"):
+            # Switch responsibilities every eight bars, never mid-chord.
+            rhythm = -1 if (i // 32) % 2 == 0 else 1
+            pref = -rhythm if n["source"] in ("melody", "instrument") else rhythm
         side = pref if free(pref) else -pref
         if not free(side):
             continue
@@ -277,9 +303,9 @@ def compose(d, mode, track="boss1"):
             pair
             and mode
             and free(-side)
-            and weight > (0.99, 0.75, 0.585)[mode]
+            and weight > (0.99, 0.68, 0.57, 0.49)[mode]
             and t > 8
-            and not any("pairId" in v and abs(v["time"] - t) < 2.2 for v in notes)
+            and not any("pairId" in v and abs(v["time"] - t) < (3, 2.5, 1.95, 1.4)[mode] for v in notes)
         )
         if double:
             n["pairId"] = pair
@@ -291,7 +317,7 @@ def compose(d, mode, track="boss1"):
                 else:
                     angle = (
                         "down"
-                        if mode == 2 and loud > 0.53 and n["source"] == "snare"
+                        if mode >= 2 and loud > 0.53 and n["source"] == "snare"
                         else "up"
                     )
                     note["direction"] = (
@@ -339,6 +365,7 @@ def compose(d, mode, track="boss1"):
             "zen": "Zen",
         }.get(track, track),
         difficulty=modes[mode],
+        edition=30,
         audio=d["audio"],
         bpm=d["bpm"],
         beats=beats,
@@ -357,6 +384,7 @@ if __name__ == "__main__":
     p.add_argument("--track", default="boss1")
     a = p.parse_args()
     d = json.loads(a.analysis.read_text())
+    a.folder = a.folder / "v30"
     a.folder.mkdir(exist_ok=True, parents=True)
     from collections import Counter
 

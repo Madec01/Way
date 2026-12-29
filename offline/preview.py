@@ -55,7 +55,8 @@ axes[0].set_title(
 )
 axes[0].set_yticks([])
 for ax, key in zip(axes[1:], args.levels):
-    data = json.loads((args.folder / (key + ".rift.json")).read_text())
+    root = args.folder if key == "reference" else args.folder / "v30"
+    data = json.loads((root / (key + ".rift.json")).read_text())
     assert hashlib.sha256(src.read_bytes()).hexdigest() == data["audio"]["sha256"]
     mix = x.copy() * 0.68
     for beat in data["beats"]:
