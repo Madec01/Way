@@ -81,3 +81,36 @@ export function results(notes, start, end) {
   }
   return { accuracy, grade, kinds, bins, practice };
 }
+
+// A streak builds up in stages. After a miss let the colour fade over two seconds.
+export class Trance {
+  level = 0;
+  last = null;
+  state(t, combo) {
+    const target = Math.min(1, combo / 30);
+    const elapsed = this.last == null ? 0 : Math.max(0, t - this.last);
+    this.last = t;
+    this.level += (target - this.level) * (1 - Math.exp(-elapsed / (target > this.level ? 0.24 : 0.8)));
+    return this.level;
+  }
+}
+
+// Cross an accent only once, even at 120 Hz. Skip stale cues on resume.
+export class Haptics {
+  constructor(level) {
+    this.drops = level.fx?.filter(c => c.type === 'drop').map(c => c.time) ?? [];
+    this.beats = level.beats ?? [];
+    this.last = -Infinity;
+  }
+  tick(t, notes) {
+    const from = Math.max(t - 0.09, this.last);
+    this.last = t;
+    if (this.drops.some(d => d > from && d <= t)) return [26, 35, 13];
+    const held = notes.find(
+      n => n.id != null && !n.done && !n.detached && n.time <= t && n.end > t && (n.kind === 'hold' || n.kind === 'flow')
+    );
+    if (!held || !this.beats.some(b => b > from && b <= t)) return;
+    if (held.kind === 'hold') return 9;
+    if (held.quality > 0.4) return Math.round(5 + (11 * (t - held.time)) / (held.end - held.time));
+  }
+}

@@ -86,7 +86,7 @@ const assert = require('node:assert/strict');
     await p.waitForSelector('#pause');
     assert.ok(await p.isVisible('#power'));
     await p.tap('#pause');
-    assert.ok(await p.isHidden('#mixControls'));
+    assert.ok(await p.isHidden('#audioEffects'));
     await p.tap('#exit');
     await p.setViewportSize({ width: 844, height: 390 });
     for (const track of ['boss3', 'mywork', '28012022']) {

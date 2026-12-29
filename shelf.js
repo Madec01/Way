@@ -41,6 +41,8 @@ function profile() {
         ['.solo', 'Solo'],
         ['.hand-1', 'Gauche'],
         ['.hand1', 'Droite'],
+        ['.quad', 'Quad'],
+        ['.quad.solo', 'Quad · Solo'],
       ]) {
         const key = 'way.rift.v2.' + id + '.' + mode + suffix;
         const points = Number(localStorage.getItem(key));
@@ -134,7 +136,8 @@ export function library(audio, clock) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
-  for (const id of ['openStudio', 'openProfile', 'options', 'sample', 'start']) $(id).addEventListener('click', stop);
+  for (const id of ['openStudio', 'openProfile', 'options', 'sample', 'start', 'zen', 'free'])
+    $(id).addEventListener('click', stop);
   $('openProfile').onclick = profile;
   $('closeProfile').onclick = () => $('profile').close();
   function pick(i) {
@@ -208,14 +211,7 @@ export function library(audio, clock) {
       );
     for (const [i, b] of [...$('covers').children].entries()) b.setAttribute('aria-pressed', i === index);
     for (const b of $('modes').children) b.setAttribute('aria-pressed', mode.value === b.dataset.mode);
-    const { notes } = new Session(
-      chart.notes,
-      undefined,
-      chart.difficulty,
-      $('solo').checked,
-      null,
-      Number($('hand').value)
-    );
+    const { notes } = new Session(chart.notes, undefined, chart.difficulty, $('solo').checked, null, $('hand').value);
     $('amount').textContent = notes.length + ' gestes';
     $('gestures').replaceChildren(
       ...[

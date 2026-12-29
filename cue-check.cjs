@@ -27,7 +27,9 @@ const assert = require('node:assert/strict');
       };
     });
     await p.goto(process.argv[2] || 'http://localhost:4151/');
-    await p.tap('#fusion');
+    await p.waitForSelector('#start:enabled');
+    await p.selectOption('#hand', '0');
+    await p.tap('#start');
     await p.waitForSelector('#pause');
     const shot = async (name, t) => {
       await p.evaluate(t => {

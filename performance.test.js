@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Euphoria, results } from './performance.js';
+import { Euphoria, results, Trance, Haptics } from './performance.js';
 import { Session, target } from './orbs.js';
 
 test('Euphoria waits for drop, doubles only points and leaves no jump in the scenery', () => {
@@ -94,4 +94,30 @@ test('Solo Flow reconnects after a brief lift, never scores twice and expires af
     session.release(2, 3);
     assert.equal(session.combo, gap < 0.2 ? 1 : 0);
   }
+});
+
+test('Haptics pulse once per accent and skip old cues after a jump', () => {
+  const h = new Haptics({
+    beats: [1, 2],
+    fx: [
+      { type: 'drop', time: 3 },
+      { type: 'drop', time: 5 },
+    ],
+  });
+  const notes = [{ kind: 'hold', id: 0, time: 0.2, end: 2.5 }];
+  assert.equal(h.tick(1.01, notes), 9);
+  assert.equal(h.tick(1.02, notes), undefined);
+  assert.equal(h.tick(2, []), undefined);
+  assert.deepEqual(h.tick(3, []), [26, 35, 13]);
+  assert.equal(h.tick(6, []), undefined);
+});
+test('Trance builds and fades identically at different frame rates', () => {
+  const levels = [30, 60, 120].map(fps => {
+    const s = new Trance();
+    for (let i = 0; i <= fps; i++) s.state(i / fps, 30);
+    assert.ok(s.level > 0.9);
+    for (let i = 1; i <= fps; i++) s.state(1 + i / fps, 0);
+    return s.level;
+  });
+  assert.ok(levels[0] < 0.4 && Math.max(...levels) - Math.min(...levels) < 1e-6);
 });

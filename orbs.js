@@ -98,7 +98,47 @@ export function rail(w, h, hand, lane) {
   return { x: hand > 0 ? w - reach : reach, y: h * 0.69, r: v * 0.12 };
 }
 
+// Each thumb owns a pair. Keep the inner pads apart in portrait and bound
+// the reach from each edge on wide phones.
+export function quadPad(w, h, side, lane) {
+  const v = Math.min(w, h);
+  const x = Math.min(w * 0.125, v * 0.29) + lane * Math.min(w * 0.25, v * 0.48);
+  return { x: side < 0 ? x : w - x, y: h * 0.706 - lane * v * 0.092, r: Math.min(w * 0.098, v * 0.12) };
+}
+
+// Adapt a playable copy of the authored events. Preserve the musical hand,
+// time and duration, including chords and syncopation.
+function arrangeQuad(notes) {
+  const last = new Map();
+  for (const n of notes) {
+    const prev = last.get(n.side);
+    const gap = n.time - (prev?.end ?? -Infinity);
+    n.quad = true;
+    const chord = last.get(-n.side);
+    const paired = chord && Math.abs(chord.time - n.time) < 0.035;
+    let lane = ['melody', 'snare', 'instrument', 'phrase', 'hat'].includes(n.source) ? 1 : 0;
+    if (n.kind === 'cut') lane = Number(Math.cos(directionAngle(n.direction)) * n.side > 0);
+    if (prev && gap < 0.32) lane = prev.lane;
+    else if (prev && gap < 1.2 && n.kind === 'tap' && prev.kind === 'tap') lane = 1 - prev.lane;
+    if (paired) lane = chord.lane;
+    n.lane = lane;
+    if (n.path) {
+      const start = n.path[0];
+      for (const p of n.path) {
+        const f = (p.time - n.time) / (n.end - n.time);
+        // Follow the original melodic bends while crossing to the other pad.
+        p.lane = Math.max(0, Math.min(1, lane + (1 - 2 * lane) * f + (start.y - p.y) * 1.3 * Math.sin(Math.PI * f)));
+      }
+    }
+    if (prev && n.kind === 'tap' && prev.kind === 'tap' && prev.lane !== lane && gap >= 0.33 && gap <= 1.2) {
+      prev.link = n;
+    }
+    last.set(n.side, n);
+  }
+}
+
 export function target(w, h, n, t) {
+  if (n.quad && !n.path) return quadPad(w, h, n.side, n.lane);
   if (n.hand && !n.path) return rail(w, h, n.hand, n.lane);
   const g = geometry(w, h, n.side);
   const path = n.path;
@@ -117,6 +157,7 @@ export function target(w, h, n, t) {
   const a = path[lo],
     b = path[hi];
   const f = Math.max(0, Math.min(1, (t - a.time) / (b.time - a.time || 1)));
+  if (n.quad) return quadPad(w, h, n.side, a.lane + f * (b.lane - a.lane));
   if (n.hand) return rail(w, h, n.hand, a.lane + f * (b.lane - a.lane));
   return { x: w * (a.x + f * (b.x - a.x)), y: h * (a.y + f * (b.y - a.y)), r: g.r };
 }
@@ -202,10 +243,13 @@ function oneHand(notes, hand, difficulty) {
 
 export class Session {
   constructor(notes, feedback = () => {}, difficulty = 'normal', solo = false, energy = null, hand = 0) {
+    this.quad = hand === 'quad';
+    hand = this.quad ? 0 : Number(hand);
     this.hand = hand;
     this.energy = energy;
     this.notes = notes.map(normalizeNote).sort((a, b) => a.time - b.time);
     if (solo || hand) this.notes = soloArrangement(this.notes);
+    if (this.quad) arrangeQuad(this.notes);
     if (hand) this.notes = oneHand(this.notes, hand, difficulty);
     // Retire lingering balls before the next one reaches the same pad.
     const next = new Map();
@@ -246,7 +290,7 @@ export class Session {
     this.best = Math.max(this.best, this.combo);
     this.credit += value;
     n.multiplier = this.energy?.score(t, value) ?? 1;
-    this.points += n.multiplier * Math.round(value * (1000 + 25 * Math.min(20, this.combo)));
+    if (!this.zen) this.points += n.multiplier * Math.round(value * (1000 + 25 * Math.min(20, this.combo)));
     this.feedback(n, t, value);
   }
 
@@ -320,6 +364,29 @@ export class Session {
     });
     if (n.kind === 'tap') this.judge(n, t, this.attack(n.offset));
     if (longNote(n)) this.track(n, t);
+    return n;
+  }
+
+  // Optional slide between connected blue pads. It scores the normal tap
+  // at contact and cannot consume another note or repeat the first one.
+  slide(from, id, t, x, y) {
+    const n = from?.link;
+    if (
+      !n ||
+      n.done ||
+      n.id != null ||
+      !from.value ||
+      from.id !== id ||
+      !from.w ||
+      t < n.time - this.mode.catch ||
+      t > n.expires ||
+      !this.notes.includes(n)
+    )
+      return;
+    const p = target(from.w, from.h, n, n.time);
+    if (Math.hypot(x - p.x, y - p.y) > p.r || Math.hypot(x - from.x, y - from.y) < p.r * 0.85) return;
+    Object.assign(n, { id, x, y, w: from.w, h: from.h, contact: p, down: t, offset: t - n.time });
+    this.judge(n, t, this.attack(n.offset));
     return n;
   }
 

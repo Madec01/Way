@@ -76,12 +76,12 @@
           <div class="solo">
             <label><input type="checkbox" id="solo" checked /> Flow solo</label>
             <select id="hand" aria-label="Mode de jeu">
-              <option value="0">Deux mains</option>
+              <option value="quad">Quad · 4 zones</option><option value="0">Duo · 2 zones</option>
               <option value="-1">Une main · Gauche</option>
               <option value="1">Une main · Droite</option>
             </select>
           </div>
-          <div class="launch"><button class="primary" id="start" disabled>Chargement…</button><button id="fusion" disabled>Fusion<small>Billes + mix</small></button><button id="free" disabled>Freestyle</button><button id="sample" disabled>Extrait<br>30 s</button></div>
+          <div class="launch"><button class="primary" id="start" disabled>Chargement…</button><button id="zen" disabled>ZEN<small>Sans score</small></button><button id="free" disabled>Freestyle</button><button id="sample" disabled>Extrait<br>30 s</button></div>
         </div>
       </div>
     </main>
@@ -105,7 +105,7 @@
       </div>
       <button id="suggest" hidden></button>
       <div id="tuning">
-        <label id="vibration"><input type="checkbox" id="buzz" /> Vibrations</label>
+        <div id="vibration"><label><input type="checkbox" id="buzz" /> Vibrations</label> <select id="feel" aria-label="Intensité des vibrations"><option value="soft">Douces</option><option value="normal" selected>Normales</option><option value="strong">Fortes</option></select></div>
         <label for="delay">Décalage du toucher · <output id="ms"></output></label>
         <input id="delay" type="range" min="-250" max="350" step="5" value="0" />
         <small>Vers + si tes frappes sont en retard sur le son</small>
@@ -114,8 +114,8 @@
         <small>Vers + si les billes arrivent trop tôt à l’écran</small>
       </div>
       <div id="mixControls" hidden>
-        <p>Un doigt · Balance et filtres<br>Deux doigts · Écarte, tourne ou maintiens</p>
-        <label>Effets audio <output id="soundDepthValue"></output><input type="range" min="0" max="100" id="soundDepth" value="85"></label>
+        <p id="freeGuide">Un doigt · Balance et filtres<br>Deux doigts · Écarte, tourne ou maintiens</p>
+        <label id="audioEffects">Effets audio <output id="soundDepthValue"></output><input type="range" min="0" max="100" id="soundDepth" value="85"></label>
         <label>Mouvements tactiles <output id="motionDepthValue"></output><input type="range" min="0" max="100" id="motionDepth" value="75"></label>
       </div>
       <button id="resume" class="primary">Reprendre</button><button id="again">Rejouer</button><button id="exit">Accueil</button>

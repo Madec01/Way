@@ -2,7 +2,7 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-Balayer la pochette, toucher une miniature ou utiliser les flèches du clavier pour changer de morceau. **Préécoute** lance un extrait de 15 secondes. Chaque changement de titre lance son extrait en fondu jusqu’à ce que tu coupes le son ou quittes la bibliothèque. **Jouer** lance un décompte de trois temps avant le morceau.
+Balayer la pochette, toucher une miniature ou utiliser les flèches du clavier pour changer de morceau. **Préécoute** lance un extrait de 15 secondes. Chaque changement de titre lance son extrait en fondu jusqu’à ce que tu coupes le son ou quittes la bibliothèque. **RIFT** lance un décompte de trois temps avant le morceau.
 
 [Profil](https://madec01.github.io/Way/#profil) affiche les records existants par difficulté et par mode. Les grades, le meilleur combo et les totaux de parties et de gestes réussis sont comptabilisés localement depuis la V16, à la fin des morceaux complets. Dans **Réglages**, tu peux installer ou mettre à jour le jeu et choisir un rendu graphique allégé.
 
@@ -17,7 +17,7 @@ Boss 1, Boss 3, Mywork et 28012022 · Remastered ont chacun une analyse hors lig
 
 Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. La souris permet de tester une main. La pause est accessible par P. Les vibrations sont facultatives et dépendent de l’appareil.
 
-**Une main** se choisit sur l’accueil à la place de **Deux mains**. Sélectionner gauche ou droite. Trois repères apparaissent du côté du pouce choisi. Toucher le repère coloré au bon moment, couper les rouges selon leur flèche et suivre les Flow en glissant horizontalement. Les frappes qui se chevauchent ou sont trop proches sont retirées sans décaler les autres. Le mode active Flow solo et sépare les records de chaque main. Revenir à Deux mains restaure la préférence précédente. L’Atelier garde la partition d’origine.
+**Une main** se choisit sur l’accueil dans le menu des zones. Sélectionner gauche ou droite. Trois repères apparaissent du côté du pouce choisi. Toucher le repère coloré au bon moment, couper les rouges selon leur flèche et suivre les Flow en glissant horizontalement. Les frappes qui se chevauchent ou sont trop proches sont retirées sans décaler les autres. Le mode active Flow solo et sépare les records de chaque main. Revenir à Duo ou Quad restaure la préférence précédente. L’Atelier garde la partition d’origine.
 
 **Flow solo** est activé par défaut sur l’accueil. Les autres frappes disparaissent pendant le Flow et la traîne se termine automatiquement si elle a été suivie. Un intervalle de 800 ms du même côté et 550 ms de l’autre permet de replacer les doigts. Décocher cette case pour retrouver la chorégraphie complète et les anciens records. L’Atelier teste toujours la partition intégrale.
 
@@ -25,23 +25,17 @@ Un contact direct sur une bille visible l’active dès son approche. Le repère
 
 ## Mouvements automatiques
 
-Dans **Réglages**, choisir **Immersifs** pour les virages, les ouvertures et les rotations à 360° sur les drops. **Doux** atténue les mouvements et garde l’horizon à l’endroit. **Désactivés** revient au décor précédent, avec ses pulsations musicales. Les mouvements tactiles de Fusion et Freestyle se règlent séparément en pause.
+Dans **Réglages**, choisir **Immersifs** pour les virages, les ouvertures et les rotations à 360° sur les drops. **Doux** atténue les mouvements et garde l’horizon à l’endroit. **Désactivés** revient au décor précédent, avec ses pulsations musicales. Les mouvements tactiles de RIFT, ZEN et Freestyle se règlent séparément en pause.
 
 Le décor suit la grille réelle du morceau, même sans toucher l’écran. Les billes et les repères restent indépendants de la caméra. Le rendu léger remplace les tours complets par des inclinaisons. La préférence système de réduction des animations désactive ces mouvements.
 
-## Fusion · Billes + mix
+## RIFT, ZEN et Quad
 
-Choisir **Fusion** pour jouer la même partition que dans **Jouer** avec les effets tactiles de Freestyle. Les difficultés, le choix de la main, Flow solo, le score et les records restent communs aux deux modes. Les essais dans l’Atelier et l’extrait manuel conservent le mix classique.
+**RIFT** conserve les points et les records. **ZEN** garde les billes et les réactions du décor sans afficher de jugement ni enregistrer de score. Les deux modes envoient le morceau directement au volume général, sans filtre, effet stéréo ou réverbération. Les effets audio tactiles sont réservés à Freestyle.
 
-- Toucher une bille bleue la valide immédiatement. Facultatif, garder le doigt posé et déplacer la bille de côté ou faire un cercle autour du point de contact pour faire tourner le décor et moduler le son. Relâcher avant la prochaine frappe du même doigt. Le score reste celui du contact initial.
-- Une frappe déplace brièvement la balance. Une double frappe élargit la stéréo.
-- Une coupe incline le décor, accentue les aigus et dirige le son dans le sens du geste. Un maintien ajoute de la réverbération.
-- Le doigt qui suit un Flow contrôle aussi la balance et les filtres. Entre les billes, glisser librement ou écarter deux doigts. Pour toucher la prochaine bille, lever le doigt puis le reposer.
-- À l’approche d’un drop marqué dans la partition, le champ stéréo s’élargit puis le mix revient au centre sur l’impact. La rotation de la caméra est limitée et les cibles gardent leur position.
+**Quad · 4 zones** place deux repères par pouce en conservant la main, l’instant et la durée de chaque geste. Un filament lumineux relie certaines paires de bleues. Glisse vers le second repère au passage de la lumière ou frappe les deux séparément. Le Flow traverse les deux zones du même pouce. Les records Quad sont séparés de ceux de **Duo · 2 zones**. Les nouvelles installations démarrent en Quad et les installations existantes conservent leur sélection.
 
-Dans **Pause**, les curseurs règlent les effets et le mouvement, comme dans Freestyle. Le calibrage reste accessible dans les réglages de l’accueil.
-
-L’accueil utilise quatre vues WebP rendues à partir des décors du jeu. La boucle 3D démarre à la première partie et s’arrête au retour au menu. Les barres audio ne sont animées que pendant la préécoute.
+Garde une bleue sous le doigt pour tourner le décor. Une coupe rouge incline la scène. Les séries prolongées déclenchent une montée progressive en **Transe** avec des traînées plus longues et un affichage discret. La pause permet de régler les mouvements tactiles et, sur les appareils compatibles, la durée des vibrations. Les maintiens et les Flow suivis vibrent en rythme.
 
 ## Freestyle · Résonance
 

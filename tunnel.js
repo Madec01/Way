@@ -1,7 +1,7 @@
 import { choreography } from './worlds.js';
 import { prepareWorld, voyage } from './voyage.js';
 import { band, palette } from './spectrum.js';
-import { geometry, rail, target, incoming, directionAngle, cueState } from './orbs.js';
+import { geometry, quadPad, rail, target, incoming, directionAngle, cueState } from './orbs.js';
 const canvas = document.getElementById('field'),
   c = canvas.getContext('2d', { alpha: true });
 const colors = { tap: '#23eaff', cut: '#ff3959', hold: '#ffb830', flow: '#b665ff' };
@@ -485,7 +485,7 @@ function flow(n, t, power) {
     const y = v + (Y - v) * depth + (ahead.y - head.y) * bend;
     points.push({ x, y });
     tail.lineTo(x, y);
-    const spread = r * 0.32 * (1 - f) * open;
+    const spread = r * (reduced ? 0.32 : 0.32 + 0.09 * Math.sin(f * 13 - t * 5)) * (1 - f) * open;
     stripes[0].lineTo(x, y - spread);
     stripes[1].lineTo(x, y + spread);
   }
@@ -674,7 +674,8 @@ function ball(n, t, preview, power = 0) {
   c.lineJoin = 'round';
   if (n.kind === 'tap') {
     c.beginPath();
-    c.arc(u, v, R * 0.205, 0, tau);
+    const core = reduced ? 0.205 : 0.18 + 0.17 * clamp((n.time - t) / 0.8);
+    c.arc(u, v, R * core, 0, tau);
     c.fill();
   }
 
@@ -686,7 +687,18 @@ function ball(n, t, preview, power = 0) {
     c.lineWidth = R * 0.16;
     c.stroke();
   }
-  if (n.kind === 'cut') arrow(u, v, R, n.direction, n.side);
+  if (n.kind === 'cut') {
+    c.save();
+    c.translate(u, v);
+    c.rotate(directionAngle(n.direction));
+    for (const s of [-1, 1]) {
+      line(s * R * 0.5, 0, s * R * 0.71, -R * 0.085, '#ffefff', R * 0.04);
+      line(s * R * 0.71, -R * 0.085, s * R * 0.98, 0, '#ffd3ee', R * 0.035);
+      line(s * R * 0.76, -R * 0.064, s * R * 0.82, R * 0.22, '#ffaea1', R * 0.021);
+    }
+    c.restore();
+    arrow(u, v, R, n.direction, n.side);
+  }
   if (n.kind === 'hold') sustain(n, t, p, u, v, R);
   c.restore();
 }
@@ -710,6 +722,10 @@ function ribbons(trails, power) {
       c.globalAlpha = life * 0.82;
       line(a.x, a.y, b.x, b.y, colors[trail.kind], width);
       line(a.x, a.y, b.x, b.y, 'white', width * 0.29);
+      if (power > 0.3 && i % 2 === 0) {
+        const d = V * 0.07 * (1 - life);
+        ring(b.x + d * Math.cos(i * 3.8), b.y + d * Math.sin(i * 3.8), 1.2 * power, '#dbfeff', 1.8);
+      }
     }
   }
   c.restore();
@@ -900,6 +916,117 @@ function touchWaves(m, t, spectrum) {
   c.restore();
 }
 
+function quadRails(notes, t) {
+  for (const side of [-1, 1]) {
+    const a = quadPad(W, H, side, 0),
+      b = quadPad(W, H, side, 1);
+    const link = notes.find(
+      n =>
+        n.side === side &&
+        n.link &&
+        !n.link.done &&
+        (!n.done || n.value) &&
+        t > n.time - 0.9 &&
+        t < n.link.time + 0.16 &&
+        notes.includes(n.link)
+    );
+    c.save();
+    c.lineCap = 'round';
+    const wire = new Path2D();
+    wire.moveTo(a.x, a.y);
+    wire.quadraticCurveTo((a.x + b.x) * 0.5, b.y, a.x + (b.x - a.x), b.y);
+    c.lineWidth = link ? 6 : 1.5;
+    c.strokeStyle = link ? '#17bcffa1' : '#97e4ff52';
+    c.stroke(wire);
+    if (link) {
+      c.strokeStyle = '#e3ffff';
+      c.lineWidth = 2;
+      c.stroke(wire);
+      const f = clamp((t - link.time) / (link.link.time - link.time));
+      const q = link.lane ? 1 - f : f;
+      const x = a.x + (b.x - a.x) * q,
+        y = b.y + (a.y - b.y) * (1 - q) ** 2;
+      glow(x, y, a.r * 0.62, '#00cbff', 0.85);
+      ring(x, y, a.r * 0.12, 'white', a.r * 0.14);
+    }
+    for (const { x, y, r } of [a, b]) {
+      c.beginPath();
+      c.arc(x, y, r * 1.07, 0, tau);
+      c.fillStyle = '#06112752';
+      c.fill();
+      ring(x, y, r * 1.07, '#b3edff8c', 1.5);
+      ring(x, y, r * 0.16, '#c2faff69', 1);
+    }
+    c.restore();
+  }
+}
+
+// Send impacts into the world before drawing the notes so the hit plane stays legible.
+function echoes(bursts, t, depth) {
+  if (reduced) return;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  for (const b of bursts) {
+    if (!b.hit) continue;
+    const p = (t - b.time) / 0.45;
+    if (p < 0 || p >= 1) continue;
+    const n = b.note;
+    const { x, y, r } =
+      n.kind === 'hold' || n.kind === 'flow' ? target(W, H, n, n.end) : (n.contact ?? target(W, H, n, n.time));
+    c.globalAlpha = (1 - p) ** 2 * (0.64 + 0.35 * depth);
+    if (n.kind === 'cut') {
+      const d = Math.hypot(W, H),
+        dx = Math.cos(n.angle) * d,
+        dy = Math.sin(n.angle) * d;
+      for (const s of [-1, 1]) {
+        const v = p * r * 0.9 * s;
+        const u = x - v * Math.sin(n.angle),
+          w = y + v * Math.cos(n.angle);
+        line(u - dx, w - dy, u + dx, w + dy, '#ff1757', r * 0.18 * (1 - p));
+        line(u - dx, w - dy, u + dx, w + dy, '#ffb0ca', 2);
+      }
+    } else {
+      const k = 1 - (1 - p) ** 3;
+      const u = x + (X - x) * k,
+        v = y + (Y - y) * k;
+      const ink = colors[n.kind];
+      if (n.kind === 'hold') {
+        line(x, y, u, v, ink, r * 0.55 * (1 - p));
+        line(x, y, u, v, '#fff2bb', r * 0.12);
+        glow(u, v, r * 3, ink, 0.86);
+      }
+      c.beginPath();
+      c.ellipse(u, v, r * (1 + 5 * p), r * (1 + 2 * p), 0, 0, tau);
+      c.strokeStyle = ink;
+      c.lineWidth = r * 0.11 * (1 - p);
+      c.stroke();
+    }
+  }
+  c.restore();
+}
+
+function aurora(t, level) {
+  if (reduced || level < 0.38) return;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  const power = clamp((level - 0.38) / 0.62);
+  for (let i = 0; i < 4; i++) {
+    const ink = ['#47ebff', '#728eff', '#d275ff', '#8efadd'][i];
+    const g = c.createLinearGradient(0, 0, 0, H * 0.48);
+    g.addColorStop(0, ink + '00');
+    g.addColorStop(0.55, ink);
+    g.addColorStop(1, ink + '00');
+    c.fillStyle = g;
+    for (let k = 0; k < 88; k++) {
+      const u = k / 88;
+      const y = H * (0.19 + 0.08 * Math.sin(u * 8 + t * 0.75 + i * 0.48) + 0.05 * Math.cos(u * 14 - t * 0.4 + i * 0.7));
+      c.globalAlpha = power * (0.08 + 0.085 * Math.sin(Math.PI * u)) * (0.85 + 0.15 * Math.sin(k * 17 + t));
+      c.fillRect(u * W, -5, W / 88 + 1, y + 5);
+    }
+  }
+  c.restore();
+}
+
 export function render(
   t,
   notes,
@@ -934,7 +1061,7 @@ export function render(
     };
   }
   portal(t, beats, fx, preview, spectrum, track, energy);
-  rush(t, energy.power);
+  rush(t, Math.max(energy.power, clamp(((energy.trance ?? 0) - 0.66) * 3)));
   if (preview) {
     c.save();
     c.translate(0, H * (W < H ? -0.24 : W / H < 1.6 ? -0.29 : -0.075));
@@ -949,8 +1076,12 @@ export function render(
     c.restore();
     if (!energy.fusion) return;
   }
+  const depth = energy.trance ?? 0;
+  aurora(t, depth);
+  echoes(bursts, t, depth);
   const hand = notes[0]?.hand;
-  if (hand) {
+  if (notes[0]?.quad) quadRails(notes, t);
+  else if (hand) {
     const start = rail(W, H, hand, 0),
       end = rail(W, H, hand, 2);
     line(start.x, start.y, end.x, end.y, '#bbfaff55', 2);
@@ -993,7 +1124,7 @@ export function render(
     const next = notes.find(n => n.side === side && !n.done && n.id == null);
     if (next) cue(next, t);
   }
-  ribbons(trails, energy.power);
+  ribbons(trails, Math.max(energy.power, depth * 2));
   linkHits(bursts, t);
   for (const b of bursts) burst(b, t);
 }

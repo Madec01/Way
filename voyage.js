@@ -347,7 +347,8 @@ function create(canvas) {
     }
     last = t;
     const { open, burst, distance } = flight(t, beats, fx, world);
-    const power = m.energy.power;
+    const trance = m.energy.trance ?? 0;
+    const power = Math.max(m.energy.power, trance * 0.8);
     const neon = colors.map((rgb, j) =>
       rgb.map((v, i) => {
         const base = v + ((m.energy.palette?.[j][i] ?? v) - v) * (m.energy.tint ?? 0);
@@ -368,7 +369,7 @@ function create(canvas) {
       gl.uniform1f(u.torsion, m.energy.twist ?? 0);
       gl.uniform1f(u.time, t);
       gl.uniform1f(u.travel, distance + m.energy.extra);
-      gl.uniform1f(u.opening, Math.max(open, power * 0.55, m.energy.opening ?? 0));
+      gl.uniform1f(u.opening, Math.max(open, power * 0.55, m.energy.opening ?? 0, Math.max(0, trance - 0.4) * 1.48));
       gl.uniform1f(u.burst, Math.max(burst, power * 0.55));
       gl.uniform1f(u.beat, Math.max(m.kick, m.pulse * 0.72));
       gl.uniform3fv(u.mainColor, neon[0]);

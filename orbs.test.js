@@ -368,3 +368,57 @@ test('RIFT • fixed countdown closes on the note at every refresh rate and matc
     }
   }
 });
+
+test('Quad preserves the twelve scores, projection and reachable hand zones', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const id of ['boss1', 'boss3', 'mywork', '28012022'])
+    for (const difficulty of ['accessible', 'normal', 'expert']) {
+      const { notes } = JSON.parse(
+        readFileSync(new URL('./tracks/' + id + '/' + difficulty + '.rift.json', import.meta.url))
+      );
+      const copy = JSON.stringify(notes);
+      const run = new Session(notes, undefined, difficulty, false, null, 'quad');
+      assert.equal(JSON.stringify(notes), copy);
+      const timing = a => a.map(({ time, end, side }) => [time, end, side]);
+      assert.deepEqual(timing(run.notes), timing(notes));
+      assert.equal(new Set(run.notes.map(n => n.side * (1 + n.lane))).size, 4);
+      for (const n of run.notes)
+        for (const [w, h] of [
+          [390, 844],
+          [844, 390],
+        ]) {
+          const a = target(w, h, n, n.time),
+            b = incoming(w, h, n, n.time);
+          assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 1e-6);
+          for (const t of n.path?.map(p => p.time) ?? [n.time]) {
+            const p = target(w, h, n, t);
+            assert.ok((p.x - w / 2) * n.side >= p.r && p.x >= p.r && p.x <= w - p.r && p.y < h - p.r);
+          }
+        }
+    }
+});
+test('Quad linked blues score once per pad, by slide or individual taps', () => {
+  for (const slide of [true, false]) {
+    const run = new Session(
+      [1, 1.5].map(time => ({ kind: 'tap', side: 1, time, end: time })),
+      () => {},
+      'normal',
+      false,
+      null,
+      'quad'
+    );
+    const [a, b] = run.notes;
+    assert.equal(a.link, b);
+    start(run, a);
+    const p = point(b, b.time);
+    assert.equal(run.slide(a, 2, b.time, p.x, p.y), undefined);
+    assert.equal(run.slide(a, 1, 1.1, p.x, p.y), undefined);
+    if (slide) assert.equal(run.slide(a, 1, b.time, p.x, p.y), b);
+    else {
+      run.release(1, 1.05);
+      start(run, b);
+    }
+    assert.equal(run.slide(a, 1, b.time, p.x, p.y), undefined);
+    assert.equal(run.combo, 2);
+  }
+});

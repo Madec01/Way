@@ -219,7 +219,7 @@ export function freestyle(ctx, output, chart = null) {
     return fusion ? fusion.apply(raw, now) : raw;
   }
   const gestures = new Gestures(),
-    bus = mixer(ctx, output);
+    bus = fusion ? null : mixer(ctx, output);
   const view = neutral();
   let last = ctx.currentTime;
   const $ = id => document.getElementById(id);
@@ -229,7 +229,7 @@ export function freestyle(ctx, output, chart = null) {
     gestures.input(type, e.pointerId, e.clientX / v, e.clientY / v, ctx.currentTime);
     // Apply the touch immediately, even when the GPU misses a frame.
     if (type === 'up') fusion?.holds.delete(e.pointerId);
-    bus.update(read(ctx.currentTime), Number($('soundDepth').value) / 100);
+    bus?.update(read(ctx.currentTime), Number($('soundDepth').value) / 100);
   }
   function frame() {
     const now = ctx.currentTime,
@@ -239,7 +239,7 @@ export function freestyle(ctx, output, chart = null) {
     for (const k in view) view[k] += (raw[k] - view[k]) * alpha;
     const depth = Number($('soundDepth').value) / 100;
     const motion = reduced ? 0 : Number($('motionDepth').value) / 100;
-    if (fusion || gestures.points.size === 2) bus.update(raw, depth);
+    if (gestures.points.size === 2) bus?.update(raw, depth);
     if (!fusion && gestures.points.size < 2 && Math.abs(view.turn) > Math.PI)
       view.turn = Math.atan2(Math.sin(view.turn), Math.cos(view.turn));
     const { pan, turn, lift, spread, space } = view;
@@ -268,7 +268,7 @@ export function freestyle(ctx, output, chart = null) {
       power: amount * motion,
       extra: 0,
       opening: spread * motion,
-      roll: motion * (fusion ? clamp(-pan * 0.16 - turn * 0.36, 1.12) : -pan * 0.29 - turn),
+      roll: motion * (fusion ? clamp(-pan * 0.16 - turn, Math.PI * 2) : -pan * 0.29 - turn),
       dive: motion * lift * (fusion ? 0.52 : 1),
       spread,
       space,
@@ -280,7 +280,7 @@ export function freestyle(ctx, output, chart = null) {
   function reset() {
     gestures.points.clear();
     fusion?.holds.clear();
-    bus.update(neutral(), 0);
+    bus?.update(neutral(), 0);
   }
   return {
     frame,
@@ -293,7 +293,6 @@ export function freestyle(ctx, output, chart = null) {
     },
     accent(n, paired) {
       fusion.accent(n, paired, ctx.currentTime);
-      bus.update(read(ctx.currentTime), Number($('soundDepth').value) / 100);
     },
   };
 }
