@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { Session, target, directionAngle } from './orbs.js';
 import { validateNotes } from './atelier.js';
 import { band } from './spectrum.js';
-import { outputTime } from './sync.js';
+import { outputTime, suggestDelay } from './sync.js';
 for (const track of ['boss1', 'boss3', 'mywork', '28012022']) {
   const read = name => readFileSync('tracks/' + track + '/' + name);
   const sha = createHash('sha256').update(read('music.mp3')).digest('hex');
@@ -32,6 +32,19 @@ for (const track of ['boss1', 'boss3', 'mywork', '28012022']) {
               assert.ok(Math.hypot(p.x - a.x, p.y - a.y) / (p.time - a.time) < 0.56);
             }
           }
+        }
+      }
+    });
+    test(track + ' ' + key + ' • Flow solo reserves both thumbs and separates the next arrival', () => {
+      const {notes} = new Session(chart.notes, undefined, chart.difficulty, true);
+      const flows = notes.filter(n => n.kind === 'flow');
+      assert.ok(flows.length);
+      for (const f of flows) {
+        for (const n of notes) {
+          if (n === f) continue;
+          const gap = n.side === f.side ? .8 : .55;
+          assert.ok(n.end <= f.time - gap || n.time >= f.end + gap);
+          if (n.time > f.end) assert.ok(n.time - n.approach >= f.end - .0001);
         }
       }
     });
@@ -99,4 +112,12 @@ test('Tunnel • absolute playback, independent low/mid/high channels and decay'
   assert.equal(band(spectrum, .05, 0), .81);
   assert.equal(band(spectrum, 1, 0), 0);
   assert.equal(band(spectrum, .025, 0), 1);
+});
+
+test('One-touch calibration • require a consistent offset, ignore outliers', () => {
+  const taps = [75, 82, 80, 85, 270, 73, 79, 81];
+  assert.equal(suggestDelay(taps.slice(1), 0), null);
+  assert.equal(suggestDelay(taps, 0), 80);
+  assert.equal(suggestDelay(taps, 80), null);
+  assert.equal(suggestDelay([-80, 210, 230, -160, 190, 160, -130, -120], 0), null);
 });

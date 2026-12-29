@@ -34,12 +34,14 @@ const assert = require('node:assert/strict');
     });
     await snap('home');
     const sample = !!process.env.SAMPLE;
+    if (!process.env.SOLO) await page.uncheck('#solo');
     await page.tap(sample ? '#sample' : '#start');
     await page.waitForSelector('#pause');
     const count = await page.evaluate(
       async mode => {
-        const { target, directionAngle } = await import('./orbs.js');
-        const { notes } = await (await fetch('tracks/boss1/' + mode + '.rift.json')).json();
+        const { Session, target, directionAngle } = await import('./orbs.js');
+        const level = await (await fetch('tracks/boss1/' + mode + '.rift.json')).json();
+        const { notes } = new Session(level.notes, undefined, level.difficulty, document.querySelector('#solo').checked);
         function send(n, type, at, stroke) {
           let { x, y } = target(innerWidth, innerHeight, n, at);
           if (stroke) {

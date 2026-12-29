@@ -468,7 +468,7 @@ function flow(n, t) {
   if (n.finishDirection && n.end - t < 0.55) {
     arrow(head.x, head.y, r, n.finishDirection, n.side);
   }
-  const prompt = lost ? 'REVIENS' : release ? (n.finishDirection ? 'TRANCHE' : 'RELÂCHE') :
+  const prompt = lost ? 'REVIENS' : release ? (n.solo ? 'FIN' : n.finishDirection ? 'TRANCHE' : 'RELÂCHE') :
     Math.max(0, n.end - now).toFixed(1).replace('.', ',') + ' s';
   label(u, v, r, prompt, ink, lost || release, points);
   c.restore();
@@ -509,6 +509,9 @@ function ball(n, t, preview) {
   c.drawImage(textures[n.kind], -R, -R, 2 * R, 2 * R);
   c.restore();
   ring(u, v, R, '#ffffffcc', Math.max(1, R * 0.022));
+  if (n.kind === 'cut' && n.id != null) {
+    ring(u, v, R * 1.13, '#ffbbd6', R * 0.11);
+  }
   if (p > 0.42 && n.id == null) {
     c.save();
     c.globalAlpha = clamp((p - 0.42) * 3);
@@ -548,7 +551,8 @@ function ball(n, t, preview) {
 function burst({ note: n, time, hit }, t) {
   const p = (t - time) / 0.43;
   if (p < 0 || p > 1) return;
-  const { x, y, r } = target(W, H, n, n.kind === 'flow' && hit ? n.end : time),
+  const { x, y, r } = n.contact && (n.kind === 'tap' || n.kind === 'cut')
+    ? n.contact : target(W, H, n, n.kind === 'flow' && hit ? n.end : time),
     color = hit ? (n.kind === 'flow' ? '#72ffea' : colors[n.kind]) : '#ff633a';
   c.save();
   c.globalAlpha = 1 - p;
@@ -605,13 +609,13 @@ export function render(t, notes, bursts, preview = false, beats, fx = [], spectr
   for (const side of [-1, 1]) {
     const next = notes.find(n => n.side === side && !n.done);
     if (next?.kind === 'flow' && next.id != null) continue;
-    const { x, y, r } = next?.kind === 'flow' && next.time - t < 1.65 ?
+    const { x, y, r } = next?.kind === 'flow' && next.time - t < (next.approach ?? 1.65) ?
       target(W, H, next, next.time) : geometry(W, H, side);
     ring(x, y, r * 1.07, '#b1ebff60', 1.5);
   }
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
-    if (n.done || n.time - t > 1.65) continue;
+    if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
     if (n.kind === 'flow') flow(n, t);
     else ball(n, t, false);
   }

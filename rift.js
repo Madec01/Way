@@ -1,5 +1,5 @@
 import { atelier } from './atelier.js';
-import { outputTime, settings } from './sync.js';
+import { outputTime, settings, suggestDelay } from './sync.js';
 let draft, openStudio;
 import { Clock } from './audio.js';
 import { Session, geometry, directionAngle } from './orbs.js';
@@ -59,7 +59,14 @@ async function choose(id) {
     $('start').textContent = current ? '▶　Jouer' : 'Réessayer';
   }
 }
-const record = () => 'way.rift.v2.' + current.track + '.' + current.difficulty;
+const solo = $('solo');
+solo.checked = localStorage.riftSolo !== 'off';
+solo.onchange = () => {
+  localStorage.riftSolo = solo.checked ? 'on' : 'off';
+  if (current) showBest();
+};
+const record = () => 'way.rift.v2.' + current.track + '.' + current.difficulty + (solo.checked ? '.solo' : '');
+let samples = [];
 const endTime = () => draft?.end ?? buffer.duration;
 const songTime = timestamp => outputTime(audio, timestamp) - clock.origin;
 
@@ -100,25 +107,33 @@ function showBest() {
 }
 function feedback(note, time, value) {
   const hit = value > 0;
-  bursts.push({ note, time, hit });
-  hintUntil = 0;
+  // The contact effect is immediate even with separate visual and input offsets.
+  const now = songTime();
+  bursts.push({ note, time: now - Number($('visual').value) / 1000, hit });
+  if (hit && note.kind === 'tap' && Math.abs(note.offset) < 0.32) {
+    samples.push(note.offset * 1000 + Number($('delay').value));
+  }
+  hintUntil = now + 0.48;
   if (hit) pulse(note.kind === 'cut' ? 22 : note.kind === 'hold' ? 16 : 10);
-  $('verdict').textContent = hit ? (value === 1 ? 'Parfait' : value > 0.8 ? 'Excellent' : 'Correct') : ({
+  const loose = hit && Math.abs(note.down - note.time) > session.mode.catch;
+  $('verdict').textContent = loose ? (note.down < note.time ? 'En avance' : 'En retard') : hit ? (value === 1 ? 'Parfait' : value > 0.8 ? 'Excellent' : 'Correct') : ({
     direction: 'Sens inverse', outside: 'Hors de la trace', early: 'Relâché trop tôt',
     late: 'Relâché trop tard', slice: 'Glisse sur la flèche', miss: 'Trop tard'
   }[note.reason] ?? 'Manqué');
-  if (hit && note.kind !== 'hold') {
+  if (hit && !loose && note.kind !== 'hold') {
     const ms = Math.round(note.offset * 1000);
     $('verdict').textContent += ' ' + (ms > 0 ? '+' : '') + ms + ' ms';
   }
-  $('verdict').style.color = hit ? '#8bfffc' : '#ff7169';
+  $('verdict').style.color = loose ? '#ffdb91' : hit ? '#8bfffc' : '#ff7169';
   $('score').textContent = fmt(session.points);
   $('combo').textContent = session.combo ? session.combo + ' ×' : '';
 }
 async function start(resume = false) {
   await audio.resume();
   if (!resume) {
-    session = new Session((draft ?? current).notes, feedback, (draft ?? current).difficulty);
+    samples = [];
+    const level = draft ?? current;
+    session = new Session(level.notes, feedback, level.difficulty, solo.checked && (!draft || draft.sample));
     lastDraw = undefined;
     hintUntil = 0;
     bursts = [];
@@ -174,6 +189,20 @@ function panel(end = false) {
         delete n.id;
       }
   }
+  const suggestion = suggestDelay(samples, Number($('delay').value));
+  const apply = $('suggest');
+  apply.hidden = suggestion == null;
+  if (!apply.hidden) {
+    apply.textContent = 'Ajuster le toucher · ' + (suggestion > 0 ? '+' : '') + suggestion + ' ms';
+    apply.onclick = () => {
+      $('delay').value = suggestion;
+      $('delay').oninput();
+      samples = [];
+      apply.textContent = 'Toucher ajusté ✓';
+      apply.disabled = true;
+    };
+    apply.disabled = false;
+  }
   $('panel').showModal();
 }
 $('panel').oncancel = e => {
@@ -213,7 +242,12 @@ board.onpointerdown = e => {
       hintUntil = songTime() + 0.32;
     }
   }
-  if (n?.kind === 'hold' || n?.kind === 'flow') pulse(9);
+  if (n && n.kind !== 'tap') {
+    pulse(9);
+    $('verdict').textContent = n.kind === 'flow' ? 'Suis la traîne' : labels[n.kind];
+    $('verdict').style.color = '#a4ffef';
+    hintUntil = songTime() + 0.25;
+  }
 };
 function move(e) {
   if (state === 'play')
@@ -258,7 +292,7 @@ function frame(ms) {
       session.notes.find(n => !n.done);
     $('hint').textContent = next ? (next.time - t > 1.65 ? 'Vise les cercles' : next.path ? (next.id == null ? 'Attrape la bille' : 'Suis la traîne') : labels[next.kind]) : 'Combo';
     $('fill').style.width = Math.max(0, ((t - (draft?.start ?? 0)) / (endTime() - (draft?.start ?? 0))) * 100) + '%';
-    if (t >= hintUntil && (!bursts.length || t < bursts.at(-1).time || t - bursts.at(-1).time > 0.48)) $('verdict').textContent = '';
+    if (t >= hintUntil) $('verdict').textContent = '';
     if (t >= endTime()) {
       session.tick(endTime() + 1);
       panel(true);
@@ -266,6 +300,7 @@ function frame(ms) {
   }
   lastDraw = t - Number($('visual').value) / 1000;
   const level = draft ?? current;
+  bursts = bursts.filter(b => lastDraw - b.time <= 0.45);
   render(lastDraw, session.notes, bursts, false, level.beats, level.fx, level.spectrum, level.track);
 }
 try {

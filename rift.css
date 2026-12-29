@@ -558,3 +558,16 @@ header { pointer-events: none; }
 }
 #metadata { font-size: .56em; letter-spacing: .06em; }
 #song:has(option[value="28012022"]:checked) { font-size: .61em; }
+.solo {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  font-size: .88em;
+  color: #e4beff;
+  cursor: pointer;
+  min-height: 30px;
+  margin: -.25em 0 .4em;
+}
+.solo input { width: 18px; height: 18px; accent-color: #cb8bff; }
+.solo small { margin-left: auto; font-size: .86em; letter-spacing: 0; text-transform: none; }
+#panel #suggest { width: 100%; color: #75faff; margin-bottom: .5em; }

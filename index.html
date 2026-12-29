@@ -60,6 +60,7 @@
           Trancher</span
         ><span><em style="color: #ffbe50">◎</em> Tenir</span><span><em style="color: #dc91ff">∿</em> Flow</span>
       </div>
+      <label class="solo"><input type="checkbox" id="solo" checked /> Flow solo <small>Sans frappes simultanées</small></label>
       <button class="primary" id="start" disabled>Chargement…</button>
       <div class="row shortcuts"><button id="openStudio" disabled>Atelier</button><button id="options">Réglages</button></div>
       <small id="best"></small>
@@ -68,6 +69,7 @@
     <dialog id="panel">
       <h1 id="title"></h1>
       <p id="details"></p>
+      <button id="suggest" hidden></button>
       <div id="tuning">
         <label id="vibration"><input type="checkbox" id="buzz" /> Vibrations</label>
         <label for="delay">Décalage du toucher · <output id="ms"></output></label>

@@ -11,7 +11,14 @@ Choisir le morceau dans le sélecteur au-dessus de la difficulté. Boss 1, Boss 
 
 Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. La souris permet de tester une main. La pause est accessible par P. Les vibrations sont facultatives et dépendent de l’appareil.
 
+**Flow solo** est activé par défaut sur l’accueil. Les autres frappes disparaissent pendant le Flow et la traîne se termine automatiquement si elle a été suivie. Un intervalle de 800 ms du même côté et 550 ms de l’autre permet de replacer les doigts. Décocher cette case pour retrouver la chorégraphie complète et les anciens records. L’Atelier teste toujours la partition intégrale.
+
+Un contact direct sur une bille visible l’active dès son approche. Le repère fixe accepte aussi une anticipation de 500 ms. Après le temps, une bille peut rester jusqu’à 550 ms, moins si le geste se termine ou si une autre bille arrive sur le même repère. En dehors de la fenêtre habituelle, un geste correct rapporte moins de points et conserve le combo. Les coupes et maintiens nécessitent toujours leur geste.
+
 ## Calibrage
+
+En pause ou en fin de partie, le jeu propose **Ajuster le toucher** après au moins huit frappes bleues si leur décalage médian est suffisamment stable et significatif. Le réglage reste facultatif et local. Pour le vérifier indépendamment du morceau, utiliser le test dans Réglages.
+
 
 Écouter deux clics puis taper les huit suivants dans Réglages. Appliquer le décalage tactile proposé. Un nombre positif après une frappe indique un geste tardif. Le réglage Image seule retarde le dessin quand on le pousse vers +. Aucun des deux réglages ne déplace la partition. Recalibrer en changeant de sortie audio.
 

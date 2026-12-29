@@ -117,3 +117,16 @@ export function settings(audio, clock) {
     $('tapPad').textContent = 'Toucher à chaque clic';
   });
 }
+
+// Suggest only a repeatable bias. Each sample is relative to the calibration
+// active at contact, so adjusting the slider never compounds an old correction.
+export function suggestDelay(samples, current) {
+  const values = samples.slice(-32).sort((a, b) => a - b);
+  if (values.length < 8) return null;
+  const median = list => (list[Math.floor(list.length / 2)] + list[Math.floor((list.length - 1) / 2)]) / 2;
+  const center = median(values);
+  const scatter = median(values.map(v => Math.abs(v - center)).sort((a, b) => a - b));
+  const result = Math.max(-250, Math.min(350, Math.round(center / 5) * 5));
+  if (scatter > 55 || Math.abs(result - current) < Math.max(20, scatter)) return null;
+  return result;
+}

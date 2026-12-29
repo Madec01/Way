@@ -115,7 +115,7 @@ export function target(w, h, n, t) {
 // Shared projection for the incoming orb and the touch hitbox.
 export function incoming(w, h, n, t, pinned = false) {
   const end = target(w, h, n, n.time);
-  const p = pinned ? 1 : Math.pow(Math.min(1, Math.max(0, 1 + (t - n.time) / 1.65)), 1.65);
+  const p = pinned ? 1 : Math.pow(Math.min(1, Math.max(0, 1 + (t - n.time) / (n.approach ?? 1.65))), 1.65);
   return {
     x: w / 2 + (end.x - w / 2) * p,
     y: h * 0.366 + (end.y - h * 0.366) * p,
@@ -131,9 +131,39 @@ const modes = {
 const eps = 1e-8;
 const longNote = n => n.kind === 'hold' || n.kind === 'flow';
 
+// Keep the authored chart intact. Only the playable copy gets breathing room.
+function soloArrangement(notes) {
+  const flows = [];
+  for (const n of notes) {
+    if (n.kind !== 'flow' || n.time < (flows.at(-1)?.end ?? -Infinity) + 0.8) continue;
+    n.solo = true;
+    delete n.finishDirection;
+    flows.push(n);
+  }
+  return notes.filter(n => {
+    if (n.kind === 'flow' && !n.solo) return false;
+    for (const f of flows) {
+      if (f === n) continue;
+      const gap = n.side === f.side ? 0.8 : 0.55;
+      if (n.end > f.time - gap && n.time < f.end + gap) return false;
+      if (n.time >= f.end) n.approach = Math.min(1.65, n.time - f.end);
+    }
+    return true;
+  });
+}
+
 export class Session {
-  constructor(notes, feedback = () => {}, difficulty = 'normal') {
+  constructor(notes, feedback = () => {}, difficulty = 'normal', solo = false) {
     this.notes = notes.map(normalizeNote).sort((a, b) => a.time - b.time);
+    if (solo) this.notes = soloArrangement(this.notes);
+    // Retire lingering balls before the next one reaches the same pad.
+    const next = new Map();
+    for (let i = this.notes.length - 1; i >= 0; i--) {
+      const n = this.notes[i];
+      n.expires = Math.min(n.time + 0.55, (next.get(n.side) ?? Infinity) - 0.1,
+        longNote(n) ? n.time + (n.end - n.time) * 0.55 : Infinity);
+      next.set(n.side, n.time);
+    }
     this.feedback = feedback;
     this.mode = modes[difficulty.toLowerCase()] || modes.normal;
     this.points = this.combo = this.best = this.credit = 0;
@@ -145,7 +175,7 @@ export class Session {
   }
 
   attack(delta) {
-    return this.timing(delta) || (Math.abs(delta) <= this.mode.catch + eps ? 0.45 : 0);
+    return this.timing(delta) || (Math.abs(delta) <= this.mode.catch + eps ? 0.45 : 0.2);
   }
 
   judge(n, t, value, reason) {
@@ -168,21 +198,29 @@ export class Session {
     for (const a of this.notes) {
       if (a.done || a.id != null || a.side !== side) continue;
       const d = t - a.time;
-      if (d < -(a.kind === 'cut' ? Math.max(0.25, this.mode.catch) : this.mode.catch) - eps || d > this.mode.catch + eps || Math.abs(d) >= distance) continue;
-      if (a.kind === 'flow' && !(w && h)) continue;
+      if (t > a.expires + eps) continue;
+      let rank = Math.abs(d);
       if (w && h) {
-        const p = target(w, h, a, a.time);
-        const visible = incoming(w, h, a, visualTime);
-        const limit = longNote(a) ? Math.max(1.3, this.mode.radius) : 1.8;
-        if (Math.hypot(x - p.x, y - p.y) > p.r * limit &&
-            Math.hypot(x - visible.x, y - visible.y) > visible.r * 1.25) continue;
-        radius = p.r;
-      }
+        const approach = a.approach ?? 1.65;
+        if (visualTime < a.time - approach) continue;
+        const pad = target(w, h, a, a.time);
+        const orb = incoming(w, h, a, visualTime);
+        const gap = Math.hypot(x - orb.x, y - orb.y);
+        const direct = gap <= Math.max(12, orb.r * 1.25) && orb.p > 0;
+        const onPad = Math.hypot(x - pad.x, y - pad.y) <= pad.r * (longNote(a) ? Math.max(1.3, this.mode.radius) : 1.8);
+        if (!direct && !(onPad && d >= -0.5)) continue;
+        // A direct touch wins over pad assistance, even on a later ball.
+        rank = direct ? gap / Math.max(12, orb.r) + Math.abs(d) * 0.24 : 3 + Math.abs(d);
+      } else if (a.kind === 'flow' || d < -0.5) continue;
+      if (rank >= distance) continue;
       n = a;
-      distance = Math.abs(d);
+      distance = rank;
     }
     if (!n) return;
-    if (w && h) n.contact = incoming(w, h, n, visualTime);
+    if (w && h) {
+      n.contact = incoming(w, h, n, visualTime);
+      radius = geometry(w, h, n.side).r;
+    }
     Object.assign(n, {
       id,
       down: t,
@@ -221,9 +259,9 @@ export class Session {
     const p = target(n.w, n.h, n, t);
     // Allow the thumb to settle after catching the moving ball.
     if (n.kind === 'hold' && Math.hypot(n.x - x, n.y - y) <= p.r * 0.7) return 1;
-    const settle = Math.max(0, 1 - (t - n.down) / 0.24);
+    const settle = Math.min(1, Math.max(0, 1 - (t - Math.max(n.time, n.down)) / 0.24));
     const gap = Math.hypot(x - p.x, y - p.y);
-    const d = Math.min(gap, Math.hypot(x - n.x, y - n.y) + (1 - settle) * gap) / (p.r * this.mode.radius);
+    const d = Math.min(gap, Math.hypot(x - n.x, y - n.y) + (1 - settle) * gap) / (p.r * (n.solo ? 1.65 : this.mode.radius));
     return Math.max(0, Math.min(1, (1 - d) / 0.65));
   }
 
@@ -314,7 +352,7 @@ export class Session {
     n.releaseTime = t;
     if (t - n.down < 0.4 * (n.end - n.time)) return this.judge(n, t, 0, 'early');
     if (!exit) return this.judge(n, t, 0, t < n.end ? 'early' : 'late');
-    if (n.coverage < this.mode.coverage || (!n.quality && !n.sliced)) return this.judge(n, t, 0, 'outside');
+    if (n.coverage < (n.solo ? 0.5 : this.mode.coverage) || (!n.quality && !n.sliced)) return this.judge(n, t, 0, 'outside');
     const trace = n.coverage > 0.965 ? 1 : n.coverage;
     const value = 0.25 * this.attack(n.down - n.time) + 0.5 * trace + 0.25 * exit;
     this.judge(n, t, value);
@@ -327,18 +365,22 @@ export class Session {
     this.integrate(n, t, n.px, n.py);
     this.track(n, t);
     n.offset = t - n.end;
-    this.finish(n, t, this.timing(n.offset));
+    this.finish(n, t, n.solo && t >= n.end - 0.3 ? 1 : this.timing(n.offset));
   }
 
   tick(t) {
     for (const n of this.notes) {
       if (n.done) continue;
       if (n.id == null) {
-        if (t > n.time + this.mode.catch + eps) this.judge(n, t, 0, 'miss');
+        if (t > n.expires + eps) this.judge(n, t, 0, 'miss');
       } else if (longNote(n)) {
+        if (n.solo && t >= n.end) {
+          this.release(n.id, n.end);
+          continue;
+        }
         this.track(n, t);
         if (t > n.end + n.releaseWindow + eps) this.judge(n, t, 0, 'late');
-      } else if (t > Math.min(n.down + 0.32, n.time + this.mode.catch) + eps) this.judge(n, t, 0, 'timing');
+      } else if (t > n.down + 0.32 + eps) this.judge(n, t, 0, 'timing');
     }
   }
 }

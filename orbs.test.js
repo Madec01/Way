@@ -48,7 +48,7 @@ test('RIFT • wrong diagonal, early release and missed note', () => {
   run.press(hold.side, hold.time, 2, 0, 0);
   run.release(2, hold.time + 0.1);
   assert.ok(cut.done && hold.done);
-  run.tick(30);
+  run.tick(30.2);
   assert.equal(run.credit, 0);
   assert.ok(run.notes.every(n => n.done));
 });
@@ -230,12 +230,12 @@ test('Touch • alternating thumbs catch visible edges and late hits without per
   }
 });
 
-test('Touch • no wrong thumb, distant, out-of-time or duplicate taps', () => {
+test('Touch • no wrong thumb, distant, unspawned or duplicate taps', () => {
   const run = new Session([{side: 1, kind: 'tap', time: 1}]);
   const p = point(run.notes[0], 1);
   assert.equal(run.press(-1, 1, 1, p.x, p.y, p.r, screen), undefined);
   assert.equal(run.press(1, 1, 1, 443, 70, p.r, screen), undefined);
-  assert.equal(run.press(1, 0.75, 1, p.x, p.y, p.r, screen), undefined);
+  assert.equal(run.press(1, -0.75, 1, p.x, p.y, p.r, screen), undefined);
   for (const id of [1,2]) run.press(1, 1, id, p.x, p.y, p.r, screen);
   assert.equal(run.credit, 1);
 });
@@ -244,4 +244,38 @@ test('Touch • a stationary off-centre hold stays valid', () => {
   start(run, run.notes[0], -0.9);
   run.release(1, 2);
   assert.equal(run.credit, 1);
+});
+
+test('Visible orbs • direct early and lingering late contacts give partial credit exactly once', () => {
+  for (const delta of [-1.2, -0.62, -0.25, 0.32, 0.52]) {
+    const run = new Session([{side: 1, kind: 'tap', time: 2}]);
+    const t = 2 + delta;
+    const p = incoming(screen.width, screen.height, run.notes[0], t);
+    run.tick(t);
+    const n = run.press(1, t, 3, p.x, p.y, p.r, screen);
+    assert.equal(n.value, 0.2);
+    assert.equal(run.combo, 1);
+    assert.equal(run.press(1, t, 4, p.x, p.y, p.r, screen), undefined);
+  }
+});
+
+test('Two balls on the same side • the one under the finger takes priority', () => {
+  const run = new Session([1, 1.49].map(time => ({time, side: 1, kind: 'tap'})));
+  const p = incoming(screen.width, screen.height, run.notes[1], 1.13);
+  assert.equal(run.press(1, 1.13, 1, p.x, p.y, p.r, screen), run.notes[1]);
+  assert.equal(start(run, run.notes[0], 0, 1.16), run.notes[0]);
+});
+
+test('Flow solo • no distractions, comfortable exit, automatic finish, unchanged source', () => {
+  const notes = [{...flow, finishDirection:'up'}, ...[1.4,2.1,2.6,3].map(time => ({time, side:-1, kind:'tap'}))];
+  const saved = structuredClone(notes);
+  const run = new Session(notes, undefined, 'normal', true);
+  assert.deepEqual(run.notes.map(n => n.time), [1,2.6,3]);
+  assert.ok(run.notes[1].approach <= .61);
+  const n = start(run, flow);
+  for (let i=1;i<=60;i++) follow(run, n, 1 + i/60);
+  run.tick(2.005);
+  assert.equal(n.value, 1);
+  assert.deepEqual(notes,saved);
+  assert.equal(new Session(notes).notes.length, 5);
 });
