@@ -300,7 +300,7 @@ function create(canvas) {
     }
     const dt = t - last;
     if (dt >= 0 && dt < 0.014 && canvas.width > 0) return true;
-    if (!m.menu && dt > 0.038 && dt < 0.5) slow++;
+    if (dt > 0.038 && dt < 0.5) slow++;
     else slow = Math.max(0, slow - 1);
     if (slow >= 10 && budget > 165000) {
       budget = Math.floor(budget * 0.55);

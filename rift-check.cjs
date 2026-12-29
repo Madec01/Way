@@ -38,7 +38,7 @@ const assert = require('node:assert/strict');
     await snap('home');
     const sample = !!process.env.SAMPLE;
     if (!process.env.SOLO && !process.env.HAND) await page.uncheck('#solo');
-    await page.tap(sample ? '#sample' : '#start');
+    await page.tap(sample ? '#sample' : process.env.FUSION ? '#fusion' : '#start');
     await page.waitForSelector('#pause');
     const count = await page.evaluate(
       async ({ mode, practice }) => {

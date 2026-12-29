@@ -141,7 +141,53 @@ export function mixer(ctx, output) {
   };
 }
 
-export function freestyle(ctx, output) {
+// Short musical accents modulate the same mix as a free swipe. They never
+// schedule notes or affect judgement. The first instant of a drop stays dry.
+export class Fusion {
+  holds = new Map();
+  constructor({ clock, fx = [] }) {
+    this.clock = clock;
+    this.drops = fx.filter(c => c.type === 'drop').map(c => c.time);
+  }
+  accent(note, paired, now) {
+    const cut = note.kind === 'cut';
+    this.last = {
+      at: now,
+      pan: paired ? 0 : cut ? 0.44 * Math.cos(note.angle) : note.kind === 'tap' ? 0.22 * note.side : 0,
+      spread: paired ? 0.44 : note.kind === 'flow' ? 0.35 : 0,
+      lift: cut ? 0.26 : 0,
+    };
+  }
+  apply(raw, now) {
+    const a = this.last;
+    if (a) {
+      const k = Math.max(0, 1 - (now - a.at) / 0.28) ** 2;
+      raw.pan = clamp(raw.pan + a.pan * k);
+      raw.lift = clamp(raw.lift + a.lift * k);
+      raw.spread = Math.max(raw.spread, a.spread * k);
+    }
+    const t = this.clock();
+    for (const [id, n] of this.holds) {
+      if (n.done || t > n.end) this.holds.delete(id);
+      else raw.space = Math.max(raw.space, 0.8 * Math.max(0, clamp((t - n.down) / 0.6)));
+    }
+    for (const drop of this.drops) {
+      const dt = t - drop;
+      if (dt < -1.35 || dt > 0.45) continue;
+      if (dt < 0) raw.spread = Math.max(raw.spread, 0.38 * (1 + dt / 1.35));
+      const weight = dt < 0 ? Math.min(1, -dt / 0.09) : Math.max(0, (dt - 0.08) / 0.37);
+      for (const key of ['pan', 'spread', 'lift', 'space']) raw[key] *= weight;
+    }
+    return raw;
+  }
+}
+
+export function freestyle(ctx, output, chart = null) {
+  const fusion = chart ? new Fusion(chart) : null;
+  function read(now) {
+    const raw = gestures.read(now);
+    return fusion ? fusion.apply(raw, now) : raw;
+  }
   const gestures = new Gestures(),
     bus = mixer(ctx, output);
   const view = neutral();
@@ -152,45 +198,48 @@ export function freestyle(ctx, output) {
     const v = Math.min(innerWidth, innerHeight);
     gestures.input(type, e.pointerId, e.clientX / v, e.clientY / v, ctx.currentTime);
     // Apply the touch immediately, even when the GPU misses a frame.
-    bus.update(gestures.read(ctx.currentTime), Number($('soundDepth').value) / 100);
+    if (type === 'up') fusion?.holds.delete(e.pointerId);
+    bus.update(read(ctx.currentTime), Number($('soundDepth').value) / 100);
   }
   function frame() {
     const now = ctx.currentTime,
-      raw = gestures.read(now);
+      raw = read(now);
     const alpha = 1 - Math.exp(-Math.max(0, now - last) / (gestures.points.size ? 0.045 : 0.135));
     last = now;
     for (const k in view) view[k] += (raw[k] - view[k]) * alpha;
     const depth = Number($('soundDepth').value) / 100;
     const motion = reduced ? 0 : Number($('motionDepth').value) / 100;
-    if (gestures.points.size === 2) bus.update(raw, depth);
+    if (fusion || gestures.points.size === 2) bus.update(raw, depth);
     if (gestures.points.size < 2 && Math.abs(view.turn) > Math.PI)
       view.turn = Math.atan2(Math.sin(view.turn), Math.cos(view.turn));
     const { pan, turn, lift, spread, space } = view;
     const amount = Math.max(Math.abs(pan), Math.abs(lift), spread, space);
     const points = Array.from(gestures.points.values());
     const pct = v => Math.round(v * depth * 100) + ' %';
-    $('hint').textContent =
-      points.length === 2
-        ? Math.abs(turn) > 0.15
-          ? 'Rotation · ' +
-            Math.round((turn * 180) / Math.PI) +
-            '°' +
-            (spread > 0.06 ? '  /  Centre retiré · ' + pct(spread) : '')
-          : spread > 0.06
-            ? 'Centre retiré · ' + pct(spread)
-            : 'Réverbération · ' + pct(space)
-        : points.length
-          ? Math.abs(lift) > Math.abs(pan)
-            ? (lift > 0 ? 'Aigus · ' : 'Filtre grave · ') + pct(Math.abs(lift))
-            : (pan < 0 ? 'Gauche · ' : 'Droite · ') + pct(Math.abs(pan))
-          : 'Glisse pour mixer  ·  Écarte deux doigts pour ouvrir le son';
+    if (!fusion)
+      $('hint').textContent =
+        points.length === 2
+          ? Math.abs(turn) > 0.15
+            ? 'Rotation · ' +
+              Math.round((turn * 180) / Math.PI) +
+              '°' +
+              (spread > 0.06 ? '  /  Centre retiré · ' + pct(spread) : '')
+            : spread > 0.06
+              ? 'Centre retiré · ' + pct(spread)
+              : 'Réverbération · ' + pct(space)
+          : points.length
+            ? Math.abs(lift) > Math.abs(pan)
+              ? (lift > 0 ? 'Aigus · ' : 'Filtre grave · ') + pct(Math.abs(lift))
+              : (pan < 0 ? 'Gauche · ' : 'Droite · ') + pct(Math.abs(pan))
+            : 'Glisse pour mixer  ·  Écarte deux doigts pour ouvrir le son';
     return {
       points,
+      fusion: !!fusion,
       power: amount * motion,
       extra: 0,
       opening: spread * motion,
-      roll: reduced ? 0 : motion * (-pan * 0.29 - turn),
-      dive: reduced ? 0 : motion * lift,
+      roll: motion * (fusion ? clamp(-pan * 0.16 - turn * 0.32, 0.34) : -pan * 0.29 - turn),
+      dive: motion * lift * (fusion ? 0.52 : 1),
       spread,
       space,
       pan,
@@ -200,7 +249,20 @@ export function freestyle(ctx, output) {
   }
   function reset() {
     gestures.points.clear();
+    fusion?.holds.clear();
     bus.update(neutral(), 0);
   }
-  return { frame, input, bus, reset };
+  return {
+    frame,
+    input,
+    bus,
+    reset,
+    hold(id, n) {
+      fusion.holds.set(id, n);
+    },
+    accent(n, paired) {
+      fusion.accent(n, paired, ctx.currentTime);
+      bus.update(read(ctx.currentTime), Number($('soundDepth').value) / 100);
+    },
+  };
 }

@@ -11,8 +11,14 @@ const bg = new Image(),
   textures = {};
 bg.src = 'rift.png';
 orb.src = 'orb.png';
+let prepared = false;
+export function prepareGame() {
+  if (!prepared && !reduced && document.getElementById('quality').value !== 'lite') {
+    prepared = true;
+    prepareWorld();
+  }
+}
 export const ready = Promise.all([bg.decode(), orb.decode()]).then(() => {
-  if (!reduced) prepareWorld();
   // Bake small textures once, keeping the white specular detail.
   for (const kind of Object.keys(colors)) {
     const a = document.createElement('canvas');
@@ -169,7 +175,7 @@ function resonance(t, spectrum, walls, edge, bright) {
 function portal(t, beats, fx, preview, spectrum, track, energy) {
   const m = music(t, beats, fx);
   m.energy = energy;
-  m.menu = preview === 'shelf';
+
   const [primary, secondary] = palette[track] || palette.boss1;
   const low = band(spectrum, t, 0),
     mid = band(spectrum, t, 1),
@@ -180,7 +186,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
     m.intensity = 0.55 * mid + 0.45 * high;
   }
   if (
-    (!preview || preview === 'shelf') &&
+    !preview &&
     document.getElementById('quality')?.value !== 'lite' &&
     !reduced &&
     voyage(track, t, W, H, beats, fx, m, mid, high)
@@ -798,12 +804,12 @@ function touchWaves(m, t, spectrum) {
         );
       }
       c.strokeStyle = gradient;
-      c.globalAlpha = (1 - 0.85 * m.spread) * (j ? 0.45 : 0.9);
+      c.globalAlpha = (m.fusion ? 0.38 : 1) * (1 - 0.85 * m.spread) * (j ? 0.45 : 0.9);
       c.lineWidth = j ? 1.5 : 3;
       c.stroke();
     }
   }
-  c.globalAlpha = 1;
+  c.globalAlpha = m.fusion ? 0.38 : 1;
   pts.forEach((p, i) => {
     const x = p.x * V,
       y = p.y * V,
@@ -858,22 +864,6 @@ export function render(
     c.restore();
   } else portal(t, beats, fx, preview, spectrum, track, energy);
   rush(t, energy.power);
-  if (preview === 'shelf') {
-    if (!reduced) {
-      c.save();
-      for (let i = 0; i < 64; i++) {
-        c.globalAlpha = 0.22 + 0.14 * Math.sin(t + i);
-        const x = W * (0.5 + 0.47 * Math.sin(i * 37.81 + t * 0.04)),
-          y = H * ((i * 0.657 - t * 0.024 + 20) % 1);
-        c.fillStyle = i % 3 ? '#b4fcff' : '#fff4df';
-        c.beginPath();
-        c.arc(x, y, 1 + (i % 3) * 0.45, 0, tau);
-        c.fill();
-      }
-      c.restore();
-    }
-    return;
-  }
   if (preview) {
     c.save();
     c.translate(0, H * (W < H ? -0.24 : W / H < 1.6 ? -0.29 : -0.075));
@@ -881,7 +871,13 @@ export function render(
     c.restore();
     return;
   }
-  if (energy.points) return touchWaves(energy, t, spectrum);
+  if (energy.points) {
+    c.save();
+
+    touchWaves(energy, t, spectrum);
+    c.restore();
+    if (!energy.fusion) return;
+  }
   const hand = notes[0]?.hand;
   if (hand) {
     const start = rail(W, H, hand, 0),

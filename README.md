@@ -21,6 +21,19 @@ Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. L
 
 Un contact direct sur une bille visible l’active dès son approche. Le repère fixe accepte aussi une anticipation de 500 ms. Après le temps, une bille peut rester jusqu’à 550 ms, moins si le geste se termine ou si une autre bille arrive sur le même repère. En dehors de la fenêtre habituelle, un geste correct rapporte moins de points et conserve le combo. Les coupes et maintiens nécessitent toujours leur geste.
 
+## Fusion · Billes + mix
+
+Choisir **Fusion** pour jouer la même partition que dans **Jouer** avec les effets tactiles de Freestyle. Les difficultés, le choix de la main, Flow solo, le score et les records restent communs aux deux modes. Les essais dans l’Atelier et l’extrait manuel conservent le mix classique.
+
+- Une frappe déplace brièvement la balance. Une double frappe élargit la stéréo.
+- Une coupe accentue les aigus et dirige le son dans le sens du geste. Un maintien ajoute de la réverbération.
+- Le doigt qui suit un Flow contrôle aussi la balance et les filtres. Entre les billes, glisser librement ou écarter deux doigts. Pour toucher la prochaine bille, lever le doigt puis le reposer.
+- À l’approche d’un drop marqué dans la partition, le champ stéréo s’élargit puis le mix revient au centre sur l’impact. La rotation de la caméra est limitée et les cibles gardent leur position.
+
+Dans **Pause**, les curseurs règlent les effets et le mouvement, comme dans Freestyle. Le calibrage reste accessible dans les réglages de l’accueil.
+
+L’accueil utilise quatre vues WebP rendues à partir des décors du jeu. La boucle 3D démarre à la première partie et s’arrête au retour au menu. Les barres audio ne sont animées que pendant la préécoute.
+
 ## Freestyle · Résonance
 
 Choisir l’un des quatre titres puis **Freestyle**. Le morceau joue sans score ni billes. Un casque stéréo facilite l’écoute des côtés. Commencer à volume modéré.

@@ -47,3 +47,32 @@ test('Resonance • rotation crosses the angle boundary continuously', () => {
   g.input('move', 2, 0.5, 0.1, 2);
   assert.ok(g.read(2).pan > 0.7);
 });
+
+test('Fusion • gestures retain their musical meaning and decay in audio time', async () => {
+  const { Fusion } = await import('./resonance.js');
+  const f = new Fusion({ clock: () => 1 });
+  f.accent({ kind: 'tap', side: -1 }, false, 3);
+  assert.ok(f.apply(neutral(), 3).pan < 0);
+  assert.equal(f.apply(neutral(), 3.4).pan, 0);
+  f.accent({ kind: 'cut', angle: Math.PI / 4 }, false, 4);
+  assert.ok(f.apply(neutral(), 4).pan > 0);
+  assert.ok(f.apply(neutral(), 4).lift > 0);
+  f.accent({ kind: 'tap', side: -1 }, true, 5);
+  assert.equal(f.apply(neutral(), 5).pan, 0);
+  assert.ok(f.apply(neutral(), 5).spread > 0);
+  f.holds.set(2, { down: 0.1, end: 3 });
+  assert.ok(f.apply(neutral(), 6).space > 0);
+  f.holds.get(2).done = true;
+  assert.equal(f.apply(neutral(), 6.2).space, 0);
+});
+
+test('Fusion • automatic opening resolves on the drop even if fingers are still spread', async () => {
+  const { Fusion } = await import('./resonance.js');
+  let t = 9.8;
+  const f = new Fusion({ clock: () => t, fx: [{ type: 'drop', time: 10 }] });
+  assert.ok(f.apply(neutral(), t).spread > 0.2);
+  t = 10;
+  assert.deepEqual(f.apply({ ...neutral(), pan: 1, space: 1, lift: 1, spread: 1 }, t), neutral());
+  t = 10.6;
+  assert.equal(f.apply({ ...neutral(), spread: 0.6 }, t).spread, 0.6);
+});

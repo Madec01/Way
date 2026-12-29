@@ -1,5 +1,6 @@
 import { freestyle } from './resonance.js';
 let freeMode = false,
+  fusion = false,
   mix;
 import { library, saveRun, dissolve } from './shelf.js';
 import { Euphoria, results } from './performance.js';
@@ -10,7 +11,7 @@ import { outputTime, settings, suggestDelay } from './sync.js';
 let draft, openStudio;
 import { Clock } from './audio.js';
 import { Session, geometry, directionAngle } from './orbs.js';
-import { ready, render } from './tunnel.js';
+import { ready, render, prepareGame } from './tunnel.js';
 const $ = id => document.getElementById(id);
 const audio = new AudioContext(),
   clock = new Clock(audio);
@@ -50,6 +51,7 @@ async function choose(id) {
   song.disabled =
     select.disabled =
     $('start').disabled =
+    $('fusion').disabled =
     $('free').disabled =
     $('sample').disabled =
     $('openStudio').disabled =
@@ -87,7 +89,12 @@ async function choose(id) {
     throw e;
   } finally {
     song.disabled = select.disabled = false;
-    $('start').disabled = $('free').disabled = $('sample').disabled = $('openStudio').disabled = !current;
+    $('start').disabled =
+      $('fusion').disabled =
+      $('free').disabled =
+      $('sample').disabled =
+      $('openStudio').disabled =
+        !current;
     $('start').textContent = current ? '▶　Jouer' : 'Réessayer';
   }
 }
@@ -124,10 +131,8 @@ const fmt = n =>
 const labels = { tap: 'Toucher', cut: 'Trancher', hold: 'Maintenir', flow: 'Tracer' };
 const board = $('field');
 window.addEventListener('resize', () => {
-  if (freeMode) {
-    mix?.reset();
-    return;
-  }
+  mix?.reset();
+  if (freeMode) return;
   if (
     state === 'play' &&
     session.notes.some(n => n.id != null && !n.done && n.kind === 'flow' && (n.w !== innerWidth || n.h !== innerHeight))
@@ -168,6 +173,7 @@ function feedback(note, time, value) {
     const paired = bursts.some(
       b => b.hit && b.note.side !== note.side && Math.abs(b.note.time - note.time) < 0.035 && b.note !== note
     );
+    if (fusion) mix?.accent(note, paired);
     pulse(
       paired
         ? [12, 22, 18]
@@ -218,6 +224,10 @@ for (const key of ['soundDepth', 'motionDepth']) {
   };
   slider.oninput();
 }
+$('fusion').onclick = () => {
+  fusion = true;
+  start();
+};
 $('free').onclick = () => {
   shelf.stop();
   freeMode = true;
@@ -229,9 +239,12 @@ function stopMix() {
 }
 async function start(resume = false) {
   await audio.resume();
-  if (freeMode) {
+  prepareGame();
+  if (freeMode || fusion) {
     stopMix();
-    mix = freestyle(audio, clock.music);
+    mix = freestyle(audio, clock.music, fusion ? { clock: songTime, fx: current.fx } : null);
+  }
+  if (freeMode) {
     samples = [];
     $('score').textContent = 'Freestyle';
     $('power').hidden = true;
@@ -267,6 +280,8 @@ async function start(resume = false) {
   $('home').hidden = $('apps').hidden = true;
   $('live').hidden = $('hud').hidden = false;
   state = 'play';
+  cancelAnimationFrame(frameId);
+  frameId = requestAnimationFrame(frame);
   clock.play(
     draft?.music ?? buffer,
     freeMode
@@ -281,7 +296,7 @@ async function start(resume = false) {
 }
 function home() {
   stopMix();
-  freeMode = false;
+  freeMode = fusion = false;
   $('power').hidden = false;
   $('countdown').hidden = true;
   excerpt = null;
@@ -358,8 +373,8 @@ function panel(end = false) {
   frozen = songTime();
   clock.pause();
   stopMix();
-  $('mixControls').hidden = !freeMode || end;
-  $('tuning').hidden = end || freeMode;
+  $('mixControls').hidden = (!freeMode && !fusion) || end;
+  $('tuning').hidden = end || freeMode || fusion;
   $('panel').classList.toggle('result', end);
   $('report').hidden = !end || freeMode;
   $('again').textContent = excerpt ? 'Rejouer le passage' : 'Rejouer';
@@ -369,6 +384,10 @@ function panel(end = false) {
   $('exit').textContent = draft && !draft.sample ? 'Atelier' : 'Accueil';
   $('title').textContent = end ? (excerpt ? 'Entraînement' : (draft?.name ?? current.name) + ' · Résultat') : 'Pause';
   $('details').textContent = 'Reprise avec une seconde d’élan';
+  if (fusion && !end) {
+    $('title').textContent = current.name + ' · Fusion';
+    $('details').textContent = 'Joue les billes et glisse pour mixer · Score partagé avec le jeu classique';
+  }
   if (freeMode) {
     $('title').textContent = current.name + ' · Freestyle';
     $('details').textContent = end ? 'Fin du morceau' : 'Casque conseillé · Relâche pour revenir au mix original';
@@ -420,13 +439,11 @@ audio.onstatechange = () => {
 board.oncontextmenu = e => e.preventDefault();
 board.onpointerdown = e => {
   if (state !== 'play' || e.button !== 0) return;
-  if (mix) {
-    if (e.isTrusted) board.setPointerCapture(e.pointerId);
-    return mix.input('down', e);
-  }
+  if (e.isTrusted) board.setPointerCapture(e.pointerId);
+  mix?.input('down', e);
+  if (freeMode) return;
   const side = session.hand || (e.clientX < innerWidth / 2 ? -1 : 1);
   const { r } = geometry(innerWidth, innerHeight, side);
-  if (e.isTrusted) board.setPointerCapture(e.pointerId);
   const t = heard(e.timeStamp);
   const n = session.press(
     side,
@@ -439,10 +456,11 @@ board.onpointerdown = e => {
     lastDraw ?? t
   );
   if (n) {
+    if (fusion && n.kind === 'hold') mix.hold(e.pointerId, n);
     if (trails.size >= 8) trails.delete(trails.keys().next().value);
     trails.set(e.pointerId, { kind: n.kind, points: [{ x: e.clientX, y: e.clientY, t: performance.now() }] });
   }
-  if (!n) {
+  if (!n && !fusion) {
     const next = session.notes.find(a => !a.done && a.id == null && a.side === side && a.time > t);
     if (next && next.time - t < 0.55) {
       $('verdict').textContent = next.time - t > session.mode.catch ? 'Trop tôt' : 'Vise la bille';
@@ -458,7 +476,8 @@ board.onpointerdown = e => {
   }
 };
 function move(e) {
-  if (freeMode) return mix?.input('move', e);
+  mix?.input('move', e);
+  if (freeMode) return;
   const trail = trails.get(e.pointerId);
   if (state === 'play' && trail && !trail.ended) {
     trail.points.push({ x: e.clientX, y: e.clientY, t: performance.now() });
@@ -477,6 +496,7 @@ board.onpointermove = move;
 board.onpointerup = e => {
   if (freeMode) return mix?.input('up', e);
   move(e);
+  mix?.input('up', e);
   const trail = trails.get(e.pointerId);
   if (trail) trail.ended = true;
   if (state === 'play') session.release(e.pointerId, heard(e.timeStamp));
@@ -495,19 +515,12 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => {
   if (!freeMode && state === 'play') session.release(e.code, heard(e.timeStamp));
 });
-let lastMenu = -100,
+let frameId,
   lastDraw,
   hintUntil = 0;
-function frame(ms) {
-  requestAnimationFrame(frame);
-  if (state === 'home') {
-    if (document.querySelector('dialog[open]')) return;
-    if (ms - lastMenu >= 45) {
-      lastMenu = ms;
-      render(shelf.frame(ms), [], [], 'shelf', current.beats, current.fx, current.spectrum, current.track);
-    }
-    return;
-  }
+function frame() {
+  if (state !== 'play') return;
+  frameId = requestAnimationFrame(frame);
   const t = state === 'play' ? songTime() : frozen;
   if (freeMode) {
     if (!mix) return;
@@ -538,6 +551,7 @@ function frame(ms) {
               : 'Suis la traîne'
           : labels[next.kind]
       : 'Combo';
+    if (fusion && next && next.time - t > 1.65) $('hint').textContent = 'Fusion · Glisse pour mixer';
     $('fill').style.width = Math.max(0, ((t - startTime()) / (endTime() - startTime())) * 100) + '%';
     if (t >= hintUntil) $('verdict').textContent = '';
     if (t >= endTime()) {
@@ -555,7 +569,12 @@ function frame(ms) {
   gauge.classList.toggle('active', power.active);
   if (power.active && !wasActive && state === 'play') pulse([12, 25, 22]);
   wasActive = power.active;
-  render(lastDraw, session.notes, bursts, false, level.beats, level.fx, level.spectrum, level.track, power, trails);
+  const stage = fusion && mix ? mix.frame() : null;
+  if (stage) {
+    stage.power = Math.max(stage.power * 0.55, power.power);
+    stage.extra = power.extra;
+  }
+  render(lastDraw, session.notes, bursts, false, level.beats, level.fx, level.spectrum, level.track, stage ?? power, trails);
 }
 try {
   await ready;
@@ -615,7 +634,6 @@ try {
   window.addEventListener('hashchange', route);
   route();
 
-  requestAnimationFrame(frame);
   $('start').textContent = '▶　Jouer';
   $('start').onclick = () => start();
 } catch (e) {

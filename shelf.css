@@ -16,7 +16,9 @@
     sans-serif;
   background:
     linear-gradient(180deg, #020817e8, transparent 30%, #010517bd),
-    linear-gradient(105deg, #0104166e, #030819a1 50%, #030817ee 87%);
+    linear-gradient(105deg, #0104166e, #030819a1 50%, #030817ee 87%),
+    var(--sky, url(sky-boss1.webp)) center / cover no-repeat,
+    #04091a;
   display: flex;
   flex-direction: column;
   overflow: auto;
@@ -671,4 +673,42 @@ body:has(#power[hidden]) #hint {
 body:has(#power[hidden]) #live {
   width: 95vw;
   white-space: normal;
+}
+
+#home #fusion {
+  flex: 1;
+  background: linear-gradient(115deg, #112c48, #342050);
+  border: 1px solid var(--accent);
+  color: white;
+  font: italic 1.22em Barlow;
+  letter-spacing: 0.08em;
+}
+#fusion small {
+  display: block;
+  color: var(--accent);
+  font: normal 0.62em Barlow;
+  letter-spacing: 0.12em;
+}
+#home .launch {
+  gap: 0.45em;
+}
+#home #sample {
+  padding: 0 0.7em;
+}
+#home #start {
+  font-size: 1.19em;
+  letter-spacing: 0.04em;
+}
+#home #free {
+  padding: 0 0.58em;
+}
+@media (max-width: 680px) {
+  #home #start,
+  #home #fusion,
+  #home #free {
+    font-size: clamp(12px, 3.6vw, 15px);
+  }
+  #home #sample {
+    font-size: 11px;
+  }
 }

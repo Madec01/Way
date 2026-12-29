@@ -75,6 +75,7 @@ export function library(audio, clock) {
   function silence(seconds = 0.26) {
     if (!player) return;
     const { gain, source } = player;
+    clearInterval(player.timer);
     const t = audio.currentTime;
     if (gain.gain.cancelAndHoldAtTime) gain.gain.cancelAndHoldAtTime(t);
     else {
@@ -101,12 +102,13 @@ export function library(audio, clock) {
     gain.gain.setValueAtTime(0.8, t + 14.2);
     gain.gain.linearRampToValueAtTime(0, t + 15);
     source.start(t, offset, 15);
-    player = { source, gain, t, offset };
+    player = { source, gain, t, offset, timer: setInterval(frame, 65) };
     $('wavelet').replaceChildren(...Array.from({ length: 48 }, () => document.createElement('i')));
     source.onended = () => {
       source.disconnect();
       gain.disconnect();
       if (player?.source === source) {
+        clearInterval(player.timer);
         player = null;
         $('wavelet').replaceChildren();
         sound.querySelector('span').textContent = 'Réécouter';
@@ -186,6 +188,7 @@ export function library(audio, clock) {
     level = chart;
     buffer = music;
     index = tracks.indexOf(chart.track);
+    if (changed) $('home').style.setProperty('--sky', 'url(sky-' + tracks[index] + '.webp)');
     $('home').style.setProperty('--accent', themes[index]);
     $('trackIndex').textContent = 'Piste 0' + (index + 1) + ' / 04';
     $('trackTitle').textContent = chart.name;
@@ -235,7 +238,7 @@ export function library(audio, clock) {
     sound.disabled = false;
     if (changed) listen();
   }
-  function frame(ms) {
+  function frame() {
     if (player) {
       const t = player.offset + audio.currentTime - player.t;
       let i = 0;
@@ -243,11 +246,9 @@ export function library(audio, clock) {
         b.style.transform = 'scaleY(' + (0.06 + 0.94 * band(level.spectrum, t - 0.016 * i, i % 3)) + ')';
         i++;
       }
-      return t;
     }
-    return offsets[index] + ms * 0.00025;
   }
-  return { update, frame, stop };
+  return { update, stop };
 }
 
 export function dissolve() {
