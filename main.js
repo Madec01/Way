@@ -401,7 +401,7 @@ function effects(t) {
 let last = -100;
 function frame(ms) {
   requestAnimationFrame(frame);
-  if (!['run', 'menu'].includes(mode) || ms - last < (prefs.low || mode === 'menu' ? 32 : 0)) return;
+  if (modal.open || !['run', 'menu'].includes(mode) || ms - last < (prefs.low || mode === 'menu' ? 32 : 0)) return;
   last = ms;
   const idle = mode === 'menu',
     time = idle ? ms * 0.001 : clock.time() - prefs.offset / 1000;

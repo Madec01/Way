@@ -39,3 +39,11 @@ Servir la racine avec `python3 -m http.server 4173` puis ouvrir http://localhost
 - editor.js et analysis.js gèrent les pistes et la validation. Le JSON contient name, difficulty, bpm, beats, events, fx et éventuellement variants. Chaque action porte time, type, lane (0 à 2), lead, window (demi-fenêtre) et duration. Les temps sont en secondes. Les effets ont time, type et value. La vitesse déplace le décor indépendamment des arrivées.
 
 Three.js r169 est distribué sous MIT (THREE-LICENSE.txt). Barlow Condensed Bold est sous SIL OFL (OFL.txt). Les sources, tests, réglages et ressources de l’ancien roguelite restent accessibles au commit 45af106 sur la branche d’archive.
+
+Test navigateur facultatif avec Playwright installé et Chromium disponible dans le système, après démarrage du serveur local.
+
+```sh
+CHROMIUM=/usr/bin/chromium node browser-check.cjs http://localhost:4173/
+```
+
+Le script simule les gestes d’une course complète, une pause et une reprise, puis vérifie la victoire et le record hors ligne. Les résultats varient selon la charge du navigateur. Définir CAPTURE avec un répertoire existant pour conserver deux captures.

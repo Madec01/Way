@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-01';
+const version = 'way-run-02';
 const files = [
   './',
   'index.html',
