@@ -162,13 +162,38 @@ export function target(w, h, n, t) {
   return { x: w * (a.x + f * (b.x - a.x)), y: h * (a.y + f * (b.y - a.y)), r: g.r };
 }
 
+// Separate launch points keep the four paths in their own columns.
+export function origin(w, h, n) {
+  if (!n.quad) return { x: w / 2, y: h * 0.366 };
+  const pad = quadPad(w, h, n.side, n.lane);
+  return { x: pad.x * 0.76 + w * 0.12, y: h * 0.19 };
+}
+
+// One queue across both hands. A held gesture has already been started.
+// Late notes stay playable but stop competing for the timing signal.
+export function priorities(notes, t) {
+  const ranks = new Map();
+  let time = -Infinity,
+    rank = 0;
+  for (const n of notes) {
+    if (n.done || n.id != null || n.time - t < -0.105 || n.time - t > (n.approach ?? 1.65)) continue;
+    if (n.time - time > 0.001) {
+      if (++rank > 2) break;
+      time = n.time;
+    }
+    ranks.set(n, rank);
+  }
+  return ranks;
+}
+
 // Shared projection for the incoming orb and the touch hitbox.
 export function incoming(w, h, n, t, pinned = false) {
   const end = target(w, h, n, n.time);
+  const start = origin(w, h, n);
   const p = pinned ? 1 : Math.pow(Math.min(1, Math.max(0, 1 + (t - n.time) / (n.approach ?? 1.65))), 1.65);
   return {
-    x: w / 2 + (end.x - w / 2) * p,
-    y: h * 0.366 + (end.y - h * 0.366) * p,
+    x: start.x + (end.x - start.x) * p,
+    y: start.y + (end.y - start.y) * p,
     r: end.r * (0.08 + 0.92 * p),
     p,
   };
@@ -326,8 +351,13 @@ export class Session {
         const direct = gap <= Math.max(12, orb.r * 1.25) && orb.p > 0;
         const onPad = Math.hypot(x - pad.x, y - pad.y) <= pad.r * (longNote(a) ? Math.max(1.3, this.mode.radius) : 1.8);
         if (!direct && !(onPad && d >= -0.5)) continue;
-        // A direct touch wins over pad assistance, even on a later ball.
-        rank = direct ? gap / Math.max(12, orb.r) + Math.abs(d) * 0.24 : 3 + Math.abs(d);
+        // When balls overlap in a column, prefer a timely hit inside the actual pad.
+        rank =
+          a.quad && onPad && Math.abs(d) <= this.mode.catch && Math.hypot(x - pad.x, y - pad.y) <= pad.r
+            ? -1 + Math.abs(d)
+            : direct
+              ? gap / Math.max(12, orb.r) + Math.abs(d) * 0.24
+              : 3 + Math.abs(d);
       } else if (a.kind === 'flow' || d < -0.5) continue;
       if (rank >= distance) continue;
       n = a;

@@ -58,3 +58,16 @@ for (const name of Object.keys(worlds)) {
     }
   });
 }
+
+test('Stable horizon keeps colour changes but removes turns, rolls and dives', () => {
+  for (const id of Object.keys(worlds)) {
+    const { beats, fx } = JSON.parse(readFileSync('tracks/' + id + '/normal.rift.json'));
+    let tint = 0;
+    for (const t of beats) {
+      const m = choreography(t, beats, fx, id, 'stable');
+      for (const key of ['spin', 'bank', 'dive', 'twist', 'opening']) assert.ok(m[key] === 0);
+      tint = Math.max(tint, m.tint);
+    }
+    assert.ok(tint > 0.5);
+  }
+});

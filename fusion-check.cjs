@@ -86,6 +86,7 @@ const assert = require('node:assert/strict');
     await p.waitForSelector('#pause');
     await shot('quad');
     await touch('touchStart', [551, 239]);
+    await p.waitForFunction(() => document.querySelector('#combo').textContent === '1 ×');
     await seek(5.5637);
     await touch('touchMove', [739, 275]);
     await p.waitForFunction(() => document.querySelector('#combo').textContent === '2 ×', null, { timeout: 3500 });

@@ -1,7 +1,7 @@
 import { choreography } from './worlds.js';
 import { prepareWorld, voyage } from './voyage.js';
 import { band, palette } from './spectrum.js';
-import { geometry, quadPad, rail, target, incoming, directionAngle, cueState } from './orbs.js';
+import { geometry, quadPad, rail, target, origin, priorities, incoming, directionAngle, cueState } from './orbs.js';
 const canvas = document.getElementById('field'),
   c = canvas.getContext('2d', { alpha: true });
 const colors = { tap: '#23eaff', cut: '#ff3959', hold: '#ffb830', flow: '#b665ff' };
@@ -222,7 +222,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
   const width = Math.max(W, H * 1.35);
   const pulse = m.pulse * 0.36 + m.bass * 0.56 + m.kick * 0.18;
   c.save();
-  if (!reduced) {
+  if (!reduced && !energy.steady) {
     // Scale only the backdrop around its vanishing point, never touch cues.
     const k = 1 + 0.043 * m.bass + 0.016 * m.kick + 0.062 * m.impact;
     c.translate(X, Y);
@@ -268,7 +268,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
   const edge = m.drop > 0.45 ? primary : secondary;
   glow(X, Y, V * (0.41 + m.bass * 0.19), walls, pulse * 0.75 + 0.29 * m.drop);
   // Continuous travel is in seconds. Beat and analysis data drive accents.
-  const travel = t * 0.24;
+  const travel = energy.fixed ? 0 : t * (energy.steady ? 0.085 : 0.24);
   c.save();
   c.globalCompositeOperation = 'lighter';
   const bright = 1 - m.silence;
@@ -460,7 +460,6 @@ function sustain(n, t, p, u, v, R) {
 // The incoming tail unfolds only on contact. Its leading section samples
 // the next musical contour, then narrows back into the tunnel.
 function flow(n, t, power) {
-  if (n.id == null) return ball(n, t, false, power);
   const age = Math.max(0, t - n.down);
   const open = reduced ? 1 : 1 - Math.pow(1 - clamp(age / 0.32), 3);
   const now = Math.max(n.time, Math.min(n.end, t));
@@ -615,21 +614,45 @@ function cue(n, t) {
   }
   c.restore();
 }
-function ball(n, t, preview, power = 0) {
+function orderBadge(n, rank, repeat) {
+  const { x, y, r } = target(W, H, n, n.time);
+  const a = Math.max(10, Math.min(18, r * 0.37)),
+    cy = y + r * 1.14;
+  c.save();
+  c.translate(x, cy);
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.font = '900 ' + Math.round(a * 1.4) + 'px system-ui';
+  const w = repeat ? a * 2.35 : a * 1.14;
+  c.beginPath();
+  c.roundRect(-w, -a, 2 * w, 2 * a, a * 0.68);
+  c.fillStyle = rank === 1 ? 'white' : '#071126';
+  c.fill();
+  c.strokeStyle = rank === 1 ? '#050d23' : '#b0c1db';
+  c.lineWidth = rank === 1 ? 2.5 : 1.5;
+  c.stroke();
+  c.fillStyle = rank === 1 ? '#050d23' : '#d7eaff';
+  c.fillText(repeat ? '1 › 2' : String(rank), 0, 0.02 * a);
+  c.restore();
+}
+
+function ball(n, t, preview, power = 0, rank = 1) {
   const { x: u, y: v, r: R, p } = incoming(W, H, n, t, preview || n.id != null);
   const color = colors[n.kind];
 
   c.save();
-  c.globalAlpha = clamp(p * 6);
-  const trail = c.createLinearGradient(X, Y, u, v);
+  const start = origin(W, H, n);
+  c.globalAlpha = clamp(p * 6) * (rank === 1 ? 1 : rank === 2 ? 0.72 : 0.34);
+  const trail = c.createLinearGradient(start.x, start.y, u, v);
   trail.addColorStop(0, color + '00');
   trail.addColorStop(1, color);
   c.save();
   c.globalCompositeOperation = 'lighter';
   for (let j = 1; j <= 4; j++) {
     c.beginPath();
-    c.moveTo(X, Y);
-    c.quadraticCurveTo((X + u) * 0.5 + n.side * R * 0.32, Y + R * (0.1 * j), u, v);
+    c.moveTo(start.x, start.y);
+    if (n.quad) c.lineTo(u, v);
+    else c.quadraticCurveTo((X + u) * 0.5 + n.side * R * 0.32, Y + R * (0.1 * j), u, v);
     c.lineWidth = R * j * 0.13;
     c.strokeStyle = trail;
     c.globalAlpha *= 0.57;
@@ -1051,17 +1074,22 @@ export function render(
   }
   c.setTransform(scale, 0, 0, scale, 0, 0);
   if (!preview && !reduced) {
-    const automatic = choreography(t, beats, fx, track, document.getElementById('autoMotion').value);
+    const mode = document.getElementById('autoMotion').value;
+    const automatic = choreography(t, beats, fx, track, mode);
+    const steady = mode === 'stable' || mode === 'off';
+    const gestureScale = mode === 'soft' ? 0.05 : 1;
     energy = {
       ...energy,
       ...automatic,
-      roll: automatic.bank + (energy.roll ?? 0),
-      dive: automatic.dive + (energy.dive ?? 0),
-      opening: Math.max(automatic.opening, energy.opening ?? 0),
+      steady,
+      fixed: mode === 'off',
+      roll: steady ? 0 : automatic.bank + gestureScale * (energy.roll ?? 0),
+      dive: steady ? 0 : automatic.dive + gestureScale * (energy.dive ?? 0),
+      opening: steady ? 0 : Math.max(automatic.opening, energy.opening ?? 0),
     };
   }
   portal(t, beats, fx, preview, spectrum, track, energy);
-  rush(t, Math.max(energy.power, clamp(((energy.trance ?? 0) - 0.66) * 3)));
+  if (!energy.steady) rush(t, Math.max(energy.power, clamp(((energy.trance ?? 0) - 0.66) * 3)));
   if (preview) {
     c.save();
     c.translate(0, H * (W < H ? -0.24 : W / H < 1.6 ? -0.29 : -0.075));
@@ -1090,10 +1118,7 @@ export function render(
       const { x, y, r } = rail(W, H, hand, lane);
       ring(x, y, r * 1.07, '#b1ebff70', 1.5);
     }
-    if (next && next.id == null && next.time - t < (next.approach ?? 1.65)) {
-      const { x, y, r } = target(W, H, next, next.time);
-      ring(x, y, r * 1.1, colors[next.kind], 3);
-    } else if (next?.path && next.id != null) {
+    if (next?.path && next.id != null) {
       // Show the next lateral movement just above the thumb, even under a long ribbon.
       const { x, y, r } = target(W, H, next, t);
       const ahead = target(W, H, next, t + 0.65).x;
@@ -1114,17 +1139,38 @@ export function render(
           : geometry(W, H, side);
       ring(x, y, r * 1.07, '#b1ebff60', 1.5);
     }
+  const queue = priorities(notes, t);
+  const pads = new Map();
+  for (const [n, rank] of queue) {
+    const dest = target(W, H, n, n.time);
+    const key = Math.round(dest.x) + ',' + Math.round(dest.y);
+    if (pads.has(key)) {
+      pads.get(key).repeat = true;
+      continue;
+    }
+    pads.set(key, { n, rank });
+    const orb = incoming(W, H, n, t);
+    const ink = colors[n.kind];
+    const active = rank === 1;
+    c.save();
+    c.globalAlpha = active ? 0.96 : 0.57;
+    c.lineCap = 'round';
+    line(orb.x, orb.y, dest.x, dest.y, '#020619ba', active ? 6 : 4);
+    line(orb.x, orb.y, dest.x, dest.y, ink, active ? 3 : 1.5);
+    ring(dest.x, dest.y, dest.r * 1.07, '#03081eca', 6);
+    ring(dest.x, dest.y, dest.r * 1.07, ink, active ? 3 : 1.5);
+    c.restore();
+  }
+  // Draw the closing ring behind the gesture glyph, especially for slices.
+  for (const { n, rank } of pads.values()) if (rank === 1) cue(n, t);
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
-    if (n.kind === 'flow') flow(n, t, energy.power);
-    else ball(n, t, false, energy.power);
-  }
-  for (const side of hand ? [hand] : [-1, 1]) {
-    const next = notes.find(n => n.side === side && !n.done && n.id == null);
-    if (next) cue(next, t);
+    if (n.id != null && n.kind === 'flow') flow(n, t, energy.power);
+    else ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0));
   }
   ribbons(trails, Math.max(energy.power, depth * 2));
   linkHits(bursts, t);
   for (const b of bursts) burst(b, t);
+  for (const { n, rank, repeat } of pads.values()) orderBadge(n, rank, repeat);
 }

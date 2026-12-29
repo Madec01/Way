@@ -267,7 +267,7 @@ const styles = [
 export function choreography(t, beats, fx, track, mode = 'immersive') {
   const id = worlds[track]?.id ?? 0;
   const style = styles[id];
-  const strength = mode === 'off' ? 0 : mode === 'soft' ? 0.42 : 1;
+  const strength = mode === 'off' || mode === 'stable' ? 0 : mode === 'soft' ? 0.2 : 1;
   const b = beatPosition(t, beats);
   const phase = (TAU * b) / 16;
   const fade = ease(t / 2) * strength;
@@ -302,7 +302,9 @@ export function choreography(t, beats, fx, track, mode = 'immersive') {
     dive: fade * (0.46 * Math.sin(phase * 0.75) + 0.33 * rise - 0.28 * flare),
     opening: fade * Math.min(0.86, 0.43 * swell ** 2 + 0.32 * rise + 0.25 * flare),
     twist: fade * style.twist * Math.sin(phase * 0.5) * (0.6 + 0.4 * swell),
-    tint: fade * clamp((0.5 - 0.5 * Math.cos(phase * 0.5)) * 0.78 + 0.35 * rise + 0.7 * flare),
+    tint:
+      (mode === 'stable' ? ease(t / 2) : fade) *
+      clamp((0.5 - 0.5 * Math.cos(phase * 0.5)) * 0.78 + 0.35 * rise + 0.7 * flare),
     palette: [style.sky, style.rim],
   };
 }

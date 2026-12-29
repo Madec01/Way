@@ -5,7 +5,7 @@ precision highp float;
 precision highp int;
 uniform vec2 size;
 uniform vec3 mainColor, accent, bands;
-uniform float time, travel, opening, burst, beat;
+uniform float time, travel, opening, burst, beat, movement;
 uniform int world;
 uniform vec2 camera;
 uniform float torsion;
@@ -48,7 +48,7 @@ void main(){
   float neb=mist(p*vec2(3.2,6.)+vec2(time*.013,0.));
   float height=world==3?.115:.064;
   vec2 q=p-vec2(0.,height);
-  float radius=(world==3?.115:.09)+.055*opening+.004*beat;
+  float radius=(world==3?.115:.09)+.055*opening+movement*.004*beat;
   float d=length(q)/radius;
   vec3 sun=world==2?vec3(1.,.84,.49):accent;
   if(world==1) sun=vec3(1.,.24,.037);
@@ -102,19 +102,19 @@ void main(){
     if(world==2){
       float a=abs(point.x)-2.3;
       float wave=sin(.22*local.z-time*1.8+a*.47)+.4*sin(.53*local.z+time*2.3-a);
-      p.y+=a*(.17+.08*bands.x)*wave+.15*bands.y;
+      p.y+=a*(.17+movement*.08*bands.x)*wave+movement*.15*bands.y;
       p.x+=side*.24*a*cos(time+local.z*.15);
     }
-    if(world==7) p.y+=.55*sin(time*.8+local.z*.09)+bands.y*.35;
-    if(world==6) p.y+=bands.x*.48+opening*6.;
+    if(world==7) p.y+=.55*sin(time*.8+local.z*.09)+movement*bands.y*.35;
+    if(world==6) p.y+=movement*bands.x*.48+opening*6.;
     if(world==3 || world==5){
       float angle=world==5 ? -time*.18+data.x*.08726646 : time*.11+data.x*.065;
       p=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*p;
       p*=1.+opening*1.3;
     }else{
       p.x+=side*opening*(8.+.11*z);
-      if(world==1) p.y+=burst*(6.+5.*sin(data.x))+bands.x*.3;
-      if(world==0) p.xy*=1.+.024*bands.x;
+      if(world==1) p.y+=burst*(6.+5.*sin(data.x))+movement*bands.x*.3;
+      if(world==0) p.xy*=1.+movement*.024*bands.x;
       p.y+=opening*(world==0?2.:-3.);
     }
   }
@@ -284,6 +284,7 @@ function create(canvas) {
       'opening',
       'burst',
       'beat',
+      'movement',
       'world',
       'mainColor',
       'accent',
@@ -357,6 +358,7 @@ function create(canvas) {
     }
     last = t;
     const { open, burst, distance } = flight(t, beats, fx, world);
+    const { steady, fixed } = m.energy;
     const trance = m.energy.trance ?? 0;
     const power = Math.max(m.energy.power, trance * 0.8);
     const neon = colors.map((rgb, j) =>
@@ -377,10 +379,18 @@ function create(canvas) {
       gl.uniform1i(u.world, world.id);
       gl.uniform2f(u.camera, (m.energy.roll ?? 0) + (m.energy.spin ?? 0), m.energy.dive ?? 0);
       gl.uniform1f(u.torsion, m.energy.twist ?? 0);
-      gl.uniform1f(u.time, t);
-      gl.uniform1f(u.travel, distance + m.energy.extra);
-      gl.uniform1f(u.opening, Math.max(open, power * 0.55, m.energy.opening ?? 0, Math.max(0, trance - 0.4) * 1.48));
-      gl.uniform1f(u.burst, Math.max(burst, power * 0.55));
+      gl.uniform1f(u.time, fixed ? 0 : steady ? t * 0.28 : t);
+      gl.uniform1f(u.travel, fixed ? 0 : steady ? t * world.speed * 0.36 : distance + m.energy.extra);
+      gl.uniform1f(
+        u.opening,
+        fixed
+          ? 0
+          : steady
+            ? open * 0.22
+            : Math.max(open, power * 0.55, m.energy.opening ?? 0, Math.max(0, trance - 0.4) * 1.48)
+      );
+      gl.uniform1f(u.burst, fixed ? 0 : steady ? burst * 0.18 : Math.max(burst, power * 0.55));
+      gl.uniform1f(u.movement, fixed ? 0 : steady ? 0.22 : 1);
       gl.uniform1f(u.beat, Math.max(m.kick, m.pulse * 0.72));
       gl.uniform3fv(u.mainColor, neon[0]);
       gl.uniform3fv(u.accent, neon[1]);

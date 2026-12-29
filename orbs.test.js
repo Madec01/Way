@@ -422,3 +422,51 @@ test('Quad linked blues score once per pad, by slide or individual taps', () => 
     assert.equal(run.combo, 2);
   }
 });
+
+test('Shared order across hands, simultaneous actions and late recovery', async () => {
+  const { priorities } = await import('./orbs.js');
+  const notes = [
+    { time: 1, side: 1 },
+    { time: 1.28, side: -1 },
+    { time: 1.28, side: 1 },
+    { time: 1.9, side: 1 },
+  ];
+  const order = t => [...priorities(notes, t).values()];
+  assert.deepEqual(order(0.6), [1, 2, 2]);
+  assert.deepEqual(order(1.11), [1, 1, 2]);
+  notes[0].done = true;
+  notes[1].id = 0;
+  assert.deepEqual(order(1), [1, 2]);
+  notes[2].done = true;
+  assert.deepEqual(order(1.3), [1]);
+  assert.deepEqual(order(0), []);
+});
+test('Quad keeps adjacent arrivals separate on phones and tablets', async () => {
+  const { quadPad } = await import('./orbs.js');
+  for (const [w, h] of [
+    [844, 390],
+    [390, 844],
+    [1024, 768],
+    [640, 360],
+  ]) {
+    const tracks = [
+      [-1, 0],
+      [-1, 1],
+      [1, 1],
+      [1, 0],
+    ];
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j <= 30; j++)
+        for (let k = 0; k <= 30; k++) {
+          const at = (index, t) =>
+            incoming(w, h, { time: 1.65, quad: true, side: tracks[index][0], lane: tracks[index][1] }, (1.65 * t) / 30);
+          const a = at(i, j),
+            b = at(i + 1, k);
+          assert.ok(b.x - a.x > a.r + b.r);
+        }
+    for (const [side, lane] of tracks) {
+      const { x, y, r } = quadPad(w, h, side, lane);
+      assert.ok(x >= r && x <= w - r && y + r < h);
+    }
+  }
+});

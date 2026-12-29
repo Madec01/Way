@@ -28,9 +28,17 @@ let state = 'home',
 let current,
   countdown = 0;
 const shelf = library(audio, clock);
-$('autoMotion').value = localStorage.riftAutoMotion || 'immersive';
-$('autoMotion').onchange = () => {
-  localStorage.riftAutoMotion = $('autoMotion').value;
+const camera = $('autoMotion'),
+  pauseCamera = $('pauseMotion');
+pauseCamera.replaceChildren(...Array.from(camera.options, o => o.cloneNode(true)));
+function setCamera(value) {
+  camera.value = pauseCamera.value = value;
+  $('motionDepth').parentElement.hidden = ['stable', 'off'].includes(value);
+}
+setCamera(localStorage.riftCamera26 || (localStorage.riftAutoMotion === 'off' ? 'off' : 'stable'));
+camera.onchange = pauseCamera.onchange = e => {
+  localStorage.riftCamera26 = e.target.value;
+  setCamera(e.target.value);
 };
 $('quality').value = localStorage.riftGraphics || 'auto';
 $('quality').onchange = () => {
@@ -413,9 +421,7 @@ function panel(end = false) {
   $('details').textContent = 'Reprise avec une seconde d’élan';
   if (fusion && !end) {
     $('title').textContent = current.name + (zen ? ' · Zen' : ' · RIFT');
-    $('details').textContent = session.quad
-      ? 'Bleues reliées · Glisse entre les repères ou frappe deux fois.'
-      : 'Garde une bleue sous le doigt et tourne. Les rouges inclinent le décor dans le sens de la coupe.';
+    $('details').textContent = 'Vise le 1 quand les cercles se rejoignent. Deux 1 se jouent ensemble.';
   }
   if (freeMode) {
     $('title').textContent = current.name + ' · Freestyle';
@@ -591,7 +597,7 @@ function frame() {
           : labels[next.kind]
       : 'Combo';
     if (next && next.id == null && next.time - t > 0.15 && session.combo < 4)
-      $('hint').textContent = 'Frappe quand les cercles se rejoignent';
+      $('hint').textContent = 'Vise le 1 · Deux 1 ensemble';
     $('fill').style.width = Math.max(0, ((t - startTime()) / (endTime() - startTime())) * 100) + '%';
     if (t >= hintUntil) $('verdict').textContent = '';
     if (t >= endTime()) {
@@ -618,7 +624,8 @@ function frame() {
     stage.extra = power.extra;
     if ([...trails.values()].some(p => !p.ended && p.note?.link && !p.note.link.done && p.note.value))
       $('hint').textContent = 'Glisse vers la seconde bleue';
-    else if (stage.points.some(p => p.orb?.kind === 'tap')) $('hint').textContent = 'Glisse ou tourne avec la bille';
+    else if (camera.value === 'immersive' && stage.points.some(p => p.orb?.kind === 'tap'))
+      $('hint').textContent = 'Glisse ou tourne avec la bille';
   }
   (stage ?? power).trance = depth;
   render(lastDraw, session.notes, bursts, false, level.beats, level.fx, level.spectrum, level.track, stage ?? power, trails);

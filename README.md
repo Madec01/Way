@@ -8,6 +8,8 @@ Balayer la pochette, toucher une miniature ou utiliser les flèches du clavier p
 
 Boss 1, Boss 3, Mywork, 28012022 · Remastered, Desert 3, Attraction 2, EVI 6 et Zen ont chacun une analyse hors ligne et trois partitions. La PWA conserve les morceaux et difficultés déjà ouverts sous réserve de place disponible. Après une mise à jour, les ouvrir une première fois en ligne. Commencer en paysage. Sélectionner Accessible, Normal ou Expert pour jouer le morceau entier. Pour Boss 1, le bouton Extrait manuel donne accès à une interprétation alternative des 30 premières secondes, sans record. Les anciens records et les niveaux stockés dans IndexedDB sont conservés. Les nouveaux records sont séparés par difficulté.
 
+**Quelle bille jouer ?** Le repère blanc **1** est prioritaire, le **2** annonce la suite. Deux **1** se jouent simultanément. **1 › 2** signifie que les deux gestes se succèdent dans la même zone. Le rang est commun aux deux mains et se met à jour dès la prise d’un maintien ou d’un Flow. Les billes en retard restent rattrapables après avoir cédé la priorité. En Quad, chaque zone a son propre axe d’arrivée.
+
 **Quand frapper ?** Le cercle coloré reste sur la cible. Le cercle blanc rétrécit autour de lui. Frapper quand les deux se rejoignent et que la cible s’illumine. Ce repère suit le temps du morceau avec le réglage de décalage visuel.
 
 - Toucher le point bleu au contact avec le repère.
@@ -25,7 +27,7 @@ Un contact direct sur une bille visible l’active dès son approche. Le repère
 
 ## Mouvements automatiques
 
-Dans **Réglages**, choisir **Immersifs** pour les virages, les ouvertures et les rotations à 360° sur les drops. **Doux** atténue les mouvements et garde l’horizon à l’endroit. **Désactivés** revient au décor précédent, avec ses pulsations musicales. Les mouvements tactiles de RIFT, ZEN et Freestyle se règlent séparément en pause.
+Dans **Réglages** ou en pause, le menu **Caméra** propose **Horizon stable** par défaut depuis la V26. L’horizon reste droit même pendant les gestes, les couleurs continuent de suivre la musique et le défilement garde une vitesse constante réduite. **Décor fixe** arrête le défilement. **Doux** autorise de petites inclinaisons. Choisir **Immersifs · 360°** pour retrouver les rotations complètes. Le choix reste enregistré sur l’appareil.
 
 Le décor suit la grille réelle du morceau, même sans toucher l’écran. Les billes et les repères restent indépendants de la caméra. Le rendu léger remplace les tours complets par des inclinaisons. La préférence système de réduction des animations désactive ces mouvements.
 
@@ -35,7 +37,7 @@ Le décor suit la grille réelle du morceau, même sans toucher l’écran. Les 
 
 **Quad · 4 zones** place deux repères par pouce en conservant la main, l’instant et la durée de chaque geste. Un filament lumineux relie certaines paires de bleues. Glisse vers le second repère au passage de la lumière ou frappe les deux séparément. Le Flow traverse les deux zones du même pouce. Les records Quad sont séparés de ceux de **Duo · 2 zones**. Les nouvelles installations démarrent en Quad et les installations existantes conservent leur sélection.
 
-Garde une bleue sous le doigt pour tourner le décor. Une coupe rouge incline la scène. Les séries prolongées déclenchent une montée progressive en **Transe** avec des traînées plus longues et un affichage discret. La pause permet de régler les mouvements tactiles et, sur les appareils compatibles, la durée des vibrations. Les maintiens et les Flow suivis vibrent en rythme.
+En caméra immersive, garde une bleue sous le doigt pour tourner le décor. Une coupe rouge incline la scène. Les séries prolongées déclenchent une montée progressive en **Transe** avec des traînées plus longues et un affichage discret. La pause permet de régler les mouvements tactiles et, sur les appareils compatibles, la durée des vibrations. Les maintiens et les Flow suivis vibrent en rythme.
 
 ## Freestyle · Résonance
 

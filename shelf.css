@@ -413,6 +413,8 @@ body:has(#home:not([hidden])) header {
   font-size: 14px;
   padding: 0.5em;
 }
+#pauseMotion,
+#autoMotion,
 #quality {
   border-radius: 8px;
   color: white;

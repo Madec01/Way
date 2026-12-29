@@ -51,7 +51,7 @@ const assert = require('node:assert/strict');
     await shot('spin', 2.74);
     const roll = await p.evaluate(() => window.roll);
     console.log('score', score, 'roll', roll);
-    if (!p.url().includes('lite')) assert.ok(Math.abs(roll) > 0.1);
+    if (!p.url().includes('lite')) assert.equal(roll,0);
     await touch('touchEnd');
     await shot('release', 3.3);
     assert.equal(await p.innerText('#score'), score);
