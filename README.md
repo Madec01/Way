@@ -35,7 +35,7 @@ Le décor suit la grille réelle du morceau, même sans toucher l’écran. Les 
 
 **RIFT** conserve les points et les records. **ZEN** garde les billes et les réactions du décor sans afficher de jugement ni enregistrer de score. Les deux modes envoient le morceau directement au volume général, sans filtre, effet stéréo ou réverbération. Les effets audio tactiles sont réservés à Freestyle.
 
-**Quad · 4 zones** place deux repères par pouce en conservant la main, l’instant et la durée de chaque geste. Un filament lumineux relie certaines paires de bleues. Glisse vers le second repère au passage de la lumière ou frappe les deux séparément. Le Flow traverse les deux zones du même pouce. Les records Quad sont séparés de ceux de **Duo · 2 zones**. Les nouvelles installations démarrent en Quad et les installations existantes conservent leur sélection.
+**Quad · 4 zones** place deux repères par pouce en conservant la main, l’instant et la durée de chaque geste. Sur certaines paires de bleues, une lueur apparaît dans la seconde zone après la première frappe. Glisse vers elle ou frappe les deux séparément. Le Flow traverse les deux zones du même pouce. Les records Quad sont séparés de ceux de **Duo · 2 zones**. Les nouvelles installations démarrent en Quad et les installations existantes conservent leur sélection.
 
 En caméra immersive, garde une bleue sous le doigt pour tourner le décor. Une coupe rouge incline la scène. Les séries prolongées déclenchent une montée progressive en **Transe** avec des traînées plus longues et un affichage discret. La pause permet de régler les mouvements tactiles et, sur les appareils compatibles, la durée des vibrations. Les maintiens et les Flow suivis vibrent en rythme.
 

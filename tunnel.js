@@ -584,23 +584,6 @@ function cue(n, t) {
   ring(x, y, base, '#03081eca', r * 0.13);
   ring(x, y, base, ink, r * (perfect ? 0.11 : 0.056));
   if (!late) {
-    for (let i = 0; i < 4; i++) {
-      const a = (i * tau) / 4,
-        dx = Math.cos(a),
-        dy = Math.sin(a);
-      for (const [color, w] of [
-        ['#040821', 0.13],
-        [ink, 0.066],
-      ])
-        line(
-          x + dx * (base + r * 0.06),
-          y + dy * (base + r * 0.06),
-          x + dx * (base + r * 0.22),
-          y + dy * (base + r * 0.22),
-          color,
-          r * w
-        );
-    }
     if (remaining > 0) {
       const size = r * radius;
       ring(x, y, size, '#040a20bd', r * 0.108);
@@ -643,22 +626,20 @@ function ball(n, t, preview, power = 0, rank = 1) {
   c.save();
   const start = origin(W, H, n);
   c.globalAlpha = clamp(p * 6) * (rank === 1 ? 1 : rank === 2 ? 0.72 : 0.34);
-  const trail = c.createLinearGradient(start.x, start.y, u, v);
-  trail.addColorStop(0, color + '00');
-  trail.addColorStop(1, color);
-  c.save();
-  c.globalCompositeOperation = 'lighter';
-  for (let j = 1; j <= 4; j++) {
-    c.beginPath();
-    c.moveTo(start.x, start.y);
-    if (n.quad) c.lineTo(u, v);
-    else c.quadraticCurveTo((X + u) * 0.5 + n.side * R * 0.32, Y + R * (0.1 * j), u, v);
-    c.lineWidth = R * j * 0.13;
-    c.strokeStyle = trail;
-    c.globalAlpha *= 0.57;
-    c.stroke();
+  // A short wake stays with the orb and never reaches across the playfield.
+  if (!reduced && n.id == null && p < 1) {
+    const dx = start.x - u, dy = start.y - v;
+    const length = Math.hypot(dx, dy);
+    const reach = Math.min(length, 2.8 * R);
+    if (reach > R) {
+      c.save();
+      c.translate(u, v);
+      c.rotate(Math.atan2(dy, dx));
+      c.scale(1, 0.38);
+      glow(reach * 0.46, 0, reach * 0.78, color, 0.52 * clamp((1 - p) * 5));
+      c.restore();
+    }
   }
-  c.restore();
   if (!preview) {
     const shadow = c.createRadialGradient(u, v, R * 0.7, u, v, R * 1.65);
     shadow.addColorStop(0, '#00031ecc');
@@ -904,14 +885,8 @@ function touchWaves(m, t, spectrum) {
       y = p.y * V,
       r = V * (0.095 + low * 0.024 * m.motion);
     if (p.orb?.kind === 'tap') {
-      const ox = p.orb.x * V,
-        oy = p.orb.y * V;
       c.save();
       c.globalAlpha = 0.92;
-      if (Math.hypot(x - ox, y - oy) > r * 0.45) {
-        line(ox, oy, x, y, '#2fdfff99', 3);
-        ring(ox, oy, r * 0.28, '#a8faff', 2);
-      }
       glow(x, y, r * 1.8, colors.tap, 0.8);
       c.save();
       c.translate(x, y);
@@ -939,49 +914,25 @@ function touchWaves(m, t, spectrum) {
   c.restore();
 }
 
-function quadRails(notes, t) {
+function quadPads(notes, t) {
+  c.save();
   for (const side of [-1, 1]) {
-    const a = quadPad(W, H, side, 0),
-      b = quadPad(W, H, side, 1);
-    const link = notes.find(
-      n =>
-        n.side === side &&
-        n.link &&
-        !n.link.done &&
-        (!n.done || n.value) &&
-        t > n.time - 0.9 &&
-        t < n.link.time + 0.16 &&
-        notes.includes(n.link)
-    );
-    c.save();
-    c.lineCap = 'round';
-    const wire = new Path2D();
-    wire.moveTo(a.x, a.y);
-    wire.quadraticCurveTo((a.x + b.x) * 0.5, b.y, a.x + (b.x - a.x), b.y);
-    c.lineWidth = link ? 6 : 1.5;
-    c.strokeStyle = link ? '#17bcffa1' : '#97e4ff52';
-    c.stroke(wire);
-    if (link) {
-      c.strokeStyle = '#e3ffff';
-      c.lineWidth = 2;
-      c.stroke(wire);
-      const f = clamp((t - link.time) / (link.link.time - link.time));
-      const q = link.lane ? 1 - f : f;
-      const x = a.x + (b.x - a.x) * q,
-        y = b.y + (a.y - b.y) * (1 - q) ** 2;
-      glow(x, y, a.r * 0.62, '#00cbff', 0.85);
-      ring(x, y, a.r * 0.12, 'white', a.r * 0.14);
-    }
-    for (const { x, y, r } of [a, b]) {
+    const from = notes.find(n => n.side === side && n.value && n.link && !n.link.done &&
+      t >= n.time && t < n.link.time && notes.includes(n.link));
+    for (const lane of [0, 1]) {
+      const { x, y, r } = quadPad(W, H, side, lane);
       c.beginPath();
       c.arc(x, y, r * 1.07, 0, tau);
-      c.fillStyle = '#06112752';
+      c.fillStyle = '#06112744';
       c.fill();
-      ring(x, y, r * 1.07, '#b3edff8c', 1.5);
-      ring(x, y, r * 0.16, '#c2faff69', 1);
+      ring(x, y, r * 1.07, '#b3edff65', 1.4);
+      if (from?.link.lane === lane) {
+        const f = (t - from.time) / (from.link.time - from.time);
+        glow(x, y, r * 1.4, colors.tap, 0.22 + 0.28 * f);
+      }
     }
-    c.restore();
   }
+  c.restore();
 }
 
 // Send impacts into the world before drawing the notes so the hit plane stays legible.
@@ -1108,26 +1059,16 @@ export function render(
   aurora(t, depth);
   echoes(bursts, t, depth);
   const hand = notes[0]?.hand;
-  if (notes[0]?.quad) quadRails(notes, t);
+  if (notes[0]?.quad) quadPads(notes, t);
   else if (hand) {
-    const start = rail(W, H, hand, 0),
-      end = rail(W, H, hand, 2);
-    line(start.x, start.y, end.x, end.y, '#bbfaff55', 2);
     const next = notes.find(n => !n.done);
     for (const lane of [0, 1, 2]) {
       const { x, y, r } = rail(W, H, hand, lane);
       ring(x, y, r * 1.07, '#b1ebff70', 1.5);
     }
     if (next?.path && next.id != null) {
-      // Show the next lateral movement just above the thumb, even under a long ribbon.
-      const { x, y, r } = target(W, H, next, t);
-      const ahead = target(W, H, next, t + 0.65).x;
-      const sign = Math.sign(ahead - x);
-      if (Math.abs(ahead - x) > r * 0.25) {
-        const edge = y - r * 1.45;
-        line(x, edge, ahead, edge, '#7efffdbb', 3);
-        for (const dy of [-1, 1]) line(ahead, edge, ahead - sign * r * 0.18, edge + dy * r * 0.15, '#cbffff', 3);
-      }
+      const ahead = target(W, H, next, t + 0.65);
+      glow(ahead.x, ahead.y, ahead.r * 1.1, '#7efffd', 0.32);
     }
   } else
     for (const side of [-1, 1]) {
@@ -1149,16 +1090,17 @@ export function render(
       continue;
     }
     pads.set(key, { n, rank });
-    const orb = incoming(W, H, n, t);
     const ink = colors[n.kind];
     const active = rank === 1;
+    const { x, y, r } = dest;
     c.save();
-    c.globalAlpha = active ? 0.96 : 0.57;
-    c.lineCap = 'round';
-    line(orb.x, orb.y, dest.x, dest.y, '#020619ba', active ? 6 : 4);
-    line(orb.x, orb.y, dest.x, dest.y, ink, active ? 3 : 1.5);
-    ring(dest.x, dest.y, dest.r * 1.07, '#03081eca', 6);
-    ring(dest.x, dest.y, dest.r * 1.07, ink, active ? 3 : 1.5);
+    const approach = clamp(1 - (n.time - t) / (n.approach ?? 1.65));
+    c.globalAlpha = clamp(approach * 6) * (active ? 1 : 0.55);
+    if (active) glow(x, y, r * 1.5, ink, 0.14 + 0.22 * approach);
+    // The timing circle takes over the rim as it closes.
+    c.globalAlpha *= active ? 1 - cueState(n, t).alpha : 1;
+    ring(x, y, r * 1.12, '#03081eb0', 4);
+    ring(x, y, r * 1.12, ink, active ? 2.5 : 1.5);
     c.restore();
   }
   // Draw the closing ring behind the gesture glyph, especially for slices.
