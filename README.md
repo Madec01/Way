@@ -6,7 +6,7 @@
 
 Dans **Réglages → Aide visuelle** ou en pause pendant une partie, choisis **Chiffres et cercles** (par défaut), **Cercles seuls** ou **Billes seules**. La lumière se resserre vers le cœur de la prochaine bille. Deux 1 se jouent ensemble. Ce choix reste sur l’appareil.
 
-En 3D adaptative, les paysages évoluent en cinq étapes calées sur les battements et les changements de section. Sur Desert 3, traverse les dunes, la tempête, les ruines, l’éclipse et la nuit étoilée. Garde **Horizon stable** pour éviter les rotations. **Décor fixe** fige le paysage.
+En 3D adaptative, les paysages évoluent en cinq étapes calées sur les battements et les changements de section. Sur Desert 3, traverse les dunes, la tempête, les ruines, l’éclipse et la nuit étoilée. Choisis **Horizon stable** pour éviter les rotations. **Décor fixe** fige le paysage.
 
 La **Transe** enrichit les traînées à 10 réussites, ajoute des particules à 25, transforme les matières à 50, dessine des aurores à 75 et illumine le paysage à 100. Les effets dépendent des réglages de rendu et de mouvement.
 
@@ -37,7 +37,7 @@ Un contact direct sur une bille visible l’active dès son approche. Le repère
 
 ## Mouvements automatiques
 
-Dans **Réglages** ou en pause, le menu **Caméra** propose **Horizon stable** par défaut depuis la V26. L’horizon reste droit même pendant les gestes, les couleurs continuent de suivre la musique et le défilement garde une vitesse constante réduite. **Décor fixe** arrête le défilement. **Doux** autorise de petites inclinaisons. Choisir **Immersifs · 360°** pour retrouver les rotations complètes. Le choix reste enregistré sur l’appareil.
+Dans **Réglages** ou en pause, le menu **Caméra** propose **Immersifs · 360°** par défaut pour les rotations complètes. Avec **Horizon stable**, l’horizon reste droit même pendant les gestes, les couleurs continuent de suivre la musique et le défilement garde une vitesse constante réduite. **Décor fixe** arrête le défilement. **Doux** autorise de petites inclinaisons. Le choix reste enregistré sur l’appareil.
 
 Le décor suit la grille réelle du morceau, même sans toucher l’écran. Les billes et les repères restent indépendants de la caméra. Le rendu léger remplace les tours complets par des inclinaisons. La préférence système de réduction des animations désactive ces mouvements.
 

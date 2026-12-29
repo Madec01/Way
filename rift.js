@@ -48,7 +48,7 @@ function setCamera(value) {
   camera.value = pauseCamera.value = value;
   $('motionDepth').parentElement.hidden = ['stable', 'off'].includes(value);
 }
-setCamera(localStorage.riftCamera26 || (localStorage.riftAutoMotion === 'off' ? 'off' : 'stable'));
+setCamera(localStorage.riftCamera26 || (localStorage.riftAutoMotion === 'off' ? 'off' : camera.value));
 camera.onchange = pauseCamera.onchange = e => {
   localStorage.riftCamera26 = e.target.value;
   setCamera(e.target.value);
