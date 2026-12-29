@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chart, Session } from './orbs.js';
+import { chart, Session, position } from './orbs.js';
 const { beats } = JSON.parse(readFileSync('tracks/boss1.json'));
 const make = () => new Session(chart(beats), () => {});
 test('RIFT • same two-thumb score at independent frame rates', () => {
@@ -17,8 +17,8 @@ test('RIFT • same two-thumb score at independent frame rates', () => {
       while (actions.length && actions[0][0] <= i / fps) actions.shift()[1]();
       run.tick(i / fps);
     }
-    assert.equal(run.best, 44);
-    assert.equal(run.points, 61250);
+    assert.equal(run.best, 40);
+    assert.equal(run.points, 55250);
   }
 });
 test('RIFT • wrong diagonal, early release and missed note', () => {
@@ -33,4 +33,29 @@ test('RIFT • wrong diagonal, early release and missed note', () => {
   run.tick(30);
   assert.equal(run.credit, 0);
   assert.ok(run.notes.every(n => n.done));
+});
+test('Flow • stationary finger fails, following the arc passes', () => {
+  for (const follow of [true, false]) {
+    const run = make(),
+      note = run.notes.find(n => n.path);
+    run.press(note.side, note.time, 8, 0, 0, 50);
+    for (let t = note.time; t < note.end; t += 0.02) {
+      if (follow) {
+        const [x, y] = position(note, t);
+        run.move(8, t, x * 50, y * 50, 18);
+      }
+      run.tick(t);
+    }
+    run.tick(note.end);
+    assert.equal(run.credit, follow ? 1 : 0);
+  }
+});
+test('Flow • consecutive notes on each side leave time to lift', () => {
+  for (const side of [-1, 1]) {
+    let end = 0;
+    for (const n of chart().filter(n => n.side === side)) {
+      assert.ok(n.time - end > 0.35);
+      end = n.end;
+    }
+  }
 });

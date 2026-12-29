@@ -42,7 +42,7 @@
               <path d="M2 14 14 2M4 2h10v10" stroke="currentColor" stroke-width="2.5" fill="none" /></svg
           ></em>
           Trancher</span
-        ><span><em>◎</em> Maintenir</span>
+        ><span><em>◎</em> Tenir / suivre</span>
       </div>
       <button class="primary" id="start" disabled>Chargement…</button>
       <small id="best"></small>
@@ -51,6 +51,12 @@
     <dialog id="panel">
       <h1 id="title"></h1>
       <p id="details"></p>
+      <div id="tuning">
+        <label id="vibration"><input type="checkbox" id="buzz" /> Vibrations</label>
+        <label for="delay">Décalage des billes · <output id="ms"></output></label>
+        <input id="delay" type="range" min="-250" max="350" step="5" value="0" />
+        <small>Vers + si les billes arrivent trop tôt</small>
+      </div>
       <button id="resume" class="primary">Reprendre</button><button id="again">Rejouer</button><button id="exit">Accueil</button>
     </dialog>
     <dialog id="app-dialog"></dialog>

@@ -264,3 +264,42 @@ p {
     padding: 0.35em;
   }
 }
+#tuning {
+  font-size: 14px;
+  display: grid;
+  gap: 6px;
+  align-items: center;
+}
+#tuning small {
+  font-size: 11px;
+}
+#delay {
+  width: 100%;
+  margin: 4px 0;
+  accent-color: #75faff;
+}
+#vibration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#panel {
+  overflow-y: auto;
+}
+@media (max-height: 430px) {
+  #panel {
+    padding: 10px;
+    width: min(92vw, 480px);
+  }
+  #panel h1 {
+    font-size: 20px;
+  }
+  #panel button {
+    width: 32%;
+    font-size: 13px;
+    padding: 8px 0;
+  }
+  #panel p {
+    font-size: 13px;
+  }
+}

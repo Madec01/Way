@@ -1,4 +1,4 @@
-import { geometry } from './orbs.js';
+import { geometry, target } from './orbs.js';
 const canvas = document.querySelector('canvas'),
   c = canvas.getContext('2d', { alpha: false });
 const colors = { tap: '#23eaff', cut: '#ff3959', hold: '#b665ff' };
@@ -65,7 +65,7 @@ function glow(x, y, r, color, power) {
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function portal(t) {
   const strong = t >= 22.47,
-    beat = ((t - 0.29) * 130) / 60,
+    beat = ((t - (t < 22.464 ? 0.384 : 0.31)) * 130) / 60,
     pulse = Math.pow(1 - ((beat + 100) % 1), 4);
   const width = Math.max(W, H * 1.35);
   c.drawImage(bg, (W - width) / 2, 0, width, H);
@@ -111,21 +111,40 @@ function portal(t) {
   c.restore();
 }
 function ball(n, t, preview) {
-  const { x, y, r } = geometry(W, H, n.side),
+  const { x, y, r } = target(W, H, n, t),
     color = colors[n.kind];
   const d = n.time - t;
   const p = preview ? 1 : Math.pow(clamp(1 - d / 1.65), 1.65);
   const u = X + (x - X) * p,
     v = Y + (y - Y) * p,
-    R = r * (0.08 + 0.92 * p);
+    R = r * (0.08 + 0.92 * p) * (n.path ? 1 - 0.39 * clamp(-d * 6) : 1);
   c.save();
   c.globalAlpha = clamp(p * 6);
+  if (n.path && d < 0.95) {
+    c.save();
+    c.globalAlpha = clamp((0.95 - d) * 3);
+    c.beginPath();
+    for (let i = 0; i <= 64; i++) {
+      const a = target(W, H, n, n.time + (i / 64) * (n.end - n.time));
+      c.lineTo(a.x, a.y);
+    }
+    c.lineCap = 'round';
+    c.lineWidth = 0.48 * r;
+    c.strokeStyle = '#bc67ff77';
+    c.stroke();
+    c.lineWidth = 0.05 * r;
+    c.strokeStyle = '#f7d7ff';
+    c.stroke();
+    const end = target(W, H, n, n.end);
+    ring(end.x, end.y, r * 0.31, 'white', 2);
+    c.restore();
+  }
   const trail = c.createLinearGradient(X, Y, u, v);
   trail.addColorStop(0, color + '00');
   trail.addColorStop(1, color);
   c.save();
   c.globalCompositeOperation = 'lighter';
-  for (let j = 1; j <= 4; j++) {
+  for (let j = 1; j <= (n.path && d < 0 ? 0 : 4); j++) {
     c.beginPath();
     c.moveTo(X, Y);
     c.quadraticCurveTo((X + u) * 0.5 + n.side * R * 0.32, Y + R * (0.1 * j), u, v);
@@ -176,8 +195,16 @@ function ball(n, t, preview) {
     c.lineTo(R * 0.35, R * 0.04);
     c.stroke();
   } else if (n.kind === 'hold') {
-    ring(u, v, R * 0.37, 'white', R * 0.095);
-    ring(u, v, R * 0.17, 'white', R * 0.08);
+    if (n.path) {
+      c.beginPath();
+      c.moveTo(u - 0.42 * R, v + 0.15 * R);
+      c.bezierCurveTo(u - 0.06 * R, v - 0.85 * R, u + 0.1 * R, v + 0.85 * R, u + 0.42 * R, v - 0.15 * R);
+      c.strokeStyle = 'white';
+      c.lineWidth = R * 0.125;
+      c.stroke();
+      if (n.outside != null) ring(u, v, R * 1.25, '#ff9944', 4);
+    } else ring(u, v, R * 0.37, 'white', R * 0.095);
+    if (!n.path) ring(u, v, R * 0.17, 'white', R * 0.08);
     if (n.id != null) ring(u, v, R * 1.18, '#fff', R * 0.12, clamp((t - n.down) / (n.end - n.down)));
   }
   c.restore();
@@ -185,7 +212,7 @@ function ball(n, t, preview) {
 function burst({ note: n, time, hit }, t) {
   const p = (t - time) / 0.43;
   if (p < 0 || p > 1) return;
-  const { x, y, r } = geometry(W, H, n.side),
+  const { x, y, r } = target(W, H, n, time),
     color = hit ? colors[n.kind] : '#ff633a';
   c.save();
   c.globalAlpha = 1 - p;

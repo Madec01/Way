@@ -11,7 +11,16 @@ const { chromium } = require('playwright'),
     await p.addInitScript(() => {
       const play = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args) {
-        if (this.buffer.duration > 140) window.time = () => this.context.currentTime - args[0] + args[1];
+        if (this.buffer.duration > 140)
+          window.time = () => {
+            const stamp = this.context.getOutputTimestamp();
+            return (
+              (stamp.performanceTime ? stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000 : this.context.currentTime) -
+              args[0] +
+              args[1]
+            );
+          };
+        else window.extraSound = true;
         return play.apply(this, args);
       };
     });
@@ -27,29 +36,28 @@ const { chromium } = require('playwright'),
     await snap('menu');
     await p.tap('#start');
     const count = await p.evaluate(async () => {
-      const { chart, geometry } = await import('./orbs.js');
-      const notes = chart((await (await fetch('./tracks/boss1.json')).json()).beats);
+      const { chart, target } = await import('./orbs.js');
+      const notes = chart();
       const emit = (n, type, shift = 0) => {
-        const { x, y } = geometry(innerWidth, innerHeight, n.side);
-        document
-          .querySelector('canvas')
-          .dispatchEvent(
-            new PointerEvent(type, {
-              bubbles: true,
-              pointerType: 'touch',
-              pointerId: n.side + 2,
-              clientX: x + n.side * shift,
-              clientY: y - shift,
-            })
-          );
+        const { x, y } = target(innerWidth, innerHeight, n, time());
+        document.querySelector('canvas').dispatchEvent(
+          new PointerEvent(type, {
+            bubbles: true,
+            pointerType: 'touch',
+            pointerId: n.side + 2,
+            clientX: x + n.side * shift,
+            clientY: y - shift,
+          })
+        );
       };
       setInterval(() => {
         if (document.querySelector('dialog[open]')) return;
         for (const n of notes) {
+          if (n.sent && n.path && time() < n.end) emit(n, 'pointermove');
           if (!n.sent && time() >= n.time - 0.009) {
             n.sent = true;
             emit(n, 'pointerdown');
-            setTimeout(() => emit(n, 'pointerup', n.kind === 'cut' ? 30 : 0), n.kind === 'hold' ? 490 : 65);
+            setTimeout(() => emit(n, 'pointerup', n.kind === 'cut' ? 30 : 0), n.kind === 'hold' ? (n.end - n.time) * 1000 + 25 : 65);
           }
         }
       }, 5);
@@ -61,8 +69,8 @@ const { chromium } = require('playwright'),
     await p.waitForTimeout(400);
     await p.tap('#resume');
     for (const [at, name] of [
-      [11.1, 'cuts'],
-      [12.2, 'hold'],
+      [8.51, 'flow'],
+      [16.73, 'duo'],
       [22.41, 'pair'],
       [28.84, 'final'],
     ]) {
@@ -72,6 +80,7 @@ const { chromium } = require('playwright'),
     await p.waitForSelector('#panel[open]');
     console.log(await p.innerText('#panel'));
     await snap('result');
+    assert.ok(!(await p.evaluate(() => window.extraSound)));
     assert.match(await p.innerText('#details'), new RegExp('×' + count));
     await p.tap('#exit');
     await p.context().setOffline(true);
