@@ -1,7 +1,9 @@
+import { itinerary, chapterAt, routeTimes, hues } from './itinerary.js';
+import { district } from './landmarks.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { worlds, flight, meshFor, choreography, passage } from './worlds.js';
+import { worlds, flight, meshFor, choreography } from './worlds.js';
 
 for (const [name, world] of Object.entries(worlds)) {
   test(name + ' • fixed mesh budget and deterministic scenery', () => {
@@ -73,8 +75,41 @@ test('Stable horizon keeps colour changes but removes turns, rolls and dives', (
 });
 test('Desert 3 follows the same journey after a seek', () => {
   const { beats, fx } = JSON.parse(readFileSync('tracks/desert3/normal.rift.json'));
-  const phase = t => passage(t, beats, fx);
+  const phase = t => chapterAt('desert3', t, beats, fx);
   assert.deepEqual([193, 11, 49, 91, 163].map(phase), [4, 0, 1, 2, 3]);
   assert.ok(phase(161.332) > 2.5 && phase(161.332) < 3);
   for (let t = 0; t < 193; t++) assert.ok(phase(t + 1) >= phase(t));
 });
+for (const id of Object.keys(worlds)) {
+  test(id + ' • five ordered locations, valid meshes and fallback views', () => {
+    const { beats, fx, audio } = JSON.parse(readFileSync('tracks/' + id + '/v30/normal.rift.json'));
+    const times = routeTimes(id, beats, fx);
+    assert.equal(times.length, 5);
+    assert.equal(times[0], 0);
+    for (const [i, t] of times.entries()) {
+      assert.ok(t < audio.duration - 5);
+      if (i) {
+        assert.ok(t - times[i - 1] > 8);
+        assert.ok(beats.includes(t) || fx.some(x => x.type === 'drop' && x.time === t));
+        const centre = chapterAt(id, t, beats, fx);
+        assert.ok(centre > i - 0.5 && centre < i);
+      }
+      assert.equal(chapterAt(id, t + 3, beats, fx), i);
+      assert.ok(
+        hues(id, i)
+          .flat()
+          .every(v => v >= 0 && v <= 1)
+      );
+      const mesh = district(itinerary(id)[i][2], i);
+      if (i && !(id === 'desert3' && i === 2)) assert.ok(mesh.length > 0);
+      assert.ok(mesh.every(Number.isFinite));
+      assert.ok(mesh.length % 21 === 0 && mesh.length / 21 < 10000);
+      assert.equal(readFileSync('tracks/' + id + '/scenes/' + i + '.webp').toString('ascii', 8, 12), 'WEBP');
+    }
+    for (let t = audio.duration; t > 0; t -= 0.2) {
+      const point = chapterAt(id, t, beats, fx);
+      assert.ok(point >= chapterAt(id, t - 0.2, beats, fx));
+      assert.ok(point - chapterAt(id, t - 0.2, beats, fx) < 0.065);
+    }
+  });
+}

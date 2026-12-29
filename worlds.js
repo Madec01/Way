@@ -1,5 +1,6 @@
 // One periodic mesh per world. Local z is relative to each object's centre,
 // so whole objects recycle behind the camera without tearing at the horizon.
+export const particleVertices = 380 * 3;
 const TAU = Math.PI * 2;
 export const worlds = {
   desert3: { id: 4, colors: ['#ff8842', '#ffdc74'], speed: 12 },
@@ -243,7 +244,7 @@ export function meshFor(id) {
   }
   // Fragments drift apart at the drop and reform around the flight path.
   tag = 3;
-  for (let i = 0; i < 380; i++) {
+  for (let i = 0; i < particleVertices / 3; i++) {
     origin = random() * 144;
     const a = TAU * random(),
       r = 2.8 + random() * 12,
@@ -324,21 +325,4 @@ export function choreography(t, beats, fx, track, mode = 'immersive') {
       clamp((0.5 - 0.5 * Math.cos(phase * 0.5)) * 0.78 + 0.35 * rise + 0.7 * flare),
     palette: [style.sky, style.rim],
   };
-}
-
-// Anchor each transition in the actual beat map. Cache only the four boundaries.
-const routes = new WeakMap();
-export function passage(t, beats, fx) {
-  if (!beats?.length) return 0;
-  let route = routes.get(beats);
-  if (!route || route.fx !== fx) {
-    const at = f => beats[Math.floor((beats.length - 1) * f)];
-    const peak = fx.find(e => e.type === 'drop' && e.time >= at(0.53) && e.time <= at(0.82))?.time ?? at(0.68);
-    const times = [at(0.18), at(0.37), peak, at(0.91)];
-    route = { fx, times };
-    routes.set(beats, route);
-  }
-  let phase = 0;
-  for (const time of route.times) phase += ease((t - time + 3) / 4);
-  return phase;
 }

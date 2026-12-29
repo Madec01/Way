@@ -1,3 +1,4 @@
+import { itinerary, routeTimes } from './itinerary.js';
 import { freestyle } from './resonance.js';
 let freeMode = false,
   fusion = false,
@@ -16,7 +17,7 @@ import { outputTime, settings, suggestDelay } from './sync.js';
 let draft, openStudio;
 import { Clock } from './audio.js';
 import { Session, geometry, directionAngle } from './orbs.js';
-import { ready, render, prepareGame } from './tunnel.js';
+import { ready, render, prepareGame, preloadScenes } from './tunnel.js';
 const $ = id => document.getElementById(id);
 const audio = new AudioContext(),
   clock = new Clock(audio);
@@ -78,7 +79,8 @@ async function generated(mode, id = current.track, music = buffer, sha = current
 }
 async function choose(id) {
   if (![...song.options].some(o => o.value === id)) throw Error('Morceau inconnu');
-  song.disabled =
+  $('travel').disabled =
+    song.disabled =
     select.disabled =
     $('start').disabled =
     $('zen').disabled =
@@ -99,6 +101,7 @@ async function choose(id) {
     }
     const level = await generated(select.value, id, music, sha);
     current = level;
+    preloadScenes(id);
     buffer = music;
     localStorage.riftSong = song.value = id;
     localStorage.riftMode = select.value;
@@ -119,7 +122,8 @@ async function choose(id) {
     throw e;
   } finally {
     song.disabled = select.disabled = false;
-    $('start').disabled =
+    $('travel').disabled =
+      $('start').disabled =
       $('zen').disabled =
       $('free').disabled =
       $('sample').disabled =
@@ -201,7 +205,7 @@ function feedback(note, time, value) {
   // The contact effect is immediate even with separate visual and input offsets.
   const now = songTime();
   // Expired notes still count, but never stack stale flashes after a stalled frame.
-  if (!hit && (zen || (note.reason === 'miss' && time - note.expires > .12))) return;
+  if (!hit && (zen || (note.reason === 'miss' && time - note.expires > 0.12))) return;
   bursts.push({ note, time: now - Number($('visual').value) / 1000, hit });
   if (hit && note.kind === 'tap' && Math.abs(note.offset) < 0.32) {
     samples.push(note.offset * 1000 + Number($('delay').value));
@@ -263,6 +267,62 @@ for (const key of ['soundDepth', 'motionDepth']) {
   };
   slider.oninput();
 }
+const clockLabel = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+$('closeMap').onclick = () => $('atlas').close();
+$('travel').onclick = () => {
+  const { track, beats, fx, name } = current;
+  const times = routeTimes(track, beats, fx);
+  if (!times) return;
+  $('destination').textContent = name;
+  $('stages').replaceChildren(
+    ...itinerary(track).map(([, label, , color], i) => {
+      const btn = document.createElement('button');
+      btn.style.setProperty('--image', 'url("tracks/' + track + '/scenes/' + i + '.webp")');
+      btn.style.setProperty('--hue', '#' + color);
+      const mark = document.createElement('small'),
+        title = document.createElement('strong'),
+        when = document.createElement('span');
+      mark.textContent = '0' + (i + 1);
+      title.textContent = label;
+      when.textContent = '▶　' + clockLabel(times[i]);
+      btn.append(mark, title, when);
+      btn.onclick = () => {
+        const begin = times[i],
+          until = times[i + 1] ?? buffer.duration;
+        // Keep the entire release of any phrase crossing the chapter boundary.
+        const end = current.notes.reduce(
+          (last, n) => (n.time >= begin && n.time < until ? Math.max(last, n.end + 0.65) : last),
+          until
+        );
+        excerpt = { start: begin, until, end: Math.min(buffer.duration, end), place: label, stage: i };
+        $('atlas').close();
+        start();
+      };
+      return btn;
+    })
+  );
+  $('atlas').showModal();
+};
+
+function locationTitle(level, t) {
+  const node = $('district');
+  const times = routeTimes(level.track, level.beats, level.fx);
+  if (!times || camera.value === 'off' || t < startTime()) {
+    node.hidden = true;
+    return;
+  }
+  const i = times.reduce((current, time, i) => (time <= t ? i : current), 0);
+  const age = t - times[i];
+  if (i < 0 || age > 3.4) {
+    node.hidden = true;
+    return;
+  }
+  const label = '0' + (i + 1) + '　/　' + itinerary(level.track)[i][1];
+  if (node.textContent !== label) node.textContent = label;
+  node.hidden = false;
+  node.style.opacity = Math.min(1, age * 2.5, (3.4 - age) * 1.5);
+}
+
 $('zen').onclick = () => {
   zen = true;
   start();
@@ -399,15 +459,14 @@ function report() {
       return bar;
     })
   );
-  const time = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
   const stops = $('stops');
-  stops.firstElementChild.textContent = time(startTime());
-  stops.lastElementChild.textContent = time(endTime());
+  stops.firstElementChild.textContent = clockLabel(startTime());
+  stops.lastElementChild.textContent = clockLabel(endTime());
   $('practice').replaceChildren();
   if (!excerpt)
     for (const range of stats.practice) {
       const button = document.createElement('button');
-      button.textContent = 'Travailler ' + time(range.start) + ' – ' + time(range.end);
+      button.textContent = 'Travailler ' + clockLabel(range.start) + ' – ' + clockLabel(range.end);
       button.onclick = () => {
         excerpt = range;
         start();
@@ -437,7 +496,7 @@ function panel(end = false) {
   $('details').textContent = 'Reprise avec une seconde d’élan';
   if (fusion && !end) {
     $('title').textContent = current.name + (zen ? ' · Zen' : ' · RIFT');
-    $('details').textContent = guideText();
+    $('details').textContent = excerpt?.place ?? guideText();
   }
   if (freeMode) {
     $('title').textContent = current.name + ' · Freestyle';
@@ -589,6 +648,7 @@ function frame() {
   if (state !== 'play') return;
   frameId = requestAnimationFrame(frame);
   const t = state === 'play' ? songTime() : frozen;
+  locationTitle(draft ?? current, t);
   if (freeMode) {
     if (!mix) return;
     $('fill').style.width = Math.max(0, (t / buffer.duration) * 100) + '%';
@@ -599,11 +659,11 @@ function frame() {
   }
   if (state === 'play') {
     if (countdown) {
-      if (t >= 0) hideCountdown();
+      if (t >= startTime()) hideCountdown();
       else {
         const count = $('countdown');
         count.hidden = false;
-        const digit = String(Math.min(3, Math.ceil(-t / countdown)));
+        const digit = String(Math.min(3, Math.ceil((startTime() - t) / countdown)));
         if (count.textContent !== digit) count.textContent = digit;
       }
     }
@@ -666,11 +726,14 @@ function frame() {
       $('hint').textContent = 'Glisse ou tourne avec la bille';
   }
   (stage ?? power).trance = depth;
+  (stage ?? power).fixedStage = excerpt?.stage ?? 0;
   render(lastDraw, session.notes, bursts, false, level.beats, level.fx, level.spectrum, level.track, stage ?? power, trails);
 }
 try {
   await ready;
-  select.value = ['normal', 'expert', 'accessible', 'rift'].includes(localStorage.riftMode) ? localStorage.riftMode : 'normal';
+  select.value = ['normal', 'expert', 'accessible', 'rift'].includes(localStorage.riftMode)
+    ? localStorage.riftMode
+    : 'normal';
   try {
     await choose(localStorage.riftSong || 'boss1');
   } catch {

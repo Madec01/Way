@@ -25,7 +25,7 @@
           <path d="M235 4H270L291 44L329 4H373L304 73L298 102H264L271 71Z" /></svg
         ><i>RIFT</i>
       </div>
-      <div id="hud" hidden>
+      <div id="hud" hidden><span id="district" hidden></span>
         <div id="bar"><div id="fill"></div><div id="power"><i></i><span></span></div></div>
         <b id="score">000 000</b
         ><button id="pause" aria-label="Pause">
@@ -71,7 +71,7 @@
               <option value="zen">Zen</option>
             </select>
           </div>
-          <div class="metrics"><span id="metadata"></span><span id="amount"></span></div>
+          <div class="metrics"><span id="metadata"></span><span id="amount"></span><button id="travel" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></svg>Voyage</button></div>
           <div id="modes" role="group" aria-label="Difficulté">
             <button data-mode="accessible">Accessible</button><button data-mode="normal">Normal</button><button data-mode="expert">Expert</button><button data-mode="rift">RIFT</button>
           </div>
@@ -90,6 +90,11 @@
       </div>
     </main>
     <div id="countdown" hidden></div>
+    <dialog id="atlas" aria-labelledby="destination">
+      <div class="atlasTitle"><div><small>Voyage　/　05 étapes</small><h2 id="destination"></h2></div><button id="closeMap" aria-label="Fermer">×</button></div>
+      <div id="stages"></div>
+      <p>Choisis une étape pour la jouer en entraînement, sans record.</p>
+    </dialog>
     <dialog id="profile">
       <h2>Mon profil</h2>
       <div id="totals"></div>

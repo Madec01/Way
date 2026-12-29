@@ -1,4 +1,6 @@
-import { worlds, flight, meshFor, passage } from './worlds.js';
+import { itinerary, hues } from './itinerary.js';
+import { district } from './landmarks.js';
+import { worlds, flight, meshFor, particleVertices } from './worlds.js';
 
 const uniforms = `
 precision highp float;
@@ -96,8 +98,8 @@ void main(){
     vec2 axis=mat2(.81,.586,-.586,.81)*q;
     col+=accent*ruins()*.008/(.007+abs(length(axis*vec2(1.,4.))-.31));
   }
-  float veil=max(climax(),smoothstep(.8,1.,streak)*.86);
-  float night=finale();
+  float veil=world==4?climax():0.;
+  float night=(world==4 || world==3)?finale():0.;
   float disc=length(p-vec2(0.,.20))/.178;
   col=mix(col,vec3(.009,.013,.046)+mainColor*neb*neb*.34,(.81*veil+.94*night)*(1.-.6*veil*night));
   float corona=.012/(.009+abs(disc-1.));
@@ -112,6 +114,48 @@ void main(){
     float curtain=.28+.09*sin(p.x*7.+time*.23)+neb*.17;
     col+=mix(mainColor,accent,neb)*exp(-abs(p.y-curtain)*7.)*(.3+bands.y)*(.25+neb);
   }
+  // The skyline changes independently of the foreground landmarks.
+  float dawn=finale();
+  float activeSky=smoothstep(.0,.85,chapter);
+  float stars=step(.97,star)*(1.-smoothstep(0.,.42,length(fract(st)-.5)));
+  if(world==0||world==1||world==6||world==7||world==4){
+    float sil=0.;
+    for(int i=0;i<3;i++){
+      float layer=float(i);
+      float ridge=.13-.064*layer+.13*(noise2(vec2(p.x*6.+layer*17.+time*.011,layer))-.52);
+      ridge+=.115*abs(sin(p.x*3.+layer*.73))-.07;
+      float mountain=1.-smoothstep(ridge-.003,ridge+.003,p.y);
+      vec3 rock=mix(vec3(.019,.016,.076),mainColor,.32-.105*layer);
+      rock+=accent*.23*exp(-abs(p.y-ridge)*32.);
+      col=mix(col,rock,mountain*activeSky*(world==4?.44:.87));
+      sil=max(sil,mountain);
+    }
+    if(world==0||world==7||world==6){
+      float glow=exp(-abs(p.y-.055)*4.);
+      col+=dawn*(vec3(.7,.36,.25)*glow+.26*accent*neb)*(1.-sil*.72);
+      col+=dawn*.45*vec3(.87,.64,.59)*smoothstep(.56,.82,noise2(vec2(p.x*3.+time*.03,p.y*23.)));
+    }
+    if(world==1)col+=climax()*mainColor*.045/(.06+abs(p.y-.14))*neb;
+    if(world==7)col+=climax()*stars*accent;
+  }
+  if(world==2){
+    float sub=storm()*.66+ruins()+.57*climax();
+    vec2 sea=p-vec2(0.,.38);
+    float ray=pow(max(0.,sin(26.*atan(sea.y,sea.x)+time*.35)),5.);
+    col=mix(col,vec3(.003,.026,.13)+accent*(.08+.27*ray+.22*neb)*exp(-length(sea)*2.1)+stars*.34,sub);
+    col+=dawn*vec3(.62,.27,.11)*exp(-abs(p.y)*3.);
+  }
+  if(world==3||world==5){
+    float tide=storm()+ruins()+dawn;
+    vec2 v=p-vec2(.13,.21);
+    float rad=length(v);
+    vec3 surface=mix(mainColor*.08,accent,.54+.39*sin(v.y*48.+neb*4.))*smoothstep(-.22,.16,v.y-v.x*.58);
+    col=mix(col,surface,tide*(1.-smoothstep(.228,.232,rad)));
+    col+=tide*mainColor*.004/(abs(rad-.23)+.006);
+    col+=tide*stars*.68;
+    col+=climax()*accent*.32*pow(.5+.5*cos(31.*atan(p.y,p.x)-time*.7+11.*r),13.)*exp(-2.*r);
+  }
+  col+=smoothstep(.8,1.,streak)*mainColor*neb*.38;
   color=vec4(col,1.);
 }`;
 const vertex =
@@ -132,6 +176,39 @@ void main(){
   kind=int(data.y);
   light=data.z;
   local=vec3(point.xy,z+travel);
+  // Reveal distant objects first. The same geometry travels through the
+  // near plane instead of swapping the entire landscape on a beat.
+  float fadeIn=smoothstep(.03,.97,chapter+(.32*min(1.,max(0.,z/64.))-.16)*sin(fract(chapter)*3.14159));
+  if(abs(side)==1. && world!=4 && fadeIn>=1.){
+    gl_Position=vec4(2.,2.,2.,1.);
+    return;
+  }
+  if(side>=10.){
+    float phase=side-10.;
+    float along=clamp((z-3.)/58.,0.,1.);
+    float at=chapter+.32*(along-.5)*sin(fract(chapter)*3.14159);
+    float presence=1.-smoothstep(.06,.98,abs(phase-at));
+    float off=1.-presence;
+    p*=1.+off*off*8.;
+    light*=.22+.78*presence;
+    if((world==3 || world==5) && phase==3.)p=roll(.13*time+data.x*.037)*p;
+    if(world==2 && phase==2.)p.y+=.55*sin(time+data.x);
+    if(world==7 && phase==3.)p.y+=.22*sin(time+data.x);
+    if(world==0 && phase==1. && kind==2) p.y+=.16*sin(time*1.6+data.x);
+    if(world==4 && phase==1.)p.y+=.17*sin(local.z*2.+time*4.);
+    if(world==6 && phase==3.)light*=.82+.45*bands.y;
+    if(world==0 && phase==1. && kind==2)light*=.8+.45*beat;
+  }else if(side!=3. && world!=4){
+    if(abs(side)==1.){
+      p*=1.+fadeIn*fadeIn*12.;
+
+    }else if(world==0){
+      p.x*=1.+1.8*fadeIn;
+      p.y-=fadeIn*(13.+9.*finale());
+    }else if(world==1 || world==7){
+      p.y-=fadeIn*17.;
+    }else if(world==3)p.xy*=1.+fadeIn*2.;
+  }
   if(abs(side)==2.) {
     p.y-=13.*(1.-ruins());
   }
@@ -142,7 +219,7 @@ void main(){
     if(world==0) p.y+=movement*(3.*storm()+5.*climax());
     if(world==1) p.y+=movement*ruins()*(3.+sin(data.x)*2.);
     if(world==2) p.y+=movement*ruins()*sin(data.x*.26)*2.;
-    if(world==4) p.y-=11.*(1.-reveal+finale());
+    if(world==4) p.y-=15.*(1.-storm());
     if(world==6) p.y*=1.+movement*ruins()*.6;
     if(world==7) p.y+=movement*(3.5*storm()+1.3*ruins());
     if(world==2){
@@ -213,6 +290,10 @@ void main(){
     float crack=abs(h-.5);
     col=vec3(.12,.049,.093)*light+mainColor*(.015/(crack+.013))*(.53+bands.x);
     col+=accent*step(crack,.012)*.51;
+  }
+  if(kind==6){
+    float ember=pow(.5+.5*cos(17.*local.y),4.);
+    col=accent*(.85+.22*beat)+mainColor*ember*.38;
   }
   if(kind==5){
     vec2 sea=vec2(abs(local.x)*2.1,local.z*1.25);
@@ -286,6 +367,19 @@ void main(){
   }
   col=mix(col,accent*.45+mainColor*.45+vec3(.15),smoothstep(14.,106.,z));
   if(world==4)col=mix(col,vec3(.06,.08,.23)+.12*h*accent,finale()*.87);
+  if(world==0||world==6){
+    float plank=abs(fract(y*.74)-.5);
+    float edge=abs(abs(x)-4.5);
+    vec3 deck=mix(vec3(.036,.024,.061),mainColor,.15+.17*n);
+    deck+=accent*(.035/(edge+.045)+.04*step(plank,.06));
+    col=mix(col,deck,(storm()+ruins()+climax())*.84);
+  }
+  if(world==0||world==2||world==6||world==7){
+    vec3 clouds=mix(vec3(.135,.076,.25),accent,.16+.43*h*n);
+    clouds+=mainColor*.31*reflection;
+    col=mix(col,clouds,finale()*.78);
+  }
+  if(world==1)col=mix(col,mainColor*(.18+.36*n)+accent*reflection*.45,ruins()+finale());
   float pathLight=abs(abs(x)-2.4-.55*sin(.3*y));
   col+=smoothstep(.8,1.,streak)*mix(mainColor,accent,h)*.07/(pathLight+.08);
   color=vec4(col,1.);
@@ -370,7 +464,7 @@ function create(canvas) {
   }
   let active,
     count,
-    colors,
+    sections,
     last = -10,
     budget = 680000,
     slow = 0;
@@ -379,15 +473,19 @@ function create(canvas) {
     const world = worlds[track] ?? worlds.boss1;
     if (active !== world) {
       const vertices = meshFor(world.id);
-      gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+      const districts = itinerary(track).map(([, , type], i) => district(type, i));
+      const bytes = vertices.byteLength + districts.reduce((sum, m) => sum + m.byteLength, 0);
+      gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
+      let offset = vertices.byteLength;
+      sections = districts.map(m => {
+        const first = offset / 28;
+        if (m.length) gl.bufferSubData(gl.ARRAY_BUFFER, offset, m);
+        offset += m.byteLength;
+        return [first, m.length / 7];
+      });
       count = vertices.length / 7;
       active = world;
-      colors = world.colors.map(s =>
-        s
-          .slice(1)
-          .match(/../g)
-          .map(c => parseInt(c, 16) / 255)
-      );
       last = -10;
     }
     const dt = t - last;
@@ -419,11 +517,12 @@ function create(canvas) {
     const { open, burst, distance } = flight(t, beats, fx, world);
     const { steady, fixed } = m.energy;
     const trance = m.energy.trance ?? 0;
-    const chapter = fixed ? 0 : passage(t, beats, fx);
+    const chapter = m.chapter;
+    const colors = hues(track, chapter);
     const power = Math.max(m.energy.power, Math.max(0, trance - 0.4) * 1.5);
     const neon = colors.map((rgb, j) =>
       rgb.map((v, i) => {
-        const base = v + ((m.energy.palette?.[j][i] ?? v) - v) * (m.energy.tint ?? 0);
+        const base = v + ((m.energy.palette?.[j][i] ?? v) - v) * (m.energy.tint ?? 0) * 0.24;
         return base + ((j ? [1, 0.22, 0.71] : [0.25, 1, 0.95])[i] - base) * power * 0.85;
       })
     );
@@ -457,7 +556,15 @@ function create(canvas) {
       gl.uniform3fv(u.mainColor, neon[0]);
       gl.uniform3fv(u.accent, neon[1]);
       gl.uniform3f(u.bands, m.bass, mid, high);
-      gl.drawArrays(gl.TRIANGLES, 0, u === geometry ? count : 3);
+      if (u !== geometry) gl.drawArrays(gl.TRIANGLES, 0, 3);
+      else if (chapter >= 1 && (world.id === 2 || world.id === 5 || world.id === 6)) {
+        gl.drawArrays(gl.TRIANGLES, count - particleVertices, particleVertices);
+      } else gl.drawArrays(gl.TRIANGLES, 0, count);
+      if (u === geometry)
+        for (let i = Math.floor(chapter); i <= Math.ceil(chapter); i++) {
+          const [first, length] = sections[i];
+          if (length) gl.drawArrays(gl.TRIANGLES, first, length);
+        }
     }
     if (bloom) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);

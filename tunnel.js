@@ -1,4 +1,5 @@
-import { choreography } from './worlds.js';
+import { chapterAt, itinerary, hues } from './itinerary.js';
+import { choreography, worlds } from './worlds.js';
 import { prepareWorld, voyage } from './voyage.js';
 import { band, palette } from './spectrum.js';
 import { geometry, quadPad, rail, target, origin, priorities, incoming, directionAngle, cueState } from './orbs.js';
@@ -184,12 +185,57 @@ function resonance(t, spectrum, walls, edge, bright) {
   }
 }
 
+// One track at a time. These panoramas are generated from the same
+// landmark meshes by bake-scenes.cjs, including on WebGL-free devices.
+let slides = [],
+  loadedTrack;
+export function preloadScenes(track) {
+  if (!Object.hasOwn(worlds, track) || track === loadedTrack) return;
+  loadedTrack = track;
+  slides = itinerary(track).map((_, i) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = 'tracks/' + track + '/scenes/' + i + '.webp';
+    return img;
+  });
+}
+function panorama(track, chapter, width) {
+  preloadScenes(track);
+  const i = Math.floor(chapter);
+  const draw = (slide, opacity) => {
+    if (!slide?.naturalWidth) return false;
+    c.save();
+    const k = Math.max(W / slide.naturalWidth, H / slide.naturalHeight);
+    const w = slide.naturalWidth * k,
+      h = slide.naturalHeight * k;
+    c.globalAlpha = opacity;
+    c.drawImage(slide, (W - w) * 0.5, (H - h) * 0.366, w, h);
+    c.restore();
+    return true;
+  };
+  if (loadedTrack !== track || !draw(slides[i], 1)) c.drawImage(bg, (W - width) / 2, 0, width, H);
+  if (loadedTrack === track && chapter > i) draw(slides[i + 1], chapter - i);
+}
 function portal(t, beats, fx, preview, spectrum, track, energy) {
   reflective = false;
   const m = music(t, beats, fx);
   m.energy = energy;
 
-  const [primary, secondary] = palette[track] || palette.boss1;
+  const chapter = energy.fixed ? (energy.fixedStage ?? 0) : chapterAt(track, t, beats, fx);
+  m.chapter = chapter;
+  const [primary, secondary] = Object.hasOwn(worlds, track)
+    ? hues(track, chapter).map(
+        col =>
+          '#' +
+          col
+            .map(x =>
+              Math.round(x * 255)
+                .toString(16)
+                .padStart(2, '0')
+            )
+            .join('')
+      )
+    : palette.boss1;
   const low = band(spectrum, t, 0),
     mid = band(spectrum, t, 1),
     high = band(spectrum, t, 2);
@@ -246,7 +292,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
     c.scale(k, k);
     c.translate(-X, -Y);
   }
-  c.drawImage(bg, (W - width) / 2, 0, width, H);
+  panorama(track, chapter, width);
   c.restore();
   const shade = c.createLinearGradient(0, 0, 0, H);
   shade.addColorStop(0, '#00091ad9');
@@ -289,7 +335,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
   c.save();
   c.globalCompositeOperation = 'lighter';
   const bright = 1 - m.silence;
-  resonance(t, spectrum, walls, edge, bright);
+  if (chapter < 1) resonance(t, spectrum, walls, edge, bright * (1 - chapter));
   if (spectrum) {
     c.globalAlpha = bright;
     glow(X, Y, V * (0.25 + low * 0.49), walls, low * 0.47);
@@ -300,25 +346,26 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
       c.globalAlpha = bright;
     }
   }
-  for (let i = 0; i < 5; i++) {
-    const z = ((i + 5 - (((travel % 1) + 1) % 1)) % 5) + 0.16;
-    const k = 0.19 / z;
-    const rx = k * width,
-      ry = k * H * 1.38;
-    const a = [
-      [X - rx * 0.82, Y],
-      [X - rx * 0.44, Y - ry],
-      [X + rx * 0.44, Y - ry],
-      [X + rx * 0.82, Y],
-    ];
-    for (let j = 0; j < 3; j++) {
-      const col = j === 1 ? edge : walls;
-      c.globalAlpha = bright * (0.12 + 0.18 * pulse);
-      line(...a[j], ...a[j + 1], col, k * V * 0.042);
-      c.globalAlpha = bright * (0.45 + 0.27 * m.drop);
-      line(...a[j], ...a[j + 1], col, Math.max(1, k * V * 0.006));
+  if (chapter < 1)
+    for (let i = 0; i < 5; i++) {
+      const z = ((i + 5 - (((travel % 1) + 1) % 1)) % 5) + 0.16;
+      const k = 0.19 / z;
+      const rx = k * width,
+        ry = k * H * 1.38;
+      const a = [
+        [X - rx * 0.82, Y],
+        [X - rx * 0.44, Y - ry],
+        [X + rx * 0.44, Y - ry],
+        [X + rx * 0.82, Y],
+      ];
+      for (let j = 0; j < 3; j++) {
+        const col = j === 1 ? edge : walls;
+        c.globalAlpha = (1 - chapter) * bright * (0.12 + 0.18 * pulse);
+        line(...a[j], ...a[j + 1], col, k * V * 0.042);
+        c.globalAlpha = (1 - chapter) * bright * (0.45 + 0.27 * m.drop);
+        line(...a[j], ...a[j + 1], col, Math.max(1, k * V * 0.006));
+      }
     }
-  }
 
   if (m.kick) {
     // A floor reflection fans out towards the player on each kick.
@@ -1140,6 +1187,7 @@ export function render(
     canvas.height = Math.round(H * scale);
   }
   c.setTransform(scale, 0, 0, scale, 0, 0);
+  if (!preview && reduced) energy = { ...energy, fixed: document.getElementById('autoMotion').value === 'off' };
   if (!preview && !reduced) {
     const mode = document.getElementById('autoMotion').value;
     const automatic = choreography(t, beats, fx, track, mode);

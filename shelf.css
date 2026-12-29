@@ -746,3 +746,157 @@ body.trance #power span {
 #panel #mixControls:not([hidden]) p {
   margin: 0.4em 0;
 }
+
+#home #travel {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 32px;
+  padding: 0.28em 0.62em;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: #06142fbc;
+  font-size: 0.92em;
+  letter-spacing: 0.09em;
+}
+#travel svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+#atlas {
+  width: min(95vw, 1060px);
+  max-height: 94dvh;
+  padding: clamp(12px, 3vw, 32px);
+  border: 1px solid #639dd573;
+  border-radius: 20px;
+  background: linear-gradient(140deg, #102443, #07091c 60%);
+  text-align: left;
+  color: #fff;
+}
+#atlas::backdrop {
+  background: #010313cf;
+}
+.atlasTitle {
+  gap: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1em;
+}
+#atlas small {
+  letter-spacing: 0.2em;
+  color: #87edff;
+  font-size: 0.78em;
+}
+#atlas h2 {
+  margin: 0.12em 0 0;
+  font: italic clamp(18px, 4vmin, 38px) Barlow;
+  text-transform: uppercase;
+}
+#atlas p {
+  font: clamp(12px, 2.7vmin, 16px) system-ui;
+  margin: 1em 0 0;
+  color: #ccdef4;
+  text-transform: none;
+  letter-spacing: normal;
+}
+#closeMap {
+  width: 40px;
+  flex: none;
+  margin: 0;
+  font: 24px/1 system-ui;
+  padding: 0.25em 0.48em;
+  border-radius: 50%;
+}
+#stages {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(6px, 1vw, 14px);
+}
+#stages button {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  border: 1px solid color-mix(in srgb, var(--hue) 50%, transparent);
+  border-radius: 12px;
+  padding: clamp(8px, 1.3vw, 18px);
+  background:
+    linear-gradient(#03041980, transparent 28%, #02051755 47%, #04071af2 78%),
+    var(--image) center/cover,
+    #0a122a;
+  min-height: clamp(150px, 48vh, 320px);
+  letter-spacing: 0.04em;
+}
+#stages button:hover,
+#stages button:focus-visible {
+  border-color: #fff;
+  box-shadow: 0 0 14px #55bfff61;
+}
+#stages small {
+  color: white;
+  text-shadow: 0 1px 5px #000;
+  font: italic clamp(16px, 2.4vw, 27px) Barlow;
+}
+#stages strong {
+  margin: auto 0 0.45em;
+  font: italic clamp(13px, 1.86vw, 23px) / 1.07 Barlow;
+  overflow-wrap: anywhere;
+}
+#stages span {
+  color: var(--hue);
+  font-size: clamp(11px, 1.4vw, 15px);
+}
+#district {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: clamp(51px, 16vh, 95px);
+  pointer-events: none;
+  white-space: nowrap;
+  letter-spacing: 0.21em;
+  font: italic clamp(11px, 3.3vmin, 19px) Barlow;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 8px #000,
+    0 1px 4px #000;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 570px) {
+  #stages {
+    grid-template-columns: 1fr;
+  }
+  #stages button {
+    min-height: clamp(60px, 11vh, 116px);
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    background:
+      linear-gradient(90deg, #030720e8, #0307206b 65%, #030720cc),
+      var(--image) center 40% / cover;
+  }
+  #stages strong {
+    margin: 0 auto 0 0;
+    font-size: 17px;
+  }
+  #stages span {
+    white-space: nowrap;
+  }
+  .metrics {
+    gap: 0.6em;
+    letter-spacing: 0.035em;
+  }
+  #amount {
+    padding-left: 0.6em;
+  }
+}
+@media (max-width: 375px) {
+  #home .metrics {
+    font-size: 0.87em;
+    gap: 0.45em;
+  }
+  #home #travel {
+    padding-inline: 0.4em;
+  }
+}

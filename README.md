@@ -2,7 +2,26 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-### RIFT V30
+### V31 • Voyage
+
+Choisis un morceau puis touche **Voyage** à côté du nombre de gestes. Les cinq cartes permettent de commencer une étape en entraînement, avec la difficulté et les commandes choisies. Une phrase commencée avant la frontière peut se terminer après celle-ci. Les entraînements ne modifient pas les records. Pour jouer tout le voyage, utilise **RIFT** sur la fiche du morceau.
+
+| Morceau | Itinéraire |
+|---|---|
+| Boss 1 | Cité néon → Lanternes → Pont suspendu → Sanctuaire → Toits au soleil levant |
+| Boss 3 | Lave → Basalte → Géodes de glace → Forge → Îlots après les cendres |
+| Mywork | Houle → Coraux → Méduses → Cathédrale engloutie → Voiliers |
+| 28012022 | Débris → Chantier orbital → Voiles solaires → Saut gravitationnel → Lunes |
+| Desert 3 | Dunes → Tempête → Temple → Pyramides et éclipse → Balises stellaires |
+| Attraction 2 | Hélices → Satellites → Anneaux → Champ magnétique → Fleurs astrales |
+| EVI 6 | Nef → Orgues → Vitraux → Rosaces → Ailes de lumière |
+| Zen | Îles → Bambous → Lotus → Lanternes → Cerisiers |
+
+**3D adaptative** affiche les volumes en temps réel. **Horizon stable** garde le trajet sans tonneaux. **Décor léger** et la réduction des animations utilisent des panoramas issus du même moteur, avec fondu entre étapes. **Décor fixe** reste sur la première vue du morceau ou sur celle de l’étape choisie.
+
+Les dates de transition sont définies dans `itinerary.js` et alignées sur les accents ou les temps réels. `landmarks.js` construit les volumes à la demande. Pour recalculer les 40 panoramas depuis les sources, lancer `python -m http.server 4195 --bind 127.0.0.1` puis `node bake-scenes.cjs` avec Playwright et Chromium installés.
+
+### Partitions V30
 
 Les huit morceaux proposent quatre difficultés. Accessible laisse de l’espace entre les gestes. Normal introduit les accords à deux pouces. Expert ajoute des attaques mélodiques secondaires et des séquences plus serrées. En RIFT, les rôles rythmiques et mélodiques changent de main toutes les 32 pulsations lorsque les pouces sont libres. Expert et RIFT partagent les mêmes tolérances tactiles.
 
