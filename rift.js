@@ -1,3 +1,5 @@
+import { setupMixer } from './mixer.js';
+import { sceneAt } from './setlist.js';
 import { lesson, instruction } from './lesson.js';
 import { itinerary, routeTimes } from './itinerary.js';
 import { freestyle } from './resonance.js';
@@ -61,8 +63,8 @@ $('quality').onchange = () => {
 };
 const song = $('song'),
   select = $('difficulty');
-async function read(path, id = current.track) {
-  const r = await fetch('tracks/' + id + '/' + path);
+async function read(path, id = current.track, signal) {
+  const r = await fetch('tracks/' + id + '/' + path, { signal });
   if (!r.ok) throw Error(path);
   return r;
 }
@@ -78,9 +80,36 @@ async function generated(mode, id = current.track, music = buffer, sha = current
     throw Error('Audio et partition incompatibles');
   return level;
 }
+async function loadTrack(id, signal) {
+  let music = buffer,
+    sha = current?.audio.sha256;
+  if (id !== current?.track) {
+    const bytes = await (await read('music.mp3', id, signal)).arrayBuffer();
+    sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b =>
+      b.toString(16).padStart(2, '0')
+    ).join('');
+    music = await audio.decodeAudioData(bytes);
+  }
+  const mode = select.value;
+  const [level, arrangement] = await Promise.all([
+    generated(mode, id, music, sha),
+    read('solo/' + mode + '.rift.json', id).then(r => r.json()),
+  ]);
+  if (
+    arrangement.track !== id ||
+    arrangement.difficulty !== mode ||
+    arrangement.audio.sha256 !== sha ||
+    arrangement.arrangement !== 'solo'
+  )
+    throw Error('Partition Solo incompatible');
+  level.soloNotes = arrangement.notes;
+
+  return { level, music };
+}
 async function choose(id) {
   if (![...song.options].some(o => o.value === id)) throw Error('Morceau inconnu');
-  $('travel').disabled =
+  $('openMix').disabled =
+    $('travel').disabled =
     song.disabled =
     select.disabled =
     $('start').disabled =
@@ -92,30 +121,9 @@ async function choose(id) {
       true;
   $('start').textContent = 'Chargement…';
   try {
-    let music = buffer,
-      sha = current?.audio.sha256;
-    if (id !== current?.track) {
-      const bytes = await (await read('music.mp3', id)).arrayBuffer();
-      sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b =>
-        b.toString(16).padStart(2, '0')
-      ).join('');
-      music = await audio.decodeAudioData(bytes);
-    }
-    const mode = select.value;
-    const [level, arrangement] = await Promise.all([
-      generated(mode, id, music, sha),
-      read('solo/' + mode + '.rift.json', id).then(r => r.json()),
-    ]);
-    if (
-      arrangement.track !== id ||
-      arrangement.difficulty !== mode ||
-      arrangement.audio.sha256 !== sha ||
-      arrangement.arrangement !== 'solo'
-    )
-      throw Error('Partition Solo incompatible');
-    level.soloNotes = arrangement.notes;
+    const { level, music } = await loadTrack(id);
     if (!localStorage.riftCamera26 && localStorage.riftAutoMotion !== 'off')
-      setCamera(mode === 'accessible' ? 'stable' : 'immersive');
+      setCamera(level.difficulty === 'accessible' ? 'stable' : 'immersive');
     current = level;
     preloadScenes(id);
     buffer = music;
@@ -138,7 +146,8 @@ async function choose(id) {
     throw e;
   } finally {
     song.disabled = select.disabled = false;
-    $('travel').disabled =
+    $('openMix').disabled =
+      $('travel').disabled =
       $('start').disabled =
       $('zen').disabled =
       $('free').disabled =
@@ -326,6 +335,21 @@ $('travel').onclick = () => {
 function locationTitle(level, t) {
   const node = $('district');
   node.classList.toggle('lesson', !!level.lesson);
+  if (level.clips) {
+    const { clip, gate } = sceneAt(level.clips, t);
+    const target = gate ?? clip;
+    const label =
+      (gate ? '›　' : '') +
+      String(level.clips.indexOf(target) + 1).padStart(2, '0') +
+      ' / ' +
+      String(level.clips.length).padStart(2, '0') +
+      '　' +
+      target.level.name;
+    if (node.textContent !== label) node.textContent = label;
+    node.hidden = t < 0;
+    node.style.opacity = gate ? 1 : 0.85;
+    return;
+  }
   if (level.lesson) {
     const text = instruction(t);
     if (node.textContent !== text) node.textContent = text;
@@ -375,7 +399,7 @@ async function start(resume = false) {
 
   if (freeMode || fusion) {
     stopMix();
-    mix = freestyle(audio, clock.music, fusion ? { clock: songTime, fx: current.fx } : null);
+    mix = freestyle(audio, clock.music, fusion ? { clock: songTime, fx: (draft ?? current).fx } : null);
   }
   if (freeMode) {
     samples = [];
@@ -444,6 +468,7 @@ function home() {
   $('live').hidden = $('hud').hidden = true;
   showBest();
   if (draft) {
+    if (draft.clips) preloadScenes(current.track);
     const sample = draft.sample;
     draft = null;
     if (!sample) openStudio();
@@ -451,9 +476,10 @@ function home() {
 }
 function report() {
   const stats = results(session.notes, startTime(), endTime());
-  const high = Number(localStorage.getItem(record()));
-  const best = !excerpt && !draft && session.points > high;
-  if (best) localStorage.setItem(record(), session.points);
+  const key = draft?.recordKey ?? record();
+  const high = Number(localStorage.getItem(key));
+  const best = !excerpt && (!draft || draft.recordKey) && session.points > high;
+  if (best) localStorage.setItem(key, session.points);
   if (!excerpt && !draft) saveRun(record(), stats.grade, session.best, session.notes);
   const grade = document.createElement('b');
   grade.textContent = stats.grade;
@@ -523,14 +549,14 @@ function panel(end = false) {
   $('title').textContent = end ? (excerpt ? 'Entraînement' : (draft?.name ?? current.name) + ' · Résultat') : 'Pause';
   $('details').textContent = 'Reprise avec une seconde d’élan';
   if (fusion && !end) {
-    $('title').textContent = current.name + (zen ? ' · Zen' : ' · RIFT');
+    $('title').textContent = (draft?.name ?? current.name) + (zen ? ' · Zen' : ' · RIFT');
     $('details').textContent = excerpt?.place ?? guideText();
   }
   if (freeMode) {
-    $('title').textContent = current.name + ' · Freestyle';
+    $('title').textContent = (draft?.name ?? current.name) + ' · Freestyle';
     $('details').textContent = end ? 'Fin du morceau' : 'Casque conseillé · Relâche pour revenir au mix original';
   } else if (end && zen) {
-    $('title').textContent = current.name + ' · Zen';
+    $('title').textContent = (draft?.name ?? current.name) + ' · Zen';
     $('details').textContent = 'Fin du morceau';
     $('report').hidden = true;
   } else if (end) {
@@ -755,7 +781,10 @@ function frame() {
   }
   (stage ?? power).trance = depth;
   (stage ?? power).fixedStage = excerpt?.stage ?? 0;
-  render(lastDraw, session.notes, bursts, false, level.beats, level.fx, level.spectrum, level.track, stage ?? power, trails);
+  const scene = level.clips ? sceneAt(level.clips, lastDraw) : null;
+  const world = scene?.clip.level ?? level;
+  if (scene) (stage ?? power).scene = scene;
+  render(lastDraw, session.notes, bursts, false, world.beats, world.fx, world.spectrum, world.track, stage ?? power, trails);
 }
 try {
   await ready;
@@ -767,6 +796,24 @@ try {
   } catch {
     await choose('boss1');
   }
+  setupMixer({
+    stop: () => shelf.stop(),
+    settings: () => [current.difficulty, hand.value, solo.checked].join('.'),
+    load: async (id, signal) => {
+      await audio.resume();
+      const { level, music } = id === current.track ? { level: current, music: buffer } : await loadTrack(id, signal);
+      return { ...level, music, notes: solo.checked ? level.soloNotes : level.notes };
+    },
+    launch: async set => {
+      draft = set;
+      try {
+        await start();
+      } catch (e) {
+        home();
+        throw e;
+      }
+    },
+  });
   song.onchange = () => {
     if (!openStudio.canSwitch()) return void (song.value = current.track);
     choose(song.value).catch(console.warn);

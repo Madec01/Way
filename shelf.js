@@ -6,7 +6,7 @@ const themes = ['#69f5ff', '#ffac63', '#61ffdf', '#ceb0ff', '#ffd777', '#ffd6aa'
 const offsets = [18, 48, 85, 33];
 const pos = i => (i % 2 ? '100%' : '0%') + ' ' + (i > 1 ? '100%' : '0%');
 const artwork = i => 'url(tracks/' + tracks[i] + '/cover.webp)';
-function setArt(node, i) {
+export function setArt(node, i) {
   node.style.backgroundImage = i >= 4 ? artwork(i) : '';
   node.style.backgroundSize = i >= 4 ? 'cover' : '';
   node.style.setProperty('--pos', i >= 4 ? 'center' : pos(i));

@@ -2,6 +2,16 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V33 • Mix et mondes vivants
+
+Choisis la difficulté, les zones et l’aide Flow solo sur l’accueil. Touche **∞ Mix** puis sélectionne trois morceaux différents. Le premier trio proposé depuis Boss 1 réunit Boss 1, Mywork et EVI 6, autour de 130 BPM.
+
+- **Voyage** enchaîne les trois titres complets. Deux portails révèlent les paysages suivants. La durée du fondu respecte les gestes en fin et début de morceau.
+- **Fusion** alterne neuf extraits de 24, 16 puis 32 temps par morceau. La sélection privilégie les accents et les drops. Deux pistes se superposent pendant quatre temps si leurs tempos sont proches, un temps sinon. La hauteur et la vitesse des MP3 restent intactes. Les maintiens et les rubans qui traverseraient un raccord sont écartés.
+- Le combo et le score suivent le parcours entier. Les records sont séparés par trio ordonné, mode, difficulté, zones et aide. **Carte** ouvre les cinq étapes d’entraînement d’un seul morceau.
+
+Le mix charge et décode les trois pistes avant le décompte. Les MP3 restent séparés. Web Audio programme les entrées, les sorties et les fondus sur une horloge commune. La scène utilise le temps local de son morceau, les gestes utilisent le temps global. Les images des portails et du mode allégé sont issues des 40 scènes 3D. Pour les régénérer, lancer le serveur local puis `node bake-scenes.cjs http://127.0.0.1:4195/` avec Playwright et Chromium.
+
 ### V32 • Gestes et Flow solo
 
 Sur **Boss 1**, touche **Tutoriel · 45 s** pour essayer 18 gestes en Duo avec les fenêtres de la difficulté Accessible. La leçon suit le MP3 original et ne modifie aucun record.
@@ -12,7 +22,7 @@ En Expert et RIFT, les Parfaits consécutifs donnent un bonus croissant de 10 po
 
 ### V31 • Voyage
 
-Choisis un morceau puis touche **Voyage** à côté du nombre de gestes. Les cinq cartes permettent de commencer une étape en entraînement, avec la difficulté et les commandes choisies. Une phrase commencée avant la frontière peut se terminer après celle-ci. Les entraînements ne modifient pas les records. Pour jouer tout le voyage, utilise **RIFT** sur la fiche du morceau.
+Choisis un morceau puis touche **Carte** à côté du nombre de gestes. Les cinq cartes permettent de commencer une étape en entraînement, avec la difficulté et les commandes choisies. Une phrase commencée avant la frontière peut se terminer après celle-ci. Les entraînements ne modifient pas les records. Pour jouer tout le voyage, utilise **RIFT** sur la fiche du morceau.
 
 | Morceau | Itinéraire |
 |---|---|

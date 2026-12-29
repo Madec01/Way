@@ -1,3 +1,4 @@
+import { garden } from './biomes.js';
 import { itinerary, hues } from './itinerary.js';
 import { district } from './landmarks.js';
 import { worlds, flight, meshFor, particleVertices } from './worlds.js';
@@ -159,6 +160,15 @@ void main(){
     col+=tide*stars*.68;
     col+=climax()*accent*.32*pow(.5+.5*cos(31.*atan(p.y,p.x)-time*.7+11.*r),13.)*exp(-2.*r);
   }
+  if(world==0 && chapter<2.){
+    vec2 rain=vec2(p.x*270.+p.y*43.,p.y*8.+time*3.1);
+    float trail=step(.89,hash(floor(rain)))*(1.-smoothstep(.0,.13,abs(fract(rain.x)-.5)));
+    col+=trail*(1.-fract(rain.y))*mainColor*.24*(1.-ruins());
+  }
+  if(world==4||world==7||world==0){
+    float mistBand=exp(-abs(p.y-.047-.05*neb)*15.);
+    col+=mistBand*mix(mainColor,accent,neb)*.26*neb;
+  }
   col+=smoothstep(.8,1.,streak)*mainColor*neb*.38;
   color=vec4(col,1.);
 }`;
@@ -187,7 +197,21 @@ void main(){
     gl_Position=vec4(2.,2.,2.,1.);
     return;
   }
-  if(side>=10.){
+  if(side>=4. && side<=6.){
+    float breeze=time*(world==7?.54:1.04)+data.x*.4;
+    float height=clamp((point.y+2.35)*.24,0.,1.);
+    float sway=world==2?.59:world==4?.12:.29;
+    p.x+=sway*height*sin(breeze+point.y*.62);
+    p.x+=sign(p.x)*opening*(world==7?1.5:3.);
+    if(side==6.){
+      p.x+=1.34*sin(time*.45+data.x);
+      p.y+=.58*sin(breeze+point.x*1.6)+.16*bands.y;
+    }
+    if(side==5.)p=roll(.11*sin(breeze+point.z*.42))*p;
+    if(world==6)p.y+=.44*sin(breeze+point.x*.8);
+    if(world==0)p.x*=1.+.57*ruins();
+    light*=.83+.13*sin(breeze+point.y)+.17*bands.y;
+  }else if(side>=10.){
     float phase=side-10.;
     float along=clamp((z-3.)/58.,0.,1.);
     float at=chapter+.32*(along-.5)*sin(fract(chapter)*3.14159);
@@ -286,7 +310,10 @@ void main(){
     vec2 p=vec2(local.x+local.z,local.y)*vec2(3.2,2.);
     float k=hash(floor(p));
     float lamp=step(.51,k)*step(.25,fract(p.x))*step(.62,fract(p.y));
-    col+=mix(mainColor,accent,step(.86,k))*lamp*light;
+    float block=hash(floor(p/vec2(4.,8.)));
+    col+=mix(mainColor,accent,step(.64,block))*lamp*light*(.31+.85*block);
+    float signboard=step(.92,block)*step(.38,fract(p.x*.25))*step(.3,fract(p.y*.125));
+    col=mix(col,accent*(.46+.43*step(.5,k)),signboard);
     col+=mainColor*.11*light;
   }
   if(kind==4){
@@ -299,7 +326,17 @@ void main(){
     float ember=pow(.5+.5*cos(17.*local.y),4.);
     col=accent*(.85+.22*beat)+mainColor*ember*.38;
   }
-  if(kind==5){
+  if(kind==5 && world==4){
+    // Wind ripples break across the lee side of each dune.
+    vec3 n=normalize(cross(dFdx(local),dFdy(local)));
+    float sun=clamp(dot(n,normalize(vec3(.69,.44,.53))),.0,1.);
+    float wind=sin(local.z*.19+local.x*.63+time*.16);
+    float sand=.5+.5*cos(6.*local.z+local.x*2.7+wind*5.+local.y*4.);
+    vec3 shade=mix(vec3(.18,.044,.09),mainColor,.32);
+    col=mix(shade,mix(mainColor,accent,.46),sun)*(.62+.16*light+.11*sand);
+    col+=accent*.17*exp(-abs(local.y-.5)*1.6)*sun;
+    col=mix(col,vec3(.055,.058,.18)+mainColor*.11*sand,finale()*.81);
+  }else if(kind==5){
     vec2 sea=vec2(abs(local.x)*2.1,local.z*1.25);
     float ripple=sin(sea.y*.45+sea.x*.54-time*1.8);
     float crest=.5+.5*sin(sea.x*.23+.22*local.z-time*1.8);
@@ -308,6 +345,17 @@ void main(){
     col=mix(vec3(.016,.03,.18),mainColor,.065+.14*crest);
     col+=mix(accent,mainColor,crest)*(sheen+.068*ripple+.13*pow(crest,5.));
     col*=smoothstep(1.9,5.,abs(local.x))*.68+.32;
+  }
+  if(kind>=7){
+    float veins=sin(local.x*7.+local.y*5.+local.z*1.7);
+    vec3 tissue=mix(mainColor,accent,.46+.35*sin(local.y*.9+local.z*.54+time*.43));
+    if(world==7)tissue=mix(vec3(.12,.77,.56),vec3(1.,.51,.76),.2+.67*finale());
+    if(world==0)tissue=mix(vec3(.94,.07,.29),accent,.31+.19*veins);
+    if(world==4)tissue=mix(vec3(.06,.27,.25),accent,.32);
+    if(world==2)tissue=mix(vec3(.02,.49,.5),accent,.36+.17*veins);
+    if(kind==7)col=mix(vec3(.014,.013,.052),tissue,.16+.06*veins)*light;
+    else if(kind==8)col=(tissue*(.53+.17*veins)+vec3(.025,.028,.08))*light;
+    else col=(.72*tissue+.27*accent+vec3(.18))*light*(.82+.27*beat+.34*bands.z);
   }
   // Refractive facets appear at x50 and fully illuminate at x100.
   float prism=smoothstep(.4,.6,streak);
@@ -386,6 +434,21 @@ void main(){
   }
   if(world==1)col=mix(col,mainColor*(.18+.36*n)+accent*reflection*.45,ruins()+finale());
   col+=echoLight(abs(y))*(mainColor+col);
+  if(world==0){
+    float wet=noise2(vec2(x*2.,y*.26+3.*n));
+    float lamp=abs(abs(x)-3.4-.54*wet);
+    col+=mix(mainColor,accent,h)*wet*wet*.38/(.32+lamp)*(.55+.35*beat);
+  }
+  if(world==4){
+    float drift=sin(x*.49+y*.08+time*.23)+.4*sin(y*.26);
+    float ridge=.5+.5*cos(y*5.+drift*7.+x*2.);
+    col*=.72+.35*smoothstep(.15,.83,drift)+.24*ridge;
+  }
+  if(world==2||world==7){
+    vec2 uv=pos*.77+vec2(time*.31,-time*.26);
+    float caustic=abs(sin(uv.x+sin(uv.y))+sin(uv.y*1.46+sin(uv.x+time*.32)));
+    col+=accent*.18*exp(-caustic*10.)*exp(-z*.045);
+  }
   float pathLight=abs(abs(x)-2.4-.55*sin(.3*y));
   col+=smoothstep(.8,1.,streak)*mix(mainColor,accent,h)*.07/(pathLight+.08);
   color=vec4(col,1.);
@@ -472,6 +535,7 @@ function create(canvas) {
   let active,
     count,
     sections,
+    plants,
     last = -10,
     budget = 680000,
     slow = 0;
@@ -481,6 +545,7 @@ function create(canvas) {
     if (active !== world) {
       const vertices = meshFor(world.id);
       const districts = itinerary(track).map(([, , type], i) => district(type, i));
+      districts.push(garden(world.id));
       const bytes = vertices.byteLength + districts.reduce((sum, m) => sum + m.byteLength, 0);
       gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
@@ -491,6 +556,7 @@ function create(canvas) {
         offset += m.byteLength;
         return [first, m.length / 7];
       });
+      plants = sections.pop();
       count = vertices.length / 7;
       active = world;
       last = -10;
@@ -569,6 +635,7 @@ function create(canvas) {
       else if (chapter >= 1 && (world.id === 2 || world.id === 5 || world.id === 6)) {
         gl.drawArrays(gl.TRIANGLES, count - particleVertices, particleVertices);
       } else gl.drawArrays(gl.TRIANGLES, 0, count);
+      if (u === geometry) gl.drawArrays(gl.TRIANGLES, ...plants);
       if (u === geometry)
         for (let i = Math.floor(chapter); i <= Math.ceil(chapter); i++) {
           const [first, length] = sections[i];

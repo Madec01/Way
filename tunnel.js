@@ -586,7 +586,8 @@ function flow(n, t, power) {
             ? 'TRANCHE'
             : 'RELÂCHE'
         : (n.end - now).toFixed(1).replace('.', ',') + ' s';
-  if (active || (n.time - t < 0.74 && t < n.time + 0.5)) label(x, y, r, prompt, active ? ink : '#e9cbff', lost || release, points);
+  if (active || (n.time - t < 0.74 && t < n.time + 0.5))
+    label(x, y, r, prompt, active ? ink : '#e9cbff', lost || release, points);
   c.restore();
 }
 // Keep the beat reference in screen space, independent of orb growth and camera roll.
@@ -1140,6 +1141,57 @@ function aurora(t, level) {
 let lastPaint = 0,
   pressure = 0,
   limited = false;
+
+// A window into the actual incoming district opens behind the playable layer.
+function gateway({ gate, age }, still) {
+  const progress = clamp(1 + age / 1.6);
+  const alpha = clamp((age + 1.6) * 3) * clamp(1 - age / 0.65);
+  const image = gate.view;
+  const size = Math.hypot(X, H * 0.57);
+  const radius = still ? size : V * 0.1 + size * progress ** 3;
+  c.save();
+  c.translate(X, H * 0.43);
+  c.globalAlpha = alpha;
+  c.save();
+  c.beginPath();
+  c.arc(0, 0, radius, 0, tau);
+  c.clip();
+  if (image?.naturalWidth) {
+    const scale = Math.max(W / image.naturalWidth, H / image.naturalHeight) * (still ? 1 : 1.18 - 0.18 * progress);
+    c.drawImage(
+      image,
+      (-image.naturalWidth * scale) / 2,
+      -image.naturalHeight * scale * 0.43,
+      image.naturalWidth * scale,
+      image.naturalHeight * scale
+    );
+  } else glow(0, 0, radius, '#57dfff', 0.78);
+  c.restore();
+  if (!still) {
+    const rim = c.createConicGradient(progress * 2, 0, 0);
+    ['#7dfcff', '#375cff', '#ff7cf6', '#fff6ae', '#7dfcff'].forEach((col, i) => rim.addColorStop(i / 4, col));
+    c.globalCompositeOperation = 'lighter';
+    for (const [w, a] of [
+      [0.13, 0.09],
+      [0.064, 0.24],
+      [0.019, 0.94],
+    ]) {
+      c.globalAlpha = alpha * a;
+      ring(0, 0, radius, rim, V * w);
+    }
+    c.globalAlpha = alpha;
+    ring(0, 0, radius, 'white', V * 0.005);
+    for (let i = 0; i < 36; i++) {
+      const a = (i * tau) / 36 + progress * 0.27;
+      c.beginPath();
+      c.arc(0, 0, radius + V * (i % 3 ? 0.025 : 0.043), a, a + (i % 3 ? 0.038 : 0.13));
+      c.strokeStyle = rim;
+      c.lineWidth = V * (i % 3 ? 0.004 : 0.01);
+      c.stroke();
+    }
+  }
+  c.restore();
+}
 export function render(
   t,
   notes,
@@ -1157,6 +1209,7 @@ export function render(
   X = W / 2;
   Y = 0.366 * H;
   V = Math.min(W, H);
+  const local = energy.scene?.local ?? t;
   const wall = performance.now();
   const elapsed = wall - lastPaint;
   lastPaint = wall;
@@ -1174,7 +1227,7 @@ export function render(
   if (!preview && reduced) energy = { ...energy, fixed: document.getElementById('autoMotion').value === 'off' };
   if (!preview && !reduced) {
     const mode = document.getElementById('autoMotion').value;
-    const automatic = choreography(t, beats, fx, track, mode);
+    const automatic = choreography(local, beats, fx, track, mode);
     const steady = mode === 'stable' || mode === 'off';
     const gestureScale = mode === 'soft' ? 0.05 : 1;
     energy = {
@@ -1198,7 +1251,8 @@ export function render(
     }
     energy = { ...energy, impact, resonance };
   }
-  portal(t, beats, fx, preview, spectrum, track, energy);
+  portal(local, beats, fx, preview, spectrum, track, energy);
+  if (energy.scene?.gate) gateway(energy.scene, energy.fixed || reduced);
   if (!energy.steady) rush(t, Math.max(energy.power, clamp(((energy.trance ?? 0) - 0.66) * 3)));
   if (preview) {
     c.save();
@@ -1210,13 +1264,13 @@ export function render(
   if (energy.points) {
     c.save();
 
-    touchWaves(energy, t, spectrum);
+    touchWaves(energy, local, spectrum);
     c.restore();
     if (!energy.fusion) return;
   }
   const depth = energy.trance ?? 0;
   if (!reduced && depth > 0.2) {
-    const high = band(spectrum, t, 2);
+    const high = band(spectrum, local, 2);
     c.save();
     c.globalAlpha = clamp((depth - 0.2) * 5) * (0.36 + 0.52 * high);
     for (let i = 0; i < 36; i++) {

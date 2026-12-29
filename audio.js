@@ -1,3 +1,4 @@
+import { schedule } from './setlist.js';
 // Short deterministic Foley samples. Render once per sound, including stereo motion,
 // so dense runs need only one playback node per layer and no live DSP graph.
 const lengths = { jump: 0.23, land: 0.14, slide: 0.44, left: 0.18, right: 0.18, shoot: 0.32, error: 0.21, perfect: 0.16 };
@@ -8,10 +9,16 @@ function renderEffect(ctx, kind) {
   const hz = 32000;
   const n = Math.round(hz * lengths[kind]);
   const buffer = ctx.createBuffer(2, n, hz);
-  const l = buffer.getChannelData(0), r = buffer.getChannelData(1);
-  let seed = 287, bass = 0, body = 0, air = 0, grain = 0;
+  const l = buffer.getChannelData(0),
+    r = buffer.getChannelData(1);
+  let seed = 287,
+    bass = 0,
+    body = 0,
+    air = 0,
+    grain = 0;
   for (let i = 0; i < n; i++) {
-    const t = i / hz, u = i / n;
+    const t = i / hz,
+      u = i / n;
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     const noise = seed / 2147483648 - 1;
     // Differences of low-pass filters isolate soft air and rougher upper bands.
@@ -19,8 +26,10 @@ function renderEffect(ctx, kind) {
     body += (0.19 + 0.14 * u) * (noise - body);
     air += 0.64 * (noise - air);
     grain += 0.002 * (noise - grain);
-    const wind = body - bass, rasp = air - body;
-    let x, pan = 0;
+    const wind = body - bass,
+      rasp = air - body;
+    let x,
+      pan = 0;
     switch (kind) {
       case 'jump':
         x = 0.48 * wind * sin(Math.PI * Math.sqrt(u)) + 0.09 * sin(tau * t * (145 + 460 * t)) * exp(-21 * t);
@@ -86,6 +95,11 @@ export class Clock {
 
   play(buffer, start = 0, destination = this.music) {
     this.pause();
+    if (buffer.clips) {
+      this.origin = this.ctx.currentTime - start;
+      this.source = schedule(this.ctx, destination, buffer.clips, this.origin, start);
+      return;
+    }
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
     source.connect(destination);
@@ -218,7 +232,8 @@ export function demo(ctx, difficulty = 'Normal') {
     [24, 0.8, 0.72, 0, 0, 0],
     [28, 1.15, 1.15, 0.55, 0.4, 0.45],
   ]) {
-    for (const [type, value] of Object.entries({ speed, light, environment, camera, particles })) fx.push({ time, type, value });
+    for (const [type, value] of Object.entries({ speed, light, environment, camera, particles }))
+      fx.push({ time, type, value });
   }
   return {
     buffer: metronome,

@@ -918,3 +918,41 @@ body.trance #power span {
   text-align: center;
   white-space: normal;
 }
+#home #openMix {
+  min-height:32px; padding:.28em .62em; font-size:.96em;
+  color:#fff; background:linear-gradient(115deg,#353e88,#722b99);
+  border:1px solid #bcadff; white-space:nowrap;
+}
+#home .metrics {gap:.6em;letter-spacing:.04em}
+#home #amount {padding-left:.6em}
+@media (max-width:760px) {
+  #home .metrics {font-size:.86em}
+  #home #travel svg {display:none}
+}
+#mixer {
+  width:min(94vw,700px);max-height:94dvh;overflow:auto;touch-action:pan-y;
+  background:radial-gradient(ellipse at 92% -45%,#663579,transparent 65%),linear-gradient(135deg,#102b49,#060b20 67%);
+  padding:clamp(12px,3vmin,26px); text-align:left; border-radius:20px;
+}
+#mixer .atlasTitle {margin:0 0 1.8vmin}
+#mixer h2 {margin:0;font:italic 900 clamp(21px,5vmin,34px) Barlow}
+#mixer em {color:#81fffb}
+#mixer button {margin:0;min-height:36px;font-size:clamp(13px,3vmin,17px)}
+#closeMix {width:36px;padding:0;border-radius:50%}
+#mixTabs,#lineup,#setFooter {display:flex;align-items:center;gap:2vmin}
+#mixTabs button[aria-pressed=true] {border-color:#90ffff;background:#155069;color:#abffff}
+#mixer p,#setStatus {font:clamp(12px,2.7vmin,16px)/1.35 system-ui;color:#d2e7ff;letter-spacing:0;text-transform:none}
+#mixer p {margin:2vmin 0}
+#lineup label {display:block;flex:1;min-width:0;position:relative}
+#lineup .art {display:block;height:clamp(65px,27vmin,188px);border-radius:11px;box-shadow:inset 0 0 0 1px #e6ffff38}
+#lineup b {position:absolute;top:6px;left:6px;background:#07082ad4;border-radius:6px;padding:.23em .48em;font:italic 800 14px Barlow}
+#lineup select {width:100%;margin-top:5px;text-overflow:ellipsis;font:bold clamp(12px,3vmin,16px) Barlow;
+  padding:.55em .28em;color:white;background:#101c38;border:1px solid #53688d;border-radius:7px}
+#setFooter {margin-top:2.5vmin;justify-content:space-between}
+#launchSet {width:44%;padding-inline:.25em;background:linear-gradient(100deg,#a5ffff,#65e6fc);color:#001d35}
+#launchSet:disabled {opacity:.55}
+@media (max-aspect-ratio:1/1){
+ #lineup .art {height:28vw}
+ #mixer {padding:16px}
+ #mixer p {margin:16px 0}
+}
