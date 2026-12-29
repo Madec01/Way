@@ -16,6 +16,11 @@ async function check(browser) {
   const url = new URL(process.argv[2] || 'http://localhost:4173/');
   url.searchParams.set('track', 'akatsuki');
   await page.goto(url.href);
+  await page.waitForSelector('#install');
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.tap('#update');
+  await page.waitForSelector('text=WAY est à jour.');
+  await page.click('text=Retour');
   await page.click('#options');
   await page.check('#low');
   await page.click('text=Retour');

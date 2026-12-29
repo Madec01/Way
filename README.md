@@ -2,7 +2,9 @@
 
 [Jouer sur GitHub Pages](https://madec01.github.io/Way/) · [Ancienne version complète](https://github.com/Madec01/Way/tree/archive/way-classic)
 
-Prototype mobile en vue de profil. Ouvrir dans Chrome récent avec WebGL 2, de préférence en paysage. Pour installer sur Android, ouvrir le menu de Chrome puis « Ajouter à l’écran d’accueil » ou « Installer ». La première visite nécessite une connexion. Le service worker met en cache le jeu entier. Pour appliquer une mise à jour après le téléchargement, fermer tous les onglets WAY et rouvrir le jeu.
+Prototype mobile en vue de profil. Ouvrir dans Chrome récent avec WebGL 2, de préférence en paysage. Sur Android, toucher **Installer** à l’accueil puis confirmer dans Chrome. Si le navigateur ne propose pas l’installation directe, le bouton affiche les instructions. La première visite nécessite une connexion. Le service worker met en cache le jeu entier.
+
+Appuyer sur **Mettre à jour** depuis l’accueil pour rechercher et appliquer une nouvelle version. Un point orange indique une mise à jour prête. Le jeu se recharge après activation en conservant les morceaux et les records locaux. Pour passer d’une ancienne version sans ces boutons, ouvrir le site en ligne, fermer tous les onglets et fenêtres WAY puis rouvrir le jeu.
 
 ## Première course
 

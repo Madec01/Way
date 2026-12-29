@@ -467,4 +467,3 @@ function frame(ms) {
   if (time >= end || run.failed) finish();
 }
 requestAnimationFrame(frame);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');

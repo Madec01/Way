@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-03';
+const version = 'way-run-04';
 const files = [
   './',
   'tracks/boss1.json',
@@ -8,6 +8,7 @@ const files = [
   'audio.js',
   'analysis.js',
   'main.js',
+  'pwa.js',
   'input.js',
   'editor.js',
   'engine.js',
@@ -25,6 +26,10 @@ const files = [
 self.addEventListener('install', e =>
   e.waitUntil(caches.open(version).then(cache => cache.addAll(files.map(path => new Request(path, { cache: 'reload' })))))
 );
+// Activate early only after the player asks from the home screen.
+self.addEventListener('message', e => {
+  if (e.data === 'APPLY_UPDATE') e.waitUntil(self.skipWaiting());
+});
 self.addEventListener('activate', e =>
   e.waitUntil(
     caches

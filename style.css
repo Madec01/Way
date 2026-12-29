@@ -452,3 +452,55 @@ footer svg {
 #sky {
   will-change: transform;
 }
+
+#app-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  margin-right: 1.2em;
+  font-size: clamp(13px, 1.9vh, 17px);
+}
+#app-actions svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#menu #app-actions button {
+  position: relative;
+  min-height: clamp(38px, 5.6vh, 52px);
+  padding: 0 0.9em;
+  border: 1px solid #ffffff59;
+  white-space: nowrap;
+}
+#menu #install {
+  color: var(--ice);
+  border-color: #65ffefa8;
+}
+#update.ready::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff642d;
+  border: 2px solid #061623;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 600px) {
+  #menu header {
+    top: max(10px, env(safe-area-inset-top));
+  }
+  #app-actions {
+    position: absolute;
+    top: calc(100% + 7px);
+    right: 0;
+    margin: 0;
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) and (orientation: landscape) {
+  #menu #app-actions button { padding: 0 0.55em; }
+}

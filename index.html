@@ -16,6 +16,16 @@
     <main id="menu">
       <header>
         <div id="record"></div>
+        <div id="app-actions">
+          <button id="install">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            Installer
+          </button>
+          <button id="update">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-15-3m-1 5a8 8 0 0 0 15 3"/></svg>
+            Mettre à jour
+          </button>
+        </div>
         <div class="tools">
           <button id="sound" aria-label="Son"></button><button id="options" aria-label="Réglages"></button
           ><button id="full" aria-label="Plein écran"></button>
@@ -55,6 +65,7 @@
     </div>
     <dialog id="modal"></dialog>
     <div id="studio" hidden></div>
+    <script type="module" src="pwa.js"></script>
     <script type="module" src="main.js"></script>
   </body>
 </html>
