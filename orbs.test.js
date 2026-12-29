@@ -216,14 +216,17 @@ test('Hold • late press immediately followed by early release cannot simulate 
 });
 
 test('Touch • alternating thumbs catch visible edges and late hits without perfect credit', () => {
-  for (const [width, height] of [[915, 360], [390, 844]]) {
-    const notes = Array.from({length: 16}, (_, i) => ({side: i % 2 ? 1 : -1, kind: 'tap', time: 1 + i * 0.46}));
+  for (const [width, height] of [
+    [915, 360],
+    [390, 844],
+  ]) {
+    const notes = Array.from({ length: 16 }, (_, i) => ({ side: i % 2 ? 1 : -1, kind: 'tap', time: 1 + i * 0.46 }));
     const run = new Session(notes);
     for (const [i, n] of notes.entries()) {
       const t = n.time + (i % 2 ? -0.21 : 0.21);
       const ball = incoming(width, height, n, t - 0.05);
       run.tick(t);
-      const hit = run.press(n.side, t, i, ball.x - n.side * ball.r * 0.8, ball.y, ball.r, {width, height}, t - 0.05);
+      const hit = run.press(n.side, t, i, ball.x - n.side * ball.r * 0.8, ball.y, ball.r, { width, height }, t - 0.05);
       assert.equal(hit.value, 0.45);
     }
     assert.equal(run.best, 16);
@@ -231,16 +234,16 @@ test('Touch • alternating thumbs catch visible edges and late hits without per
 });
 
 test('Touch • no wrong thumb, distant, unspawned or duplicate taps', () => {
-  const run = new Session([{side: 1, kind: 'tap', time: 1}]);
+  const run = new Session([{ side: 1, kind: 'tap', time: 1 }]);
   const p = point(run.notes[0], 1);
   assert.equal(run.press(-1, 1, 1, p.x, p.y, p.r, screen), undefined);
   assert.equal(run.press(1, 1, 1, 443, 70, p.r, screen), undefined);
   assert.equal(run.press(1, -0.75, 1, p.x, p.y, p.r, screen), undefined);
-  for (const id of [1,2]) run.press(1, 1, id, p.x, p.y, p.r, screen);
+  for (const id of [1, 2]) run.press(1, 1, id, p.x, p.y, p.r, screen);
   assert.equal(run.credit, 1);
 });
 test('Touch • a stationary off-centre hold stays valid', () => {
-  const run = new Session([{side: 1, kind: 'hold', time: 1, end: 2}]);
+  const run = new Session([{ side: 1, kind: 'hold', time: 1, end: 2 }]);
   start(run, run.notes[0], -0.9);
   run.release(1, 2);
   assert.equal(run.credit, 1);
@@ -248,7 +251,7 @@ test('Touch • a stationary off-centre hold stays valid', () => {
 
 test('Visible orbs • direct early and lingering late contacts give partial credit exactly once', () => {
   for (const delta of [-1.2, -0.62, -0.25, 0.32, 0.52]) {
-    const run = new Session([{side: 1, kind: 'tap', time: 2}]);
+    const run = new Session([{ side: 1, kind: 'tap', time: 2 }]);
     const t = 2 + delta;
     const p = incoming(screen.width, screen.height, run.notes[0], t);
     run.tick(t);
@@ -260,22 +263,87 @@ test('Visible orbs • direct early and lingering late contacts give partial cre
 });
 
 test('Two balls on the same side • the one under the finger takes priority', () => {
-  const run = new Session([1, 1.49].map(time => ({time, side: 1, kind: 'tap'})));
+  const run = new Session([1, 1.49].map(time => ({ time, side: 1, kind: 'tap' })));
   const p = incoming(screen.width, screen.height, run.notes[1], 1.13);
   assert.equal(run.press(1, 1.13, 1, p.x, p.y, p.r, screen), run.notes[1]);
   assert.equal(start(run, run.notes[0], 0, 1.16), run.notes[0]);
 });
 
 test('Flow solo • no distractions, comfortable exit, automatic finish, unchanged source', () => {
-  const notes = [{...flow, finishDirection:'up'}, ...[1.4,2.1,2.6,3].map(time => ({time, side:-1, kind:'tap'}))];
+  const notes = [{ ...flow, finishDirection: 'up' }, ...[1.4, 2.1, 2.6, 3].map(time => ({ time, side: -1, kind: 'tap' }))];
   const saved = structuredClone(notes);
   const run = new Session(notes, undefined, 'normal', true);
-  assert.deepEqual(run.notes.map(n => n.time), [1,2.6,3]);
-  assert.ok(run.notes[1].approach <= .61);
+  assert.deepEqual(
+    run.notes.map(n => n.time),
+    [1, 2.6, 3]
+  );
+  assert.ok(run.notes[1].approach <= 0.61);
   const n = start(run, flow);
-  for (let i=1;i<=60;i++) follow(run, n, 1 + i/60);
+  for (let i = 1; i <= 60; i++) follow(run, n, 1 + i / 60);
   run.tick(2.005);
   assert.equal(n.value, 1);
-  assert.deepEqual(notes,saved);
+  assert.deepEqual(notes, saved);
   assert.equal(new Session(notes).notes.length, 5);
+});
+
+test('One hand • mirrored pads, no overlap, original timing and playable paths on every chart', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const id of ['boss1', 'boss3', 'mywork', '28012022'])
+    for (const difficulty of ['accessible', 'normal', 'expert']) {
+      const { notes } = JSON.parse(
+        readFileSync(new URL('./tracks/' + id + '/' + difficulty + '.rift.json', import.meta.url))
+      );
+      const copy = JSON.stringify(notes);
+      const [left, right] = [-1, 1].map(hand => new Session(notes, undefined, difficulty, false, null, hand));
+      assert.equal(JSON.stringify(notes), copy);
+      assert.equal(left.notes.length, right.notes.length);
+      for (const [i, n] of left.notes.entries()) {
+        assert.ok(notes.some(a => a.time === n.time && a.end === n.end));
+        if (i) assert.ok(n.time - left.notes[i - 1].end >= 0.25);
+        for (const [w, h] of [
+          [390, 844],
+          [844, 390],
+        ]) {
+          for (const t of n.path?.map(p => p.time) ?? [n.time]) {
+            const a = target(w, h, n, t),
+              b = target(w, h, right.notes[i], t);
+            assert.ok(Math.abs(a.x + b.x - w) < 1e-6);
+            assert.ok(a.x >= a.r && b.x >= b.r && a.y === b.y);
+          }
+        }
+      }
+    }
+});
+
+test('One hand • cross screen centre, catch the horizontal Flow after a short break', () => {
+  const notes = [
+    {
+      kind: 'flow',
+      side: -1,
+      time: 1,
+      end: 3,
+      path: [
+        { time: 1, x: 0.2, y: 0.2 },
+        { time: 3, x: 0.4, y: 0.7 },
+      ],
+    },
+  ];
+  const run = new Session(notes, undefined, 'normal', false, null, 1);
+  const n = run.notes[0],
+    w = 390,
+    h = 844;
+  const press = (t, id) => {
+    const p = target(w, h, n, t);
+    return run.press(p.x < w / 2 ? -1 : 1, t, id, p.x, p.y, p.r, { width: w, height: h });
+  };
+  assert.ok(target(w, h, n, 1).x < w / 2 && target(w, h, n, 3).x > w / 2);
+  assert.equal(press(1, 1), n);
+  run.release(1, 1.05);
+  assert.equal(press(1.15, 2), n);
+  for (let t = 1.16; t < 3; t += 0.02) {
+    const p = target(w, h, n, t);
+    run.move(2, t, p.x, p.y, 16);
+  }
+  run.tick(3);
+  assert.ok(n.value > 0.9);
 });

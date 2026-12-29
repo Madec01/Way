@@ -1,6 +1,6 @@
 import { prepareWorld, voyage } from './voyage.js';
 import { band, palette } from './spectrum.js';
-import { geometry, target, incoming, directionAngle } from './orbs.js';
+import { geometry, rail, target, incoming, directionAngle } from './orbs.js';
 const canvas = document.getElementById('field'),
   c = canvas.getContext('2d', { alpha: true });
 const colors = { tap: '#23eaff', cut: '#ff3959', hold: '#ffb830', flow: '#b665ff' };
@@ -751,8 +751,17 @@ function burst({ note: n, time, hit }, t) {
           c.beginPath();
           c.arc(0, 0, r, 0, Math.PI, sign < 0);
           c.closePath();
-          c.clip();
-          c.drawImage(textures.cut, -r, -r, r * 2, r * 2);
+          // Vector shells keep the additive pass free of rectangular bitmap edges.
+          const glass = c.createRadialGradient(0, 0, 0, 0, 0, r);
+          glass.addColorStop(0, '#ff315b2a');
+          glass.addColorStop(0.76, '#eb003d85');
+          glass.addColorStop(1, '#ff4169');
+          c.fillStyle = glass;
+          c.fill();
+          c.strokeStyle = '#ff98aa';
+          c.lineWidth = r * 0.045;
+          c.stroke();
+          line(-r, 0, r, 0, '#ffe9ee', r * 0.07);
           c.restore();
         }
       line(-r * 1.75, 0, r * 1.75, 0, 'white', r * 0.12);
@@ -808,15 +817,40 @@ export function render(
     c.restore();
     return;
   }
-  for (const side of [-1, 1]) {
-    const next = notes.find(n => n.side === side && !n.done);
-    if (next?.kind === 'flow' && next.id != null) continue;
-    const { x, y, r } =
-      next?.kind === 'flow' && next.time - t < (next.approach ?? 1.65)
-        ? target(W, H, next, next.time)
-        : geometry(W, H, side);
-    ring(x, y, r * 1.07, '#b1ebff60', 1.5);
-  }
+  const hand = notes[0]?.hand;
+  if (hand) {
+    const start = rail(W, H, hand, 0),
+      end = rail(W, H, hand, 2);
+    line(start.x, start.y, end.x, end.y, '#bbfaff55', 2);
+    const next = notes.find(n => !n.done);
+    for (const lane of [0, 1, 2]) {
+      const { x, y, r } = rail(W, H, hand, lane);
+      ring(x, y, r * 1.07, '#b1ebff70', 1.5);
+    }
+    if (next && next.id == null && next.time - t < (next.approach ?? 1.65)) {
+      const { x, y, r } = target(W, H, next, next.time);
+      ring(x, y, r * 1.1, colors[next.kind], 3);
+    } else if (next?.path && next.id != null) {
+      // Show the next lateral movement just above the thumb, even under a long ribbon.
+      const { x, y, r } = target(W, H, next, t);
+      const ahead = target(W, H, next, t + 0.65).x;
+      const sign = Math.sign(ahead - x);
+      if (Math.abs(ahead - x) > r * 0.25) {
+        const edge = y - r * 1.45;
+        line(x, edge, ahead, edge, '#7efffdbb', 3);
+        for (const dy of [-1, 1]) line(ahead, edge, ahead - sign * r * 0.18, edge + dy * r * 0.15, '#cbffff', 3);
+      }
+    }
+  } else
+    for (const side of [-1, 1]) {
+      const next = notes.find(n => n.side === side && !n.done);
+      if (next?.kind === 'flow' && next.id != null) continue;
+      const { x, y, r } =
+        next?.kind === 'flow' && next.time - t < (next.approach ?? 1.65)
+          ? target(W, H, next, next.time)
+          : geometry(W, H, side);
+      ring(x, y, r * 1.07, '#b1ebff60', 1.5);
+    }
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;

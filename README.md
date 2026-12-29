@@ -15,6 +15,8 @@ Boss 1, Boss 3, Mywork et 28012022 · Remastered ont chacun une analyse hors lig
 
 Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. La souris permet de tester une main. La pause est accessible par P. Les vibrations sont facultatives et dépendent de l’appareil.
 
+**Une main** se choisit sur l’accueil à la place de **Deux mains**. Sélectionner gauche ou droite. Trois repères apparaissent du côté du pouce choisi. Toucher le repère coloré au bon moment, couper les rouges selon leur flèche et suivre les Flow en glissant horizontalement. Les frappes qui se chevauchent ou sont trop proches sont retirées sans décaler les autres. Le mode active Flow solo et sépare les records de chaque main. Revenir à Deux mains restaure la préférence précédente. L’Atelier garde la partition d’origine.
+
 **Flow solo** est activé par défaut sur l’accueil. Les autres frappes disparaissent pendant le Flow et la traîne se termine automatiquement si elle a été suivie. Un intervalle de 800 ms du même côté et 550 ms de l’autre permet de replacer les doigts. Décocher cette case pour retrouver la chorégraphie complète et les anciens records. L’Atelier teste toujours la partition intégrale.
 
 Un contact direct sur une bille visible l’active dès son approche. Le repère fixe accepte aussi une anticipation de 500 ms. Après le temps, une bille peut rester jusqu’à 550 ms, moins si le geste se termine ou si une autre bille arrive sur le même repère. En dehors de la fenêtre habituelle, un geste correct rapporte moins de points et conserve le combo. Les coupes et maintiens nécessitent toujours leur geste.

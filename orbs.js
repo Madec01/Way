@@ -91,7 +91,15 @@ export function normalizeNote(source) {
   return n;
 }
 
+// Distances from the thumb edge, in units of the short screen dimension.
+export function rail(w, h, hand, lane) {
+  const v = Math.min(w, h);
+  const reach = v * (0.18 + 0.29 * lane);
+  return { x: hand > 0 ? w - reach : reach, y: h * 0.69, r: v * 0.12 };
+}
+
 export function target(w, h, n, t) {
+  if (n.hand && !n.path) return rail(w, h, n.hand, n.lane);
   const g = geometry(w, h, n.side);
   const path = n.path;
   if (!Array.isArray(path) || !path.length) {
@@ -109,6 +117,7 @@ export function target(w, h, n, t) {
   const a = path[lo],
     b = path[hi];
   const f = Math.max(0, Math.min(1, (t - a.time) / (b.time - a.time || 1)));
+  if (n.hand) return rail(w, h, n.hand, a.lane + f * (b.lane - a.lane));
   return { x: w * (a.x + f * (b.x - a.x)), y: h * (a.y + f * (b.y - a.y)), r: g.r };
 }
 
@@ -153,11 +162,51 @@ function soloArrangement(notes) {
   });
 }
 
+function oneHand(notes, hand, difficulty) {
+  const out = [];
+  const interval = { accessible: 0.43, normal: 0.34, expert: 0.26 }[difficulty] ?? 0.34;
+  // Retain the timing and accents of the original chart, give sustained gestures priority.
+  const sorted = notes.sort(
+    (a, b) => a.time - b.time || b.end - a.end || Number(b.kind === 'cut') - Number(a.kind === 'cut')
+  );
+  for (const n of sorted) {
+    const prev = out.at(-1);
+    const gap = n.time - (prev?.end ?? -Infinity);
+    if (prev && gap < (longNote(prev) ? 0.55 : prev.kind === 'cut' ? interval + 0.07 : interval)) continue;
+    const origin = n.side;
+    n.hand = n.side = hand;
+    n.lane = n.kind === 'hold' || n.source === 'kick' ? 1 : origin === 1 ? 0 : 2;
+    if (prev && gap < 0.7 && Math.abs(prev.lane - n.lane) > 1) n.lane = 1;
+    if (n.path) {
+      const heights = n.path.map(p => p.y);
+      const low = Math.max(...heights),
+        high = Math.min(...heights);
+      const range = Math.max(0.18, low - high);
+      let last;
+      for (const p of n.path) {
+        // High pitch reaches inward. Quiet, flat phrases travel across the rail.
+        const contour = (low - p.y) / range + ((1 - (low - high) / range) * (p.time - n.time)) / (n.end - n.time);
+        const lane = 0.1 + 1.8 * contour;
+        const limit = last ? 2.4 * (p.time - last.time) : 0;
+        p.lane = last ? Math.max(last.lane - limit, Math.min(last.lane + limit, lane)) : lane;
+        last = p;
+      }
+      n.lane = n.path[0].lane;
+    }
+    if (n.kind === 'cut' && hand < 0)
+      n.direction = n.direction.replace(/left|right/, d => (d === 'left' ? 'right' : 'left'));
+    out.push(n);
+  }
+  return out;
+}
+
 export class Session {
-  constructor(notes, feedback = () => {}, difficulty = 'normal', solo = false, energy = null) {
+  constructor(notes, feedback = () => {}, difficulty = 'normal', solo = false, energy = null, hand = 0) {
+    this.hand = hand;
     this.energy = energy;
     this.notes = notes.map(normalizeNote).sort((a, b) => a.time - b.time);
-    if (solo) this.notes = soloArrangement(this.notes);
+    if (solo || hand) this.notes = soloArrangement(this.notes);
+    if (hand) this.notes = oneHand(this.notes, hand, difficulty);
     // Retire lingering balls before the next one reaches the same pad.
     const next = new Map();
     for (let i = this.notes.length - 1; i >= 0; i--) {
@@ -197,6 +246,10 @@ export class Session {
   }
 
   press(side, t, id, x, y, radius, viewport, visualTime = t) {
+    if (this.hand) {
+      side = this.hand;
+      if (this.notes.some(a => !a.done && a.id != null && a.detached == null)) return;
+    }
     if (this.notes.some(a => !a.done && a.id === id)) return;
     const { width: w, height: h } = viewport || {};
     const resume = this.notes.find(
@@ -234,7 +287,7 @@ export class Session {
     if (!n) return;
     if (w && h) {
       n.contact = incoming(w, h, n, visualTime);
-      radius = geometry(w, h, n.side).r;
+      radius = target(w, h, n, n.time).r;
     }
     Object.assign(n, {
       id,

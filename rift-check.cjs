@@ -34,16 +34,24 @@ const assert = require('node:assert/strict');
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
+    if (process.env.HAND) await page.selectOption('#hand', process.env.HAND);
     await snap('home');
     const sample = !!process.env.SAMPLE;
-    if (!process.env.SOLO) await page.uncheck('#solo');
+    if (!process.env.SOLO && !process.env.HAND) await page.uncheck('#solo');
     await page.tap(sample ? '#sample' : '#start');
     await page.waitForSelector('#pause');
     const count = await page.evaluate(
       async ({ mode, practice }) => {
         const { Session, target, directionAngle } = await import('./orbs.js');
         const level = await (await fetch('tracks/boss1/' + mode + '.rift.json')).json();
-        const { notes } = new Session(level.notes, undefined, level.difficulty, document.querySelector('#solo').checked);
+        const { notes } = new Session(
+          level.notes,
+          undefined,
+          level.difficulty,
+          document.querySelector('#solo').checked,
+          null,
+          Number(document.querySelector('#hand').value)
+        );
         function send(n, type, at, stroke) {
           let { x, y } = target(innerWidth, innerHeight, n, at);
           if (stroke) {

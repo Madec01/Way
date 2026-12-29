@@ -88,7 +88,21 @@ solo.onchange = () => {
   localStorage.riftSolo = solo.checked ? 'on' : 'off';
   if (current) showBest();
 };
-const record = () => 'way.rift.v2.' + current.track + '.' + current.difficulty + (solo.checked ? '.solo' : '');
+const hand = $('hand');
+hand.value = ['-1', '1'].includes(localStorage.riftHand) ? localStorage.riftHand : '0';
+hand.onchange = () => {
+  localStorage.riftHand = hand.value;
+  solo.disabled = !!Number(hand.value);
+  solo.checked = solo.disabled || localStorage.riftSolo !== 'off';
+  if (current) showBest();
+};
+hand.onchange();
+const record = () =>
+  'way.rift.v2.' +
+  current.track +
+  '.' +
+  current.difficulty +
+  (Number(hand.value) ? '.hand' + hand.value : solo.checked ? '.solo' : '');
 let samples = [];
 const startTime = () => excerpt?.start ?? draft?.start ?? 0;
 const endTime = () => excerpt?.end ?? draft?.end ?? buffer.duration;
@@ -188,7 +202,14 @@ async function start(resume = false) {
     samples = [];
     const level = draft ?? current;
     energy = new Euphoria(level, songTime);
-    session = new Session(level.notes, feedback, level.difficulty, solo.checked && (!draft || draft.sample), energy);
+    session = new Session(
+      level.notes,
+      feedback,
+      level.difficulty,
+      solo.checked && (!draft || draft.sample),
+      energy,
+      !draft || draft.sample ? Number(hand.value) : 0
+    );
     if (excerpt) session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
     wasActive = false;
     lastDraw = undefined;
@@ -345,7 +366,7 @@ audio.onstatechange = () => {
 board.oncontextmenu = e => e.preventDefault();
 board.onpointerdown = e => {
   if (state !== 'play' || e.button !== 0) return;
-  const side = e.clientX < innerWidth / 2 ? -1 : 1;
+  const side = session.hand || (e.clientX < innerWidth / 2 ? -1 : 1);
   const { r } = geometry(innerWidth, innerHeight, side);
   if (e.isTrusted) board.setPointerCapture(e.pointerId);
   const t = heard(e.timeStamp);
@@ -439,11 +460,15 @@ function frame(ms) {
       session.notes.find(n => !n.done);
     $('hint').textContent = next
       ? next.time - t > 1.65
-        ? 'Vise les cercles'
+        ? session.hand
+          ? 'Vise le repère coloré'
+          : 'Vise les cercles'
         : next.path
           ? next.id == null
             ? 'Attrape la bille'
-            : 'Suis la traîne'
+            : session.hand
+              ? 'Glisse sur le rail'
+              : 'Suis la traîne'
           : labels[next.kind]
       : 'Combo';
     $('fill').style.width = Math.max(0, ((t - startTime()) / (endTime() - startTime())) * 100) + '%';

@@ -71,7 +71,14 @@
           </div>
           <select id="difficulty" aria-label="Difficulté" hidden><option value="accessible">Accessible</option><option value="normal" selected>Normal</option><option value="expert">Expert</option></select>
           <div id="gestures"></div>
-          <label class="solo"><input type="checkbox" id="solo" checked /> Flow solo <small>Sans frappes simultanées</small></label>
+          <div class="solo">
+            <label><input type="checkbox" id="solo" checked /> Flow solo</label>
+            <select id="hand" aria-label="Mode de jeu">
+              <option value="0">Deux mains</option>
+              <option value="-1">Une main · Gauche</option>
+              <option value="1">Une main · Droite</option>
+            </select>
+          </div>
           <div class="launch"><button class="primary" id="start" disabled>Chargement…</button><button id="sample" disabled>Extrait manuel<br>30 s</button></div>
         </div>
       </div>
