@@ -10,7 +10,7 @@ uv pip install --no-deps basic-pitch==0.4.0
 export OPENBLAS_NUM_THREADS=1
 python offline/test_pipeline.py
 python offline/extract.py tracks/boss1/music.mp3 /tmp/boss.npz
-python offline/analyze.py /tmp/boss.npz tracks/boss1/analysis.json
+python offline/analyze.py /tmp/boss.npz tracks/boss1/analysis.json --source tracks/boss1/music.mp3
 python offline/compose.py tracks/boss1/analysis.json tracks/boss1 --track boss1
 python offline/reference.py
 python offline/preview.py tracks/boss1 /tmp/audition
@@ -35,3 +35,6 @@ Pour une autre composition, travailler dans un dossier privé contenant music.mp
 Basic Pitch 0.4.0 (Apache 2.0) fournit son modèle ONNX. Sous Linux, ses métadonnées imposent TensorFlow <2.15.1, incompatible avec Python 3.12. La commande --no-deps évite ce moteur. Les dépendances utiles sont dans requirements.txt avec ONNX Runtime (MIT). Dans cet environnement, uv pip check signale donc TensorFlow absent. L’inférence ONNX a été exécutée sur les signaux de test et Boss 1. Les avertissements d’absence de CoreML, TFLite et TensorFlow sont attendus.
 
 Essentia 2.1b6.dev1389 est sous AGPL-3.0-only. Respecter les obligations de cette licence ou obtenir une licence appropriée avant de redistribuer ou d’héberger l’analyseur. Librosa est sous ISC, pretty_midi et Mido sous MIT. FFmpeg est un exécutable externe sous LGPL ou GPL selon la compilation. Vérifier la distribution utilisée avec ffmpeg -L. Aucun binaire, modèle ni extrait de piste séparée n'est livré au client. Les fichiers de dépendances épinglent la configuration testée, y compris les versions de prépublication.
+
+
+Avec --source, une deuxième lecture du MP3 vérifie son empreinte et cherche les transitoires par variation spectrale sur un pas de 2 ms. Une attaque détectée à moins de 26 ms est ajustée. Un début de note estimé à moins de 38 ms d’une attaque est rapproché de celle-ci, sauf avec le MIDI. Le champ spectrum.rgb contient des triplets basses, médiums et aigus de 0 à 255, espacés de spectrum.step secondes. Ils pilotent le décor sans calculer de FFT en jeu.

@@ -4,77 +4,84 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Session, target, directionAngle } from './orbs.js';
 import { validateNotes } from './atelier.js';
+import { band } from './spectrum.js';
 import { outputTime } from './sync.js';
-const read = name => readFileSync('tracks/boss1/' + name);
-const sha = createHash('sha256').update(read('music.mp3')).digest('hex');
-const analysis = JSON.parse(read('analysis.json'));
-const refs = new Map([...analysis.notes, ...analysis.accents, ...analysis.phrases].map(n => [n.id, n]));
-for (const key of ['accessible', 'normal', 'expert', 'reference']) {
-  const chart = JSON.parse(read(key + '.rift.json'));
-  test(key + ' • identity, provenance, independent hands and spatial limits', () => {
-    assert.equal(chart.audio.sha256, sha);
-    assert.equal(validateNotes(chart.notes, chart.audio.duration, chart.difficulty, chart.bpm), '');
-    for (const n of chart.notes) {
-      const e = refs.get(n.sourceId);
-      assert.ok(e);
-      assert.ok(n.time === e.time || e.segments?.some(s => s.time === n.time));
-      if (n.kind === 'flow') {
-        for (const [i, p] of n.path.entries()) {
-          assert.ok(p.x > 0.08 && p.x < 0.92 && p.y > 0.15 && p.y < 0.89 && (p.x - 0.5) * n.side > 0.08);
-          if (i) {
-            const a = n.path[i - 1];
-            assert.ok(Math.hypot(p.x - a.x, p.y - a.y) / (p.time - a.time) < 0.56);
-          }
-        }
-      }
-    }
-  });
-  for (const fps of [30, 60, 120])
-    test(key + ' • ' + fps + ' fps, complete chart', () => {
-      const size = { width: 844, height: 390 };
-      const run = new Session(chart.notes, () => {}, chart.difficulty);
-      const actions = [];
-      for (const n of run.notes) {
-        const point = t => target(size.width, size.height, n, t);
-        const press = n.time - (n.kind === 'cut' ? 0.025 : 0);
-        actions.push([
-          press,
-          () => {
-            const { x, y, r } = point(n.time);
-            run.press(n.side, press, n.side, x, y, r, size);
-          },
-        ]);
+for (const track of ['boss1', 'boss3', 'mywork', '28012022']) {
+  const read = name => readFileSync('tracks/' + track + '/' + name);
+  const sha = createHash('sha256').update(read('music.mp3')).digest('hex');
+  const analysis = JSON.parse(read('analysis.json'));
+  const refs = new Map([...analysis.notes, ...analysis.accents, ...analysis.phrases].map(n => [n.id, n]));
+  for (const key of ['accessible', 'normal', 'expert', 'reference']) {
+    if (key === 'reference' && track !== 'boss1') continue;
+    const chart = JSON.parse(read(key + '.rift.json'));
+    test(track + " " + key + ' • identity, provenance, independent hands and spatial limits', () => {
+      assert.equal(chart.audio.sha256, sha);
+      assert.equal(chart.track, track);
+      assert.equal(chart.spectrum.rgb.length % 3, 0);
+      assert.ok(Math.abs(chart.spectrum.rgb.length / 3 * chart.spectrum.step - chart.audio.duration) < .03);
+      assert.equal(validateNotes(chart.notes, chart.audio.duration, chart.difficulty, chart.bpm), '');
+      for (const n of chart.notes) {
+        const e = refs.get(n.sourceId);
+        assert.ok(e);
+        assert.ok(n.time === e.time || e.segments?.some(s => s.time === n.time));
         if (n.kind === 'flow') {
-          for (let t = n.time; t < n.end; t += 1 / fps) {
-            const { x, y } = point(t);
-            actions.push([t, () => run.move(n.side, t, x, y, 16)]);
+          for (const [i, p] of n.path.entries()) {
+            assert.ok(p.x > 0.08 && p.x < 0.92 && p.y > 0.15 && p.y < 0.89 && (p.x - 0.5) * n.side > 0.08);
+            if (i) {
+              const a = n.path[i - 1];
+              assert.ok(Math.hypot(p.x - a.x, p.y - a.y) / (p.time - a.time) < 0.56);
+            }
           }
         }
-        actions.push([
-          n.end,
-          () => {
-            const { x, y } = point(n.end);
-            if (n.kind === 'flow') run.move(n.side, n.end, x, y, 16);
-            if (n.direction || n.finishDirection) {
-              const a = directionAngle(n.direction || n.finishDirection);
-              run.move(n.side, n.end, x + 40 * Math.cos(a), y + 40 * Math.sin(a), 16);
-            }
-            run.release(n.side, n.end);
-          },
-        ]);
       }
-      actions.sort((a, b) => a[0] - b[0]);
-      let j = 0;
-      for (let f = 0; f <= Math.ceil((chart.clipEnd ?? chart.audio.duration) * fps); f++) {
-        while (j < actions.length && actions[j][0] <= f / fps) actions[j++][1]();
-        run.tick(f / fps);
-      }
-      assert.deepEqual(
-        run.notes.filter(n => n.reason !== 'hit').map(n => [n.time, n.kind, n.reason]),
-        []
-      );
-      assert.equal(run.best, chart.notes.length);
     });
+    for (const fps of [30, 60, 120])
+      test(track + " " + key + ' • ' + fps + ' fps, complete chart', () => {
+        const size = { width: 844, height: 390 };
+        const run = new Session(chart.notes, () => {}, chart.difficulty);
+        const actions = [];
+        for (const n of run.notes) {
+          const point = t => target(size.width, size.height, n, t);
+          const press = n.time - (n.kind === 'cut' ? 0.025 : 0);
+          actions.push([
+            press,
+            () => {
+              const { x, y, r } = point(n.time);
+              run.press(n.side, press, n.side, x, y, r, size);
+            },
+          ]);
+          if (n.kind === 'flow') {
+            for (let t = n.time; t < n.end; t += 1 / fps) {
+              const { x, y } = point(t);
+              actions.push([t, () => run.move(n.side, t, x, y, 16)]);
+            }
+          }
+          actions.push([
+            n.end,
+            () => {
+              const { x, y } = point(n.end);
+              if (n.kind === 'flow') run.move(n.side, n.end, x, y, 16);
+              if (n.direction || n.finishDirection) {
+                const a = directionAngle(n.direction || n.finishDirection);
+                run.move(n.side, n.end, x + 40 * Math.cos(a), y + 40 * Math.sin(a), 16);
+              }
+              run.release(n.side, n.end);
+            },
+          ]);
+        }
+        actions.sort((a, b) => a[0] - b[0]);
+        let j = 0;
+        for (let f = 0; f <= Math.ceil((chart.clipEnd ?? chart.audio.duration) * fps); f++) {
+          while (j < actions.length && actions[j][0] <= f / fps) actions[j++][1]();
+          run.tick(f / fps);
+        }
+        assert.deepEqual(
+          run.notes.filter(n => n.reason !== 'hit').map(n => [n.time, n.kind, n.reason]),
+          []
+        );
+        assert.equal(run.best, chart.notes.length);
+      });
+  }
 }
 test('Output timestamps and latency fallback, start / middle / end', () => {
   for (const t of [0, 73.7, 147.45]) {
@@ -82,4 +89,14 @@ test('Output timestamps and latency fallback, start / middle / end', () => {
     assert.ok(Math.abs(outputTime({ getOutputTimestamp: () => ({ contextTime: t, performanceTime: now }) }, now + 30) - t - 0.03) < 1e-8);
     assert.ok(Math.abs(outputTime({ currentTime: t + 0.08, outputLatency: 0.08 }, performance.now()) - t) < 0.003);
   }
+});
+test('Tunnel • absolute playback, independent low/mid/high channels and decay', () => {
+  const spectrum = {step: .025, rgb: [0,0,0,255,0,0,0,128,255]};
+  assert.equal(band(spectrum, .025, 0), 1);
+  assert.equal(band(spectrum, .025, 2), 0);
+  assert.equal(band(spectrum, .05, 2), 1);
+  assert.equal(band(spectrum, .05, 1), 128 / 255);
+  assert.equal(band(spectrum, .05, 0), .81);
+  assert.equal(band(spectrum, 1, 0), 0);
+  assert.equal(band(spectrum, .025, 0), 1);
 });

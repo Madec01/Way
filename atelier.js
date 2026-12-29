@@ -118,7 +118,7 @@ async function storage(id, value) {
     db.close();
   }
 }
-export function atelier({ audio, clock, songTime, heard, boss, launch, level, analysis, generated, reference }) {
+export function atelier({ audio, clock, songTime, heard, original, choose, launch, level, analysis, generated, reference }) {
   const dialog = $('studio'),
     wave = $('wave'),
     c = wave.getContext('2d'),
@@ -149,7 +149,7 @@ export function atelier({ audio, clock, songTime, heard, boss, launch, level, an
     moving = false,
     gesture;
   let margin = 70,
-    previousLevel;
+    previousLevel, previousTrack;
   const difficulty = () => $('studioLevel').value;
   const recording = new Map();
   const issue = list => validateNotes(list, music.duration, difficulty(), marks.bpm);
@@ -851,7 +851,7 @@ export function atelier({ audio, clock, songTime, heard, boss, launch, level, an
     return out;
   }
   function setChart(chart, id) {
-    base = { version: 2, track: file ? 'local' : 'boss1', audio: id, fx: [], ...chart };
+    base = { version: 2, track: file ? 'local' : level().track, audio: id, fx: [], ...chart };
     base.audio = id;
     notes = (chart.notes || []).map(normalizeNote).sort(sort);
     locks = clone(chart.locks || []);
@@ -859,8 +859,8 @@ export function atelier({ audio, clock, songTime, heard, boss, launch, level, an
     dirty = false;
     comparison = [];
     $('compare').value = '';
-    $('compare').querySelector('[value="manual"]').disabled = !!file;
-    $('name').value = chart.name || (file ? file.name.replace(/\.[^.]+$/, '') : 'Boss 1');
+    $('compare').querySelector('[value="manual"]').disabled = !!file || level().track !== 'boss1';
+    $('name').value = chart.name || (file ? file.name.replace(/\.[^.]+$/, '') : level().name);
     $('studioLevel').value = difficulties.includes(chart.difficulty) ? chart.difficulty : 'normal';
     $('scrub').max = $('until').max = $('at').max = music.duration;
     $('loop').checked = false;
@@ -923,7 +923,7 @@ export function atelier({ audio, clock, songTime, heard, boss, launch, level, an
   const proceed = () => !dirty || confirm('Quitter ce niveau sans enregistrer les changements ?');
   async function list() {
     const sel = $('projects');
-    sel.replaceChildren(new Option('Boss 1 · original', ''));
+    sel.replaceChildren(new Option(level().name + ' · original', ''));
     if (project === 'new') sel.add(new Option('Nouvel audio', 'new'));
     for (const id of await storage()) sel.add(new Option(id, id));
     sel.value = project;
@@ -932,11 +932,13 @@ export function atelier({ audio, clock, songTime, heard, boss, launch, level, an
     const id = $('projects').value;
     $('projects').value = project;
     if (id === project || !proceed()) return;
-    if (!id) await prepare(boss, null, level(), '');
+    if (!id) await prepare(original(), null, level(), '');
     else {
       const saved = await storage(id);
-      const buffer = saved.file ? await audio.decodeAudioData(await saved.file.arrayBuffer()) : boss;
+      if (!saved.file && (saved.data.track || 'boss1') !== level().track) await choose(saved.data.track || 'boss1');
+      const buffer = saved.file ? await audio.decodeAudioData(await saved.file.arrayBuffer()) : original();
       await prepare(buffer, saved.file, saved.data, id, saved.analysis, saved.automatic);
+      previousTrack = level().track;
     }
     await list();
   });
@@ -1064,11 +1066,14 @@ export function atelier({ audio, clock, songTime, heard, boss, launch, level, an
     if (!$('flowEdit').hidden) drawCurve();
   });
   $('studioLevel').replaceChildren(...difficulties.map((key, i) => new Option(['Accessible', 'Normal', 'Expert'][i], key)));
-  return guard(async () => {
+  const open = guard(async () => {
     dialog.showModal();
-    if (!music || (!project && !dirty && level().difficulty !== previousLevel)) await prepare(boss, null, level(), '');
+    if (!music || previousTrack !== level().track || (!project && !dirty && level().difficulty !== previousLevel)) await prepare(original(), null, level(), '');
     previousLevel = level().difficulty;
+    previousTrack = level().track;
     draw();
     list().catch(() => message('Sauvegarde locale indisponible.', true));
   });
+  open.canSwitch = proceed;
+  return open;
 }

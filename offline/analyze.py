@@ -35,7 +35,7 @@ def midi_data(path, attacks, duration):
     return events, midi
 
 
-def analyze(cache, midi_path=None):
+def analyze(cache, midi_path=None, source=None):
     d = dict(np.load(cache))
     audio = json.loads(str(d["audio"]))
     duration = float(d["duration"])
@@ -53,6 +53,14 @@ def analyze(cache, midi_path=None):
     times = np.array(attack_ids) * H
     if len(times) < 2:
         raise ValueError("Insufficient onsets")
+    if source:
+        from transients import transients
+        peaks = transients(source, audio["sha256"])
+        for j, t in enumerate(times):
+            if len(peaks):
+                nearest = peaks[np.argmin(abs(peaks - t))]
+                if abs(t - nearest) <= 0.026:
+                    times[j] = nearest
     ticks = d["ticks"].astype(float)
     lb = d["lb"] * H
     raw = json.loads(str(d["events"]))
@@ -147,7 +155,15 @@ def analyze(cache, midi_path=None):
     pitch = d["pitch"]
     pc = d["pc"]
     notes = []
-    for start, end, p, amp, bends in sorted(raw):
+    if source and not midi:
+        def align(entry):
+            t, *rest = entry
+            near = times[np.argmin(abs(times - t))]
+            if abs(near - t) < 0.038 and rest[0] - near > 0.081:
+                t = near
+            return [t, *rest]
+        raw = list(map(align, raw))
+    for start, end, p, amp, bends in sorted(raw, key=lambda a: a[:3]):
         start = r(max(0, start))
         end = r(min(duration, end))
         if end - start < 0.08:
@@ -331,6 +347,10 @@ def analyze(cache, midi_path=None):
         phrases=phrases,
         sections=sections,
         energy=envelope,
+        # Three normalized channels, interleaved at ~40 Hz, sampled from the mix.
+        spectrum=dict(step=5 * H, rgb=np.minimum(255, np.rint(
+            bands[:, :bands.shape[1]//5*5].reshape(3, -1, 5).mean(axis=2).T /
+            ceilings * 255)).astype(int).flatten().tolist()),
         melodia=[
             dict(time=r(i * H), hz=r(pitch[i]), confidence=r(pc[i]))
             for i in range(0, len(pitch), 10)
@@ -363,8 +383,9 @@ if __name__ == "__main__":
     p.add_argument("cache")
     p.add_argument("output")
     p.add_argument("--midi")
+    p.add_argument("--source", type=Path)
     a = p.parse_args()
-    result = analyze(a.cache, a.midi)
+    result = analyze(a.cache, a.midi, a.source)
     Path(a.output).write_text(
         json.dumps(result, allow_nan=False, separators=(",", ":"))
     )

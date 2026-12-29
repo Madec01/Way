@@ -328,12 +328,13 @@ def compose(d, mode, track="boss1"):
     result = dict(
         version=2,
         track=track,
-        name=track.replace("boss1", "Boss 1"),
+        name={"boss1": "Boss 1", "boss3": "Boss 3", "mywork": "Mywork", "28012022": "28012022 · Remastered"}.get(track, track),
         difficulty=modes[mode],
         audio=d["audio"],
         bpm=d["bpm"],
         beats=beats,
         fx=effects(d),
+        spectrum=d.get("spectrum"),
         notes=sorted(notes, key=lambda n: n["time"]),
     )
     schema.validate(result)

@@ -13,6 +13,14 @@
       "properties": { "duration": { "type": "number", "exclusiveMinimum": 0 }, "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
     },
     "beats": { "type": "array", "items": { "$ref": "#/$defs/time" } },
+    "spectrum": {
+      "type": ["object", "null"],
+      "required": ["step", "rgb"],
+      "properties": {
+        "step": { "type": "number", "exclusiveMinimum": 0 },
+        "rgb": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 255 } }
+      }
+    },
     "fx": {
       "type": "array",
       "items": {

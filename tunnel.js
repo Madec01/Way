@@ -1,3 +1,4 @@
+import { band, palette } from './spectrum.js';
 import { geometry, target, incoming, directionAngle } from './orbs.js';
 const canvas = document.querySelector('canvas'),
   c = canvas.getContext('2d', { alpha: false });
@@ -131,14 +132,52 @@ function music(t, beats, fx) {
   return m;
 }
 
-function portal(t, beats, fx, preview) {
+// Each pair of ribs samples a delayed copy of the same recording. The light
+// travels out from the horizon. Its shape stays independent of frame rate.
+function resonance(t, spectrum, walls, edge, bright) {
+  if (!spectrum || !bright) return;
+  for (let i = 0; i < 21; i++) {
+    const z = (i / 20) ** 1.65;
+    const time = t - z * .33;
+    const low = band(spectrum, time, 0);
+    const mid = band(spectrum, time, 1);
+    const high = band(spectrum, time, 2);
+    const dx = W * (.075 + .435 * z);
+    const base = Y + H * (.018 + .156 * z);
+    const height = H * (.11 + .89 * z) * (.055 + .23 * mid + .075 * high);
+    const thick = V * (.0025 + .012 * z);
+    for (const sign of [-1, 1]) {
+      const x = X + sign * dx;
+      const top = x - sign * height * .38;
+      c.globalAlpha = bright * (.08 + .32 * mid);
+      line(x, base, top, base - height, walls, thick * 3.3);
+      c.globalAlpha = bright * (.15 + .72 * mid);
+      line(x, base, top, base - height, walls, thick);
+      c.globalAlpha = bright * high * .92;
+      line(top, base - height, top - sign * thick, base - height - thick * 2.7, edge, thick);
+      c.globalAlpha = bright * low * .54;
+      line(x, base, x - sign * height * .28, base + height * (.15 + .63 * low), walls, thick * .82);
+      c.globalAlpha = bright * low * .85;
+      line(x, base, x + sign * dx * .047, base + H * .007 * z, '#dbfcff', thick);
+    }
+  }
+}
+
+function portal(t, beats, fx, preview, spectrum, track) {
   const m = music(t, beats, fx);
+  const [primary, secondary] = palette[track] || palette.boss1;
+  const low = band(spectrum, t, 0), mid = band(spectrum, t, 1), high = band(spectrum, t, 2);
+  if (spectrum) {
+    m.silence *= 1 - Math.max(low, mid, high);
+    m.bass = low;
+    m.intensity = .55 * mid + .45 * high;
+  }
   const width = Math.max(W, H * 1.35);
   const pulse = m.pulse * 0.36 + m.bass * 0.56 + m.kick * 0.18;
   c.save();
   if (!reduced) {
     // Scale only the backdrop around its vanishing point, never touch cues.
-    const k = 1 + 0.035 * m.bass + 0.062 * m.impact;
+    const k = 1 + 0.043 * m.bass + 0.016 * m.kick + 0.062 * m.impact;
     c.translate(X, Y);
     c.scale(k, k);
     c.translate(-X, -Y);
@@ -175,14 +214,25 @@ function portal(t, beats, fx, preview) {
   if (m.halo) glow(X, Y, V * 0.62, '#ac66ff', 0.52 * m.halo);
   if (reduced) return;
 
-  const walls = m.drop > 0.45 ? '#bf7dff' : '#1edcff';
-  const edge = m.drop > 0.45 ? '#ff9859' : '#ff3b48';
-  glow(X, Y, V * (0.41 + m.bass * 0.19), m.drop > 0.45 ? '#ff9d6a' : '#16bfff', pulse * 0.47 + 0.29 * m.drop);
+  const walls = m.drop > 0.45 ? secondary : primary;
+  const edge = m.drop > 0.45 ? primary : secondary;
+  glow(X, Y, V * (0.41 + m.bass * 0.19), walls, pulse * 0.75 + 0.29 * m.drop);
   // Continuous travel is in seconds. Beat and analysis data drive accents.
   const travel = t * 0.24;
   c.save();
   c.globalCompositeOperation = 'lighter';
   const bright = 1 - m.silence;
+  resonance(t, spectrum, walls, edge, bright);
+  if (spectrum) {
+    c.globalAlpha = bright;
+    glow(X, Y, V * (.25 + low * .49), walls, low * .47);
+    for (const sign of [-1, 1]) {
+      glow(X + sign * W * .44, H * .29, V * .54, edge, .46 * high);
+      c.globalAlpha = bright * low * .7;
+      line(X, Y, X + sign * W * .63, H * .94, walls, V * (.002 + low * .009));
+      c.globalAlpha = bright;
+    }
+  }
   for (let i = 0; i < 5; i++) {
     const z = ((i + 5 - (((travel % 1) + 1) % 1)) % 5) + 0.16;
     const k = 0.19 / z;
@@ -462,7 +512,14 @@ function ball(n, t, preview) {
   if (p > 0.42 && n.id == null) {
     c.save();
     c.globalAlpha = clamp((p - 0.42) * 3);
-    const halo = R * (1.07 + Math.max(0, d) * 0.91);
+    // Close the countdown ring around the stationary pad at the audio onset.
+    const halo = R * (1.07 + Math.max(0, d) * 1.4);
+    if (!preview && Math.abs(d) < .1) {
+      c.save();
+      c.globalAlpha *= 1 - Math.abs(d) * 10;
+      ring(u, v, R * 1.09, 'white', R * .105);
+      c.restore();
+    }
     ring(u, v, halo, color, R * 0.065);
     ring(u, v, halo, 'white', R * 0.026);
     c.restore();
@@ -525,7 +582,7 @@ function burst({ note: n, time, hit }, t) {
   }
   c.restore();
 }
-export function render(t, notes, bursts, preview = false, beats, fx = []) {
+export function render(t, notes, bursts, preview = false, beats, fx = [], spectrum, track) {
   W = innerWidth;
   H = innerHeight;
   X = W / 2;
@@ -537,7 +594,7 @@ export function render(t, notes, bursts, preview = false, beats, fx = []) {
     canvas.height = Math.round(H * scale);
   }
   c.setTransform(scale, 0, 0, scale, 0, 0);
-  portal(t, beats, fx, preview);
+  portal(t, beats, fx, preview, spectrum, track);
   if (preview) {
     c.save();
     c.translate(0, H * (W < H ? -0.24 : W / H < 1.6 ? -0.29 : -0.075));

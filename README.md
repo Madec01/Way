@@ -2,7 +2,7 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-**Boss 1** dure 2 min 27 s. Commencer en paysage. Sélectionner Accessible, Normal ou Expert pour jouer le morceau entier. Le bouton Extrait manuel donne accès à une interprétation alternative des 30 premières secondes, sans record. Les anciens records et les niveaux stockés dans IndexedDB sont conservés. Les nouveaux records sont séparés par difficulté.
+Choisir le morceau dans le sélecteur au-dessus de la difficulté. Boss 1, Boss 3, Mywork et 28012022 · Remastered ont chacun une analyse hors ligne et trois partitions. La PWA conserve les morceaux et difficultés déjà ouverts sous réserve de place disponible. Après une mise à jour, les ouvrir une première fois en ligne. Commencer en paysage. Sélectionner Accessible, Normal ou Expert pour jouer le morceau entier. Pour Boss 1, le bouton Extrait manuel donne accès à une interprétation alternative des 30 premières secondes, sans record. Les anciens records et les niveaux stockés dans IndexedDB sont conservés. Les nouveaux records sont séparés par difficulté.
 
 - Toucher le point bleu au contact avec le repère.
 - Couper la bille rouge en traversant son centre dans le sens de la flèche.
@@ -17,7 +17,7 @@ Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. L
 
 ## Atelier
 
-1. Choisir Boss 1 et une difficulté ou ouvrir un MP3/WAV local. Pour un morceau personnel, importer ensuite son analysis.json et sa partition .rift.json produits par les [outils hors ligne](offline/README.md). L’audio local reste sur l’appareil.
+1. Choisir un titre et une difficulté sur l’accueil ou ouvrir un MP3/WAV local. Pour un morceau personnel, importer ensuite son analysis.json et sa partition .rift.json produits par les [outils hors ligne](offline/README.md). L’audio local reste sur l’appareil.
 2. Choisir une mesure, une phrase ou une section. Utiliser les clics pour comparer les gestes au son. Le mode de comparaison superpose la génération ou la référence manuelle.
 3. Enregistrer avec les deux touches pendant l’écoute ou placer des gestes sur l’onde. Sélectionner une bille pour la déplacer, saisir une fin de maintien, modifier la direction ou dessiner un ruban puis appliquer. Les losanges signalent les faibles confiances.
 4. Verrouiller les passages à garder. Régénérer dans la zone choisie restaure la base automatique sur les portions libres. La génération complète s’effectue sur ordinateur. Tester ici lance le passage, Jouer tout lance le morceau.
@@ -25,8 +25,8 @@ Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. L
 
 ## Vérification
 
-Servir avec `python3 -m http.server 4312`. Avec Node 22+, lancer `npm test`. Avec Playwright et Chromium installés, lancer `node atelier-check.cjs` puis `node rift-check.cjs`. Ajouter `SAMPLE=1` pour la référence manuelle ou une URL en argument pour la version publiée. Le premier lancement de la PWA nécessite une connexion. Versionner le cache dans sw.js à chaque livraison.
+Servir avec `python3 -m http.server 4312`. Avec Node 22+, lancer `npm test`. Avec Playwright et Chromium installés, lancer `node atelier-check.cjs` puis `node rift-check.cjs`. Ajouter `SAMPLE=1` pour la référence manuelle ou une URL en argument pour la version publiée. Le premier lancement de la PWA nécessite une connexion. Tester le catalogue avec `node catalog-check.cjs http://localhost:4312/`. Versionner le cache dans sw.js à chaque livraison.
 
 [Rapport musical et tests](VALIDATION.md) · [Données Boss 1](tracks/boss1) · [Schéma v2](offline/rift.schema.json)
 
-Les images rift.png et orb.png ont été générées pour le projet. Barlow est sous OFL. Le [runner précédent](https://madec01.github.io/Way/runner.html) et sa [documentation](RUNNER.md) restent disponibles en ligne. Three.js est sous licence MIT. Le MP3 fourni n’est pas placé sous la licence des outils.
+Les images rift.png et orb.png ont été générées pour le projet. Barlow est sous OFL. Le [runner précédent](https://madec01.github.io/Way/runner.html) et sa [documentation](RUNNER.md) restent disponibles en ligne. Three.js est sous licence MIT. Les MP3 fournis ne sont pas placés sous la licence des outils.

@@ -544,3 +544,17 @@ p {
 /* The HUD must not intercept a high Flow. */
 header { pointer-events: none; }
 #apps, #pause { pointer-events: auto; }
+#song {
+  min-width: 0;
+  max-width: 61%;
+  font: inherit;
+  font-size: .82em;
+  color: #b9f8ff;
+  background: #102844;
+  border: 1px solid #65ffef70;
+  padding: .25em;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+#metadata { font-size: .56em; letter-spacing: .06em; }
+#song:has(option[value="28012022"]:checked) { font-size: .61em; }

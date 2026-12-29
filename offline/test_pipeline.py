@@ -90,7 +90,7 @@ class Pipeline(unittest.TestCase):
             npz = Path(folder) / "raw.npz"
             write(wav, SR, x)
             extract(wav, npz)
-            result = analyze(npz)
+            result = analyze(npz, source=wav)
         detected = np.array([a["time"] for a in result["accents"]])
         self.assertLess(
             np.quantile([min(abs(detected - t)) for t in times], 0.9), 0.035

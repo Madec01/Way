@@ -12,24 +12,54 @@ let state = 'home',
   session,
   bursts = [],
   frozen = 0;
-let current, fingerprint;
-const folder = 'tracks/boss1/';
-const levels = new Map();
-async function read(path) {
-  const r = await fetch(folder + path);
+let current;
+const song = $('song'), select = $('difficulty');
+async function read(path, id = current.track) {
+  const r = await fetch('tracks/' + id + '/' + path);
   if (!r.ok) throw Error(path);
   return r;
 }
-async function generated(mode) {
+async function generated(mode, id = current.track, music = buffer, sha = current.audio.sha256) {
   if (!['accessible', 'normal', 'expert', 'reference'].includes(mode)) throw Error('Difficulté inconnue');
-  if (levels.has(mode)) return levels.get(mode);
-  const level = await (await read(mode + '.rift.json')).json();
-  if (level.version !== 2 || level.audio.sha256 !== fingerprint || Math.abs(level.audio.duration - buffer.duration) > 0.1)
+  const level = await (await read(mode + '.rift.json', id)).json();
+  if (level.version !== 2 || level.track !== id || level.audio.sha256 !== sha || Math.abs(level.audio.duration - music.duration) > 0.1)
     throw Error('Audio et partition incompatibles');
-  levels.set(mode, level);
   return level;
 }
-const record = () => 'way.rift.v2.boss1.' + current.difficulty;
+async function choose(id) {
+  if (![...song.options].some(o => o.value === id)) throw Error('Morceau inconnu');
+  song.disabled = select.disabled = $('start').disabled = $('sample').disabled = $('openStudio').disabled = true;
+  $('start').textContent = 'Chargement…';
+  try {
+    let music = buffer, sha = current?.audio.sha256;
+    if (id !== current?.track) {
+      const bytes = await (await read('music.mp3', id)).arrayBuffer();
+      sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
+      music = await audio.decodeAudioData(bytes);
+    }
+    const level = await generated(select.value, id, music, sha);
+    current = level;
+    buffer = music;
+    localStorage.riftSong = song.value = id;
+    localStorage.riftMode = select.value;
+    $('metadata').textContent = Math.round(level.bpm) + ' BPM / ' + Math.floor(music.duration / 60) + ':' +
+      String(Math.floor(music.duration % 60)).padStart(2, '0');
+    $('sample').hidden = id !== 'boss1';
+    showBest();
+  } catch (e) {
+    if (current) {
+      song.value = current.track;
+      select.value = current.difficulty;
+      $('best').textContent = 'Chargement impossible · vérifie la connexion';
+    }
+    throw e;
+  } finally {
+    song.disabled = select.disabled = false;
+    $('start').disabled = $('sample').disabled = $('openStudio').disabled = !current;
+    $('start').textContent = current ? '▶　Jouer' : 'Réessayer';
+  }
+}
+const record = () => 'way.rift.v2.' + current.track + '.' + current.difficulty;
 const endTime = () => draft?.end ?? buffer.duration;
 const songTime = timestamp => outputTime(audio, timestamp) - clock.origin;
 
@@ -124,7 +154,7 @@ function panel(end = false) {
   $('resume').hidden = end;
   $('again').className = end ? 'primary' : '';
   $('exit').textContent = draft && !draft.sample ? 'Atelier' : 'Accueil';
-  $('title').textContent = end ? (draft?.name ?? 'Boss 1') + ' · Résultat' : 'Pause';
+  $('title').textContent = end ? (draft?.name ?? current.name) + ' · Résultat' : 'Pause';
   $('details').textContent = 'Reprise avec une seconde d’élan';
   if (end) {
     const accuracy = Math.round((session.credit / session.notes.length) * 100);
@@ -235,29 +265,22 @@ function frame(ms) {
     }
   }
   lastDraw = t - Number($('visual').value) / 1000;
-  render(lastDraw, session.notes, bursts, false, (draft ?? current).beats, (draft ?? current).fx);
+  const level = draft ?? current;
+  render(lastDraw, session.notes, bursts, false, level.beats, level.fx, level.spectrum, level.track);
 }
 try {
-  const bytes = await (await read('music.mp3')).arrayBuffer();
-  fingerprint = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
-  buffer = await audio.decodeAudioData(bytes);
   await ready;
-  const select = $('difficulty');
   select.value = ['normal', 'expert', 'accessible'].includes(localStorage.riftMode) ? localStorage.riftMode : 'normal';
-  async function choose() {
-    $('start').disabled = true;
-    select.disabled = true;
-    try {
-      current = await generated(select.value);
-      localStorage.riftMode = select.value;
-      showBest();
-    } finally {
-      $('start').disabled = false;
-      select.disabled = false;
-    }
+  try {
+    await choose(localStorage.riftSong || 'boss1');
+  } catch {
+    await choose('boss1');
   }
-  await choose();
-  select.onchange = choose;
+  song.onchange = () => {
+    if (!openStudio.canSwitch()) return void (song.value = current.track);
+    choose(song.value).catch(console.warn);
+  };
+  select.onchange = () => choose(current.track).catch(console.warn);
   $('sample').disabled = false;
   $('sample').onclick = async () => {
     await audio.resume();
@@ -269,7 +292,8 @@ try {
     clock,
     heard,
     songTime,
-    boss: buffer,
+    original: () => buffer,
+    choose,
     level: () => current,
     analysis: async () => (await read('analysis.json')).json(),
     generated,

@@ -34,7 +34,15 @@
       </div>
     </header>
     <main id="home">
-      <div class="track">BOSS 1 <span>130 BPM　/　02:27</span></div>
+      <div class="track">
+        <select id="song" aria-label="Morceau" disabled>
+          <option value="boss1">Boss 1</option>
+          <option value="boss3">Boss 3</option>
+          <option value="mywork">Mywork</option>
+          <option value="28012022">28012022 · Remastered</option>
+        </select>
+        <span id="metadata"></span>
+      </div>
       <div class="row levels">
         <select aria-label="Difficulté" id="difficulty">
           <option value="accessible">Accessible</option>
