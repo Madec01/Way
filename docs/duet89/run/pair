@@ -1,0 +1,2 @@
+export LP_NUM_THREADS=1 EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1
+for tr in boss1 attraction2;do node capture.cjs $1 $tr $2 $3 $4 >"$tr-$1-$2-$3.log" 2>&1 & done;wait

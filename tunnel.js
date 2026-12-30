@@ -1575,6 +1575,8 @@ export function render(
   X = W / 2;
   Y = 0.366 * H;
   V = Math.min(W, H);
+  // A direct Atelier launch has no countdown to initialise the 3D context.
+  if (!prepared && energy.viewportWidth && (energy.cosmos || energy.symphony)) prepareGame();
   const local = energy.scene?.local ?? t;
   const wall = performance.now();
   const elapsed = wall - lastPaint;

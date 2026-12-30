@@ -1,0 +1,1 @@
+export LP_NUM_THREADS=1 EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 PARALLEL=1; for tr in attraction2 boss1; do TRACK=$tr node real.cjs "$1" wide light >"$tr$1.log" 2>&1 & done; wait

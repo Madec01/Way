@@ -1,10 +1,12 @@
+import {direct,bookings,carriage} from './platforms89.js';
+import {orchestraPose} from './orch89.js';
 import {accent,travelCurve} from './accents.js';
 // Orphéon. Stations in metres along -Z. Positive local Z faces the arriving player.
 import {cityPose,cityVertex} from './city.js';
 import {rigMesh} from './rig.js';
 let loaded,promise;
 export function loadMetropolis(){
-  return promise??=Promise.all(['city.json','city.bin','orchestra.json','city-motion.json'].map(async file=>{
+  return promise??=Promise.all(['city.json','city.bin','orchestra.json','city-motion.json','maestro89.json','maestro89.bin','orch89.json','orch89.bin'].map(async file=>{
     const r=await fetch('tracks/boss1/'+file);
     if(!r.ok)throw Error(file);
     return file.endsWith('.bin')?r.arrayBuffer():r.json();
@@ -212,6 +214,7 @@ void main(){
     c*=1.-deckShadow*.54;
   }
   if(chief)c*=1.46;
+  if(carving==9.)c=c*1.22+vec3(.11,.16,.22)*edge;
   if(carving==7. && height< -2. && height> -2.7){
     float ripple=step(0.,metro.y)*exp(-abs(radial-metro.y)*.86);
     c+=vec3(.69,.32,.068)*ripple;
@@ -230,8 +233,8 @@ void main(){
 }`;
 export function orchestraMesh(gl){
   if(!loaded)return;
-  const [models,bytes,score,motion]=loaded;
-  const rig=rigMesh(gl,models,bytes);
+  const [models,bytes,score,motion,chief,cb,orch,ob]=loaded;
+  const baseRig=rigMesh(gl,models,bytes),chiefRig=rigMesh(gl,chief,cb),instruments=rigMesh(gl,orch,ob);
   const groups=new Map();
   for(const p of express){
     const key=p.kind+(p.pass===8?p.z:'')+((p.pass===1||p.pass===2)?Math.sign(p.x):0);
@@ -248,7 +251,7 @@ export function orchestraMesh(gl){
     const left=cityPose(score,motion,Math.max(0,t-.057),false,s.live);
     for(const list of groups.values()){
       const {kind,pass,x}=list[0];
-      if(clay && pass===2)continue;
+      const rig=kind==='director'?chiefRig:baseRig;
       const far=pass===5?105:78;
       let nearest=Infinity;
       for(const p of list){
@@ -257,7 +260,7 @@ export function orchestraMesh(gl){
       }
       if(nearest===Infinity||kind!=='director'&&nearest>=far)continue;
       const response=pass===2?.33+.67*(x>0?s.answer:1-s.answer):1;
-      const state=pass===8?{...s,tram:ramp(t,list[0].original===174?46:list[0].original===306?89:131,list[0].original===174?58:list[0].original===306?101:144)}:pass===2?{...s,slide:s.slide*response,key1:s.key1*response,key2:s.key2*response,key3:s.key3*response}:
+      const state=kind==='director'?direct(s,t):pass===8?{...s,tram:ramp(t,list[0].original===174?46:list[0].original===306?89:131,list[0].original===174?58:list[0].original===306?101:144)}:pass===2?{...s,slide:s.slide*response,key1:s.key1*response,key2:s.key2*response,key3:s.key3*response}:
         pass===1&&x<0?{...s,coil:left.coil,bass:left.bass}:s;
       gl.uniform4f(u.pose,state.coil,s.hammer,s.impact,compact?1:0);
       gl.uniform4f(u.pipes,s.brass*response,s.slide,0,0);
@@ -269,15 +272,27 @@ export function orchestraMesh(gl){
         if(p.pass===5 && (Math.abs(p.x)-p.span)>(dz+p.span)*1.95)continue;
         if(kind==='director'&&t<=88.89)continue;
         const alpha=kind==='director'?ease(t,88.89,92.58):ease(dz-p.span,far,far-21);
-        rig.place(p.x,p.y,dz,p.r,p.yaw,1,alpha);
+        if(kind==='director'){
+          const stage=15+2*ease(t,117,122)+14*ease(t,116,91);
+          const approach=ease(t,88.89,91.85);
+          const rail=dz+(Math.min(stage,dz)-dz)*approach;
+          rig.place(3.35*approach*ease(t,129,124),-2.62*approach*ease(t,129,124),rail,1,p.yaw,1,alpha);
+        }else rig.place(p.x,p.y,dz,p.r,p.yaw,1,alpha);
         if(++count===14){rig.draw(u,lod,state,pass);count=0}
       }
       if(!count)continue;
       rig.draw(u,lod,state,pass);
     }
+    const aspect=gl.drawingBufferWidth/gl.drawingBufferHeight||1.7778;
+    for(const [side,name,start,end] of bookings){
+      if(t<=start||t>=end)continue;
+      const p=carriage(t,start,end,side,aspect,s.depthScale);
+      instruments.place(p.x,p.y,p.z,p.scale,p.yaw,1,p.alpha);
+      instruments.draw(u,name+(compact?'Low':''),orchestraPose(t,side,name),9);
+    }
     gl.disable(gl.BLEND);gl.bindVertexArray(null);
   }
-  return {render,dispose:rig.dispose,at:(t,steady,live)=>{
+  return {render,dispose(){baseRig.dispose();chiefRig.dispose();instruments.dispose()},at:(t,steady,live)=>{
     const state=performanceAt(score,motion,t,steady,live);
     state.distance=railwayDistance(state.distance);
     state.live=live;

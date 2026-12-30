@@ -1,0 +1,84 @@
+V89 http://localhost:4789/
+difficulty normal
+play [
+  '2.04698%', 64560, 13170,
+  9072,       17112, 21168,
+  14652,      9210,  2808,
+  1440,       10998, 3420,
+  1674,       50568, 9426,
+  5184,       5856,  8064,
+  10548,      6690,  5436
+]
+pause
+pause
+home
+56.076 [
+  50568, 9426,  5184,
+   5856, 8064, 10548,
+   6690, 2808,  1440,
+   5436, 3420,  1674,
+   7755
+]
+64 [
+  50568, 9426,  5184,
+   5856, 8064, 10548,
+   6690, 7755,  2808,
+   1440, 5436,  3420,
+   1674
+]
+103.864 [
+  50568, 9426,  5184,
+   5856, 8064, 10548,
+   6690, 7755,  2808,
+   1440, 5436,  3420,
+   1674, 7398
+]
+112 [
+  50568, 9426,  5184,
+   5856, 8064, 10548,
+   6690, 7398,  2808,
+   1440, 5436,  3420,
+   1674
+]
+147.968 [
+  50568,  9426,  5184,
+   5856,  8064, 10548,
+   6690,  7398,  2808,
+   1440,  5436,  3420,
+   1674, 10416,  2646
+]
+156 [
+  50568,  9426,  5184,
+   5856,  8064, 10548,
+   6690, 10416,  2808,
+   1440,  5436,  1674,
+   2646
+]
+165.2 [
+  50568,  9426,  5184,
+   5856,  8064, 10548,
+   6690, 10416,  2808,
+   1440,  5436,  1674,
+   2646
+]
+assets [
+  [ 'http://localhost:4789/iris89.js', 3119 ],
+  [ 'http://localhost:4789/orch89.js', 4213 ],
+  [ 'http://localhost:4789/iris89-score.js', 56991 ],
+  [ 'http://localhost:4789/partners89-score.js', 107947 ],
+  [ 'http://localhost:4789/orch89-score.js', 35302 ],
+  [ 'http://localhost:4789/tracks/attraction2/music.mp3', 3692913 ],
+  [ 'http://localhost:4789/tracks/attraction2/tides.json', 96521 ],
+  [ 'http://localhost:4789/tracks/attraction2/iris89.json', 480639 ],
+  [ 'http://localhost:4789/tracks/attraction2/iris89.bin', 1608084 ],
+  [
+    'http://localhost:4789/tracks/attraction2/partners89.json',
+    191499
+  ],
+  [ 'http://localhost:4789/tracks/attraction2/partners89.bin', 547680 ],
+  [ 'http://localhost:4789/tracks/attraction2/reefs83.json', 187303 ],
+  [ 'http://localhost:4789/tracks/attraction2/reefs83.bin', 1774458 ],
+  [ 'http://localhost:4789/tracks/attraction2/globe89.json', 11583 ],
+  [ 'http://localhost:4789/tracks/attraction2/globe89.bin', 1392936 ]
+]
+[]

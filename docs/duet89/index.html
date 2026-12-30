@@ -1,0 +1,37 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RIFT • Études de mouvement</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 5vw 6rem;background:#0b0b16;color:#fbf5ff;font:16px/1.5 system-ui;max-width:1230px}header{display:flex;justify-content:space-between;font-weight:800;letter-spacing:.15em}a{color:var(--ink,#c3c0ff)}h1,h2{line-height:1;letter-spacing:-.05em}h1{font-size:clamp(38px,6vw,80px)}h2{font-size:clamp(32px,4vw,56px)}article{border-top:1px solid #fff3;margin-top:3em}video,img{width:100%;border-radius:12px;background:black}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:18px}button{background:#ffffff0b;border:1px solid #ffffff36;color:white;padding:.8em;border-radius:22px;cursor:pointer;font:inherit;margin:4px}button[aria-pressed=true]{background:var(--ink);color:#110f21}small{color:#c8bfdc}h3{color:var(--ink)}p{max-width:68ch}summary{cursor:pointer;padding:1em 0}video{aspect-ratio:568/320}nav{margin:20px auto}
+</style>
+<header><span>RIFT / V89</span><a href="../../">JOUER ↗</a></header>
+<h1>Études de mouvement</h1>
+<p>Choisis un passage pour comparer la sculpture en gris et son rendu avec le morceau. Le bouton lance les deux vidéos ensemble. Seule la vue en couleur joue le master.</p>
+<small>Contrôle image par image à 6 et 8 images/s. Les plans de détail sont à 24 images/s. Le rythme de ces fichiers ne mesure pas celui du jeu.</small>
+<main></main>
+<footer><a href="https://github.com/Madec01/Way/tree/main/docs/duet89">Rapport, sources et mesures ↗</a></footer>
+<script>
+for(const [id,title,starts,names,ink,route,detail] of [
+ ['attraction2','Attraction 2 · L’Œil cosmique',[39,65,90,137],['Conjonction','Ballet','Rupture','Floraison'],'#7ce4e5','attraction2','Contraction · 58 à 61 s'],
+ ['boss1','Boss 1 · Orphéon',[14,35,63,93,115],['Éveil','Claviers','Percussions','Turbines','Maestro'],'#ffc185','boss1','Appel et réponse · 69 à 72 s']]){
+ const el=document.createElement('article');document.querySelector('main').append(el);
+ el.style.setProperty('--ink',ink);
+ el.innerHTML='<h2>'+title+'</h2><a href="../../#'+route+'">Ouvrir en jeu ↗</a><nav></nav><section><div><h3>Volumes seuls</h3><video muted playsinline controls preload="metadata" src="'+id+'-clay.mp4"></video></div><div><h3>Traversée complète</h3><video playsinline controls preload="metadata" poster="'+(id==='boss1'?'pont.jpg':'oeil.jpg')+'" src="'+id+'.mp4"></video></div></section><details><summary>'+detail+'</summary><video playsinline controls preload="none" src="'+id+'-detail.mp4"></video></details><details><summary>V88 à gauche · V89 à droite</summary><img loading="lazy" src="'+id+'.jpg" alt="Cinq instants de la traversée"></details><details><summary>Portrait · qualité réduite</summary><img loading="lazy" src="'+id+'-portrait.jpg" alt="Six instants en portrait"></details>';
+ const [a,b]=el.querySelectorAll('video');
+ let active=-1;
+ starts.forEach((s,i)=>{
+ const btn=document.createElement('button');btn.textContent=names[i]+' · '+s+' s';el.querySelector('nav').append(btn);
+ btn.onclick=()=>{
+  document.querySelectorAll('video').forEach(v=>v.pause());
+  el.querySelectorAll('button').forEach(v=>v.setAttribute('aria-pressed',v===btn));
+  active=i;a.currentTime=20*i;b.currentTime=s;a.play();b.play();
+ };
+ });
+ b.ontimeupdate=()=>{
+   if(active<0||b.paused)return;
+   const d=b.currentTime-starts[active];
+   if(d>=20||d<-.2){a.pause();active=-1;return}
+   const target=20*active+d;
+   if(!a.seeking&&Math.abs(a.currentTime-target)>.28)a.currentTime=target;
+ };
+ b.onpause=()=>a.pause();
+}
+</script></html>

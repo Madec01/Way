@@ -1,0 +1,11 @@
+set -eu
+dest=../way/docs/duet89
+for tr in attraction2 boss1; do
+ for mode in clay movie; do
+  if [ "$mode" = movie ]; then
+   ffmpeg -y -loglevel error -threads 1 -framerate 8 -i 89${tr}moviewide%d.jpg -i ../way/tracks/$tr/music.mp3 -threads 2 -c:v libx264 -preset fast -crf 23 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart $dest/$tr.mp4
+  else
+   ffmpeg -y -loglevel error -threads 1 -framerate 6 -i 89${tr}claywide%d.jpg -threads 2 -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -movflags +faststart $dest/$tr-clay.mp4
+  fi
+ done
+done
