@@ -1,3 +1,4 @@
+import { loadOrchestra } from './orchestra.js';
 import { loadSentinels } from './sentinels.js';
 import { BossPulse, fitThumbs } from './boss-pulse.js';
 import { experiences } from './stage.js';
@@ -121,6 +122,7 @@ async function generated(mode, id = current.track, music = buffer, sha = current
 let lines;
 async function loadTrack(id, signal) {
   if (id === 'finalbattle') loadSentinels();
+  if (id === 'boss1') loadOrchestra();
   if (!lines) {
     const response = await fetch('flow-lines.json', {signal});
     if (!response.ok) throw Error('Trajectoires indisponibles');

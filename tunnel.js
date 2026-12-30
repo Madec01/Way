@@ -402,7 +402,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
     m.silence = 0;
   }
   // Retain perspective on slow devices, dropping ornamental meshes first.
-  m.compact = panoramaOnly && track === 'finalbattle' && !energy.fixed;
+  m.compact = panoramaOnly && (track === 'finalbattle' || track === 'boss1') && !energy.fixed;
   if (
     !preview &&
     (!panoramaOnly || m.compact) &&

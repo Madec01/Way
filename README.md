@@ -2,6 +2,22 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V75 • La cité symphonique
+
+[Jouer à Boss 1](https://madec01.github.io/Way/#boss1) · [Voir le pont en musique, de 1 min 08,15 s à 1 min 14,15 s](docs/orchestra.mp4)
+
+En 3D adaptative, les enceintes, les cuivres et les tambours suspendus traversent les cinq quartiers de Boss 1. Deux murs de haut-parleurs s’écartent à 22,49 s et 122,15 s. Le clip isole le décor en caméra douce. Les partitions de jeu restent inchangées.
+
+Le modèle [Blender](art/orchestra.blend) contient dix groupes articulés. Le moteur les anime selon le temps absolu du master. Le niveau du stem Brass fait réagir les pavillons. Les notes MIDI commandent les pistons et la coulisse avec une correspondance stylisée. Le mouvement des membranes suit 127 attaques graves détectées dans Drums. Les 218 coups de mailloche proviennent du MIDI Drums et Percussion recoupé avec les pistes audio. Une frappe à moins de 70 ms d’un kick est réservée aux enceintes. La séparation reste une estimation.
+
+Pour reconstruire depuis la racine avec Blender 4.3, FFmpeg, NumPy et SciPy, utiliser le répertoire privé des dix stems originaux et leur analyse combinée avec les MIDI. Le jeu charge uniquement le maillage et les données de mouvement pour ce décor.
+
+```sh
+blender -b -t 3 -P offline/orchestra-blender.py -- "$PWD"
+python offline/orchestra.py "$STEMS" "$ANALYSE_MIDI_STEMS"
+node --test orchestra.test.js
+```
+
 ### V74 • Les portes du chœur
 
 [Final Battle Drop](https://madec01.github.io/Way/#finalbattle) · [Traversée en vidéo, de 3 min 01,15 s à 3 min 07,15 s](docs/atlas-gates.mp4)

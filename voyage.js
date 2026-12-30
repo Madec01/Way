@@ -1,3 +1,4 @@
+import {orchestraVertex,orchestraFragment,orchestraMesh} from './orchestra.js';
 import {statueVertex,statueFragment,statueMesh,gateAt} from './sentinels.js';
 import { garden } from './biomes.js';
 import { itinerary, hues } from './itinerary.js';
@@ -21,7 +22,7 @@ float echoLight(float d){
  float wave=response.y<0.?0.:exp(-abs(d-160.*response.y)*.21)*(1.-smoothstep(.26,.44,response.y));
  return wave*.75+response.x*.21*exp(-abs(d)*.045);
 }
-uniform float battle;
+uniform float battle, orchestraSpan;
 uniform float torsion, chapter, streak, pull;
 float storm(){return smoothstep(0.,1.,chapter)-smoothstep(1.,2.,chapter);}
 float ruins(){return smoothstep(1.,2.,chapter)-smoothstep(2.,3.,chapter);}
@@ -432,6 +433,10 @@ void main(){
     if(world==2) p.y+=abs(torsion)*max(0.,abs(p.x)-2.)*.48;
     if(world==1) p.y+=abs(torsion)*depthMix*5.;
   }
+  if(orchestraSpan>0.){
+    if(side==0. || (side>=8. && side<9.))p.x+=sign(p.x)*orchestraSpan;
+    if(side>=10. && side<12.)p.x*=1.+orchestraSpan*.085;
+  }
   if(abs(side)==1.) p.x+=sign(p.x)*cityPulse.w*2.7;
   depth=z;
   gl_Position=projectWorld(p,z);
@@ -673,7 +678,7 @@ function create(canvas) {
       );
     }
     const names = [
-      'pose', 'gate', 'camera',
+      'pose', 'orchestraSpan', 'pipes', 'gate', 'camera',
       'response',
       'cityPulse', 'battle',
       'pull',
@@ -711,7 +716,7 @@ function create(canvas) {
     gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(i, i ? 4 : 3, gl.FLOAT, false, 28, i ? 12 : 0);
   }
-  let statues, sculpt, active,
+  let band, instruments, statues, sculpt, active,
     count,
     sections,
     plants,
@@ -739,6 +744,22 @@ function create(canvas) {
       }
     }
     const nave = choir && statues;
+    if(track==='boss1' && band===undefined){
+      try{
+        band=orchestraMesh(gl);
+        if(band){
+          const common='#version 300 es\n'+uniforms;
+          instruments=program(common+orchestraVertex,common+orchestraFragment);
+        }
+      }catch(error){
+        band=null;
+        console.warn('RIFT • orchestre',error);
+      }finally{
+        gl.bindVertexArray(null);
+        gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      }
+    }
+    const orchestra=track==='boss1' && band && !m.menu;
     if (active !== world) {
       const vertices = meshFor(world.id);
       const districts = itinerary(track).map(([, , type], i) => district(type, i));
@@ -808,7 +829,7 @@ function create(canvas) {
     const fracture = city?.waves.findLast(w => w.kind === 'cut' && w.collision);
     const split = fracture && !fixed && !steady ? city.strength *
       Math.sin(Math.PI * Math.min(1, Math.max(0, (city.t - fracture.time) / .54))) ** 2 : 0;
-    for (const u of nave ? [sky, ground, geometry, sculpt] : [sky, ground, geometry]) {
+    for (const u of orchestra ? [sky, ground, geometry, instruments] : nave ? [sky, ground, geometry, sculpt] : [sky, ground, geometry]) {
       if (u === ground) {
         gl.enable(gl.DEPTH_TEST);
         if (world.id === 3) continue;
@@ -820,6 +841,7 @@ function create(canvas) {
       gl.uniform1f(u.pull, m.energy.pull ?? 0);
       gl.uniform1i(u.world, world.id);
       gl.uniform1f(u.battle, track === 'finalbattle' ? 1 : 0);
+      gl.uniform1f(u.orchestraSpan, orchestra ? Math.max(0, 4.3*width/height - 3.8) : 0);
       gl.uniform2f(u.camera, (m.energy.roll ?? 0) + (m.energy.spin ?? 0), m.energy.dive ?? 0);
       gl.uniform1f(u.chapter, chapter);
       gl.uniform1f(u.streak, trance);
@@ -840,6 +862,10 @@ function create(canvas) {
       gl.uniform3fv(u.mainColor, neon[0]);
       gl.uniform3fv(u.accent, neon[1]);
       gl.uniform3f(u.bands, m.bass, mid, high);
+      if (u === instruments) {
+        band(u, fixed ? 0 : t, m.energy.live, m.compact, fixed ? null : gateAt(t,fx,steady));
+        continue;
+      }
       if (u === sculpt) {
         statues(u, fixed ? 0 : t, m.energy.live, m.compact, fixed || m.menu ? null : gateAt(t,fx,steady));
         continue;
