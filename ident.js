@@ -158,6 +158,15 @@
     if (e.target===sound || (!sound.hidden && e.target!==document.getElementById('introSkip'))) play();
     else panel.close();
   };
+  const advice=document.getElementById('headphones');
+  let dismiss;
+  function recommend(){
+    if(document.hidden)return;
+    advice.showModal();
+    dismiss=setTimeout(()=>advice.close(),3200);
+  }
+  advice.onclick=()=>advice.close();
+  advice.onclose=()=>clearTimeout(dismiss);
   panel.onclose=()=>{
     attempt++;
     effects.pause();
@@ -165,19 +174,21 @@
     cancelAnimationFrame(frame);
     window.removeEventListener('resize',reflow);
     canvas.width=canvas.height=1;
+    recommend();
   };
   document.addEventListener('visibilitychange',()=>{
     if (document.hidden && panel.open) panel.close();
   });
   panel.addEventListener('replayIdent',()=>{
-    if(reduced.matches)return;
+    if(reduced.matches)return recommend();
     try{sessionStorage.riftIdent='1'}catch{}
     open();
   });
-  if (location.hash || reduced.matches) return;
+  if (location.hash) return;
   try {
     if (sessionStorage.riftIdent) return;
     sessionStorage.riftIdent = '1';
   } catch { /* Storage may be disabled. */ }
-  open();
+  if(reduced.matches)recommend();
+  else open();
 })();

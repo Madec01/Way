@@ -2,7 +2,7 @@
   const el=id=>document.getElementById(id);
   const panel=el('welcome'), art=el('guideArt'), choices=el('guideChoices');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const steps=['Au cœur du son','Quatre gestes','Les expériences','Le monde bouge trop ?'];
+  const steps=[null,'Quatre gestes','Les expériences','Le monde bouge trop ?'];
   const gestures=[
     ['Tap','Touche la zone quand la bille bleue rejoint le cercle.'],
     ['Slice','Balaie la bille rouge dans le sens de la flèche.'],
@@ -21,12 +21,6 @@
     ['Fixe','Le paysage reste immobile derrière les notes.','off'],
     ['360°','Le monde tourne avec la musique et tes gestes.','immersive']
   ];
-  const phones=`<svg viewBox="0 0 320 180" fill="none" stroke="currentColor" stroke-width="6">
-    <g class="waves" stroke-width="2"><circle cx="160" cy="90" r="76"/><circle cx="160" cy="90" r="66"/></g>
-    <path d="M110 101V79a50 50 0 0 1 100 0v22" stroke-linecap="round"/>
-    <rect x="106" y="86" width="23" height="48" rx="11" transform="rotate(-12 118 110)"/>
-    <rect x="191" y="86" width="23" height="48" rx="11" transform="rotate(12 202 110)"/>
-    <path stroke="#e2bbff" stroke-width="4" stroke-linecap="round" d="M143 95v10m8-18v26m9-34v42m9-35v28m8-19v10"/></svg>`;
   let page,timer;
   function clean(){
     clearTimeout(timer);
@@ -38,14 +32,9 @@
     clean();
     choices.replaceChildren();
     el('guideTitle').textContent=steps[i];
-    el('guideStep').textContent='RIFT　 /　0'+(i+1)+'　·　04';
-    el('guideBack').hidden=!i;
-    el('guideNext').textContent=['Découvrir RIFT','Voir les modes','Régler la caméra','Terminer'][i];
-    if(!i){
-      art.innerHTML=phones;
-      el('guideCopy').textContent='Avec un casque, tu distingueras mieux les basses, les mélodies et les mouvements stéréo. Commence à volume modéré.';
-      return;
-    }
+    el('guideStep').textContent='RIFT　 /　0'+i+'　·　03';
+    el('guideBack').hidden=i===1;
+    el('guideNext').textContent=[null,'Voir les modes','Régler la caméra','Terminer'][i];
     const items=[null,gestures,experiences,cameras][i];
     function select(n,manual=false){
       clean();
@@ -90,25 +79,16 @@
   }
   function start(){
     if(panel.open)return;
-    panel.showModal();show(0);el('guideNext').focus();
+    panel.showModal();show(1);el('guideNext').focus();
   }
-  panel.onclose=()=>{clean();try{localStorage.riftWelcome84='1'}catch{}};
+  panel.onclose=clean;
   el('leaveGuide').onclick=()=>panel.close();
   el('guideBack').onclick=()=>show(page-1);
   el('guideNext').onclick=()=>page===3?panel.close():show(page+1);
   el('replayGuide').onclick=start;
   const ident=el('studioIdent');
-  function afterIntro(){
-    if(ident.open)ident.addEventListener('close',start,{once:true});
-    else start();
-  }
   el('resetWelcome').onclick=()=>{
     el('settings').close();
-    try{localStorage.removeItem('riftWelcome84')}catch{}
     ident.dispatchEvent(new Event('replayIdent'));
-    afterIntro();
   };
-  if(location.hash)return;
-  try{if(localStorage.riftWelcome84)return}catch{}
-  afterIntro();
 })();

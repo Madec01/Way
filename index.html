@@ -27,6 +27,17 @@
       <button id="introSound" type="button" hidden>▶ Avec le son</button>
       <button id="introSkip" type="button">Passer ⟫</button>
     </dialog>
+    <dialog id="headphones" aria-labelledby="headphoneAdvice">
+      <div>
+        <svg aria-hidden="true" viewBox="0 0 320 180" fill="none" stroke="currentColor" stroke-width="6">
+    <g class="waves" stroke-width="2"><circle cx="160" cy="90" r="76"/><circle cx="160" cy="90" r="66"/></g>
+    <path d="M110 101V79a50 50 0 0 1 100 0v22" stroke-linecap="round"/>
+    <rect x="106" y="86" width="23" height="48" rx="11" transform="rotate(-12 118 110)"/>
+    <rect x="191" y="86" width="23" height="48" rx="11" transform="rotate(12 202 110)"/>
+    <path stroke="#e2bbff" stroke-width="4" stroke-linecap="round" d="M143 95v10m8-18v26m9-34v42m9-35v28m8-19v10"/></svg>
+        <p id="headphoneAdvice">Pour une meilleure expérience, <br>joue au casque.</p>
+      </div>
+    </dialog>
     <script src="ident.js"></script>
     <dialog id="welcome" aria-labelledby="guideTitle">
       <div id="guideArt" aria-hidden="true"></div>
@@ -304,8 +315,8 @@
     </dialog>
     <dialog id="settings">
       <h2>Réglages</h2>
-      <button id="replayGuide">Revoir le conseil casque et le tutoriel</button>
-      <button id="resetWelcome">Relancer le premier démarrage</button>
+      <button id="replayGuide">Revoir le tutoriel</button>
+      <button id="resetWelcome">Revoir l’intro et le conseil casque</button>
       <div class="row"><button id="install">Installer</button><button id="update">Mettre à jour</button></div>
       <label>Écart avec mon fantôme<input id="showGhost" type="checkbox" checked></label>
       <label>Graphismes <select id="quality"><option value="auto">3D adaptative</option><option value="lite">Décor léger</option></select></label>

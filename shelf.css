@@ -1011,7 +1011,7 @@ body.trance #power span {
   color:white;display:grid;place-items:center;
   background:radial-gradient(ellipse at 50% 50%,#162550 0%,#080d25 49%,#010513 85%);
 }
-#studioIdent::backdrop {background:transparent}
+#studioIdent::backdrop {background:#020312}
 #studioIdent button {
   position:absolute;bottom:max(4vh,env(safe-area-inset-bottom));right:5vw;
   padding:12px;border:0;background:none;color:#b1c6e4;font:14px Barlow;letter-spacing:.13em;

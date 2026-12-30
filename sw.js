@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-85';
+const version = 'way-run-86';
 const files = [
   'resonators.js','tracks/attraction2/resonators.json','cosmos.js','cosmos-motion.js','tracks/attraction2/tides.json',
   ...['iris83','partners83','reefs83','chimes84'].flatMap(n=>['json','bin'].map(e=>'tracks/attraction2/'+n+'.'+e)),
