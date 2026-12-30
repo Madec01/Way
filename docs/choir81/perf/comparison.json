@@ -1,0 +1,31 @@
+{
+  "diffManifests": [
+    "rift.js",
+    "tracks/finalbattle/solar.bin",
+    "tracks/finalbattle/solar.json"
+  ],
+  "sequencesIdentical": 15,
+  "sessionsIdentical": 270,
+  "beforeThresholdEqual": [
+    9,
+    40,
+    60,
+    78,
+    94,
+    105,
+    124,
+    134.66,
+    150,
+    180,
+    183.657
+  ],
+  "sha256": {
+    "v80.json": "98c37b405f034e640b9f74e22ad6d96090b4c4ef7fa3358dc41c1b141b43d821",
+    "v81.json": "3c01edae623604acb4b705d108ec5b7edb12317e19a87ab26e77335a70c62a35",
+    "sessions80.json": "622f0fcbe392d384c40d94cd222a17a89965873283bf2c67b7d6952f74f29435",
+    "sessions81.json": "622f0fcbe392d384c40d94cd222a17a89965873283bf2c67b7d6952f74f29435",
+    "r80.json": "6950635b6397f4563cdbc070a58b5455534e819382cf126611d5060d9d84aba0",
+    "r81.json": "b7ad91ca0a020d186131e44cd0c5157db148b7cb1d02a6babba793465e987490",
+    "pwa.json": "3a25c1e648611e05f2e55d7393e5bfff172f21c5dad8bbc329768a07144546db"
+  }
+}

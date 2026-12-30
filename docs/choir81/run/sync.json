@@ -1,0 +1,22 @@
+[
+  {
+    "master": 183.658,
+    "delta_ms": 0.0,
+    "correlation": 0.95934
+  },
+  {
+    "master": 194.248,
+    "delta_ms": 0.0,
+    "correlation": 0.99907
+  },
+  {
+    "master": 223.808,
+    "delta_ms": 0.0,
+    "correlation": 0.99908
+  },
+  {
+    "master": 247.36,
+    "delta_ms": 0.0,
+    "correlation": 0.99995
+  }
+]

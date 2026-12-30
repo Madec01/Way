@@ -1,0 +1,106 @@
+[
+  {
+    "update": false,
+    "initial": [
+      "way-run-81"
+    ],
+    "current": [
+      "way-run-81"
+    ],
+    "sanctuary": [
+      [
+        "solar.js",
+        "3e1d8c1f111381f4a72a58411f7f93edadcf615f9e98808f6de496d2fe2b4c50"
+      ],
+      [
+        "tracks/finalbattle/solar.json",
+        "45d64f07efd0cba7cc4e7176fbc6b6fb64b47e1858820e5e8538124fa324eb8a"
+      ],
+      [
+        "tracks/finalbattle/solar.bin",
+        "37828d6881d628a5ac3d2637fa31a5291162878579408fb56591256f868acd1b"
+      ],
+      [
+        "sanctuary.js",
+        "88689021e5243e714b9c5ed686ea2d657e05ee8c5423b7070331c83f70c206b4"
+      ],
+      [
+        "tracks/finalbattle/sanctuary.json",
+        "568fe04ea37e966c9a32bf822ff173090f50491a575d5e97e8950f7ae0fc7c7f"
+      ],
+      [
+        "tracks/finalbattle/sanctuary.bin",
+        "f8ec5547649c4c08c77fea19ebe04342845e685be28a54934822bee36f889568"
+      ]
+    ],
+    "filesChecked": 135,
+    "online": {
+      "version": "V81",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "offline": {
+      "version": "V81",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "playing": "0.0004926%",
+    "errors": []
+  },
+  {
+    "update": true,
+    "initial": [
+      "way-run-80"
+    ],
+    "waiting": [
+      "way-run-80",
+      "way-run-81"
+    ],
+    "current": [
+      "way-run-81"
+    ],
+    "sanctuary": [
+      [
+        "solar.js",
+        "3e1d8c1f111381f4a72a58411f7f93edadcf615f9e98808f6de496d2fe2b4c50"
+      ],
+      [
+        "tracks/finalbattle/solar.json",
+        "45d64f07efd0cba7cc4e7176fbc6b6fb64b47e1858820e5e8538124fa324eb8a"
+      ],
+      [
+        "tracks/finalbattle/solar.bin",
+        "37828d6881d628a5ac3d2637fa31a5291162878579408fb56591256f868acd1b"
+      ],
+      [
+        "sanctuary.js",
+        "88689021e5243e714b9c5ed686ea2d657e05ee8c5423b7070331c83f70c206b4"
+      ],
+      [
+        "tracks/finalbattle/sanctuary.json",
+        "568fe04ea37e966c9a32bf822ff173090f50491a575d5e97e8950f7ae0fc7c7f"
+      ],
+      [
+        "tracks/finalbattle/sanctuary.bin",
+        "f8ec5547649c4c08c77fea19ebe04342845e685be28a54934822bee36f889568"
+      ]
+    ],
+    "filesChecked": 135,
+    "online": {
+      "version": "V81",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "offline": {
+      "version": "V81",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "playing": "0.0076519%",
+    "errors": []
+  }
+]

@@ -1,0 +1,29 @@
+{
+    "programs": [
+
+    ],
+    "stream_groups": [
+
+    ],
+    "streams": [
+        {
+            "codec_type": "video",
+            "avg_frame_rate": "16/1",
+            "start_time": "0.000000",
+            "duration": "64.125000",
+            "nb_frames": "1026",
+            "side_data_list": [
+                {
+
+                }
+            ]
+        },
+        {
+            "codec_type": "audio",
+            "avg_frame_rate": "0/0",
+            "start_time": "0.000000",
+            "duration": "64.102000",
+            "nb_frames": "3006"
+        }
+    ]
+}

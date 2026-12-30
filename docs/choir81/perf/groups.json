@@ -1,0 +1,61 @@
+{
+  "version": "v24.22.3",
+  "out": [
+    {
+      "steady": true,
+      "low": false,
+      "seats": 508,
+      "firstSortMs": 16.095149999999933,
+      "architectureSortMs": 0.6747579999999971,
+      "frames": 1924,
+      "groupMs50": 0.04106600000022809,
+      "groupMs95": 0.13158500000008644,
+      "sampledBytesPerFrame": 11491.692307692309,
+      "callsPerFrame": 27.611746361746363,
+      "instancesPerFrame": 166.51663201663203,
+      "maxBatch": 14
+    },
+    {
+      "steady": true,
+      "low": true,
+      "seats": 508,
+      "firstSortMs": 16.095149999999933,
+      "architectureSortMs": 0.6747579999999971,
+      "frames": 1924,
+      "groupMs50": 0.016158999999788648,
+      "groupMs95": 0.035746000000017375,
+      "sampledBytesPerFrame": 10551.571725571726,
+      "callsPerFrame": 22.752079002079004,
+      "instancesPerFrame": 166.51663201663203,
+      "maxBatch": 14
+    },
+    {
+      "steady": false,
+      "low": false,
+      "seats": 3056,
+      "firstSortMs": 141.70859999999993,
+      "architectureSortMs": 8.966255999999703,
+      "frames": 1924,
+      "groupMs50": 0.016048999999838998,
+      "groupMs95": 0.03492800000003626,
+      "sampledBytesPerFrame": 10652.56133056133,
+      "callsPerFrame": 27.695945945945947,
+      "instancesPerFrame": 166.5514553014553,
+      "maxBatch": 14
+    },
+    {
+      "steady": false,
+      "low": true,
+      "seats": 3056,
+      "firstSortMs": 141.70859999999993,
+      "architectureSortMs": 8.966255999999703,
+      "frames": 1924,
+      "groupMs50": 0.015972999999576132,
+      "groupMs95": 0.03960399999959918,
+      "sampledBytesPerFrame": 10458.952182952184,
+      "callsPerFrame": 22.89968814968815,
+      "instancesPerFrame": 166.5514553014553,
+      "maxBatch": 14
+    }
+  ]
+}

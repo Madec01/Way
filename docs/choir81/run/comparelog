@@ -1,0 +1,8 @@
+bust 24 world matrices, frame samples 13 25 37, max absolute GPU error vs Blender 1.3867393136024475e-05
+guard 24 world matrices, frame samples 13 25 37, max absolute GPU error vs Blender 1.1898577213287354e-05
+bustLow 24 world matrices, frame samples 13 25 37, max absolute GPU error vs Blender 1.3867393136024475e-05
+guardLow 24 world matrices, frame samples 13 25 37, max absolute GPU error vs Blender 1.1898577213287354e-05
+Blender 4.3.2
+Read blend: "/workspace/way/art/solar.blend"
+
+Blender quit

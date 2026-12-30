@@ -1,0 +1,31 @@
+relic 8 8210 3224
+relief 8 7266 3052
+bearer 13 9898 4224
+sibyl 7 7566 3118
+pendulum 13 9880 4276
+colossus 14 15952 7070
+bust 8 11530 5028
+guard 8 11538 5028
+wing 10 12803 5556
+tier 1 3272 1540
+chorus 7 1100 496
+causeway 1 428 188
+relicLow 8 1866 730
+reliefLow 8 1780 730
+bearerLow 13 2498 1078
+sibylLow 7 1786 714
+pendulumLow 13 2714 1242
+colossusLow 14 3958 1922
+bustLow 8 2872 1290
+guardLow 8 2984 1346
+wingLow 10 3236 1490
+tierLow 1 864 460
+chorusLow 7 279 133
+Info: Saved "solar.blend"
+Blender 4.3.2
+
+Blender quit
+37828d6881d628a5ac3d2637fa31a5291162878579408fb56591256f868acd1b  tracks/finalbattle/solar.bin
+45d64f07efd0cba7cc4e7176fbc6b6fb64b47e1858820e5e8538124fa324eb8a  tracks/finalbattle/solar.json
+37828d6881d628a5ac3d2637fa31a5291162878579408fb56591256f868acd1b  /workspace/way/../a81/clean-build/tracks/finalbattle/solar.bin
+45d64f07efd0cba7cc4e7176fbc6b6fb64b47e1858820e5e8538124fa324eb8a  /workspace/way/../a81/clean-build/tracks/finalbattle/solar.json

@@ -1,0 +1,55 @@
+Projected facial centers only {
+  steady: false,
+  aspect: 0.5633802816901409,
+  actual: false,
+  min: [ 13, 13 ],
+  stamp: [ 244.358, 234.958 ]
+}
+Projected facial centers only {
+  steady: false,
+  aspect: 0.5633802816901409,
+  actual: true,
+  min: [ 13, 13 ],
+  stamp: [ 231.558, 234.858 ]
+}
+Projected facial centers only {
+  steady: false,
+  aspect: 1.775,
+  actual: false,
+  min: [ 18, 19 ],
+  stamp: [ 240.158, 244.058 ]
+}
+Projected facial centers only {
+  steady: false,
+  aspect: 1.775,
+  actual: true,
+  min: [ 18, 18 ],
+  stamp: [ 238.25799999999998, 245.858 ]
+}
+Projected facial centers only {
+  steady: true,
+  aspect: 0.5633802816901409,
+  actual: false,
+  min: [ 14, 13 ],
+  stamp: [ 226.25799999999998, 247.25799999999998 ]
+}
+Projected facial centers only {
+  steady: true,
+  aspect: 1.775,
+  actual: false,
+  min: [ 18, 17 ],
+  stamp: [ 236.858, 234.25799999999998 ]
+}
+✔ Cour • independent pivots, geometry and Low fidelity (187.740317ms)
+✔ Cour • 114 synchronized impacts and two independent vocal envelopes (490.247781ms)
+✔ Cour • solar-only visibility, drop gates and six ibis flights (118.117713ms)
+✔ Cour • real extra travel and projected singer coverage to the final sample (1579.927258ms)
+✔ Cour • batch limits, independent matrices and deterministic re-entry (287.291898ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3311.002028

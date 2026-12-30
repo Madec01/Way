@@ -1,0 +1,23 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le Chœur des Titans · RIFT</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:4vw;max-width:1180px;background:radial-gradient(ellipse at top,#35203a,transparent 58%),#0c0912;color:#fff4ea;font:16px/1.6 system-ui}header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}a,small,label{color:#ffc480}h1{font:clamp(40px,7vw,80px)/1.08 Georgia;margin:30px 0 8px}small{letter-spacing:.18em}p{color:#d4c6cf}video,img{width:100%;display:block;max-height:73vh;object-fit:contain;background:#080610}button,select{font:inherit;background:#322537;color:inherit;padding:.6em;border:1px solid #665169;border-radius:8px;cursor:pointer}nav{justify-content:start;padding:14px 0}article{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0}figcaption{padding:10px 0}h2{margin-top:42px}a{padding:6px 0} @media(max-width:680px){article:not(.vertical){grid-template-columns:1fr}}
+</style>
+<header><small>RIFT　 /　 FINAL BATTLE DROP　 ·　 V81</small><a href="../../#finalbattle">Jouer ↗</a></header>
+<h1>Le Chœur des Titans</h1><p>La Cour solaire　·　183,658 – 247,760 s　·　MaDeC</p>
+<video src="traversee.mp4" controls playsinline preload="metadata" poster="frames/81capwide26.jpg"></video>
+<nav><a href="traversee.mp4">Traversée complète</a>　<a href="chant202.mp4">202 – 211 s · chant et percussion</a>　<a href="chant230.mp4">230 – 235 s · retour du chœur</a></nav>
+<p>Rendu du jeu image par image à 16 i/s, Normal Quad, avec le master. Dans les deux gros plans, la reprise au ralenti est muette. La vidéo ne mesure pas la fluidité du jeu.</p>
+<h2>De la procession au dernier accord</h2>
+<section><nav><button id="prev" aria-label="Précédent">←</button><select id="scene" aria-label="Temps"></select><button id="next" aria-label="Suivant">→</button></nav><select id="format" aria-label="Format"><option value="wide">Paysage</option><option value="portrait">Portrait</option></select></section>
+<article><figure><figcaption>V80　·　Référence</figcaption><img alt="Ancienne scène"></figure><figure><figcaption>V81　·　Assemblée</figcaption><img alt="Cour solaire"></figure></article>
+<h2>Les deux mouvements</h2><p>Repos, grave seul, voix seule et superposition. Chaque paire présente le buste puis le gardien, d’abord détaillés, ensuite allégés.</p>
+<a href="studies/poses-final.jpg"><img src="studies/poses-final.jpg" alt="Mâchoire et crâne dans Blender"></a>
+<nav><a href="run/visages.csv">Visages visibles</a><a href="perf/mesures.csv">Rendu mesuré</a><a href="perf/comparison.json">Intégrité</a><a href="https://github.com/Madec01/Way/tree/main/docs/choir81">Dossier de validation</a></nav>
+<script>
+const times=[13,75,117,166,183.657,183.658,183.84,184.2,189.84,192,194.248,194.28,194.42,197,200.3,202,205,210,214,220.48,223.807,223.808,223.84,224.5,227.6,229.4,232,235.9,236.9,241,245.5,247.759,247.76];
+const pick=document.querySelector('#scene'),fmt=document.querySelector('#format');
+times.forEach(t=>pick.add(new Option(t.toFixed(3).replace('.',',')+' s')));
+function show(i){pick.selectedIndex=(i+times.length)%times.length;document.querySelector('article').className=fmt.value==='portrait'?'vertical':'';document.querySelectorAll('figure img').forEach((el,k)=>el.src='frames/'+(80+k)+'cap'+fmt.value+pick.selectedIndex+'.jpg')}
+pick.onchange=fmt.onchange=()=>show(pick.selectedIndex);
+document.querySelector('#prev').onclick=()=>show(pick.selectedIndex-1);document.querySelector('#next').onclick=()=>show(pick.selectedIndex+1);show(23);
+</script></html>

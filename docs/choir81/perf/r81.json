@@ -1,0 +1,473 @@
+{
+  "responses": [
+    {
+      "i": 0,
+      "id": "finalbattle",
+      "t": 233,
+      "ms": 13563.5,
+      "live": {
+        "Buffer": 74,
+        "VertexArray": 70,
+        "Program": 7,
+        "Texture": 1,
+        "Framebuffer": 1,
+        "Renderbuffer": 1
+      },
+      "calls": 34,
+      "limit": 14,
+      "errors": 0,
+      "heap": 50358449
+    },
+    {
+      "i": 0,
+      "id": "attraction2",
+      "t": 88,
+      "ms": 2888.3000000044703,
+      "live": {
+        "Buffer": 1,
+        "VertexArray": 0,
+        "Program": 4,
+        "Texture": 1,
+        "Framebuffer": 1,
+        "Renderbuffer": 1
+      },
+      "calls": 0,
+      "limit": 0,
+      "errors": 0,
+      "heap": 34637837
+    },
+    {
+      "i": 0,
+      "id": "boss1",
+      "t": 88,
+      "ms": 873.0999999940395,
+      "live": {
+        "Buffer": 46,
+        "VertexArray": 44,
+        "Program": 6,
+        "Texture": 1,
+        "Framebuffer": 1,
+        "Renderbuffer": 1
+      },
+      "calls": 8,
+      "limit": 6,
+      "errors": 0,
+      "heap": 37193013
+    },
+    {
+      "i": 1,
+      "id": "finalbattle",
+      "t": 233,
+      "ms": 19418.10000000149,
+      "live": {
+        "Buffer": 74,
+        "VertexArray": 70,
+        "Program": 7,
+        "Texture": 1,
+        "Framebuffer": 1,
+        "Renderbuffer": 1
+      },
+      "calls": 34,
+      "limit": 14,
+      "errors": 0,
+      "heap": 41468471
+    },
+    {
+      "i": 1,
+      "id": "attraction2",
+      "t": 88,
+      "ms": 2471.2000000029802,
+      "live": {
+        "Buffer": 1,
+        "VertexArray": 0,
+        "Program": 4,
+        "Texture": 1,
+        "Framebuffer": 1,
+        "Renderbuffer": 1
+      },
+      "calls": 0,
+      "limit": 0,
+      "errors": 0,
+      "heap": 58525899
+    },
+    {
+      "i": 1,
+      "id": "boss1",
+      "t": 88,
+      "ms": 189,
+      "live": {
+        "Buffer": 46,
+        "VertexArray": 44,
+        "Program": 6,
+        "Texture": 1,
+        "Framebuffer": 1,
+        "Renderbuffer": 1
+      },
+      "calls": 8,
+      "limit": 6,
+      "errors": 0,
+      "heap": 59221651
+    },
+    {
+      "i": 2,
+      "id": "finalbattle",
+      "t": 233,
+      "ms": 20710,
+      "live": {
+        "Buffer": 74,
+        "VertexArray": 70,
+        "Program": 7,
+        "Texture": 1,
+        "Framebuffer": 1,
+        "Renderbuffer": 1
+      },
+      "calls": 34,
+      "limit": 14,
+      "errors": 0,
+      "heap": 59624699
+    },
+    {
+      "i": 2,
+      "id": "attraction2",
+      "t": 88,
+      "ms": 1798.5,
+      "live": {
+        "Buffer": 1,
+        "VertexArray": 0,
+        "Program": 4,
+        "Texture": 1,
+        "Framebuffer": 1,
+        "Renderbuffer": 1
+      },
+      "calls": 0,
+      "limit": 0,
+      "errors": 0,
+      "heap": 33489259
+    },
+    {
+      "i": 2,
+      "id": "boss1",
+      "t": 88,
+      "ms": 145.60000000149012,
+      "live": {
+        "Buffer": 46,
+        "VertexArray": 44,
+        "Program": 6,
+        "Texture": 1,
+        "Framebuffer": 1,
+        "Renderbuffer": 1
+      },
+      "calls": 8,
+      "limit": 6,
+      "errors": 0,
+      "heap": 34277801
+    }
+  ],
+  "pre": [
+    {
+      "t": 9,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 28800,
+      "calls": 3,
+      "limit": 4,
+      "hash": "a6eb606578a81b1b7ef9c4aeb754082f5dfefcbcfe542d75ba011f2a4f1cc8ef",
+      "err": 0
+    },
+    {
+      "t": 40,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 34011,
+      "calls": 4,
+      "limit": 4,
+      "hash": "c8a12fee915eeb0fc9952f8ee48c654dea4f42d34df9850b8b12944e68031e62",
+      "err": 0
+    },
+    {
+      "t": 60,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 38740,
+      "calls": 7,
+      "limit": 4,
+      "hash": "981831e1154d37d36ad4a1b205882c580a96270c05568193aa72d641429ea0f6",
+      "err": 0
+    },
+    {
+      "t": 78,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 63076,
+      "calls": 10,
+      "limit": 6,
+      "hash": "a699d330a8d12482e6ea2f30a07714362cd8ab9aa68a2ec84c21b6d3b478921c",
+      "err": 0
+    },
+    {
+      "t": 94,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 25176,
+      "calls": 4,
+      "limit": 4,
+      "hash": "31031b72782ab07732f31f2d02d15fea9f0cc4c003b546cffe0c7b94ca3da974",
+      "err": 0
+    },
+    {
+      "t": 105,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 37024,
+      "calls": 9,
+      "limit": 6,
+      "hash": "06e1cc844e157ce4956c6f0fe4588d800e8bb5cf18b96113830811dc64a34ba0",
+      "err": 0
+    },
+    {
+      "t": 124,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 43526,
+      "calls": 11,
+      "limit": 6,
+      "hash": "ad31d685c95632d7359826d6ea7b7217a16decd3e6756f9af192ce959419e99d",
+      "err": 0
+    },
+    {
+      "t": 134.66,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 19004,
+      "calls": 6,
+      "limit": 6,
+      "hash": "412ba8bb504d40952aea86b98d987b8693f80f91ed7eb99ed9a4776004d4d81d",
+      "err": 0
+    },
+    {
+      "t": 150,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 27314,
+      "calls": 6,
+      "limit": 6,
+      "hash": "6195bc59ee3e206d4fe17f8bdda3769a4e081ff53a353393fcc6124e0f64913b",
+      "err": 0
+    },
+    {
+      "t": 180,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 29388,
+      "calls": 7,
+      "limit": 6,
+      "hash": "6a21efe71544b69f3e7e632655cd394ed6d6e55302706e008c2164a303241de2",
+      "err": 0
+    },
+    {
+      "t": 183.657,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 28204,
+      "calls": 6,
+      "limit": 4,
+      "hash": "58d5e2a5c970804d3c5958f18e224dfff78552c62aa0d5b1343ab19e9475d097",
+      "err": 0
+    },
+    {
+      "t": 194.28,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 146674,
+      "calls": 34,
+      "limit": 14,
+      "hash": "473380f7d136d6cb9f0beb4c031cdf984e4f8df6a8f17e7952cb5793d45d4efc",
+      "err": 0
+    },
+    {
+      "t": 205,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 135290,
+      "calls": 32,
+      "limit": 14,
+      "hash": "1a1b4b13a0f93856c1545546b319cf6263e0c8ac89027b7fd2a3f0540ed57762",
+      "err": 0
+    },
+    {
+      "t": 214,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 127346,
+      "calls": 31,
+      "limit": 14,
+      "hash": "4d84c5b46e8fddf89e7b5ea5b0ccd7ba11b5bf4929955866dd452bad87200405",
+      "err": 0
+    },
+    {
+      "t": 224.5,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 176994,
+      "calls": 35,
+      "limit": 14,
+      "hash": "ceace075d8d9da5355825f57b695b18e27931e4f4745b61a66ff44511a477231",
+      "err": 0
+    },
+    {
+      "t": 241,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 167384,
+      "calls": 34,
+      "limit": 14,
+      "hash": "7b5fa3b08550cabb16b7858277e2448c5305001377fca8423019dd5781dbf267",
+      "err": 0
+    },
+    {
+      "t": 247.759,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 169428,
+      "calls": 36,
+      "limit": 14,
+      "hash": "fb718195de5e8b5500c6d57e3633f3f25f65858e6cd75f9560a9235394760c8d",
+      "err": 0
+    }
+  ],
+  "lights": [
+    {
+      "t": 232,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 174772,
+      "calls": 36,
+      "limit": 14,
+      "hash": "5b5de477c7d79a22f5984abe3726db83a94952a2bff3973f4bff81274ace70ae",
+      "err": 0
+    },
+    {
+      "t": 232,
+      "mode": "soft",
+      "v": 20,
+      "w": 455,
+      "h": 265,
+      "tri": 174772,
+      "calls": 36,
+      "limit": 14,
+      "hash": "ac4e1ad5e971371d359281e89a4174e7139a409bca6137025e1364b083ef82cd",
+      "err": 0
+    },
+    {
+      "t": 232,
+      "mode": "soft",
+      "v": 40,
+      "w": 455,
+      "h": 265,
+      "tri": 174772,
+      "calls": 36,
+      "limit": 14,
+      "hash": "b365a08b2eb6fef05c2acb45d36e51ce004c1d21a005a4f826e17ce46d4eb9ac",
+      "err": 0
+    },
+    {
+      "t": 232,
+      "mode": "soft",
+      "v": 100,
+      "w": 455,
+      "h": 265,
+      "tri": 174772,
+      "calls": 36,
+      "limit": 14,
+      "hash": "72ed7a0388f1d9b7d3f90613b822496a76500afa87a583c0aa61003c3e4f881f",
+      "err": 0
+    },
+    {
+      "t": 232,
+      "mode": "off",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 99408,
+      "calls": 1,
+      "limit": 12,
+      "hash": "16cd2420b39603131dcd0290839086e33d69f1e593669f13cefac6dc07f9fbf6",
+      "err": 0
+    },
+    {
+      "t": 232,
+      "mode": "stable",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 169508,
+      "calls": 37,
+      "limit": 14,
+      "hash": "8a2747786c65a658a99b5bcdee12ac3b9d5777429dfbe0949b8bc7e5aad222c0",
+      "err": 0
+    },
+    {
+      "t": 232,
+      "mode": "immersive",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 174772,
+      "calls": 36,
+      "limit": 14,
+      "hash": "a889ef12e11294299a165ab5d79120bb24a0c27c5e842f3bcac56dcdfbf1cec1",
+      "err": 0
+    },
+    {
+      "t": 232,
+      "mode": "soft",
+      "v": 85,
+      "w": 455,
+      "h": 265,
+      "tri": 174772,
+      "calls": 36,
+      "limit": 14,
+      "hash": "5b5de477c7d79a22f5984abe3726db83a94952a2bff3973f4bff81274ace70ae",
+      "err": 0
+    }
+  ],
+  "immutable": true,
+  "timer": false,
+  "errors": []
+}

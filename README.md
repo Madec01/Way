@@ -2,6 +2,12 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V81 • Final Battle Drop, Le Chœur des Titans
+
+En Classique, la procession rejoint les gradins du Grand Chœur et le sanctuaire du titan. Les voix et les accents graves animent séparément les mâchoires et les cous jusqu’au dernier accord. Les sections V78 et V76 décrivent les versions historiques.
+
+[Comparateur, traversée et gros plans](https://madec01.github.io/Way/docs/choir81/) · [Dossier de validation](docs/choir81/README.md)
+
 ### V80 • Boss 1, dialogues instrumentaux
 
 [Jouer à Boss 1](https://madec01.github.io/Way/#boss1) · [Comparer les dix arrangements](docs/Boss1-V80.csv)
