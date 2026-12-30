@@ -332,6 +332,7 @@
       </details>
       <label>Aide visuelle <select id="guidance"><option value="numbers">Chiffres et cercles</option><option value="rings">Cercles seuls</option><option value="pulse">Billes seules</option></select></label>
       <div id="settingsBody"></div>
+      <label>Piano du menu et de l’intro <input type="checkbox" id="pianoEnabled" checked></label>
       <label>Volume de la musique <input type="range" min="0" max="100" id="volume" /></label>
       <button id="calibrate">Calibrer au toucher</button>
       <p id="advice">Utilise le casque ou le haut-parleur prévu pour jouer.</p>
@@ -457,6 +458,8 @@
       </div>
     </dialog>
     <dialog id="app-dialog"></dialog>
+    <audio id="menuPiano" src="aria.mp3" preload="none" loop></audio>
+    <script src="menu-piano.js"></script>
     <script type="module" src="app-actions.js"></script>
     <script type="module" src="rift.js"></script>
   </body>

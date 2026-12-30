@@ -147,9 +147,11 @@ En graphismes 3D adaptative, deux rangées de statues de profil bordent la nef. 
 
 Le fichier [atlas.blend](art/atlas.blend) contient une travée et ses instances. Pour reconstruire le modèle depuis la racine du dépôt, exécuter `blender -b -P offline/sentinels-blender.py -- "$PWD"` avec Blender 4.3.2. Cette commande remplace le fichier Blender et le maillage compact. Le moteur anime les pivots au temps du master. Pour recalculer les courbes avec NumPy, SciPy et FFmpeg, exécuter `python offline/choir.py /chemin/prive` sur les trois exports Drums, Vocals et Backing Vocals alignés sur le master. Aucun de ces stems n’est distribué.
 
-### V85 • Signature MaDeC Games
+### V88 • Piano de l’accueil
 
-Une éclipse révèle MaDeC Games puis le portail de RIFT. Les 8,6 secondes de bruitages stéréo ont été synthétisées sans échantillons ni musique. Pour les recréer, lancer `python offline/ident85.py` avec NumPy, SciPy et FFmpeg. **Avec le son** relance la séquence si la lecture automatique est bloquée. **Passer** reste accessible dès le début.
+Une seule lecture accompagne le chargement, l’introduction et le menu. Le piano se coupe pendant les préécoutes et les parties. Réglages permet de le désactiver.
+
+[J. S. Bach, Variations Goldberg, BWV 988, Aria](https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_01_-_Aria.ogg), piano de Kimiko Ishizaka, Open Goldberg Variations, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Conversion MP3 à 128 kbit/s, retrait de 1,36 s de silence initial, niveau +4 dB et fondus courts.
 
 Sur la pochette centrale, maintenir 320 ms pour écouter, relâcher pour arrêter. Le bouton Préécoute permet toujours de lancer les 15 secondes en mains libres. Si le navigateur débloque le son seulement au relâchement, toucher la pochette pour arrêter cet extrait.
 

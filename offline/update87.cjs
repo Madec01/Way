@@ -5,7 +5,7 @@ const server=http.createServer((req,res)=>{
   const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
   if(name.includes('..')||!fs.existsSync(name)||fail&&name==='player.css'){res.writeHead(404);res.end();return}
   res.setHeader('content-type',({js:'text/javascript',html:'text/html',css:'text/css',json:'application/json',mp3:'audio/mpeg'})[path.extname(name).slice(1)]||'application/octet-stream');
-  if(name==='sw.js'||name==='release.js')res.end(fs.readFileSync(name,'utf8').replace('way-run-87','way-run-'+build).replace("'V87'","'V"+build+"'"));
+  if(name==='sw.js'||name==='release.js')res.end(fs.readFileSync(name,'utf8').replace(/way-run-[0-9]+/,'way-run-'+build).replace(/'V[0-9]+'/,"'V"+build+"'"));
   else setTimeout(()=>fs.createReadStream(name).pipe(res),35);
 });
 (async()=>{

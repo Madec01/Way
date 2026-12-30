@@ -4,8 +4,6 @@
   if (!panel.showModal) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const sound = document.getElementById('introSound');
-  const effects = new Audio('rift-pressure.mp3');
-  effects.preload='none';
   const end=8600;
   const canvas=document.getElementById('identArt'), c=canvas.getContext('2d',{alpha:false});
   if(!c)return;
@@ -117,11 +115,10 @@
       glow(-137+274*sweep,-49,17,17,'#73eaff',Math.sin(Math.PI*sweep));
     }
   }
-  let previous, elapsed, frame, fallback, attempt = 0;
+  let previous, elapsed, frame, fallback;
   function step(now) {
     if (!panel.open) return;
-    if (!effects.paused && effects.readyState >= 2) elapsed = effects.currentTime * 1000;
-    else if (previous !== undefined) elapsed += Math.min(66,now-previous);
+    if (previous !== undefined) elapsed += Math.min(66,now-previous);
     previous=now;
     if (elapsed>=end) return panel.close();
     draw(elapsed);
@@ -129,34 +126,19 @@
     frame=requestAnimationFrame(step);
   }
   function reflow() { resize(); draw(elapsed); }
-  function play() {
-    const token = ++attempt;
+  function open() {
+    if(panel.open)return;
     previous=undefined;
     elapsed=0;
     panel.style.opacity='1';
-    sound.hidden=true;
-    clearTimeout(fallback);
-    fallback=setTimeout(()=>panel.close(),end+3000);
-    effects.currentTime=0;
-    effects.play().catch(error=>{
-      if (token!==attempt || !panel.open) return;
-      if (error.name==='NotAllowedError') sound.hidden=false;
-    });
-  }
-  function open() {
-    if(panel.open)return;
-    let volume=85;
-    try { volume=Number(localStorage.riftVolume ?? 85); } catch { /* private browsing */ }
-    effects.volume=Number.isFinite(volume)?Math.max(0,Math.min(1,volume/100))*.72:.6;
     panel.showModal();
-    play();
+    fallback=setTimeout(()=>panel.close(),end+3000);
     reflow();
     window.addEventListener('resize',reflow);
     frame=requestAnimationFrame(step);
   }
   panel.onclick=e=>{
-    if (e.target===sound || (!sound.hidden && e.target!==document.getElementById('introSkip'))) play();
-    else panel.close();
+    if(e.target!==sound)panel.close();
   };
   const advice=document.getElementById('headphones');
   let dismiss;
@@ -168,8 +150,6 @@
   advice.onclick=()=>advice.close();
   advice.onclose=()=>clearTimeout(dismiss);
   panel.onclose=()=>{
-    attempt++;
-    effects.pause();
     clearTimeout(fallback);
     cancelAnimationFrame(frame);
     window.removeEventListener('resize',reflow);
