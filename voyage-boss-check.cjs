@@ -17,16 +17,16 @@ const { chromium } = require('playwright'),
       console.log(await p.innerText('#trackTitle'), await p.textContent('#amount'));
       assert.equal(await p.textContent('#amount'), count + ' gestes');
     };
-    await ready(298);
-    const shot = async n => p.screenshot({ path: (process.env.CAPTURE || '/tmp') + '/v41-' + n + '.png' });
+    await ready(201);
+    const shot = async n => p.screenshot({ path: (process.env.CAPTURE || '/tmp') + '/v43-' + n + '.png' });
     await shot('menu');
     await p.setViewportSize({ width: 375, height: 812 });
     await shot('phone');
     await p.setViewportSize({ width: 844, height: 390 });
     await p.tap('[data-mode=normal]');
-    await ready(251);
+    await ready(171);
     await p.tap('[data-mode=voyage]');
-    await ready(298);
+    await ready(201);
     await p.tap('#start');
     await p.waitForSelector('#pause');
     await p.waitForTimeout(5400);
@@ -37,10 +37,10 @@ const { chromium } = require('playwright'),
     await p.waitForSelector('#studio[open]');
     console.log(await p.inputValue('#name'));
     await p.tap('#back');
-    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-42'));
+    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-43'));
     await p.context().setOffline(true);
     await p.reload();
-    await ready(298);
+    await ready(201);
     assert.deepEqual(errors, []);
     console.log('Voyage online/offline OK');
   } finally {

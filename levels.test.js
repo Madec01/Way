@@ -242,3 +242,67 @@ for (const difficulty of ['accessible','normal','expert','rift']) {
     }
   }
 }
+
+import {withLongFlows} from './long-flows.js';
+const lines=JSON.parse(readFileSync('flow-lines.json'));
+for(const [id,score] of Object.entries(lines)){
+ const source=key=>JSON.parse(readFileSync('tracks/'+id+'/'+key+'.rift.json'));
+ test('V43 • '+id+' • identical movement, both relays and continuous paths',()=>{
+  assert.equal(score.sha,JSON.parse(readFileSync('tracks/'+id+'/analysis.json')).audio.sha256);
+  for(const mode of ['left','twin','relayLeft','relayRight'])assert.ok(score.lines.some(l=>l.mode===mode));
+  for(const l of score.lines){
+   assert.ok(l.path.at(-1)[0]-l.path[0][0]>3);
+   for(const [i,[t,x,y]] of l.path.entries()){
+    assert.ok(x>=.15&&x<=.35&&y>.3&&y<.85);
+    if(i){
+     const [a,b,c]=l.path[i-1];
+     assert.ok(t>a&&Math.hypot(x-b,y-c)/(t-a)<.47);
+    }
+   }
+  }
+ });
+ for(const difficulty of ['accessible','normal','expert','rift',...(id==='boss1'?['voyage']:[])]){
+  const level=id==='boss1'?difficulty==='voyage'?voyage:bossArrangement(voyage,book,difficulty):source('v30/'+difficulty);
+  const extended=withLongFlows({...level,soloNotes:level.soloNotes??(difficulty==='voyage'?level.notes:source('solo/'+difficulty).notes)},lines);
+  test('V43 • '+id+' '+difficulty+' • independent hands and solo',()=>{
+   for (const notes of [extended.notes,extended.soloNotes])
+     assert.equal(validateNotes(notes,level.audio.duration,level.difficulty,level.bpm),'');
+   assert.ok(extended.soloNotes.every(n=>!n.duet||n.duet==='single'));
+   assert.equal(new Session(extended.soloNotes,undefined,level.difficulty,true).notes.length,extended.soloNotes.length);
+   for(const n of extended.notes.filter(n=>n.duet==='pass')){
+    const next=extended.notes.find(x=>x.time===n.end&&x.side!==n.side);
+    assert.equal(next.duet,'receive');
+    assert.equal(next.path[0].y,n.path.at(-1).y);
+   }
+   for(const n of extended.notes.filter(n=>n.side<0&&n.duet==='twin')){
+    const right=extended.notes.find(x=>x.side>0&&x.time===n.time);
+    assert.equal(right.end,n.end);
+    n.path.forEach((p,i)=>assert.deepEqual(right.path[i],{...p,x:p.x+.5}));
+   }
+  });
+  if(id==='boss1')for(const hand of [0,'quad'])for(const fps of [30,60,120])
+   test('V43 • '+difficulty+' '+hand+' '+fps+' fps',()=>simulate(extended,fps,false,hand,extended.notes.length));
+ }
+}
+
+test('V43 • a relay allows overlapping thumbs and a late lift without a second score',()=>{
+ const level=withLongFlows(bossArrangement(voyage,book,'normal'),lines);
+ const pair=level.notes.filter(n=>n.duet==='pass'||n.duet==='receive').slice(0,2);
+ const run=new Session(pair,undefined,'normal',false,null,'quad');
+ const [a,b]=run.notes;
+ const size={width:844,height:390};
+ const touch=(n,t)=>{
+   const p=target(844,390,n,t);
+   run.press(n.side,t,n.side,p.x,p.y,p.r,size);
+ };
+ touch(a,a.time);
+ for(const p of a.path)run.move(a.side,p.time,p.x*844,p.y*390);
+ touch(b,b.time);
+ run.tick(b.time+.01);
+ assert.equal(a.reason,'hit');
+ run.release(a.side,b.time+.3);
+ for(const p of b.path)run.move(b.side,p.time,p.x*844,p.y*390);
+ run.release(b.side,b.end);
+ assert.equal(run.best,2);
+ assert.equal(new Session([pair[0]]).notes[0].duet,'single');
+});

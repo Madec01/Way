@@ -200,7 +200,7 @@ export function setupMixer({ audio, load, launch, stop, settings }) {
     request,
     previous;
   const ids = () => picks.map(s => s.value);
-  const key = () => [mode === 'fusion' ? 'rift.mix37' : 'rift.mix33', mode, ...ids(), settings() + (ids().includes('boss1') && !settings().startsWith('voyage.') ? '.v42' : '')].join('.');
+  const key = () => [mode === 'fusion' ? 'rift.mix37' : 'rift.mix33', mode, ...ids(), settings() + '.v43'].join('.');
   const mixes = collection(dialog, {
     lineup: picks,
     read: () => ({ tracks: ids(), mode }),

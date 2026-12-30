@@ -646,6 +646,24 @@ function sustain(n, t, p, u, v, R) {
 }
 
 // The trail unfolds from the caught orb back into the tunnel.
+// The two pads remain independent. Indicate the next thumb before the
+// transfer, while keeping the middle of the playfield clear of guide lines.
+function duetHint(notes, t) {
+  const cue = notes.find(n => n.duet && !n.done && n.duet !== 'single' &&
+    t >= n.time - 1.45 && t <= n.time + .22);
+  if (!cue) return;
+  const receive = cue.duet === 'receive';
+  const twin = cue.duet === 'twin';
+  const left = cue.side < 0;
+  const text = twin ? 'DEUX POUCES' : receive
+    ? left ? '←  RELAIS À GAUCHE' : 'RELAIS À DROITE  →'
+    : left ? 'DÉPART À GAUCHE' : 'DÉPART À DROITE';
+  c.save();
+  c.globalAlpha = clamp((t - cue.time + 1.45) * 5) * clamp((cue.time + .22 - t) * 6);
+  label(X, Math.max(72,H*.24), V*.13, text, receive ? '#8effdd' : '#dfaaff', Math.abs(t-cue.time)<.1);
+  c.restore();
+}
+
 function flow(n, t, power) {
   const age = Math.max(0, t - n.down);
   const open = reduced ? 1 : 1 - Math.pow(1 - clamp(age / 0.32), 3);
@@ -780,7 +798,9 @@ function flow(n, t, power) {
   if (n.finishDirection && n.end - t < 0.55) {
     arrow(head.x, head.y, r, n.finishDirection, n.side);
   }
-  const prompt = lost
+  const prompt = !lost && n.duet === 'pass' && n.end - t < .7
+    ? (n.side < 0 ? 'PASSE →' : '← PASSE')
+    : lost
     ? 'REVIENS'
     : release
       ? n.solo
@@ -1620,6 +1640,7 @@ export function render(
     if (n.kind === 'flow' && n.id != null) flow(n, t, energy.power);
     if (n.kind !== 'flow' || n.id == null) ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);
   }
+  duetHint(notes, t);
   ribbons(trails, Math.max(energy.power, depth * 2));
 
   for (const b of bursts) burst(b, t);

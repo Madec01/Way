@@ -2,6 +2,18 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V43 • Flow duo
+
+Sur les huit morceaux, choisir **Duo** ou **Quad** puis **Flow duo**. Le bouton violet bascule entre les deux styles. Le jeu conserve une préférence Solo enregistrée et active Flow duo par défaut sur une nouvelle installation. À une main, les deux voix sont ramenées à un seul ruban.
+
+- **Deux pouces** indique deux rubans parallèles. Faire le même geste des deux côtés.
+- **Relais** indique le côté qui reprend la phrase. Poser le second pouce sur la nouvelle bille au temps indiqué. Le premier peut rester appuyé pendant le passage.
+- **Flow solo** conserve la phrase sur un seul côté. Les phrases alternent entre les pouces en Duo et Quad.
+
+[Essayer sur Boss 1](https://madec01.github.io/Way/#boss1). Le premier ruban gauche commence à 4,47 s, le premier double à 22,48 s et les deux premiers changements de main à 39,74 s et 83,16 s. Les longues phrases musicales remplacent une partie des frappes. Les anciens records restent dans le profil.
+
+Pour reconstruire les trajectoires, exécuter `node offline/long-flows.mjs /chemin/prive/Boss1-stems-midi.analysis.json`. Les autres pistes utilisent les phrases des analyses existantes. Seuls les points de jeu normalisés, leurs dates, les types de mouvement et les empreintes des masters sont inclus dans `flow-lines.json`.
+
 ### V42 • Boss 1
 
 [Ouvrir Boss 1 en Normal](https://madec01.github.io/Way/#boss1). Le choix de la difficulté charge la nouvelle chorégraphie. **Flow solo** réserve les deux pouces pendant le tracé. En mode une main, le jeu adapte la piste Solo au côté choisi.

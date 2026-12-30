@@ -988,3 +988,18 @@ body.trance #power span {
   padding-inline: 2px;
   min-width: 0;
 }
+
+#home .flowSwitch {
+  position: relative;
+  height: 2.3em;
+  padding: 0 .76em;
+  border: 1px solid #bc91ed80;
+  border-radius: 7px;
+  color: #e5bcff;
+  background: #47257666;
+  cursor: pointer;
+}
+#home .flowSwitch input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+.flowSwitch input:checked + span, .flowSwitch input:not(:checked) + span + span { display:none }
+.flowSwitch:has(input:enabled)::after { content:'⇄'; color: #85ffec; }
+.flowSwitch:has(input:focus-visible) { outline: 2px solid white; }

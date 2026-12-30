@@ -260,6 +260,7 @@ export class Session {
     this.energy = energy;
     this.notes = notes.map(normalizeNote).sort((a, b) => a.time - b.time);
     if (solo || hand) this.notes = soloArrangement(this.notes);
+    this.checkRelays();
     if (this.quad) arrangeQuad(this.notes);
     if (hand) this.notes = oneHand(this.notes, hand, difficulty);
     // Retire lingering balls before the next one reaches the same pad.
@@ -279,6 +280,19 @@ export class Session {
     this.precisionMode = this.mode === modes.expert;
     this.perfectChain = this.bestPerfect = 0;
     this.points = this.combo = this.best = this.credit = 0;
+  }
+
+  checkRelays() {
+    // A mix or an editor selection can cut the relay at its midpoint.
+    for (const n of this.notes) {
+      if (n.duet === 'pass' || n.duet === 'receive') {
+        const sends = n.duet === 'pass';
+        const paired = this.notes.some(other => other.side === -n.side &&
+          other.duet === (sends ? 'receive' : 'pass') &&
+          Math.abs(sends ? n.end - other.time : n.time - other.end) < .001);
+        if (!paired) n.duet = 'single';
+      }
+    }
   }
 
   get perfectWindow() {
@@ -545,7 +559,7 @@ export class Session {
     if (!longNote(n) || n.finishDirection) return this.judge(n, t, 0, 'slice');
     this.integrate(n, t, n.px, n.py);
     this.track(n, t);
-    if (n.solo && t < n.end - 0.3 && n.detached == null) {
+    if ((n.solo || n.duet) && t < n.end - 0.3 && n.detached == null) {
       n.detached = t;
       n.outside = t;
       n.id = Symbol('reconnect');
@@ -553,7 +567,10 @@ export class Session {
       return;
     }
     n.offset = t - n.end;
-    this.finish(n, t, n.solo && t >= n.end - 0.3 ? 1 : this.timing(n.offset));
+    // The sending thumb can lift just before the handoff or stay down.
+    // The receiving thumb must still land independently on its own beat.
+    const forgiving = (n.solo && t >= n.end - .3) || (n.duet === 'pass' && t >= n.end - .18);
+    this.finish(n, t, forgiving ? 1 : this.timing(n.offset));
   }
 
   tick(t) {
@@ -566,7 +583,7 @@ export class Session {
           if (t > n.detached + 0.2) this.judge(n, t, 0, 'early');
           continue;
         }
-        if (n.solo && t >= n.end) {
+        if ((n.solo || n.duet === 'pass') && t >= n.end) {
           this.release(n.id, n.end);
           continue;
         }

@@ -6,6 +6,7 @@ import { Ghost } from './ghost.js';
 let ghost;
 import { setupMixer } from './mixer.js';
 import { sceneAt } from './setlist.js';
+import {withLongFlows, longFlows} from './long-flows.js';
 import { bossArrangement } from './boss1.js';
 import { lesson, instruction } from './lesson.js';
 import { itinerary, routeTimes } from './itinerary.js';
@@ -109,7 +110,13 @@ async function generated(mode, id = current.track, music = buffer, sha = current
     throw Error('Audio et partition incompatibles');
   return level;
 }
+let lines;
 async function loadTrack(id, signal) {
+  if (!lines) {
+    const response = await fetch('flow-lines.json', {signal});
+    if (!response.ok) throw Error('Trajectoires indisponibles');
+    lines = await response.json();
+  }
   let music = buffer,
     sha = current?.audio.sha256;
   if (id !== current?.track) {
@@ -123,7 +130,7 @@ async function loadTrack(id, signal) {
   if (id === 'boss1') {
     const level = await generated(mode, id, music, sha);
     if (mode === 'voyage') level.soloNotes = level.notes;
-    return { level, music };
+    return { level: withLongFlows(level, lines), music };
   }
   const [level, arrangement] = await Promise.all([
     generated(mode, id, music, sha),
@@ -138,7 +145,7 @@ async function loadTrack(id, signal) {
     throw Error('Partition Solo incompatible');
   level.soloNotes = arrangement.notes;
 
-  return { level, music };
+  return { level: withLongFlows(level, lines), music };
 }
 async function choose(id) {
   if (![...song.options].some(o => o.value === id)) throw Error('Morceau inconnu');
@@ -196,7 +203,7 @@ async function choose(id) {
   }
 }
 const solo = $('solo');
-solo.checked = localStorage.riftSolo !== 'off';
+solo.checked = localStorage.riftSolo === 'on';
 solo.onchange = () => {
   localStorage.riftSolo = solo.checked ? 'on' : 'off';
   if (current) showBest();
@@ -206,12 +213,12 @@ hand.value = ['-1', '1', '0', 'quad'].includes(localStorage.riftHand) ? localSto
 hand.onchange = () => {
   localStorage.riftHand = hand.value;
   solo.disabled = !!Number(hand.value);
-  solo.checked = solo.disabled || localStorage.riftSolo !== 'off';
+  solo.checked = solo.disabled || localStorage.riftSolo === 'on';
   if (current) showBest();
 };
 hand.onchange();
 const record = () =>
-  (current.edition === 42 ? 'way.rift.v42.' : solo.checked || ['expert', 'rift'].includes(current.difficulty) ? 'way.rift.v32.' : 'way.rift.v30.') +
+  'way.rift.v43.' +
   current.track +
   '.' +
   (current.variant || current.difficulty) +
@@ -766,8 +773,9 @@ async function start(resume = false) {
     samples = [];
     const level = draft ?? current;
     energy = new Euphoria(level, songTime);
+    const score = solo.checked && !draft ? level.soloNotes : level.notes;
     session = new Session(
-      solo.checked && !draft ? level.soloNotes : level.notes,
+      score,
       feedback,
       level.difficulty,
       !draft?.lesson && solo.checked && (!draft || draft.sample),
@@ -776,7 +784,10 @@ async function start(resume = false) {
     );
     if (!draft || draft.sample) markResonance(session.notes, level.fx);
     session.zen = zen;
-    if (excerpt) session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
+    if (excerpt) {
+      session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
+      session.checkRelays();
+    }
     if (!excerpt && !zen && (!draft || draft.recordKey)) ghost = new Ghost(session.notes, draft?.recordKey ?? record());
     wasActive = false;
     lastDraw = undefined;
@@ -1233,7 +1244,10 @@ try {
     choose,
     level: () => current,
     analysis: async () => (await read('analysis.json')).json(),
-    generated,
+    generated: async mode => {
+      const chart = await generated(mode);
+      return {...chart, notes:longFlows(chart,lines)};
+    },
     reference: () => generated('reference'),
     launch: level => {
       draft = level;
