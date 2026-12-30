@@ -20,6 +20,30 @@
     <link rel="stylesheet" href="update.css" />
   </head>
   <body>
+    <dialog id="studioIdent" aria-label="MaDeC Games présente RIFT">
+      <div class="riftGate" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="studioMark">
+        <svg viewBox="0 0 160 86" aria-hidden="true">
+          <defs><linearGradient id="alloy" x2="0.85" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#93faff"/><stop offset=".47" stop-color="#61c9f8"/><stop offset="1" stop-color="#a490ff"/></linearGradient></defs>
+          <path fill="url(#alloy)" d="M2 80 46 7h20l12 32L112 7h23l-19 73H94l11-40-35 33-15-40-29 47Z"/>
+          <path fill="#ffb773" d="M124 80 139 24l17 12-12 44Z"/>
+        </svg>
+        <strong>MaDeC</strong><small>GAMES</small>
+      </div>
+      <div class="gameMark">R<span>I</span>FT</div>
+      <button type="button">Passer ⟫</button>
+    </dialog>
+    <script>
+      (() => {
+        const intro = document.getElementById('studioIdent');
+        if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.riftIdent) return;
+        sessionStorage.riftIdent = '1';
+        intro.showModal();
+        intro.onanimationend = event => { if (event.animationName === "identExit") intro.close(); };
+        intro.onclick = () => intro.close();
+        setTimeout(() => intro.close(), 4200);
+      })();
+    </script>
     <canvas id="voyage" aria-hidden="true"></canvas>
     <canvas id="field" aria-label="Orbes rythmiques"></canvas>
     <header>
@@ -41,7 +65,7 @@
     </header>
     <main id="home">
       <div class="topline">
-        <div class="signature"><b>R<span>I</span>FT</b><i>WAY</i></div>
+        <div class="signature"><b>R<span>I</span>FT</b><i>MaDeC<br>GAMES</i></div>
         <nav>
           <button id="library" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 5v14M8 3v18m5-18v18m4-17 4 15"/></svg>Jouer</button>
           <button id="openStudio" disabled><svg viewBox="0 0 24 24"><path d="M3 9h6m4 0h8M3 16h10m4 0h4M9 6v6m8 1v6"/></svg>Atelier</button>
@@ -56,6 +80,8 @@
       <div class="shelf">
         <div class="deck">
           <div class="record">
+            <div class="art sleeve left" aria-hidden="true"></div>
+            <div class="art sleeve right" aria-hidden="true"></div>
             <button id="prev" aria-label="Morceau précédent">‹</button>
             <div id="cover" class="art"><div id="wavelet"></div></div>
             <button id="next" aria-label="Morceau suivant">›</button>
@@ -69,13 +95,7 @@
             <h1 id="trackTitle">Boss 1</h1>
             <select id="song" aria-label="Morceau" disabled>
               <option value="boss1">Boss 1</option>
-              <option value="boss3">Boss 3</option>
-              <option value="mywork">Mywork</option>
-              <option value="28012022">28012022 · Remastered</option>
-              <option value="desert3">Desert 3</option>
               <option value="attraction2">Attraction 2</option>
-              <option value="evi6">EVI 6</option>
-              <option value="zen">Zen</option>
               <option value="finalbattle">Final Battle Drop</option>
             </select>
           </div>

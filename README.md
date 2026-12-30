@@ -2,6 +2,10 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V67 • Accueil MaDeC Games
+
+La sélection principale, le Mix et les défis utilisent les trois morceaux avec stems et MIDI déjà traités. Les autres morceaux restent dans le dépôt avec leurs partitions. Pour changer de titre, balayer la pochette ou toucher une pochette voisine. L’introduction est réservée à la première ouverture de la session et peut être passée. Un accès direct au morceau ouvre le jeu sans introduction.
+
 ### V66 • Deux nouveaux Voyages
 
 [Final Battle Drop](https://madec01.github.io/Way/#finalbattle) propose quatre difficultés avec des arrangements Solo et Duo. [Voyage sur Final Battle Drop](https://madec01.github.io/Way/#finalbattle-voyage) traverse cinq tableaux, de la Veillée des cendres à l’Éclipse impériale. Six enveloppes à 20 Hz pilotent les lumières et les ouvertures. [Voyage sur Attraction 2](https://madec01.github.io/Way/#attraction2-voyage) fait alterner nappes tenues, Flow en miroir, relais et frappes sur les trois drops. Les anneaux réagissent aux instruments.

@@ -3,14 +3,14 @@ import { Session } from './orbs.js';
 import { band } from './spectrum.js';
 const $ = id => document.getElementById(id);
 const tracks = Array.from($('song').options, option => option.value);
-const themes = ['#69f5ff', '#ffac63', '#61ffdf', '#ceb0ff', '#ffd777', '#ffd6aa', '#ff9988', '#95ffed', '#ffbc55'];
-const offsets = [18, 48, 85, 33];
+const themes = { boss1:'#69f5ff', attraction2:'#ffd6aa', finalbattle:'#ffbc55' };
+const offsets = { boss1:18 };
 const pos = i => (i % 2 ? '100%' : '0%') + ' ' + (i > 1 ? '100%' : '0%');
 const artwork = i => 'url(tracks/' + tracks[i] + '/cover.webp)';
 export function setArt(node, i) {
-  node.style.backgroundImage = i >= 4 ? artwork(i) : '';
-  node.style.backgroundSize = i >= 4 ? 'cover' : '';
-  node.style.setProperty('--pos', i >= 4 ? 'center' : pos(i));
+  node.style.backgroundImage = tracks[i] !== 'boss1' ? artwork(i) : '';
+  node.style.backgroundSize = tracks[i] !== 'boss1' ? 'cover' : '';
+  node.style.setProperty('--pos', tracks[i] !== 'boss1' ? 'center' : pos(i));
 }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const statKey = 'way.rift.profile.16';
@@ -188,7 +188,7 @@ function profile(launch) {
   $('profile').scrollTop = 0;
 }
 export function library(audio, clock, onDaily) {
-  let index = -1,
+  let selected = -1, index = -1,
     level,
     buffer,
     player,
@@ -221,7 +221,7 @@ export function library(audio, clock, onDaily) {
       gain = audio.createGain();
     const t = audio.currentTime,
       offset =
-        offsets[index] ??
+        offsets[tracks[index]] ??
         Math.max(0, Math.min(buffer.duration - 15, (level.fx.find(f => f.type === 'drop' && f.time > 12)?.time ?? 40) - 4));
     source.buffer = buffer;
     source.connect(gain).connect(clock.music);
@@ -266,15 +266,45 @@ export function library(audio, clock, onDaily) {
   $('openProfile').onclick = () => profile(onDaily);
   $('openProfile').title = 'Progression, défi quotidien et apparence';
   $('closeProfile').onclick = () => $('profile').close();
+  const left=document.querySelector('.sleeve.left'), right=document.querySelector('.sleeve.right');
+  function present(i) {
+    if(selected===i)return;
+    const direction=(i-selected+tracks.length)%tracks.length===1?1:-1;
+    selected=i;
+    const id=tracks[i];
+    $('home').style.setProperty('--sky', id==='boss1'?'url(sky-boss1.webp)':artwork(i));
+    $('home').style.setProperty('--accent',themes[id]);
+    $('trackIndex').textContent='Piste '+String(i+1).padStart(2,'0')+' / '+String(tracks.length).padStart(2,'0');
+    $('trackTitle').textContent=song.options[i].text;
+    $('trackTitle').classList.toggle('long',song.options[i].text.length>=12);
+    setArt(cover,i);
+    setArt(left,(i+tracks.length-1)%tracks.length);
+    setArt(right,(i+1)%tracks.length);
+    for(const [j,b] of [...$('covers').children].entries())b.setAttribute('aria-pressed',j===i);
+    if(!reduce.matches){
+      cover.getAnimations().forEach(a=>a.cancel());
+      cover.animate([{opacity:.55,transform:'translateX('+direction*18+'%) rotateY('+direction*-18+'deg) scale(.91)'},
+        {opacity:1,transform:'none'}],{duration:270,easing:'cubic-bezier(.16,.75,.22,1)'});
+    }
+  }
+  function pending(id){
+    present(tracks.indexOf(id));
+    silence(.15);
+    sound.disabled=true;
+    $('metadata').textContent='Chargement…';
+    $('amount').textContent=$('best').textContent='';
+    delete cover.dataset.rank;
+    $('home').classList.add('loadingTrack');
+  }
   function pick(i) {
-    if (song.disabled || index < 0) return;
-    const choice = tracks[(i + tracks.length) % tracks.length];
-    if (choice === level.track) return;
-    song.value = choice;
+    if(index<0)return;
+    const choice=tracks[(i+tracks.length)%tracks.length];
+    if(choice===song.value)return;
+    song.value=choice;
     song.dispatchEvent(new Event('change'));
   }
-  $('prev').onclick = () => pick(index - 1);
-  $('next').onclick = () => pick(index + 1);
+  $('prev').onclick=()=>pick(selected-1);
+  $('next').onclick=()=>pick(selected+1);
   $('library').onclick = () => {
     $('home').scrollTop = 0;
     cover.focus();
@@ -282,21 +312,29 @@ export function library(audio, clock, onDaily) {
   cover.tabIndex = 0;
   cover.setAttribute('role', 'group');
   const deck = document.querySelector('.deck');
-  deck.onpointerdown = e => {
-    if (e.button !== 0) return;
-    pointer = e.clientX;
-    if (e.target === cover) cover.setPointerCapture(e.pointerId);
+  deck.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+    pointer={x:e.clientX,y:e.clientY,id:e.pointerId,time:e.timeStamp,target:e.target};
+    deck.setPointerCapture(e.pointerId);
   };
-  deck.onpointerup = e => {
-    if (pointer != null && Math.abs(e.clientX - pointer) > 40) pick(index + (e.clientX > pointer ? -1 : 1));
-    pointer = null;
+  deck.onpointermove=e=>{
+    if(pointer?.id!==e.pointerId||reduce.matches)return;
+    const dx=Math.max(-85,Math.min(85,e.clientX-pointer.x));
+    cover.style.transform='translateX('+dx*.65+'px) rotateY('+dx*.15+'deg)';
   };
-  deck.onpointercancel = () => {
-    pointer = null;
+  deck.onpointerup=e=>{
+    if(pointer?.id!==e.pointerId)return;
+    const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+    const fast=e.timeStamp-pointer.time<230;
+    cover.style.transform='';
+    if(Math.abs(dx)>(fast?16:30)&&Math.abs(dx)>Math.abs(dy))pick(selected+(dx>0?-1:1));
+    else if(Math.hypot(dx,dy)<10&&pointer.target.classList.contains('sleeve'))pick(selected+(pointer.target===left?-1:1));
+    pointer=null;
   };
+  deck.onpointercancel=()=>{pointer=null;cover.style.transform='';};
   window.addEventListener('keydown', e => {
     if ($('home').hidden || document.querySelector('dialog[open]') || e.target.tagName === 'SELECT') return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') pick(index + (e.key === 'ArrowRight' ? 1 : -1));
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') pick(selected + (e.key === 'ArrowRight' ? 1 : -1));
   });
   tracks.forEach((id, i) => {
     const b = document.createElement('button');
@@ -317,26 +355,14 @@ export function library(audio, clock, onDaily) {
     level = chart;
     buffer = music;
     index = tracks.indexOf(chart.track);
-    if (changed) $('home').style.setProperty('--sky', index >= 4 ? artwork(index) : 'url(sky-' + tracks[index] + '.webp)');
-    $('home').style.setProperty('--accent', themes[index]);
-    $('trackIndex').textContent = 'Piste ' + String(index + 1).padStart(2, '0') + ' / ' + String(tracks.length).padStart(2, '0');
-    $('trackTitle').textContent = chart.variant === 'voyage' ? chart.name.split(' · ')[0] : chart.name;
-    $('trackTitle').classList.toggle('long', chart.name.length >= 12);
+    present(index);
+    $('home').classList.remove('loadingTrack');
     const high = Number(localStorage.getItem(key)),
       grade = stats()[key]?.grade;
     $('best').textContent = high ? 'Record · ' + high.toLocaleString('fr-FR') + (grade ? ' · ' + grade : '') : '';
     setArt(cover, index);
     medals(stats());
     cover.setAttribute('aria-label', chart.name + ' · Balayer pour changer de morceau');
-    if (changed && !reduce.matches)
-      cover.animate(
-        [
-          { opacity: 0.25, transform: 'rotateY(-18deg) translateX(4%) scale(.91)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        { duration: 420, easing: 'ease-out' }
-      );
-    for (const [i, b] of [...$('covers').children].entries()) b.setAttribute('aria-pressed', i === index);
     for (const b of $('modes').children) b.setAttribute('aria-pressed', mode.value === b.dataset.mode);
     const { notes } = new Session(
       $('solo').checked ? chart.soloNotes : chart.notes,
@@ -365,7 +391,7 @@ export function library(audio, clock, onDaily) {
       })
     );
     sound.disabled = false;
-    if (changed) listen();
+    if (changed || (enabled && !player)) listen();
   }
   function frame() {
     if (player) {
@@ -377,7 +403,7 @@ export function library(audio, clock, onDaily) {
       }
     }
   }
-  return { update, stop };
+  return { update, stop, pending };
 }
 
 export function dissolve() {
@@ -395,10 +421,10 @@ export function dissolve() {
         height: size + 'px',
         left: box.left + x * size + 'px',
         top: box.top + y * size + 'px',
-        backgroundImage: i >= 4 ? artwork(i) : '',
-        backgroundSize: box.width * (i >= 4 ? 1 : 2) + 'px auto',
+        backgroundImage: tracks[i] !== 'boss1' ? artwork(i) : '',
+        backgroundSize: box.width * (tracks[i] !== 'boss1' ? 1 : 2) + 'px auto',
         backgroundPosition:
-          i >= 4
+          tracks[i] !== 'boss1'
             ? -x * size + 'px ' + -y * size + 'px'
             : -x * size - (i % 2) * box.width + 'px ' + (-y * size - (i > 1 ? box.width : 0)) + 'px',
       });

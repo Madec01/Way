@@ -243,7 +243,7 @@ export function setupMixer({ audio, load, launch, stop, settings }) {
     stop();
     if (previous !== $('song').value) {
       previous = $('song').value;
-      const trio = [...new Set([previous, 'boss1', 'mywork', 'evi6'])];
+      const trio = [...new Set([previous, ...options.map(o => o.value)])];
       picks.forEach((s, i) => (s.value = trio[i]));
       mixes.clear();
     }

@@ -139,7 +139,9 @@ async function loadTrack(id, signal) {
     sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b =>
       b.toString(16).padStart(2, '0')
     ).join('');
+    signal?.throwIfAborted();
     music = await audio.decodeAudioData(bytes);
+    signal?.throwIfAborted();
   }
   const mode = select.value === 'voyage' && !hasVoyage(id) ? 'normal' : select.value;
   if (id === 'attraction2' || id === 'finalbattle') return { level: await generated(mode, id, music, sha), music };
@@ -163,8 +165,13 @@ async function loadTrack(id, signal) {
 
   return { level: withLongFlows(level, lines), music };
 }
+let choosing;
 async function choose(id) {
   if (![...song.options].some(o => o.value === id)) throw Error('Morceau inconnu');
+  choosing?.abort();
+  const request = choosing = new AbortController();
+  const { signal } = request;
+  if (current && (id !== current.track || song.disabled)) shelf.pending(id);
   $('createTake').disabled =
     $('openMix').disabled =
     $('travel').disabled =
@@ -179,7 +186,10 @@ async function choose(id) {
       true;
   $('start').textContent = 'Chargement…';
   try {
-    const { level, music } = await loadTrack(id);
+    if (current && id !== current.track) await new Promise(resolve => setTimeout(resolve, 95));
+    if (signal.aborted) return;
+    const { level, music } = await loadTrack(id, signal);
+    if (signal.aborted) return;
     if (!localStorage.riftCamera26 && localStorage.riftAutoMotion !== 'off')
       setCamera(level.difficulty === 'accessible' ? 'stable' : 'immersive');
     current = level;
@@ -197,25 +207,31 @@ async function choose(id) {
     $('learn').hidden = $('sample').hidden = id !== 'boss1';
     showBest();
   } catch (e) {
+    if (signal.aborted) return;
     if (current) {
       song.value = current.track;
       select.value = current.variant || current.difficulty;
+      showBest();
+      $('metadata').textContent = Math.round(current.bpm)+' BPM　 /　 '+Math.floor(buffer.duration/60)+':'+String(Math.floor(buffer.duration%60)).padStart(2,'0');
       $('best').textContent = 'Chargement impossible · vérifie la connexion';
     }
     throw e;
   } finally {
-    song.disabled = select.disabled = false;
-    $('createTake').disabled =
-      $('openMix').disabled =
-      $('travel').disabled =
-      $('start').disabled =
-      $('zen').disabled =
-      $('pilot').disabled = $('free').disabled =
-      $('learn').disabled =
-      $('sample').disabled =
-      $('openStudio').disabled =
-        !current;
-    $('start').textContent = current ? '▶　RIFT' : 'Réessayer';
+    if (choosing === request) {
+      choosing = null;
+      song.disabled = select.disabled = false;
+      $('createTake').disabled =
+        $('openMix').disabled =
+        $('travel').disabled =
+        $('start').disabled =
+        $('zen').disabled =
+        $('pilot').disabled = $('free').disabled =
+        $('learn').disabled =
+        $('sample').disabled =
+        $('openStudio').disabled =
+          !current;
+      $('start').textContent = current ? '▶　RIFT' : 'Réessayer';
+    }
   }
 }
 const solo = $('solo');
@@ -1228,7 +1244,7 @@ try {
     const direct = battle || ['#attraction2','#attraction2-voyage', '#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
     if (direct && !['#voyage','#attraction2-voyage','#finalbattle-voyage'].includes(location.hash)) select.value = 'normal';
     else if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
-    await choose(battle ? 'finalbattle' : location.hash.startsWith('#attraction2') ? 'attraction2' : direct ? 'boss1' : localStorage.riftSong || 'boss1');
+    await choose(battle ? 'finalbattle' : location.hash.startsWith('#attraction2') ? 'attraction2' : direct ? 'boss1' : [...song.options].find(o => o.value === localStorage.riftSong)?.value || 'boss1');
     if (direct && !['#chrono','#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   } catch {
     if (select.value === 'voyage') select.value = 'normal';

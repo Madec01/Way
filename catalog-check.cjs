@@ -21,8 +21,8 @@ const assert = require('node:assert/strict');
     await p.reload();
     await p.waitForSelector('#song:enabled');
     const titles = await p.locator('#song option').evaluateAll(options => options.map(o => o.value));
-    assert.equal(titles.length, 9);
-    const selection = process.env.NEW_ONLY ? titles.slice(4) : [...titles.slice(1), titles[0]];
+    assert.deepEqual(titles, ['boss1', 'attraction2', 'finalbattle']);
+    const selection = process.env.NEW_ONLY ? titles.slice(1) : [...titles.slice(1), titles[0]];
     for (const id of selection) {
       await p.tap('#covers button:nth-child(' + (titles.indexOf(id) + 1) + ')');
       await p.waitForSelector('#start:enabled');
@@ -50,6 +50,19 @@ const assert = require('node:assert/strict');
       await p.waitForSelector('#start:enabled');
       assert.equal(await p.inputValue('#song'), id);
     }
+    await p.tap('#covers button:first-child');
+    await p.waitForSelector('#start:enabled');
+    // A second swipe must select the next sleeve even during audio loading.
+    await p.evaluate(() => {
+      document.querySelector('#next').click();
+      document.querySelector('#next').click();
+    });
+    await p.waitForSelector('#start:enabled');
+    assert.equal(await p.inputValue('#song'), 'finalbattle');
+    assert.equal(await p.textContent('#trackTitle'), 'Final Battle Drop');
+    await p.tap('#openMix');
+    assert.deepEqual(await p.locator('#lineup select').evaluateAll(nodes => nodes.map(n => n.value)),
+      ['finalbattle', 'boss1', 'attraction2']);
     assert.deepEqual(errors, []);
     console.log('Offline OK');
   } finally {
