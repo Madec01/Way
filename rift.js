@@ -1,3 +1,4 @@
+import { loadSanctuary } from './sanctuary.js';
 import { loadOrchestra } from './orchestra.js';
 import { loadSentinels } from './sentinels.js';
 import { BossPulse, fitThumbs } from './boss-pulse.js';
@@ -121,7 +122,7 @@ async function generated(mode, id = current.track, music = buffer, sha = current
 }
 let lines;
 async function loadTrack(id, signal) {
-  if (id === 'finalbattle') loadSentinels();
+  if (id === 'finalbattle') {loadSentinels();loadSanctuary()}
   if (id === 'boss1') loadOrchestra();
   if (!lines) {
     const response = await fetch('flow-lines.json', {signal});
@@ -366,7 +367,7 @@ function feedback(note, time, value) {
   $('score').textContent = fmt(session.points);
   $('combo').textContent = session.combo ? session.combo + ' ×' : '';
 }
-for (const key of ['soundDepth', 'motionDepth']) {
+for (const key of ['soundDepth', 'motionDepth', 'sacredLight']) {
   const slider = $(key);
   slider.value = localStorage.getItem('rift.' + key) ?? slider.value;
   slider.oninput = () => {

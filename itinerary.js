@@ -44,11 +44,11 @@ const atlas = {
     [148, 'Floraison astrale', 'flower', '9968ff', 'ffbfdf'],
   ],
   finalbattle: [
-    [0, 'Veillée des cendres', 'nave', '8837bb', 'ff9e54'],
-    [63.658, 'Remparts de cuivre', 'organ', 'ff294d', 'ffc554'],
-    [104.904, 'Le ciel brisé', 'glass', 'ef228d', 'ffc466'],
-    [134.66, 'Sanctuaire des voix', 'wings', '5931b4', '68edff'],
-    [183.658, 'Éclipse impériale', 'rose', 'ff2639', 'ffe477'],
+    [0, 'Sanctuaire endormi', 'nave', '452464', 'ff9e54'],
+    [63.658, 'Nef des voix', 'organ', '9f3927', 'ffc554'],
+    [104.904, 'Procession des titans', 'glass', '583489', 'ffc484'],
+    [134.66, 'L’Éclipse', 'wings', '311451', '68edff'],
+    [183.658, 'Cour solaire', 'rose', 'b24721', 'ffe477'],
   ],
   evi6: [
     [0, 'La nef', 'nave', 'ff453d', 'ffcd88'],

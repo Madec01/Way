@@ -1,3 +1,4 @@
+import {loadSanctuary,sacredVertex,sacredFragment,sanctuaryMesh} from './sanctuary.js';
 import {orchestraVertex,orchestraFragment,orchestraMesh} from './orchestra.js';
 import {statueVertex,statueFragment,statueMesh,gateAt} from './sentinels.js';
 import { garden } from './biomes.js';
@@ -13,7 +14,7 @@ uniform vec3 mainColor, accent, bands;
 uniform float time, travel, opening, burst, beat, movement;
 uniform int world;
 uniform vec2 camera,response;
-uniform vec4 cityPulse;
+uniform vec4 cityPulse,sacred;
 float cityWave(float d){
  if(cityPulse.y<=0.) return 0.;
  return cityPulse.y*exp(-abs(d-cityPulse.x*118.)*.145);
@@ -112,9 +113,11 @@ void main(){
     col+=vec3(.27,.12,.17)*smoothstep(.41,.78,neb)*exp(-abs(p.y)*3.);
   }
   if(battle>.5){
+    col*=1.-.33*climax();
+    col+=.13*accent*sacred.z*exp(-abs(q.y)*2.5);
     // Split corona. The choral envelope opens the seam.
     float seam=abs(q.y-.49*q.x+.017*sin(q.x*29.+time*.45));
-    float edge=.008+.026*bands.z+.084*burst;
+    float edge=.008+.026*bands.z+.084*burst*sacred.w;
     col=mix(col,vec3(.061,.014,.132)+mainColor*.18*neb,1.-smoothstep(.88,.96,d));
     col+=accent*exp(-abs(d-.961)*48.)*(.46+.76*bands.x);
     col+=accent*exp(-abs(seam-edge)*125.)*(1.-smoothstep(.85,1.3,d))*(.33+bands.z);
@@ -224,6 +227,8 @@ void main(){
     col+=climax()*accent*.32*pow(.5+.5*cos(31.*atan(p.y,p.x)-time*.7+11.*r),13.)*exp(-2.*r);
   }
   if(battle>.5){
+    col=mix(col,vec3(.008,.003,.022),climax()*(1.-smoothstep(.88,.96,d)));
+    col+=climax()*vec3(.94,.41,.13)*exp(-abs(d-.952)*58.)*.84;
     // A choir of gold pipes, with a split down the nave on each release.
     float ax=abs(p.x)-opening*.054;
     float cell=ax*35.;
@@ -601,6 +606,18 @@ void main(){
     col+=accent*exp(-abs(nave-.51)*100.)*(.25+bands.x*.45);
     col+=mix(mainColor,accent,h)*pow(n,3.)*exp(-base*6.)*smoothstep(.23,.72,nave);
     col+=(.1+bands.x*.14+burst*.28)*accent*exp(-river*.82)*(.6+h);
+    // Incised bronze rosettes at the foot of each arcade.
+    vec2 slab=vec2(x,mod(y+6.,12.)-6.);
+    float radius=length(slab);
+    float petal=cos(12.*atan(slab.y,slab.x+.0001))*.31;
+    float etched=min(abs(radius-2.85),min(abs(radius-2.59),abs(radius-1.82-petal)));
+    float cut=1.-smoothstep(.014,.047+min(.19,fwidth(radius)),etched);
+    float veins=exp(-abs(abs(x)-1.38-.12*cos(y*1.52))*55.);
+    float path=abs(x)+abs(slab.y)*.13;
+    col+=mix(vec3(.33,.145,.05),accent,sacred.y*.7)*(.34*cut+.17*veins)*exp(-z*.045);
+    col+=.059*mainColor*noise2(pos*2.66);
+    col+=sacred.y*exp(-abs(path-sacred.x*38.)*1.72)*accent*(.14+.52*exp(-seam*22.));
+    col*=.67+.33*sacred.w;
   }
   col+=cityWave(abs(y))*(mainColor+accent)*.41;
   col+=echoLight(abs(y))*(mainColor+col);
@@ -678,6 +695,7 @@ function create(canvas) {
       );
     }
     const names = [
+      'joints','angles','mount','carving','metal','voices','sacred',
       'pose', 'orchestraSpan', 'pipes', 'gate', 'camera',
       'response',
       'cityPulse', 'battle',
@@ -716,7 +734,7 @@ function create(canvas) {
     gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(i, i ? 4 : 3, gl.FLOAT, false, 28, i ? 12 : 0);
   }
-  let band, instruments, statues, sculpt, active,
+  let temple, artwork, band, instruments, statues, sculpt, active,
     count,
     sections,
     plants,
@@ -741,6 +759,22 @@ function create(canvas) {
         gl.bindVertexArray(null);
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
         console.warn('RIFT • décor de secours', e);
+      }
+    }
+    if(choir && temple===undefined){
+      try{
+        loadSanctuary();
+        temple=sanctuaryMesh(gl);
+        if(temple){
+          const common='#version 300 es\n'+uniforms;
+          artwork=program(common+sacredVertex,common+sacredFragment);
+        }
+      }catch(error){
+        temple=null;
+        console.warn('RIFT • sanctuaire',error);
+      }finally{
+        gl.bindVertexArray(null);
+        gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
       }
     }
     const nave = choir && statues;
@@ -811,6 +845,9 @@ function create(canvas) {
     const { steady, fixed } = m.energy;
     const trance = m.energy.trance ?? 0;
     const chapter = m.chapter;
+    const hall=choir && temple && !m.menu && !fixed;
+    const act=hall && temple.at(t,fx,steady,m.energy.live);
+    const strength=hall?Number(document.getElementById('sacredLight')?.value??85)*.01:1;
     const colors = hues(track, chapter);
     const power = Math.max(0, trance - 0.4) * 1.5;
     const neon = colors.map((rgb, j) =>
@@ -829,13 +866,14 @@ function create(canvas) {
     const fracture = city?.waves.findLast(w => w.kind === 'cut' && w.collision);
     const split = fracture && !fixed && !steady ? city.strength *
       Math.sin(Math.PI * Math.min(1, Math.max(0, (city.t - fracture.time) / .54))) ** 2 : 0;
-    for (const u of orchestra ? [sky, ground, geometry, instruments] : nave ? [sky, ground, geometry, sculpt] : [sky, ground, geometry]) {
+    for (const u of hall ? [sky, ground, artwork] : orchestra ? [sky, ground, geometry, instruments] : nave ? [sky, ground, geometry, sculpt] : [sky, ground, geometry]) {
       if (u === ground) {
         gl.enable(gl.DEPTH_TEST);
         if (world.id === 3) continue;
       }
       gl.useProgram(u.p);
       gl.uniform2f(u.size, width, height);
+      gl.uniform4f(u.sacred,act?.propagation??-2,(act?.amplitude??0)*strength,act?.air??0,strength);
       gl.uniform4f(u.cityPulse, age, glow, city ? city.strength * (city.charge + .24 * Math.max(0, trance - .2)) : 0, split);
       gl.uniform2f(u.response, m.energy.impact ?? 0, m.energy.resonance ?? -1);
       gl.uniform1f(u.pull, m.energy.pull ?? 0);
@@ -862,6 +900,10 @@ function create(canvas) {
       gl.uniform3fv(u.mainColor, neon[0]);
       gl.uniform3fv(u.accent, neon[1]);
       gl.uniform3f(u.bands, m.bass, mid, high);
+      if(u===artwork){
+        temple.render(u,act,t,steady?t*world.speed*.36:distance+m.energy.extra,width/height,m.compact);
+        continue;
+      }
       if (u === instruments) {
         band(u, fixed ? 0 : t, m.energy.live, m.compact, fixed ? null : gateAt(t,fx,steady));
         continue;

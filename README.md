@@ -2,6 +2,36 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V76 • Final Battle Drop, la Cour solaire
+
+[Jouer](https://madec01.github.io/Way/#finalbattle) · [Voir la révélation avec les gestes et le master](docs/solar-court.mp4) · [Ouvrir les sculptures Blender](art/sanctuary.blend)
+
+Choisir **3D adaptative**. Le curseur **Éclat · Final Battle Drop** atténue les reflets et l’énergie des sculptures sans changer les couleurs des gestes. Essayer 40 % et Horizon stable pour une traversée plus douce. Le décor léger et la préférence système de réduction des animations conservent les panoramas de secours. La caméra fixe conserve le décor immobile de la nef.
+
+| Début sur le master | Tableau | À observer |
+|---|---|---|
+| 0 s | Sanctuaire endormi | Les gravures et les yeux se réveillent avant la première voix. |
+| 63,658 s | Nef des voix | Le masque s’élève, les deux rangées chantent et la rosace s’ouvre. |
+| 104,904 s | Procession des titans | Les piliers s’inclinent et les oiseaux traversent la nef sur les cordes. |
+| 134,660 s | L’Éclipse | Les vitraux se disloquent et les marches se séparent avant la recomposition. |
+| 183,658 s | Cour solaire | Les portes s’ouvrent à nouveau à 194,248 s puis à 223,808 s. Le titan apparaît une seule fois. |
+
+Les repères correspondent aux transitions musicales. Les transformations commencent en amont. L’extrait de 222 à 231 s montre les gestes de la partition Normal, sans saisie, en caméra douce. Les images ont été calculées une à une à 24 images/s. Le clip ne mesure pas la cadence du téléphone.
+
+#### Fabrication et vérification
+
+Depuis la racine, avec Blender 4.3, Python, NumPy, SciPy et FFmpeg, pour reproduire les modèles et les courbes à partir des pistes sources privées et de l’index MIDI recalé de la V74 :
+
+```sh
+blender -b -t 3 -P offline/sacred-blender.py -- "$PWD"
+python offline/sacred-score.py "$STEMS"
+node --test sanctuary.test.js sacred-score.test.js sentinels.test.js
+```
+
+Le fichier Blender regroupe les études articulées par collection. Les images 1 à 49 prévisualisent les mouvements de chaque mécanisme. En jeu, chaque articulation possède sa propre phase. Le constructeur réutilise la sculpture Atlas, la relie aux pivots et échantillonne les matrices locales sur 25 poses. Le fichier sanctuary.json décrit les hiérarchies et les commandes. Dans sanctuary.bin, chaque sommet occupe 12 octets pour la position, la normale, le matériau, le pivot et la patine. Les versions allégées partagent les mêmes articulations. Les vitraux et les pierres emploient un éclairage simplifié sur mobile.
+
+Le moteur évalue les poses au temps absolu du master. Le grave module la voûte, les percussions entraînent les engrenages, les cuivres articulent les couronnes, les cordes déplacent les verrières et le clavier souligne les gravures. Les synthés et la hauteur mélodique pilotent les rotations. Les voix et les kicks réutilisent choir.json. L’ouverture des mâchoires suit l’enveloppe vocale, sans transcription phonétique. Les grandes entrées et les vols sont mis en scène à la main aux repères musicaux.
+
 ### V75 • La cité symphonique
 
 [Jouer à Boss 1](https://madec01.github.io/Way/#boss1) · [Voir le pont en musique, de 1 min 08,15 s à 1 min 14,15 s](docs/orchestra.mp4)
