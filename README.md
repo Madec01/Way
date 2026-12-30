@@ -2,6 +2,14 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V74 • Les portes du chœur
+
+[Final Battle Drop](https://madec01.github.io/Way/#finalbattle) · [Traversée en vidéo, de 3 min 01,15 s à 3 min 07,15 s](docs/atlas-gates.mp4)
+
+En 3D adaptative, la voûte s’ouvre progressivement sur les remparts, les vitraux, le sanctuaire et la cour solaire. Des statues surélevées se tournent vers le joueur. Sur les cinq drops, les battants de cuivre s’écartent et la tête sculptée de face se soulève avec la traverse. Elle chante sur l’enveloppe la plus forte des deux voix et s’estompe avant d’entrer dans la partie centrale de l’écran.
+
+La vidéo isole le décor en caméra douce. Les portes et leurs statues partagent le modèle Blender de la nef. Les partitions et les zones tactiles restent inchangées.
+
 ### V73 • La nef des voix
 
 [Final Battle Drop](https://madec01.github.io/Way/#finalbattle) · [Extrait du décor avec le master, de 3 min 21,85 s à 3 min 27,85 s](docs/atlas.mp4)

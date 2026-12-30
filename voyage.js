@@ -1,4 +1,4 @@
-import {statueVertex,statueFragment,statueMesh} from './sentinels.js';
+import {statueVertex,statueFragment,statueMesh,gateAt} from './sentinels.js';
 import { garden } from './biomes.js';
 import { itinerary, hues } from './itinerary.js';
 import { district } from './landmarks.js';
@@ -359,6 +359,14 @@ void main(){
       p.x*=1.+gate*(.19+.48*opening)*lift;
       p.y+=gate*(1.23+opening*1.4)*lift;
     }
+    if(battle>.5){
+      p.x*=aisle()/6.8;
+      if(phase==1.)p.x+=sign(p.x)*2.6;
+      if(phase==2.)p.y+=.36*sin(time*1.6+data.x);
+      if(phase==3.)p.y+=bands.z*1.25;
+      if(phase==4.)p.y+=2.4+beat*.4;
+      light*=.47+.28*bands.z+.19*beat;
+    }
     if(world==6 && phase==3.)light*=.82+.45*bands.y;
     if(world==0 && phase==1. && kind==2)light*=.8+.45*beat;
   }else if(side!=3. && world!=4){
@@ -665,7 +673,7 @@ function create(canvas) {
       );
     }
     const names = [
-      'pose', 'camera',
+      'pose', 'gate', 'camera',
       'response',
       'cityPulse', 'battle',
       'pull',
@@ -731,7 +739,7 @@ function create(canvas) {
       }
     }
     const nave = choir && statues;
-    if (!nave && active !== world) {
+    if (active !== world) {
       const vertices = meshFor(world.id);
       const districts = itinerary(track).map(([, , type], i) => district(type, i));
       districts.push(garden(world.id));
@@ -800,7 +808,7 @@ function create(canvas) {
     const fracture = city?.waves.findLast(w => w.kind === 'cut' && w.collision);
     const split = fracture && !fixed && !steady ? city.strength *
       Math.sin(Math.PI * Math.min(1, Math.max(0, (city.t - fracture.time) / .54))) ** 2 : 0;
-    for (const u of [sky, ground, nave ? sculpt : geometry]) {
+    for (const u of nave ? [sky, ground, geometry, sculpt] : [sky, ground, geometry]) {
       if (u === ground) {
         gl.enable(gl.DEPTH_TEST);
         if (world.id === 3) continue;
@@ -833,7 +841,14 @@ function create(canvas) {
       gl.uniform3fv(u.accent, neon[1]);
       gl.uniform3f(u.bands, m.bass, mid, high);
       if (u === sculpt) {
-        statues(u.pose, fixed ? 0 : t, m.energy.live, m.compact);
+        statues(u, fixed ? 0 : t, m.energy.live, m.compact, fixed || m.menu ? null : gateAt(t,fx,steady));
+        continue;
+      }
+      if (u === geometry && nave) {
+        for(let i=Math.max(1,Math.floor(chapter));i<=Math.ceil(chapter);i++){
+          const [first,length]=sections[i];
+          if (length) gl.drawArrays(gl.TRIANGLES,first,length);
+        }
         continue;
       }
       if (u !== geometry) gl.drawArrays(gl.TRIANGLES, 0, 3);

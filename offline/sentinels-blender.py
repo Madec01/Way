@@ -134,6 +134,26 @@ for j in range(2):
         x,y,z=a
         mesh('Lancet',[(x,y,z),b,(b[0],b[1]-.16,b[2]*.966),(x,y-.16,z*.966)],[(0,1,2,3)],1 if j else 5,0,5)
 
+# Two mirrored leaves and the rising lintel. The middle stays open to the horizon.
+for i in range(6):
+    x=1.65+i*.93
+    y=4.75+i*.43
+    beam('Portcullis',[(x,-2.55,0),(x,y,0),(x+.34,y+1.1,0)],.385,.27,0,7)
+    beam('Solar channel',[(x,-2.4,.285),(x,y,.285),(x+.34,y+1.1,.285)],.037,.018,2,7)
+    for k in (-1,1):
+        beam('Intaglio',[(x+.32*k,-2.38,.29),(x+.32*k,y,.29)],.033,.022,1,7)
+for y in (-1.6,1.8):
+    beam('Tie',[(1.36,y,.34),(3.1,y+.84,.34),(6.95,y+1.12,.34)],.18,.08,4,7)
+    beam('Inlay',[(1.36,y,.43),(3.1,y+.84,.43),(6.95,y+1.12,.43)],.042,.016,1,7)
+for j in range(3):
+    y=4.25+.39*j
+    beam('Crown rail',[(0,y,0),(2.6,y,0),(4.9,y+1.45,0),(8.2,y+1.45,0)],.22,.39,0,8)
+    beam('Gold edge',[(0,y,.4),(2.6,y,.4),(4.9,y+1.45,.4),(8.2,y+1.45,.4)],.04,.04,2 if j==0 else 1,8)
+for j in range(8):
+    x=2.65+.65*j
+    beam('Halo feather',[(x,5.25,0),(x+.68,7+j*.52,0),(x+.82,7.88+j*.52,0)],.18,.17,4,8)
+    beam('Burnished edge',[(x,5.25,.18),(x+.68,7+j*.52,.18),(x+.82,7.88+j*.52,.18)],.025,.018,1,8)
+
 # Separate pivots retained in the editable scene. Runtime evaluates their rotations from the master.
 rig=bpy.data.objects.new('Atlas',None)
 jaw=bpy.data.objects.new('Jaw hinge',None)
@@ -163,16 +183,23 @@ print(len(vertices),len(indices)//3)
 rig.scale=(2.92,)*3
 rig.rotation_euler.y=-1.99
 rig.location=(6.8,1.92,0)
+portal=bpy.data.collections.new("Gate • right leaf")
+bpy.context.scene.collection.children.link(portal)
 bay=bpy.data.collections.new('Atlas • right bay')
 bpy.context.scene.collection.children.link(bay)
 for o in list(bpy.context.scene.collection.objects):
-    bay.objects.link(o)
+    (portal if o.get("jaw",0)>=7 else bay).objects.link(o)
     bpy.context.scene.collection.objects.unlink(o)
-for o in bay.objects:
+for o in [*bay.objects,*portal.objects]:
     if not o.parent:
         o.rotation_euler.rotate_axis('X',pi/2)
         x,y,z=o.location
         o.location=(x,-z,y)
+mirror=bpy.data.objects.new('Western leaf',None)
+bpy.context.scene.collection.objects.link(mirror)
+mirror.instance_type='COLLECTION'
+mirror.instance_collection=portal
+mirror.scale.x=-1
 for row in range(5):
     for side in (-1,1):
         if row==0 and side==1:continue
