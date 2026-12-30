@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-52';
+const version = 'way-run-53';
 const files = [
   'deck-editor.js','tracks/boss1/deck-bands.json','deck.js','deck-guide.js','deck-world.js','deck-pods.js','tracks/boss1/deck.json',
   'boss-pulse.js',
@@ -25,7 +25,7 @@ const files = [
   'music-map.js', 'conductor.js', 'conductor.css',
   'setlist.js', 'mixer.js',
   'biomes.js', 'ribbon.js', 'ghost.js', 'progression.js', 'progression.css','mix.css','mix-phrases.json',
-  'app-actions.js',
+  'app-actions.js', 'update.css',
   'rift.css',
   'covers.webp',
   'tracks/desert3/cover.webp',
@@ -61,11 +61,42 @@ const files = [
   'rift-512.png',
   'manifest.webmanifest',
 ];
-self.addEventListener('install', e =>
-  e.waitUntil(caches.open(version).then(cache => cache.addAll(files.map(path => new Request(path, { cache: 'reload' })))))
-);
+// Count only files written to the new cache. The old bundle stays live until activation.
+const listeners = new Set();
+const progress = {type:'RIFT_PROGRESS', version, done:0, total:files.length};
+async function download() {
+  const cache = await caches.open(version);
+  let index = 0, failure;
+  const controller = new AbortController();
+  async function lane() {
+    while (!failure && index < files.length) {
+      const file = files[index++];
+      try {
+        const response = await fetch(file, {cache:'reload', signal:controller.signal});
+        if (!response.ok) throw new Error('HTTP '+response.status+' '+file);
+        await cache.put(file, response);
+      } catch (error) {
+        failure ??= error;
+        controller.abort();
+        return;
+      }
+      progress.done++;
+      for (const client of listeners) client.postMessage(progress);
+    }
+  }
+  await Promise.all(Array.from({length:6},lane));
+  if (failure) {
+    await caches.delete(version);
+    throw failure;
+  }
+}
+self.addEventListener('install', event => event.waitUntil(download()));
 // Activate early only after the player asks from the home screen.
 self.addEventListener('message', e => {
+  if (e.data === 'WATCH_UPDATE' && e.source) {
+    listeners.add(e.source);
+    e.source.postMessage(progress);
+  }
   if (e.data === 'APPLY_UPDATE') e.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate', e =>

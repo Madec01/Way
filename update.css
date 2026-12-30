@@ -1,0 +1,93 @@
+#app-dialog .updateMeter {
+  margin: 18px 0 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #8eacfa40;
+  background: linear-gradient(110deg, #102d45, #201e41);
+  text-align: left;
+}
+.updateMeter .meterTop,
+.updateMeter .meterBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  letter-spacing: 0.03em;
+  font:
+    14px system-ui,
+    sans-serif;
+  text-transform: none;
+  color: #cee1fa;
+}
+.updateMeter .meterTop b {
+  color: #81ffec;
+  font:
+    24px Barlow,
+    system-ui;
+}
+.updateMeter .meterBottom {
+  font-size: 13px;
+}
+.updateMeter progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  margin: 10px 0 12px;
+  border: 0;
+  border-radius: 9px;
+  appearance: none;
+  overflow: hidden;
+  background: #030d22;
+  accent-color: #66ffdf;
+}
+.updateMeter progress::-webkit-progress-bar {
+  background: #030d22;
+}
+.updateMeter progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #9876ff, #54cfff, #66ffdf);
+  border-radius: 9px;
+}
+.updateMeter progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #9876ff, #54cfff, #66ffdf);
+}
+.updateMeter progress:indeterminate {
+  background: linear-gradient(90deg, #030d22, #83f7ff, #030d22) 50% / 180% 100%;
+  animation: riftSearch 1s ease-in-out infinite alternate;
+}
+@keyframes riftSearch {
+  from {
+    background-position: 0%;
+  }
+  to {
+    background-position: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .updateMeter progress:indeterminate {
+    animation: none;
+  }
+}
+#update[data-loading] {
+  background: linear-gradient(90deg, #216572 var(--done), #163249 var(--done));
+  color: white;
+}
+@media (max-height: 400px) {
+  #app-dialog:has(.updateMeter) {
+    padding: 14px 18px;
+  }
+  #app-dialog .updateMeter {
+    padding: 8px 14px;
+    margin: 9px 0;
+  }
+  #app-dialog .updateMeter progress {
+    margin: 6px 0;
+  }
+  #app-dialog:has(.updateMeter) p {
+    margin: 4px 0;
+  }
+  #app-dialog:has(.updateMeter) button {
+    margin: 0;
+    padding: 8px;
+    min-height: 40px;
+  }
+}

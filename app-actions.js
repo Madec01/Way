@@ -44,7 +44,8 @@ window.addEventListener('beforeinstallprompt', event => {
 });
 
 function instructions() {
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ios =
+    /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   show(
     'Installer RIFT',
     ios
@@ -66,74 +67,139 @@ install.onclick = async () => {
 };
 
 const workers = navigator.serviceWorker;
+const snapshots = new WeakMap();
 let registration;
+const percent = data => Math.floor((data.done * 100) / data.total);
+
+function meter(status) {
+  const panel = document.createElement('div');
+  panel.className = 'updateMeter';
+  panel.innerHTML = `<div class="meterTop"><span></span><b></b></div>
+    <progress aria-label="Fichiers téléchargés"></progress><div class="meterBottom"></div>`;
+  status.after(panel);
+  const bar = panel.querySelector('progress');
+  return (step, data) => {
+    panel.querySelector('span').textContent = ['Recherche', 'Téléchargement', 'Activation'][step - 1];
+    panel.querySelector('b').textContent = data ? percent(data) + ' %' : '…';
+    panel.querySelector('.meterBottom').textContent =
+      'Étape ' + step + ' sur 3' + (data ? '  ·  ' + data.done + ' / ' + data.total + ' fichiers' : '');
+    if (data) {
+      bar.max = data.total;
+      bar.value = data.done;
+    } else bar.removeAttribute('value');
+  };
+}
+
 function register() {
   if (!workers) return Promise.resolve(null);
-  return workers.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
-    const badge = () => update.classList.toggle('ready', !!reg.waiting);
-    const watch = () => reg.installing?.addEventListener('statechange', badge);
-    reg.addEventListener('updatefound', watch);
-    workers.addEventListener('controllerchange', badge);
-    watch();
-    badge();
-    return reg;
-  }).catch(() => null);
+  return workers
+    .register('./sw.js', { updateViaCache: 'none' })
+    .then(reg => {
+      const badge = () => {
+        const data = snapshots.get(reg.installing);
+        update.classList.toggle('ready', !!reg.waiting);
+        update.toggleAttribute('data-loading', !!data);
+        update.style.setProperty('--done', data ? percent(data) + '%' : '0%');
+        update.textContent = data
+          ? 'Téléchargement · ' + percent(data) + ' %'
+          : reg.waiting
+            ? 'Installer la mise à jour'
+            : 'Mettre à jour';
+      };
+      const watch = () => {
+        const worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener('statechange', badge);
+        worker.postMessage('WATCH_UPDATE');
+      };
+      workers.addEventListener('message', e => {
+        if (e.data?.type !== 'RIFT_PROGRESS' || e.source !== reg.installing) return;
+        snapshots.set(e.source, e.data);
+        badge();
+      });
+      reg.addEventListener('updatefound', watch);
+      workers.addEventListener('controllerchange', badge);
+      watch();
+      badge();
+      return reg;
+    })
+    .catch(() => null);
 }
 registration = register();
 
-function reached(worker, states) {
+function reached(worker, states, onProgress) {
   return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => finish(false), 60000);
+    let timeout;
     function finish(ok) {
       clearTimeout(timeout);
       worker.removeEventListener('statechange', check);
+      workers.removeEventListener('message', receive);
       if (ok) resolve();
       else reject(new Error('Update unavailable'));
     }
     function check() {
-      if (states.includes(worker.state)) finish(true);
-      else if (worker.state === 'redundant') finish(false);
+      if (states.includes(worker.state)) return finish(true);
+      if (worker.state === 'redundant') return finish(false);
+      clearTimeout(timeout);
+      timeout = setTimeout(() => finish(false), 90000);
+    }
+    function receive(e) {
+      if (e.data?.type !== 'RIFT_PROGRESS' || e.source !== worker) return;
+      onProgress(e.data);
+      check();
     }
     worker.addEventListener('statechange', check);
+    if (onProgress) workers.addEventListener('message', receive);
     check();
   });
 }
 
 update.onclick = async () => {
   if (!workers) return show('Mise à jour', 'Ouvrez RIFT dans un navigateur compatible en HTTPS.');
-  const status = show('Mise à jour', 'Recherche en cours…');
+  const status = show('Mise à jour', 'Recherche d’une nouvelle version…');
+  const paint = meter(status);
+  paint(1);
   update.disabled = true;
   try {
     const reg = (await registration) || (await (registration = register()));
     if (!reg) throw new Error('Registration failed');
     if (!reg.waiting && !reg.installing) await reg.update();
     const candidate = reg.waiting || reg.installing;
-    if (candidate && reg.active) {
-      status.textContent = 'Téléchargement de la nouvelle version…';
-      await reached(candidate, ['installed', 'activating', 'activated']);
-      // Closing the dialog cancels the reload if the player has started a run.
-      if (!status.isConnected || !dialog.open) return;
-      show('Mise à jour', 'Installation en cours…', false);
-      const lock = event => {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      };
-      dialog.addEventListener('cancel', lock, true);
-      try {
-        candidate.postMessage('APPLY_UPDATE');
-        await reached(candidate, ['activated']);
+    if (!candidate) {
+      if (dialog.open && status.isConnected) show('Mise à jour', 'RIFT est à jour.');
+      return;
+    }
+    const replacing = !!reg.active;
+    status.textContent = 'Préparation des fichiers de RIFT…';
+    paint(2, snapshots.get(candidate));
+    await reached(candidate, ['installed', 'activating', 'activated'], data => paint(2, data));
+    // Closing the dialog leaves the new worker waiting for the next launch.
+    if (!status.isConnected || !dialog.open) return;
+    dialog.querySelector('button').remove();
+    status.textContent = 'Fichiers prêts. Activation de RIFT…';
+    paint(3);
+    const lock = event => event.preventDefault();
+    dialog.addEventListener('cancel', lock);
+    try {
+      if (replacing) candidate.postMessage('APPLY_UPDATE');
+      await reached(candidate, ['activated']);
+      if (replacing) {
         sessionStorage.wayUpdated = 'yes';
         location.reload();
-      } finally {
-        dialog.removeEventListener('cancel', lock, true);
-      }
-    } else {
-      if (candidate) await reached(candidate, ['activated']);
-      status.textContent = 'RIFT est à jour.';
+      } else show('Installation terminée', 'RIFT est à jour.');
+    } finally {
+      dialog.removeEventListener('cancel', lock);
     }
   } catch {
-    if (dialog.open && (status.isConnected || !dialog.querySelector('button'))) {
-      show('Mise à jour impossible', 'Vérifiez votre connexion, puis réessayez. Vos morceaux et vos records sont conservés.');
+    if (dialog.open && status.isConnected) {
+      show(
+        'Mise à jour impossible',
+        'Vérifiez votre connexion et l’espace disponible. Vos morceaux et vos records sont conservés.'
+      );
+      const retry = document.createElement('button');
+      retry.textContent = 'Réessayer';
+      retry.onclick = () => update.click();
+      dialog.append(retry);
     }
   } finally {
     update.disabled = false;
