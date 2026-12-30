@@ -142,7 +142,7 @@ test('Boss 1 • guided Duo uses real attacks and a musical resonance',()=>{
 function simulate(chart, fps, solo, hand, expected) {
   const size = { width: 844, height: 390 };
   const run = new Session(chart.notes, () => {}, chart.difficulty, solo, null, hand);
-  if (chart.edition === 49) fitThumbs(run.notes, .87);
+  if ([49,51].includes(chart.edition)) fitThumbs(run.notes, .87);
   const actions = [];
   for (const n of run.notes) {
     const point = t => target(size.width, size.height, n, t);
@@ -374,6 +374,64 @@ for (const difficulty of Object.keys(voices.charts)) {
       for(const fps of [30,60,120]) test(label+' • '+hand+' • '+fps+' fps',()=>{
         const expected=Number(hand)?new Session(notes,undefined,difficulty,true,null,hand).notes.length:notes.length;
         simulate({...level,notes},fps,solo,hand,expected);
+      });
+    }
+  }
+}
+
+import { ribbonAngle } from './ribbon.js';
+const relaxed = JSON.parse(readFileSync('tracks/boss1/flow51.json'));
+for (const difficulty of Object.keys(relaxed.charts)) {
+  const level = bossArrangement(voyage, relaxed, difficulty);
+  for (const solo of [false,true]) {
+    const notes = solo ? level.soloNotes : level.notes;
+    const label='V51 '+difficulty+(solo?' Solo':' Duo');
+    test(label+' • clear hands, matched twins, continuous transfers',()=>{
+      assert.equal(validateNotes(notes,level.audio.duration,difficulty,level.bpm),'');
+      const flows=notes.filter(n=>n.kind==='flow');
+      const original=voices.charts[difficulty][solo?'soloNotes':'notes'];
+      assert.deepEqual(flows[0].path,original.find(n=>n.kind==='flow').path);
+      assert.ok(notes.some(n=>n.time===122.15 && n.kind==='tap'));
+      for(const f of flows) {
+        assert.ok(!notes.some(n=>n.kind!=='flow' && n.end>f.time-.55 && n.time<f.end+.55));
+      }
+      const both=!solo && difficulty!=='accessible';
+      const twins=flows.filter(n=>n.duet==='twin');
+      assert.equal(twins.length,both?6:0);
+      for(const a of twins){
+        const b=twins.find(n=>n.time===a.time && n.side===-a.side);
+        assert.equal(a.end,b.end);
+        assert.deepEqual(a.path.map(p=>[p.time,p.y]),b.path.map(p=>[p.time,p.y]));
+        assert.ok(a.path.every((p,i)=>Math.abs(Math.abs(b.path[i].x-p.x)-.5)<1e-5));
+      }
+      const passes=flows.filter(n=>n.duet==='pass');
+      assert.equal(passes.length,both?2:0);
+      for(const a of passes){
+        const b=flows.find(n=>n.time===a.end && n.duet==='receive');
+        assert.equal(b.side,-a.side);
+        assert.equal(b.flowAxis,a.flowAxis);
+        assert.equal(b.path[0].y,a.path.at(-1).y);
+      }
+    });
+    for(const hand of solo?[0,'quad',-1,1]:[0,'quad']){
+      const run=new Session(notes,undefined,difficulty,solo,null,hand);
+      fitThumbs(run.notes,.87);
+      test(label+' • arrows '+hand,()=>{
+        for(const n of run.notes.filter(n=>n.kind==='flow')){
+          for(const [w,h] of [[844,390],[390,844]]){
+            const angle=ribbonAngle(w,h,n);
+            if(!Number(hand)) assert.equal(angle,{left:Math.PI,right:0,up:-Math.PI/2,down:Math.PI/2}[n.flowAxis]);
+            let p=target(w,h,n,n.time);
+            for(const knot of n.path.slice(1)){
+              const q=target(w,h,n,knot.time);
+              assert.ok((q.x-p.x)*Math.cos(angle)+(q.y-p.y)*Math.sin(angle)>0);
+              p=q;
+            }
+          }
+        }
+      });
+      for(const fps of [30,60,120]) test(label+' • '+hand+' • '+fps+' fps',()=>{
+        simulate({...level,notes},fps,solo,hand,Number(hand)?run.notes.length:notes.length);
       });
     }
   }

@@ -104,7 +104,7 @@ async function generated(mode, id = current.track, music = buffer, sha = current
   if (id === 'boss1' && !['reference', 'voyage'].includes(mode)) {
     const [world, book] = await Promise.all([
       generated('voyage', id, music, sha),
-      read('polyphony.json', id).then(r => r.json()),
+      read('flow51.json', id).then(r => r.json()),
     ]);
     return bossArrangement(world, book, mode);
   }
@@ -226,7 +226,7 @@ hand.onchange = () => {
 };
 hand.onchange();
 const record = () =>
-  (current.edition === 49 ? 'way.rift.v49.' : 'way.rift.v43.') +
+  (current.edition === 51 ? 'way.rift.v51.' : 'way.rift.v43.') +
   current.track +
   '.' +
   (current.variant || current.difficulty) +

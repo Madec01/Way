@@ -35,3 +35,12 @@ export function turning(w, h, n, t) {
     v = Math.hypot(bx, by);
   return Math.min(u, v) > 0.09 * b.r && ax * bx + ay * by < u * v * 0.61;
 }
+
+// Read the rendered direction after any one-hand mirroring. The camera
+// rotates the city only, so the glyph stays in screen space.
+export function ribbonAngle(w,h,n) {
+  const start = target(w,h,n,n.time);
+  const end = target(w,h,n,n.end);
+  const dx = end.x-start.x, dy = end.y-start.y;
+  return Math.abs(dx)>Math.abs(dy) ? (dx<0?Math.PI:0) : Math.sign(dy)*Math.PI/2;
+}

@@ -80,7 +80,7 @@ const { chromium } = require('playwright'),
             return notes.map(n => [n.instrument, n.kind, n.reason]);
           }, step === 'synth');
           console.log(mode, step, checks);
-          assert.equal(checks.length, step === 'synth' ? 4 : 2);
+          assert.equal(checks.length, 2);
           assert.ok(checks.every(n => n[2] === 'hit'));
           continue;
         }
@@ -97,7 +97,7 @@ const { chromium } = require('playwright'),
           return notes.map(n => [n.duet, n.side, n.time, n.end]);
         }, step);
         await p.waitForTimeout(170);
-        if (step === 1) await shot(mode + '-pair');
+        await shot(mode + "-approach" + step);
         for (const stage of [0, 1]) {
           await p.evaluate(stage => {
             const begin = g[0].time,

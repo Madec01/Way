@@ -2,6 +2,14 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V51 • Boss 1, Flow à quatre directions
+
+La flèche sur la bille violette indique le mouvement à venir, même en mode une main. Suivre la traîne en gardant le pouce posé. Le premier retournement conserve son tracé. Aucun autre geste ponctuel pendant un Flow, avec 550 ms de marge de chaque côté.
+
+En Duo ou Quad, dès Normal avec Flow Solo désactivé, les deux pouces descendent ensemble à 22,48 s, remontent à 98,11 s et redescendent à 133,22 s. À 36,73 s, commencer avec le pouce droit vers la gauche, puis reprendre avec le gauche à 39,74 s. Le trajet inverse commence à 80,14 s. En Accessible et Flow Solo, chaque traîne se joue avec un seul pouce.
+
+Pour reconstruire la partition à partir des arrangements instrumentaux V49 conservés, exécuter `node offline/flow51.mjs` à la racine. Les records V51 sont séparés des précédents.
+
 ### V50 • PILOT Immersion
 
 [Vol sur Boss 1](https://madec01.github.io/Way/#pilot). Choisir **Vol libre** pour découvrir le cockpit et régler l’inertie sans obstacles, **Zen** pour suivre les passages sans score ou **Décoller** pour le combat. Le bouton en haut à gauche alterne entre cockpit et poursuite. Les figures douces sont sélectionnées au premier vol. Choisir **360°** avant le départ pour le tonneau et le looping intégral.

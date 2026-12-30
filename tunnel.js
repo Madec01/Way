@@ -1,5 +1,5 @@
 import { pulseCity } from './boss-pulse.js';
-import { ribbonLook } from './ribbon.js';
+import { ribbonLook, ribbonAngle } from './ribbon.js';
 import { chapterAt, itinerary, hues } from './itinerary.js';
 import { choreography, worlds } from './worlds.js';
 import { prepareWorld, voyage } from './voyage.js';
@@ -1049,7 +1049,26 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     c.fill();
   }
 
-  if (n.kind === 'flow') {
+  if (n.kind === 'flow' && n.flowAxis) {
+    // A round-ended arrow sits above the moving reflection, even at impact.
+    c.save();
+    c.translate(u,v);
+    c.rotate(ribbonAngle(W,H,n));
+    c.scale(Math.max(R,10),Math.max(R,10));
+    c.beginPath();
+    c.moveTo(-.56,0);
+    c.lineTo(.51,0);
+    c.moveTo(.07,-.44);
+    c.lineTo(.53,0);
+    c.lineTo(.07,.44);
+    c.strokeStyle='#270945';
+    c.lineWidth=.32;
+    c.stroke();
+    c.strokeStyle='#ffffff';
+    c.lineWidth=.17;
+    c.stroke();
+    c.restore();
+  } else if (n.kind === 'flow') {
     c.beginPath();
     c.moveTo(u - 0.62 * R, v + 0.2 * R);
     c.bezierCurveTo(u - 0.25 * R, v - 1.1 * R, u + 0.25 * R, v + 1.1 * R, u + 0.62 * R, v - 0.2 * R);

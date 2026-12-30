@@ -7,7 +7,7 @@ import { bossArrangement } from './boss1.js';
 import { withLongFlows } from './long-flows.js';
 const json = p => JSON.parse(readFileSync(p));
 const world = json('tracks/boss1/voyage.rift.json'),
-  book = json('tracks/boss1/polyphony.json'),
+  book = json('tracks/boss1/flow51.json'),
   lines = json('flow-lines.json');
 for (const difficulty of Object.keys(book.charts))
   test('Boss 1 thumb reach ' + difficulty, () => {
