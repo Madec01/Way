@@ -2,6 +2,24 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V44 • PILOT et LIVE
+
+[Vol inaugural](https://madec01.github.io/Way/#pilot) · [Scène libre](https://madec01.github.io/Way/#live) · [Installer ou mettre à jour](https://madec01.github.io/Way/install.html)
+
+**PILOT** traverse les 60 premières secondes de Boss 1. Choisir la coque, la sensibilité et éventuellement l’aide de voie. Glisser depuis une zone libre de l’écran, à la souris ou avec un doigt. Reposer le doigt pour gagner de la place. Au clavier, utiliser les flèches ou ZQSD et P pour la pause. Passer au centre des ouvertures, suivre le ruban cyan et viser le portail à 22,49 s. Une collision casse le combo. La musique continue jusqu’à l’arrivée.
+
+Les quatre difficultés partagent la même composition. Le profil sépare les records de vol avec et sans aide des scores RIFT. Le vol Zen ignore le score. La [partition de vol](PILOT.md) prépare une future édition dans l’Atelier. Elle est indépendante des billes et utilise les repères du même master.
+
+**LIVE** remplace Freestyle. Pour Boss 1, l’ouverture de la scène télécharge à la demande les [six groupes publics](LIVE-AUDIO.md) issus de dix exports. Les nombres en secondes sur les cristaux annoncent les premières entrées. Le mix reconstruit est environ 3,2 dB plus doux que le master. L’appareil peut le garder hors ligne après le premier chargement, dans la limite du cache disponible. Les autres morceaux proposent trois bandes du master clairement identifiées.
+
+- Toucher un cristal pour un accent, le maintenir pour un solo et le relâcher pour revenir au dosage précédent.
+- Glisser verticalement pour régler la présence. Rapprocher deux doigts pour fermer le mix et les écarter pour ouvrir le paysage.
+- Balayer horizontalement pour relancer le mix sur le prochain temps détecté. « Libre » raccourcit cette transition. « Mix initial » ramène tous les groupes à leur niveau de référence.
+- Cocher « Enregistrer » avant d’entrer, puis mettre en pause et choisir « Garder la prise » ou « Exporter JSON ». Après un retour en arrière, le premier nouveau geste remplace la suite de la prise en cours. Les prises déjà sauvegardées restent disponibles dans le sélecteur de mix.
+- Pour rejouer, sélectionner une prise ou importer son JSON depuis la scène du même morceau. Les fichiers contiennent uniquement la signature et les commandes horodatées. Le relief visuel et les mouvements sont dérivés des commandes et des niveaux audio en respectant les préférences locales. « Mix initial » permet de reprendre la main.
+
+**Validation locale** avec Node, Chromium et Playwright. Servir le dépôt avec `python3 -m http.server 4211`, lancer `npm test`, puis séparément `node pilot-check.cjs` (vol en temps réel, commandes simulées), `node live-audio-check.cjs`, `node stage-check.cjs` (export, lecture hors ligne, changement de morceau) et `node boss1-check.cjs`. Un argument URL terminé par / permet de vérifier la publication.
+
 ### V43 • Flow duo
 
 Sur les huit morceaux, choisir **Duo** ou **Quad** puis **Flow duo**. Le bouton violet bascule entre les deux styles. Le jeu conserve une préférence Solo enregistrée et active Flow duo par défaut sur une nouvelle installation. À une main, les deux voix sont ramenées à un seul ruban.

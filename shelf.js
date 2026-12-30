@@ -153,6 +153,16 @@ function profile(launch) {
               all[key]?.grade,
             ]);
         }
+    if (id === 'boss1') for (const mode of ['accessible','normal','expert','rift']) {
+      for (const suffix of ['', '.assist']) {
+        const saved = localStorage.getItem('stage.pilot.boss1.1.' + mode + suffix);
+        if (!saved) continue;
+        try {
+          const {score,grade} = JSON.parse(saved);
+          records.push(['PILOT · ' + names[mode] + (suffix ? ' · Aide' : ''), score, grade]);
+        } catch { /* An unreadable flight should not hide the RIFT profile. */ }
+      }
+    }
     if (!records.length) records.push(['Aucun record', 0, '']);
     for (const [mode, points, grade] of records) {
       const row = document.createElement('article');

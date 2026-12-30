@@ -58,7 +58,7 @@ const { chromium } = require('playwright'),
     await check('sample', book.charts.rift.soloNotes.filter(n => n.end <= 30).length);
     await check('learn', 22);
     await check('zen', 303);
-    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-43'));
+    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-44'));
     await p.context().setOffline(true);
     await p.reload();
     await p.waitForSelector('#start:enabled');
@@ -66,7 +66,7 @@ const { chromium } = require('playwright'),
     await chart('normal', false);
     await check('start', 171);
     assert.deepEqual(errors, []);
-    console.log('Boss 1 V43 online/offline OK');
+    console.log('Boss 1 V44 online/offline OK');
   } finally {
     await b.close();
   }

@@ -1,3 +1,4 @@
+import { experiences } from './stage.js';
 import { conductor, timeline, markerPads } from './conductor.js';
 import { musicMap, loadMap, annotated, addMoment, kinds, colors, storeMap } from './music-map.js';
 import { Take, classify, paintTake } from './take.js';
@@ -156,7 +157,7 @@ async function choose(id) {
     select.disabled =
     $('start').disabled =
     $('zen').disabled =
-    $('free').disabled =
+    $('pilot').disabled = $('free').disabled =
     $('learn').disabled =
     $('sample').disabled =
     $('openStudio').disabled =
@@ -194,7 +195,7 @@ async function choose(id) {
       $('travel').disabled =
       $('start').disabled =
       $('zen').disabled =
-      $('free').disabled =
+      $('pilot').disabled = $('free').disabled =
       $('learn').disabled =
       $('sample').disabled =
       $('openStudio').disabled =
@@ -735,11 +736,21 @@ $('zen').onclick = () => {
   zen = true;
   start();
 };
-$('free').onclick = () => {
-  shelf.stop();
-  freeMode = true;
-  start();
-};
+const openExperience = experiences({
+  audio, clock, render, prepareGame, paceFrame, pulse,
+  current: () => ({level: current, music: buffer}),
+  stop: () => shelf.stop(),
+  enter: () => { state = 'stage'; $('home').hidden = true; },
+  leave: home,
+  boss: async () => {
+    if(current.track !== 'boss1'){
+      if(!openStudio.canSwitch()) throw Error('Enregistre le projet en cours avant de changer de morceau.');
+      await choose('boss1');
+    }
+  }
+});
+$('free').onclick = () => openExperience('live');
+$('pilot').onclick = () => openExperience('pilot');
 function stopMix() {
   mix?.bus?.close();
   mix = null;
@@ -1176,11 +1187,11 @@ try {
     ? localStorage.riftMode
     : 'normal';
   try {
-    const direct = ['#boss1', '#voyage'].includes(location.hash);
-    if (location.hash === '#boss1') select.value = 'normal';
+    const direct = ['#boss1', '#voyage', '#pilot', '#live'].includes(location.hash);
+    if (direct && location.hash !== '#voyage') select.value = 'normal';
     else if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
     await choose(direct ? 'boss1' : localStorage.riftSong || 'boss1');
-    if (direct) history.replaceState(null, '', location.pathname + location.search);
+    if (direct && !['#pilot','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   } catch {
     if (select.value === 'voyage') select.value = 'normal';
     await choose('boss1');
@@ -1262,6 +1273,11 @@ try {
   function route() {
     if (state !== 'home') return;
     if ($('profile').open) $('profile').close();
+    if (['#pilot','#live'].includes(location.hash)) {
+      const mode = location.hash.slice(1);
+      history.replaceState(null, '', location.pathname + location.search);
+      openExperience(mode);
+    }
     if (location.hash === '#profil') {
       $('studio').close();
       $('settings').close();

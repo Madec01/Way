@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "master": "22f5de98d67af840e6a48e45cb414f5eda066918774b485cbd56726b73ab44aa",
+  "sampleRate": 48000,
+  "frames": 7077768,
+  "gain": 0.873879,
+  "groups": [
+    {
+      "id": "drums",
+      "name": "Rythme",
+      "clips": [
+        {
+          "file": "drums-0.ogg",
+          "start": 1036800,
+          "frames": 5803200,
+          "sha256": "c174f34bba45822fec1c48c2ea4558faca65402eb8747416bef67f1dc630f920"
+        }
+      ]
+    },
+    {
+      "id": "bass",
+      "name": "Basse",
+      "clips": [
+        {
+          "file": "bass-0.ogg",
+          "start": 0,
+          "frames": 7077768,
+          "sha256": "7136e685936165366d2abe84ed4f9485fe0da0f45af71aff53d9557c7ab5b28e"
+        }
+      ]
+    },
+    {
+      "id": "lead",
+      "name": "Synthé",
+      "clips": [
+        {
+          "file": "lead-0.ogg",
+          "start": 0,
+          "frames": 7077768,
+          "sha256": "cccfa604e5fb129f66cdc63b5d69b7c8bd76255b1eb9d2592d635502c964b016"
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "name": "Cuivres",
+      "clips": [
+        {
+          "file": "keys-0.ogg",
+          "start": 0,
+          "frames": 6916800,
+          "sha256": "95cc0d6e34bd3944463856cb67608076d64a02c2c1beede2c961f1cac96a8e60"
+        }
+      ]
+    },
+    {
+      "id": "strings",
+      "name": "Cordes",
+      "clips": [
+        {
+          "file": "strings-0.ogg",
+          "start": 14400,
+          "frames": 6081600,
+          "sha256": "78b946779a5849ca60a541f9854f81a08e2094922ebcc6126bf9c806e6131ac0"
+        },
+        {
+          "file": "strings-1.ogg",
+          "start": 6379200,
+          "frames": 504000,
+          "sha256": "f9ee7db4d3e3a03d94cd70d367c14d1cc71bf8f7db08a125b026dfd19b92b36b"
+        }
+      ]
+    },
+    {
+      "id": "air",
+      "name": "Voix & FX",
+      "clips": [
+        {
+          "file": "air-0.ogg",
+          "start": 1036800,
+          "frames": 1497600,
+          "sha256": "1d2c58be9f21b2a7df11f64f4e5586a146b461f3e81f049ebebe1506d8ce2bb4"
+        },
+        {
+          "file": "air-1.ogg",
+          "start": 3172800,
+          "frames": 830400,
+          "sha256": "ae2826c8d3f840d9ebe20a412b9a9cd3a1ae887c2577cc952b93a0649c1b3d9a"
+        },
+        {
+          "file": "air-2.ogg",
+          "start": 5304000,
+          "frames": 820800,
+          "sha256": "38f2309c60487af577747b1f8980708ffd25122af54bcd0f0ec1589106901ee2"
+        },
+        {
+          "file": "air-3.ogg",
+          "start": 6710400,
+          "frames": 177600,
+          "sha256": "16a6f29ec1f39f243e1d0c522db0e0e2d6409e6e21c3f6f469a22ac2e0b28031"
+        }
+      ]
+    }
+  ]
+}

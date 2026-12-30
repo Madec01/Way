@@ -103,18 +103,16 @@ const assert = require('node:assert/strict');
     await p.waitForTimeout(600);
     assert.equal(await p.evaluate(() => calls), idle);
     await p.tap('#free');
-    await p.waitForSelector('#pause');
+    await p.tap('#stageGo');
+    await p.waitForSelector('#liveTime',{timeout:90000});
     await touch('touchStart', [370, 150], [474, 150]);
     await touch('touchMove', [170, 190], [674, 190]);
-    await shot('free');
-    assert.ok(await p.evaluate(() => params.some(n => n < -0.3)));
-    assert.deepEqual(await p.evaluate(() => direct), [true, true, false]);
+    await shot('live');
     await touch('touchEnd');
-    await p.tap('#pause');
-    await p.waitForSelector('#audioEffects');
-    await p.tap('#exit');
+    await p.tap('#stagePause');
+    await p.tap('#stageExit');
     assert.deepEqual(errors, []);
-    console.log('Zen, Quad slide, clean audio and Freestyle OK');
+    console.log('Zen, Quad slide, clean audio and LIVE OK');
   } finally {
     await b.close();
   }

@@ -18,7 +18,7 @@ const { chromium } = require('playwright'),
       assert.equal(await p.textContent('#amount'), count + ' gestes');
     };
     await ready(201);
-    const shot = async n => p.screenshot({ path: (process.env.CAPTURE || '/tmp') + '/v43-' + n + '.png' });
+    const shot = async n => p.screenshot({ path: (process.env.CAPTURE || '/tmp') + '/v44-' + n + '.png' });
     await shot('menu');
     await p.setViewportSize({ width: 375, height: 812 });
     await shot('phone');
@@ -37,7 +37,7 @@ const { chromium } = require('playwright'),
     await p.waitForSelector('#studio[open]');
     console.log(await p.inputValue('#name'));
     await p.tap('#back');
-    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-43'));
+    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-44'));
     await p.context().setOffline(true);
     await p.reload();
     await ready(201);

@@ -1,0 +1,333 @@
+#home .launch {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 1fr 0.68fr 0.68fr;
+  gap: 5px;
+}
+#home .launch button:is(#start, #free, #pilot, #zen, #sample) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22em;
+  padding: 0;
+  min-width: 0;
+  width: 100%;
+  font:
+    bold italic clamp(12px, 1.7vw, 18px) Barlow,
+    sans-serif;
+  letter-spacing: 0.015em;
+}
+#home .launch #pilot {
+  color: #ffdcac;
+  border: 1px solid #ff9859;
+  background: linear-gradient(130deg, #61284b, #21122b);
+}
+#home .launch svg {
+  width: 1.22em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+#home .launch #pilot svg {
+  fill: #ff925e55;
+}
+#home .launch button:is(#zen, #sample) {
+  font-size: clamp(11px, 1.4vw, 14px);
+}
+.inStage > header {
+  display: none;
+}
+#stage {
+  --tone: #ffd38b;
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+}
+#stage[data-mode='live'],
+#stageCard[data-mode='live'] {
+  --tone: #d9aaff;
+}
+#surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#stageTop,
+#stageTools {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  left: 0;
+  right: 0;
+  padding: 0 max(env(safe-area-inset-left), 3vw);
+  height: 54px;
+  background: linear-gradient(#03061cfa, transparent);
+  font-size: clamp(13px, 2.4vh, 19px);
+  pointer-events: none;
+}
+#stageBrand,
+.stageKicker {
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.15em;
+  color: var(--tone);
+}
+#stageScore {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+#stage button,
+#stageTools input {
+  pointer-events: auto;
+  accent-color: var(--tone);
+  min-height: 40px;
+  padding: 0 0.8em;
+  border-radius: 20px;
+  background: #0b102bdb;
+  border: 1px solid #ffffff50;
+  color: white;
+}
+#stageTools {
+  bottom: env(safe-area-inset-bottom);
+  background: linear-gradient(transparent, #03061cfa);
+  gap: 8px;
+  pointer-events: auto;
+}
+#stageTools input {
+  flex: 1;
+  min-width: 32px;
+  padding: 0;
+}
+#stageTools button[aria-pressed='true'] {
+  color: var(--tone);
+  border-color: currentColor;
+}
+#stageToast {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 30px;
+  color: white;
+  font-weight: 800;
+  font-size: clamp(13px, 2.5vh, 20px);
+}
+#stageToast:not(:empty) {
+  background: #070923cd;
+  padding: 0.4em 1em;
+}
+#stage[data-mode='live'] #stageToast {
+  bottom: calc(54px + env(safe-area-inset-bottom));
+  font-size: 13px;
+}
+#stageProgress {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+}
+#stageProgress i {
+  display: block;
+  height: 100%;
+  background: var(--tone);
+  transform-origin: left;
+}
+#stageCard {
+  --tone: #ffd38b;
+  width: min(94vw, 460px);
+  max-height: 96dvh;
+  overflow: auto;
+  background: radial-gradient(ellipse at 75% -30%, #443765, transparent 65%), #0a0f27;
+  color: white;
+  text-align: left;
+  border: 1px solid #aea2ff65;
+  border-radius: 22px;
+  padding: 22px;
+  font-size: 15px;
+  accent-color: var(--tone);
+}
+#stageCard::backdrop {
+  background: #01041ad9;
+}
+#stageCard h2 {
+  margin: 0.12em 0 0.4em;
+  font:
+    bold italic 2em Barlow,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+#stageCard p {
+  font-size: 1em;
+  color: #d4def8;
+  line-height: 1.32;
+  margin: 0.7em 0;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#stageCard :is(button, select),
+.importLive {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  margin: 0;
+  padding: 0 0.4em;
+  min-height: 42px;
+  width: auto;
+  min-width: 0;
+  background: #ffffff0b;
+  border: 1px solid #cadaff38;
+  border-radius: 10px;
+  font-size: 1em;
+  letter-spacing: 0;
+  color: white;
+  cursor: pointer;
+}
+#stageCard select {
+  background: #1b2141;
+}
+#stageCard button[aria-pressed='true'] {
+  color: var(--tone);
+  border-color: var(--tone);
+}
+#stageCard .go {
+  background: var(--tone);
+  color: #110f2c;
+  flex: 1.25;
+}
+#stageCard input[type='checkbox'] {
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+}
+#stageCard label {
+  cursor: pointer;
+}
+.stageActions,
+.stageModes,
+.flightSettings,
+.stageResult,
+#paints,
+.liveRow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.flightSettings label {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+}
+#flightSpeed {
+  width: clamp(55px, 16vw, 99px);
+}
+#stageCard #paints button {
+  min-height: 31px;
+  width: 31px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(var(--paint) 40%, transparent 46%);
+}
+#paints {
+  margin: 0;
+}
+#stageCard #paints button[aria-pressed='true'] {
+  border-color: var(--paint);
+}
+#stageCard #stageStatus {
+  color: var(--tone);
+  margin-bottom: 0;
+}
+#stageStatus:empty {
+  display: none;
+}
+.flightArt {
+  position: relative;
+  background:
+    repeating-radial-gradient(circle at 61% 50%, transparent 0 20px, #91d5ff19 21px 22px),
+    linear-gradient(100deg, #152039, #332b4b);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.flightArt canvas {
+  display: block;
+  width: 100%;
+  height: clamp(84px, 21vh, 158px);
+  object-fit: contain;
+}
+.flightArt div {
+  position: absolute;
+  bottom: 14%;
+  left: 5%;
+  font-style: italic;
+}
+.flightArt b {
+  display: block;
+  font-size: 1.4em;
+}
+.stageResult strong {
+  font:
+    bold italic 4em Barlow,
+    sans-serif;
+  color: var(--tone);
+}
+.liveRow select:first-child {
+  flex: 2;
+}
+@media (max-height: 520px), (max-width: 400px) {
+  #stageCard {
+    padding: 14px;
+    font-size: 13px;
+  }
+  #stageCard h2 {
+    font-size: 1.5em;
+    margin: 0.1em 0;
+  }
+  .stageActions,
+  .stageModes,
+  .flightSettings,
+  .liveRow {
+    margin-top: 7px;
+  }
+  #stageCard p {
+    margin: 0.45em 0;
+  }
+  #stageCard :is(button, select),
+  .importLive {
+    min-height: 36px;
+  }
+}
+@media (max-height: 490px) and (min-width: 560px) {
+  #stageCard {
+    width: min(94vw, 680px);
+  }
+  #stageCard:has(.flightArt) .flightArt {
+    float: right;
+    width: 43%;
+    margin-left: 14px;
+  }
+  #stageCard .flightArt canvas {
+    height: 113px;
+  }
+  #stageCard .flightSettings {
+    clear: both;
+  }
+}
+#stage #stagePause {
+  width: 42px;
+}
+#stagePause span {
+  display: inline-block;
+  width: 11px;
+  height: 15px;
+  border-inline: 4px solid currentColor;
+  vertical-align: middle;
+}

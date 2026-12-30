@@ -283,8 +283,8 @@ function panorama(track, chapter, width) {
 // Two low-rate RGB envelopes drive the city without decoding extra audio.
 function skyline(lights, t, energy) {
   const upper = { step: .1, rgb: lights[1] };
-  const strings = band({ step: .1, rgb: lights[0] }, t, 2);
-  const synth = band(upper, t, 0), brass = band(upper, t, 1), choir = band(upper, t, 2);
+  const strings = energy.live?.[4] ?? band({ step: .1, rgb: lights[0] }, t, 2);
+  const synth = energy.live?.[2] ?? band(upper, t, 0), brass = energy.live?.[3] ?? band(upper, t, 1), choir = energy.live?.[5] ?? band(upper, t, 2);
   const phase = reduced || energy.fixed ? 0 : t * (energy.steady ? .22 : .54);
   const strength = reduced ? .32 : .74;
   c.save();
@@ -348,7 +348,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
             .join('')
       )
     : palette.boss1;
-  const low = band(spectrum, t, 0),
+  let low = band(spectrum, t, 0),
     mid = band(spectrum, t, 1),
     high = band(spectrum, t, 2);
   if (spectrum) {
@@ -360,6 +360,20 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
       m.kick = Math.max(m.kick, .76 * band(rhythm, t, 1));
     }
     m.intensity = 0.55 * mid + 0.45 * high;
+  }
+  if (energy.live) {
+    const [drums,bass,lead,keys,strings,air] = energy.live;
+    low = m.bass = bass;
+    mid = Math.max(lead, keys, strings);
+    high = Math.max(air, drums);
+    m.intensity = (low + mid + high) / 3;
+    m.pulse *= drums;
+    m.kick *= drums;
+    m.snare *= drums;
+    m.halo *= strings;
+    m.impact *= Math.max(drums, air);
+    m.drop *= m.intensity;
+    m.silence = 0;
   }
   if (
     !preview &&
@@ -1485,7 +1499,7 @@ export function render(
   c.setTransform(scale, 0, 0, scale, 0, 0);
   if (!preview && reduced) energy = { ...energy, fixed: document.getElementById('autoMotion').value === 'off' };
   if (!preview && !reduced) {
-    const mode = document.getElementById('autoMotion').value;
+    const mode = energy.pilot ? 'stable' : document.getElementById('autoMotion').value;
     const automatic = choreography(local, beats, fx, track, mode);
     const steady = mode === 'stable' || mode === 'off';
     const gestureScale = mode === 'soft' ? 0.05 : 1;
@@ -1514,7 +1528,8 @@ export function render(
     energy.pull = clamp(1 + energy.scene.age / 1.6) ** 2;
   }
   portal(local, beats, fx, preview, spectrum, track, energy);
-  if (!preview && spectrum?.lights && !energy.fixed) skyline(spectrum.lights, local, energy);
+  if (!preview && spectrum?.lights && !energy.fixed && !energy.pilot) skyline(spectrum.lights, local, energy);
+  if (energy.pilot || energy.live) return;
   if (energy.scene?.gate) gateway(energy.scene, energy.fixed || reduced);
   else {
     const cue=fx.find(e=>e.type==='portal'&&t>=e.time-1.6&&t<e.time+.65);

@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="mix.css" />
     <link rel="stylesheet" href="conductor.css" />
     <link rel="stylesheet" href="workbench.css" />
+    <link rel="stylesheet" href="stage.css" />
   </head>
   <body>
     <canvas id="voyage" aria-hidden="true"></canvas>
@@ -90,10 +91,22 @@
               <option value="1">Une main · Droite</option>
             </select>
           </div>
-          <div class="launch"><button class="primary" id="start" disabled>Chargement…</button><button id="zen" disabled>ZEN<small>Sans score</small></button><button id="free" disabled>Freestyle</button><button id="sample" disabled>Extrait<br>30 s</button></div>
+          <div class="launch">
+            <button class="primary" id="start" disabled>Chargement…</button>
+            <button id="pilot" disabled><svg viewBox="0 0 24 24"><path d="M12 2 22 21 12 16 2 21Z M12 8v7"/></svg>PILOT</button>
+            <button id="free" disabled><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/></svg>LIVE</button>
+            <button id="zen" disabled>ZEN</button><button id="sample" disabled aria-label="Extrait de 30 secondes">30 s</button>
+          </div>
         </div>
       </div>
     </main>
+    <div id="stage" hidden>
+      <canvas id="surface"></canvas>
+      <div id="stageTop"><b id="stageBrand"></b><span id="stageInfo"></span><strong id="stageScore"></strong><button id="stagePause" aria-label="Pause"><span></span></button></div>
+      <div id="stageProgress"><i></i></div><div id="stageToast"></div>
+      <div id="stageTools" hidden></div>
+    </div>
+    <dialog id="stageCard"></dialog>
     <div id="countdown" hidden></div>
     <div id="liveTrack" hidden><canvas id="liveWave" aria-label="Onde et repères du morceau"></canvas><input id="liveSeek" type="range" min="0" step=".001" aria-label="Position de la prise"></div>
     <div id="quickMarks" hidden aria-label="Repères en direct"></div>
