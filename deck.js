@@ -17,6 +17,21 @@ export function controls(w, h, side, size = 1, raise = 0) {
     cy: h * (portrait ? 0.72 : 0.689) - raise * r,
   };
 }
+export function dualControls(w, h, side, size = 1, raise = 0) {
+  const portrait = h > w;
+  const r = Math.min(w * 0.073, h * 0.083) * size;
+  const mirror = x => (side < 0 ? x : w - x);
+  const cy = h * (portrait ? 0.72 : 0.787) - raise * r;
+  return {
+    r,
+    x: mirror(w * (portrait ? 0.126 : 0.103)),
+    y: h * (portrait ? 0.873 : 0.835) - raise * r,
+    cx: mirror(w * (portrait ? 0.26 : 0.315)),
+    cy,
+    rx: Math.min(w * (portrait ? 0.167 : 0.126), h * 0.29),
+    ry: Math.min(w * 0.32, h * (portrait ? 0.16 : 0.146)),
+  };
+}
 export function local(n, t) {
   const a = n.path;
   let j = 1;
@@ -33,6 +48,20 @@ export function point(p, n, t) {
 }
 export function deckChart(base, book, settings) {
   const { difficulty, solo, left, lesson, edit } = settings;
+  if (settings.dual) {
+    const flight = book.dual;
+    if (flight.sha256 !== book.sha256) throw Error('Partition incompatible');
+    const notes = flight.charts[difficulty].map(n => ({ ...n, side: left ? -n.side : n.side }));
+    return {
+      ...base,
+      difficulty,
+      events: [],
+      duration: flight.duration,
+      end: flight.duration,
+      mix: book.mix,
+      deck: { dual: true, left, notes, resonance: book.resonance.filter(t => t < flight.duration) },
+    };
+  }
   const raw =
     edit?.notes ?? (lesson ? (solo ? book.soloLesson : book.lesson) : book.charts[difficulty][solo ? 'solo' : 'duo']);
   const notes = raw
@@ -61,6 +90,7 @@ export class MusicalDeck extends Pilot {
     super.resetInputs();
     if (this.active) for (const n of this.active.values()) n.touch = null;
     this.active?.clear();
+    if (this.deck?.dual) for (const p of Object.values(this.deck.pads)) p.steer = null;
   }
   layout(w, h) {
     const d = this.deck;
@@ -69,7 +99,8 @@ export class MusicalDeck extends Pilot {
     d.h = h;
     for (const s of [-1, 1])
       d.pads[s] = {
-        ...controls(w, h, s, this.settings.size, this.settings.raise),
+        ...(d.dual ? dualControls : controls)(w, h, s, this.settings.size, this.settings.raise),
+        bank: d.left ? s === -1 : s === 1,
         press: 0,
         dx: 0,
         dy: 0,
@@ -83,7 +114,8 @@ export class MusicalDeck extends Pilot {
     const p = this.deck.pads[n.side];
     while (n.time + n.samples / 90 <= Math.min(t, n.end) + 1e-7) {
       const q = point(p, n, n.time + n.samples / 90);
-      const error = n.touch ? Math.hypot(n.touch.x - q.x, n.touch.y - q.y) / Math.max(28, p.r) : Infinity;
+      const tolerance = this.deck.dual && n.path ? Math.max(19, p.r * 0.78) : Math.max(28, p.r);
+      const error = n.touch ? Math.hypot(n.touch.x - q.x, n.touch.y - q.y) / tolerance : Infinity;
       const value = clamp(1.6 - error / (n.kind === 'hold' ? 1.5 : this.settings.difficulty === 'accessible' ? 1.32 : 1));
       n.sum += value;
       n.samples++;
@@ -120,11 +152,23 @@ export class MusicalDeck extends Pilot {
   input(type, id, x, y, t, w, h) {
     this.layout(w, h);
     let n = this.active.get(id);
+    if (this.deck.dual && type !== 'down') {
+      for (const p of Object.values(this.deck.pads)) {
+        if (p.steer?.id === id) p.steer = type === 'move' ? { id, x, y } : null;
+      }
+    }
     if (type === 'down') {
       const side = x < w / 2 ? -1 : 1;
       const p = this.deck.pads[side];
+      const recovering = this.deck.dual && this.bySide[side].find(a => a.path && !a.result && a.down != null && a.end > t);
+      const stick = this.deck.dual && (!!recovering || Math.hypot(x - p.cx, y - p.cy) < Math.hypot(x - p.x, y - p.y));
+      if (this.deck.dual) {
+        if (p.steer || this.active.has(id) || [...this.active.values()].some(a => a.side === side)) return;
+        if (stick) p.steer = { id, x, y };
+      }
       const candidates = this.bySide[side].filter(
         a =>
+          (!this.deck.dual || stick === (a.kind === 'flow')) &&
           !a.result &&
           !a.touch &&
           ((a.down != null && a.end > t && a.end > a.time) ||
@@ -176,6 +220,17 @@ export class MusicalDeck extends Pilot {
     for (const n of d.notes) {
       if (n.time > t + this.window + 0.12) break;
       if (n.result) continue;
+      // A thumb can rest on the gimbal between musical phrases.
+      if (d.dual && n.path && n.down == null && t >= n.time && t <= n.time + this.window) {
+        const p = d.pads[n.side],
+          finger = p.steer;
+        if (finger && !this.active.has(finger.id) && Math.hypot(finger.x - p.cx, finger.y - p.cy) < p.r * 1.35) {
+          n.down = n.time;
+          n.touch = { ...finger };
+          this.active.set(finger.id, n);
+          this.vibrate(6);
+        }
+      }
       if (n.down == null || n.kind === 'cut') {
         if (t > n.time + this.window) this.finish(n, n.time + this.window, 0);
         continue;
@@ -207,7 +262,12 @@ export class MusicalDeck extends Pilot {
       p.press = n?.touch ? 1 : hit ? clamp(1 - (t - hit.hitAt) / 0.17) : 0;
       p.charge = 0;
       p.dx = p.dy = 0;
-      if (n?.touch && n.kind === 'flow') {
+      if (d.dual && p.steer) {
+        const x = clamp((p.steer.x - p.cx) / p.rx, -1, 1);
+        const y = p.bank ? 0 : clamp((p.steer.y - p.cy) / p.ry, -1, 1);
+        p.dx = x;
+        p.dy = y;
+      } else if (!d.dual && n?.touch && n.kind === 'flow') {
         p.dx = px = clamp((n.touch.x - p.cx) / p.rx, -1, 1);
         p.dy = py = clamp((n.touch.y - p.cy) / p.ry, -1, 1);
       } else if (n?.touch && n.kind === 'hold') {
@@ -215,13 +275,19 @@ export class MusicalDeck extends Pilot {
         power = (n.brake ? -1 : 1) * (0.3 + 0.7 * p.charge);
       }
     }
+    if (d.dual) {
+      const lift = d.pads[d.left ? 1 : -1],
+        bank = d.pads[d.left ? -1 : 1];
+      px = clamp(bank.dx * 0.74 + lift.dx * 0.54, -1, 1);
+      py = lift.dy;
+    }
     const blend = 1 - Math.exp(-dt * 9);
     d.power += (power - d.power) * blend;
     this.vx += (px - this.vx) * blend;
     this.vy += (py - this.vy) * blend;
     this.x = this.vx;
     this.y = this.vy;
-    this.bank += (px * 0.53 - this.bank) * blend;
+    this.bank += ((d.dual ? d.pads[d.left ? -1 : 1].dx * 0.89 : px * 0.53) - this.bank) * blend;
     this.pitch += (py * 0.16 - this.pitch) * blend;
     this.feedback.power += (this.power - this.feedback.power) * blend;
     if (t > this.hintEnd) this.feedback.message = '';

@@ -5,6 +5,7 @@ import { drone } from './pilot-fleet.js';
 // Boss 1, master seconds. Continuous depth is shared with the waterfront
 // sector index. Only lens and engine light change with the power control.
 export function deckRoute(notes) {
+  const dual = notes.some(n => n.control === 'lift');
   const phrases = notes.filter(n => n.kind === 'flow');
   return t => {
     const lift = (a, b) => ramp(t, a, b);
@@ -22,6 +23,12 @@ export function deckRoute(notes) {
       23 * lift(125.838, 133.224) +
       32 * lift(136.916, 144.7184);
     let x = 4.1 * Math.sin(0.51 * t) + 1.4 * Math.sin(0.87 * t);
+    if (dual) {
+      // Lift over the first bridge, dive through the mouth of the tunnel,
+      // then bank with the brass and climb through the bass release.
+      y = 1 + 9 * lift(3.9, 8.2) - 6 * lift(9.52, 13.22) + 23 * lift(15.7, 22.49) + 7 * lift(24.73, 30);
+      x = 2 * Math.sin(0.63 * t) - 7 * lift(7.7, 11.38) + 11 * lift(16.91, 20.6) - 4 * lift(24.73, 30);
+    }
     for (const n of phrases) {
       if (t < n.time - 1.6 || t > n.end + 1.6) continue;
       const weight = lift(n.time - 1.6, n.time) - lift(n.end, n.end + 1.6);
@@ -48,6 +55,7 @@ export const fleetCapacity = 16;
 function architecture(scene, models, point, chart, lite) {
   // Octagonal tunnel liners and ribs, built in static instanced batches.
   for (const [a, b, color] of TUNNELS) {
+    if (a > chart.end) continue;
     const plates = [],
       lanterns = [];
     const count = Math.ceil((b - a) * 4);
@@ -93,9 +101,10 @@ function architecture(scene, models, point, chart, lite) {
     return m;
   }
   for (const t of [4.0635, 7.7322, 35.3946, 42.766, 50.15, 55.688, 72.304, 103.6771, 109.2267, 131.376, 136.916]) {
-    mount('Viaduct', t, 0, 5.25);
+    if (t < chart.end) mount('Viaduct', t, 0, 5.25);
   }
   for (const t of [22.49, 66.766, 122.15, 140.614, 142.5125]) {
+    if (t > chart.end) continue;
     const arch = mount('Iris', t);
     arch.scale.setScalar(1.16);
     moving.at(-1).spin = true;
@@ -304,9 +313,15 @@ export function deckFlight(scene, camera, models, bar, route, point, chart, lite
       climb = Math.atan2(ahead.y - fixed.y, 10.5);
     d.roll = motion * (-turn * 0.28 - game.bank * 0.55);
     d.route = fixed;
-    d.speed = Math.hypot(ahead.x - fixed.x, ahead.y - fixed.y, 10.5) * 4.8;
+    d.speed =
+      Math.hypot(ahead.x - fixed.x, ahead.y - fixed.y, 10.5) * 4.8 * (d.dual ? 1 + 0.64 * d.power + 0.33 * trail : 1);
     camera.position.copy(origin);
-    camera.rotation.set(climb * 0.74 - 0.075 - game.pitch * motion * 0.22, -turn * 0.71, d.roll, 'YXZ');
+    camera.rotation.set(
+      climb * 0.74 - 0.075 - game.pitch * motion * (d.dual ? 0.58 : 0.22),
+      -turn * 0.71 - (d.dual ? game.bank * motion * 0.1 : 0),
+      d.roll,
+      'YXZ'
+    );
     const fov = (aspect < 1 ? 74 : 57) + motion * (d.power * 10 + drop * 6);
     if (camera.fov !== fov) {
       camera.fov = fov;
@@ -316,7 +331,8 @@ export function deckFlight(scene, camera, models, bar, route, point, chart, lite
     canopy.position.set(0, 0, -2.5);
     canopy.scale.set(height * aspect, height, 1);
     for (const [i, m] of fins.entries())
-      m.rotation.z = (i ? 1 : -1) * (0.08 * bass + 0.09 * synth + drop * 0.5) - game.bank * 0.2;
+      m.rotation.z =
+        (i ? 1 : -1) * (0.08 * bass + 0.09 * synth + drop * 0.5 + (d.dual ? d.power * 0.44 : 0)) - game.bank * 0.2;
     updateStructures(t);
     updateWeapons(t, synth, aspect);
     wave.visible = age < 1.25;

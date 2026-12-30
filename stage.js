@@ -101,20 +101,24 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     );
   }
 
-  function cockpitOptions(edit) {
+  function cockpitOptions(edit, dual = false) {
     status = 'setup';
     ({ level, music } = current());
     kind = 'pilot';
     dialog(
-      'Cockpit musical',
+      dual ? 'Double pilotage' : 'Cockpit musical',
       `
-      <div class="deckIntro"><b>BOSS 1</b> · ${edit ? 'Boucle Atelier' : '02:27'}<p>Fais coïncider le cercle blanc avec la commande.</p>
-      <div><span>● Impulsion</span><span>➜ Balayage</span><span>〰 Traîne</span><span>◆ Maintien</span></div></div>
+      ${
+        dual
+          ? `<div class="deckIntro"><b>BOSS 1 · 00:30</b><p>Suis la traîne violette depuis le manche. Lâche pour le recentrer.</p><div><span>↕ Altitude et diagonales</span><span>↔ Inclinaison</span></div><div><span>● Tir au contact</span><span style="color:#ffcf77">◆ Turbo maintenu</span></div></div>`
+          : `<div class="deckIntro"><b>BOSS 1</b> · ${edit ? 'Boucle Atelier' : '02:27'}<p>Fais coïncider le cercle blanc avec la commande.</p>
+      <div><span>● Impulsion</span><span>➜ Balayage</span><span>〰 Traîne</span><span>◆ Maintien</span></div></div>`
+      }
       <div class="stageModes" ${edit ? 'hidden' : ''}>${Object.entries(modes)
         .map(([v, n]) => '<button data-cabin="' + v + '">' + n + '</button>')
         .join('')}</div>
       <div class="flightSettings rig">
-      <label><input id="deckSolo" type="checkbox"> Un pouce</label>
+      <label ${dual ? 'hidden' : ''}><input id="deckSolo" type="checkbox"> Un pouce</label>
       <label><input id="deckLeft" type="checkbox"> Gaucher</label>
       <label>Caméra <select id="deckMotion"><option value="0">Stable</option><option value="0.45">Douce</option><option value="1">Dynamique</option></select></label>
       </div>
@@ -123,11 +127,12 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       <label>Hauteur <input id="deckRaise" type="range" min="-12" max="65"></label>
       </div></details><p id="deckBest"></p>`,
       '<button id="stageClose">Retour</button>' +
-        (edit ? '' : '<button id="deckLearn">Apprendre</button>') +
+        (edit || dual ? '' : '<button id="deckLearn">Apprendre</button>') +
         '<button class="go" id="stageGo">Décoller</button>'
     );
     settings = {
       edit,
+      dual,
       deck: true,
       cockpit: true,
       assist: false,
@@ -136,12 +141,12 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     };
     const keys = ['deckSolo', 'deckLeft', 'deckMotion', 'deckSize', 'deckRaise'];
     function refresh() {
-      settings.solo = $('deckSolo').checked;
+      settings.solo = !dual && $('deckSolo').checked;
       settings.left = $('deckLeft').checked;
       settings.size = +$('deckSize').value / 100;
       settings.raise = +$('deckRaise').value / 100;
       settings.motion = +$('deckMotion').value;
-      settings.edition = settings.solo ? 'deck52solo' : 'deck52';
+      settings.edition = dual ? 'dual54' : settings.solo ? 'deck52solo' : 'deck52';
       for (const b of card.querySelectorAll('[data-cabin]'))
         b.setAttribute('aria-pressed', b.dataset.cabin === settings.difficulty);
       const high = best(settings.difficulty, false, settings.edition);
@@ -178,7 +183,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
           options();
         };
     $('stageGo').onclick = () => launch(false);
-    if (!edit)
+    if (!edit && !dual)
       $('deckLearn').onclick = () => {
         settings.lesson = true;
         settings.edition = 'deckLesson';
@@ -192,9 +197,11 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     if (kind === 'pilot') {
       dialog(
         'Immersion',
-        '<button class="deckLink" id="deck52">Cockpit musical · 02:27  ↗</button>' + flightOptions(),
+        '<button class="deckLink" id="dual54">Double pilotage · 00:30 ↗</button><button class="deckLink" id="deck52">Cockpit musical · 02:27  ↗</button>' +
+          flightOptions(),
         '<button id="stageClose">Retour</button><button id="freeFly">Vol libre</button><button id="pilotZen">Zen</button><button class="go" id="stageGo">Décoller</button>'
       );
+      $('dual54').onclick = () => cockpitOptions(undefined, true);
       $('deck52').onclick = () => cockpitOptions();
       const paint = get('paint', colors[0]);
       settings = {
@@ -276,6 +283,9 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         if (!res.ok) throw Error('Parcours indisponible');
         const source = await res.json();
         if (settings.deck) {
+          if (settings.dual)
+            source.dual = await fetch('tracks/boss1/dual.json', { signal: token.signal }).then(r => r.json());
+          if (token.signal.aborted) return;
           chart = deckChart({ audio: { sha256: source.sha256 }, beats: level.beats }, source, settings);
           if (!chart.deck.notes.length) throw Error('Aucun geste complet dans cet extrait.');
         } else chart = buildCourse(source, settings.difficulty);
@@ -339,7 +349,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         world.dispose();
         world = null;
       }
-      if (settings.deck) cockpitOptions(settings.edit);
+      if (settings.deck) cockpitOptions(settings.edit, settings.dual);
       else options();
       text('stageStatus', e.message || 'Chargement impossible');
     }
@@ -668,7 +678,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     if (status !== 'closed') return;
     stop();
     kind = mode;
-    if (mode === 'cockpit') cockpitOptions(edit);
+    if (mode === 'cockpit' || mode === 'dual') cockpitOptions(edit, mode === 'dual');
     else options();
   };
 }

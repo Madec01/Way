@@ -6,6 +6,8 @@ equals one control radius on screen. Rig links to a normalized action
 instead of seconds so the master audio clock drives the mechanism.
 """
 import bpy
+import sys
+dual = "--dual" in sys.argv
 import json
 import math
 from math import cos, sin, pi
@@ -111,15 +113,16 @@ for j in range(4):
     for k in range(3):
         q=a+.86+k*.172
         box('Moletage',1.157*cos(q),1.157*sin(q),.211,.064,.053,.043,4 if k==1 else 0,0,q)
-# Machined track of the independent throttle.
-box('Embout',1.544,0,.028,.713,1.75,.274,0,.1)
-box('Rail',1.561,0,.182,.561,1.64,.111,1,.04)
-box('Rainure',1.561,0,.237,.454,1.498,.061,3)
-for j in [-1,1]:
-    box('Coulisse',1.561+j*.138,0,.284,.037,1.38,.058,4,0)
-    box('Butée',1.561,j*.698,.302,.232,.028,.04,6,0)
-for i in range(9):
-    box('Graduation',1.803,(i-4)*.154,.271,.13 if i%2==0 else .073,.033,.036,2,0)
+if not dual:
+    # Machined track of the independent throttle.
+    box('Embout',1.544,0,.028,.713,1.75,.274,0,.1)
+    box('Rail',1.561,0,.182,.561,1.64,.111,1,.04)
+    box('Rainure',1.561,0,.237,.454,1.498,.061,3)
+    for j in [-1,1]:
+        box('Coulisse',1.561+j*.138,0,.284,.037,1.38,.058,4,0)
+        box('Butée',1.561,j*.698,.302,.232,.028,.04,6,0)
+    for i in range(9):
+        box('Graduation',1.803,(i-4)*.154,.271,.13 if i%2==0 else .073,.033,.036,2,0)
 
 pivot('Key',[(1,0,0,0,1),(8,-.028,-.02,0,.98),(22,-.13,-.062,0,.91),(25,-.11,-.052,0,.925)])
 disk('Soufflet',.453,.92,.17,0,36,.045)
@@ -135,11 +138,44 @@ for i in range(3):
     arc('Vernier',.284,.955,1.008,q+.08,q+.55,2,6)
     arc('Marque',.29,.944,1.009,q+.64,q+.78,5,2)
 
-pivot('Power',[(1,0,-.52,0,1),(13,.086,0,0,1),(25,0,.52,0,1)])
-box('Manette',1.56,0,.432,.637,.427,.204,3,.061)
-box('Commande',1.56,0,.536,.597,.345,.103,4,.038)
-for j in [-1,0,1]:
-    box('Stries',1.56,j*.076,.608,.461,.038,.052,6 if j==0 else 0,0)
+if not dual:
+    pivot('Power',[(1,0,-.52,0,1),(13,.086,0,0,1),(25,0,.52,0,1)])
+    box('Manette',1.56,0,.432,.637,.427,.204,3,.061)
+    box('Commande',1.56,0,.536,.597,.345,.103,4,.038)
+    for j in [-1,0,1]:
+        box('Stries',1.56,j*.076,.608,.461,.038,.052,6 if j==0 else 0,0)
+
+else:
+    # Pair of gated, sprung gimbals. The collar is fixed, the stem
+    # telescopes from its pivot and the ribbed head rides with the thumb.
+    pivot('Socket',[(1,0,0,0,1)])
+    disk('Housing',0,1.21,.29,3,12,.06)
+    disk('Outer rim',.14,1.115,.15,1,24,.04)
+    disk('Seats',.22,.99,.1,0,32)
+    disk('Rubber boot',.28,.805,.08,3,28)
+    for i in range(4):
+        a=i*pi/2
+        arc('Magnetic track',.284,.87,.94,a+.09,a+1.48,5,12)
+        for k in range(-2,3):
+            b=a+.14*k
+            box('Detent',1.045*cos(b),1.045*sin(b),.222,.134 if not k else .067,.042,.024,4 if not k else 2,0,b)
+    for i in range(3):
+        arc('Bellows',.33+.02*i,.69-.115*i,.74-.115*i,0,2*pi,1 if i==0 else 0,28)
+    pivot('Grip',[(1,0,-.55,-.16,.98),(13,.08,0,0,1),(25,0,.55,.16,.98)])
+    disk('Ball joint',.44,.47,.16,1,22,.036)
+    disk('Knuckle',.55,.305,.18,4,16)
+    box('Post',0,-.21,.67,.46,.86,.27,1,.072)
+    box('Face',0,-.27,.815,.29,.68,.054,3,.023)
+    for i in range(3):
+        box('Flute',0,-.43+i*.13,.854,.246,.044,.026,2,0)
+    box('Anodised cap',0,.125,.79,1.25,.84,.355,0,.137)
+    box('Grip rim',0,.145,.97,1.15,.742,.088,2,.075)
+    box('Thumb rest',0,.153,1.025,1.062,.656,.077,3,.073)
+    for j in [-1,1]:
+        box('Wing',j*.58,.07,.87,.185,.58,.23,4,.056)
+        for i in range(3):
+            box('Knurl',j*(.3+i*.077),.15,1.071,.029,.36,.016,1,0)
+        box('Arrow',j*.084,.157,1.095,.252,.069,.027,5,.008,-j*.64)
 
 # Export geometry in pivot space and bake evaluated F-curves. Motion is
 # independent of camera tilt and uses the same samples in both LODs.
@@ -170,7 +206,7 @@ for frame in range(1,26):
 ref=bpy.data.objects.new('Station • miroir',None)
 scene.collection.objects.link(ref)
 for ob in list(rigs.values()):
-    ob.location.x=-2.25
+    ob.location.x=(-1.41 if ob.name in ('Socket','Grip') else -4.23) if dual else -2.25
     for f in [1,13,25]:
         ob.keyframe_insert(data_path='location',index=0,frame=f)
     other=ob.copy()
@@ -185,7 +221,7 @@ scene.frame_set(1)
 bpy.ops.object.camera_add(location=(0,0,9))
 scene.camera=bpy.context.object
 scene.camera.data.type='ORTHO'
-scene.camera.data.ortho_scale=7.65
+scene.camera.data.ortho_scale=11.6 if dual else 7.65
 scene.render.resolution_x=1920
 scene.render.resolution_y=820
 scene.render.resolution_percentage=100
@@ -206,8 +242,8 @@ scene.render.engine='CYCLES'
 scene.cycles.samples=6
 scene.cycles.use_denoising=False
 bpy.ops.object.select_all(action='DESELECT')
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'assets/pilot/Deck.blend'),compress=True)
-with (root/'deck-pods.js').open('w') as f:
+bpy.ops.wm.save_as_mainfile(filepath=str(root/('assets/pilot/Dual.blend' if dual else 'assets/pilot/Deck.blend')),compress=True)
+with (root/('dual-pods.js' if dual else 'deck-pods.js')).open('w') as f:
     f.write('// Generated in Blender by offline/deck-blender.py, coordinates in thousandths of a pad radius.\n')
     f.write('export const pods=')
     json.dump(data,f,separators=(',',':'))

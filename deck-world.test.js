@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { deckRoute, TUNNELS, fleetCapacity } from './deck-world.js';
 const book = JSON.parse(readFileSync('tracks/boss1/deck.json'));
 
+const dual = JSON.parse(readFileSync('tracks/boss1/dual.json'));
+for (const mode of Object.keys(book.charts)) book.charts[mode].dual = dual.charts[mode];
 for (const [mode, versions] of Object.entries(book.charts)) {
   for (const [layout, notes] of Object.entries(versions)) {
     test('Cockpit world • ' + mode + ' ' + layout + ' • tunnel clearance and fleet capacity', () => {

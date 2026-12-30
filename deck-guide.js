@@ -28,6 +28,29 @@ export function drawDeck(c, g, t) {
     line('#fff', r * 0.21);
     c.restore();
   }
+  if (g.deck.dual) {
+    for (const p of Object.values(pads)) {
+      c.save();
+      const r = p.r;
+      c.font = 'bold ' + Math.max(11, r * 0.42) + 'px Barlow,sans-serif';
+      c.textBaseline = 'middle';
+      c.textAlign = 'center';
+      function label(text, x, y, col) {
+        c.lineWidth = 4;
+        c.strokeStyle = '#09112a';
+        c.strokeText(text, x, y);
+        c.fillStyle = col;
+        c.fillText(text, x, y);
+      }
+      if (!p.note || p.note.time - t > 1.85 || p.note.kind === 'flow') {
+        label(p.bank ? 'TIR' : 'TURBO', p.x, p.y, p.bank ? tone.tap : tone.hold);
+      }
+      if (p.note?.kind !== 'flow' || p.note.time - t > 1.85) {
+        label(p.bank ? 'VIRAGE' : 'ALTITUDE', p.cx, p.cy + 1.49 * r, '#ede6ff');
+      }
+      c.restore();
+    }
+  }
   for (const s of [-1, 1]) {
     const p = pads[s],
       n = p.note;
@@ -90,7 +113,18 @@ export function drawDeck(c, g, t) {
       }
     }
     if (n.kind === 'cut') arrow(p.x, p.y, r * 0.79, n.direction);
-    if (n.kind === 'tap' || flow) {
+    if (g.deck.dual && n.kind === 'tap' && lead > 0) {
+      const y = p.y - r * 2.35 * unit(lead / 0.68);
+      const ball = c.createRadialGradient(p.x - r * 0.13, y - r * 0.14, 0, p.x, y, r * 0.49);
+      ball.addColorStop(0, 'white');
+      ball.addColorStop(0.52, '#67faff');
+      ball.addColorStop(1, '#2362da');
+      c.beginPath();
+      c.arc(p.x, y, r * 0.47, 0, Math.PI * 2);
+      c.fillStyle = ball;
+      c.fill();
+      line('#caefff', 1.8);
+    } else if (n.kind === 'tap' || flow) {
       c.fillStyle = '#fff';
       c.beginPath();
       c.arc(a.x, a.y, radius * 0.29, 0, 7);
@@ -103,7 +137,7 @@ export function drawDeck(c, g, t) {
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillStyle = '#180f15';
-      c.fillText(n.brake ? 'FREIN' : 'PUSH', p.x, p.y);
+      c.fillText(g.deck.dual ? 'TURBO' : n.brake ? 'FREIN' : 'PUSH', p.x, p.y);
     }
     c.restore();
   }

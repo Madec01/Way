@@ -1,5 +1,6 @@
 const { chromium } = require('playwright');
 (async () => {
+  const dual = process.env.DUAL === '1';
   const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--enable-unsafe-swiftshader'] });
   try {
     const p = await browser.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
@@ -8,8 +9,8 @@ const { chromium } = require('playwright');
       if (m.type() === 'error') console.log(m.text().slice(0, 200));
     });
     await p.addInitScript(() => (localStorage.riftGraphics = 'lite'));
-    await p.goto((process.argv[2] || 'http://localhost:4211/') + '#cockpit');
-    await p.waitForSelector('#deckSolo', { timeout: 14000 });
+    await p.goto((process.argv[2] || 'http://localhost:4211/') + (dual ? '#dual' : '#cockpit'));
+    await p.waitForSelector('#stageGo', { timeout: 14000 });
     await p.screenshot({ path: '/tmp/menu52.jpg' });
     await p.evaluate(async () => {
       const { MusicalDeck } = await import('./deck.js');
@@ -51,17 +52,15 @@ const { chromium } = require('playwright');
             t,
             run() {
               window.step = t;
-              document
-                .getElementById('surface')
-                .dispatchEvent(
-                  new PointerEvent('pointer' + type, {
-                    clientX: q.x + dx,
-                    clientY: q.y + dy,
-                    pointerType: 'touch',
-                    pointerId: n.side + 2,
-                    bubbles: true,
-                  })
-                );
+              document.getElementById('surface').dispatchEvent(
+                new PointerEvent('pointer' + type, {
+                  clientX: q.x + dx,
+                  clientY: q.y + dy,
+                  pointerType: 'touch',
+                  pointerId: n.side + 2,
+                  bubbles: true,
+                })
+              );
             },
           });
         };
@@ -78,8 +77,10 @@ const { chromium } = require('playwright');
         window.step = window.played = to;
       };
     });
-    for (const t of [3.98, 6.1, 17, 22.58, 27, 64, 122.25, 145]) {
-      if (t === 64) {
+    for (const t of dual
+      ? [1.9, 3.98, 6.1, 9.3, 10.6, 17, 19.9, 21, 22.58, 27, 29.3]
+      : [3.98, 6.1, 17, 22.58, 27, 64, 122.25, 145]) {
+      if (t === (dual ? 29.3 : 64)) {
         await p.setViewportSize({ width: 390, height: 844 });
         await p.waitForFunction(() => g.deck.w === 390);
         // As on a phone, re-contact the interrupted phrase after rotating.
@@ -103,9 +104,13 @@ const { chromium } = require('playwright');
         await p.tap('#stageResume');
       }
     }
-    await p.evaluate(() => (window.step = 148));
+    await p.evaluate(() => (window.step = g.chart.end + 0.1));
     await p.waitForSelector('.stageResult');
-    const result = await p.evaluate(() => [g.hits, g.deck.notes.length, localStorage['stage.pilot.boss1.deck52.normal']]);
+    const result = await p.evaluate(() => [
+      g.hits,
+      g.deck.notes.length,
+      localStorage['stage.pilot.boss1.' + (g.deck.dual ? 'dual54' : 'deck52') + '.normal'],
+    ]);
     console.log(result);
     require('node:assert/strict').equal(result[0], result[1]);
     require('node:assert/strict').ok(result[2]);

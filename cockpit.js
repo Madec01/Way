@@ -2,15 +2,17 @@ import * as T from './three.js';
 import { rollAt, flightLine } from './aviation.js';
 import { pilotTarget } from './pilot-chart.js';
 import { pods } from './deck-pods.js';
+import { pods as dualPods } from './dual-pods.js';
 
 const accents = { tap: 0x379bff, flow: 0xb467ff, cut: 0xff393e, hold: 0xffb335 };
 // Solid portions and status lights are batched per mechanical joint, sharing
 // geometry between stations. Only the phosphor color is different per thumb.
-function makeStations(scene) {
+function makeStations(scene, dual) {
+  const geometry = dual ? dualPods : pods;
   const metals = [0x23293d, 0x596685, 0x9cb3c8, 0x0d1020, 0xbc7348, 0xffffff, 0xffc570].map(c => new T.Color(c));
   const hull = new T.MeshPhongMaterial({ vertexColors: true, specular: 0x575560, shininess: 27 });
   const template = new T.Group();
-  for (const [name, [vertices, indices, mat]] of Object.entries(pods)) {
+  for (const [name, [vertices, indices, mat]] of Object.entries(geometry)) {
     const joint = new T.Group();
     joint.name = name;
     for (const glow of [false, true]) {
@@ -42,9 +44,18 @@ function makeStations(scene) {
     scene.add(station);
     const color = new T.Color();
     const white = new T.Color(0xffffff);
-    const [, key, iris, power] = station.children;
+    const [, key, iris, power, grip] = station.children;
+    const stick = new T.Group();
+    const violet = new T.MeshBasicMaterial();
+    if (dual) {
+      stick.add(power, grip);
+      scene.add(stick);
+      stick.traverse(o => {
+        if (o.userData.glow) o.material = violet;
+      });
+    }
     function animate(child, f) {
-      const samples = pods[child.name][3];
+      const samples = geometry[child.name][3];
       const at = Math.min(24, Math.max(0, f * 24));
       const i = Math.floor(at),
         a = samples[i],
@@ -62,7 +73,22 @@ function makeStations(scene) {
       station.position.set((2 * p.x) / d.w - 1, 1 - (2 * p.y) / d.h, 1.48);
       station.scale.set((-side * 2 * p.r) / d.w, (2 * p.r) / d.h, 0.21);
       const depth = Math.max(p.lit, p.press);
-      color.set(accents[p.kind] ?? accents.tap);
+      color.set(dual ? accents[p.bank ? 'tap' : 'hold'] : (accents[p.kind] ?? accents.tap));
+      if (dual) {
+        stick.position.set((2 * p.cx) / d.w - 1, 1 - (2 * p.cy) / d.h, 1.48);
+        stick.scale.set((2 * p.r) / d.w, (2 * p.r) / d.h, 0.29);
+        violet.color.set(p.note?.kind === 'flow' && p.lit > 0 ? 0xc892ff : 0x7771ac);
+        animate(grip, (1 - p.dy) / 2);
+        grip.position.x = p.dx * 0.56;
+        grip.rotation.y = p.dx * 0.35;
+        grip.rotation.x = p.dy * 0.28;
+        if (p.bank) grip.rotation.z = -Math.PI / 2 - p.dx * 0.29;
+        const active = p.note?.kind !== 'flow';
+        light.color.set(0x465269).lerp(color, active ? 0.52 + 0.48 * depth : 0.38);
+        animate(key, active ? p.press : 0);
+        animate(iris, p.bank ? p.press : p.charge);
+        return;
+      }
       light.color
         .set(0x374051)
         .lerp(color, depth)
@@ -249,7 +275,8 @@ export function instruments(models) {
       if (!game.cockpit) return;
       const d = game.deck;
       if (d && !stations) {
-        stations = makeStations(scene);
+        stations = makeStations(scene, d.dual);
+        yoke.visible = !d.dual;
         separateVisor();
       }
       for (const frame of visor) {

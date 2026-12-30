@@ -2,6 +2,29 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V54 • PILOT, double pilotage
+
+[Essayer les 30 premières secondes de Boss 1](https://madec01.github.io/Way/#dual) ou ouvrir **PILOT → Double pilotage**. Le cockpit complet et le vol en poursuite restent accessibles depuis PILOT.
+
+![Maintien du turbo et virage dans le tunnel](docs/cockpit/dual-turbo.jpg)
+
+De gauche à droite, maintenir le **turbo** doré, guider le **manche d’altitude** verticalement ou en diagonale, glisser horizontalement sur le **manche de virage** et toucher le **tir** bleu quand la bille rejoint le bouton. Le réglage Gaucher inverse les deux postes.
+
+Les manches restent utilisables entre les phrases. Revenir au centre pour enchaîner un Flow en gardant le pouce posé ou relâcher pour laisser le manche se recentrer. Le vol reste assisté, avec contrôle du décalage, de l’altitude et de l’inclinaison autour de la trajectoire musicale. L’accélération visuelle ne change pas la lecture du master.
+
+En Normal, suivre les deux rubans ensemble à 9,53 s. À 18,78 s, maintenir le turbo pendant la fin du virage puis tirer sur le drop à 22,49 s. Accessible sépare les gestes. Les quatre partitions comportent respectivement 10, 17, 23 et 28 commandes. Les records sont propres à ce parcours.
+
+[Deux manches en action](docs/cockpit/dual-flow.jpg) · [Portrait](docs/cockpit/dual-portrait.jpg) · [Modèle animé Blender](assets/pilot/Dual.blend)
+
+Pour reconstruire les commandes et les partitions, lancer depuis la racine du dépôt avec Blender 4.3 et le fichier d’analyse privé. Le test Chromium utilise des gestes simulés et une horloge contrôlée.
+
+```sh
+blender -b --factory-startup -P offline/deck-blender.py -- --dual
+node offline/dual.mjs /chemin/prive/Boss1-stems-midi.analysis.json
+node --test dual.test.js deck-world.test.js
+DUAL=1 node deck-check.cjs https://madec01.github.io/Way/
+```
+
 ### V52 • PILOT, Cockpit musical
 
 [Décoller sur Boss 1](https://madec01.github.io/Way/#cockpit) ou choisir **PILOT → Cockpit musical**. Le vol complet dure 2 min 27 s. **Apprendre** lance 33 secondes de démonstration jouable. WebGL 2 requis. Le vol Immersion de 60 secondes et sa vue extérieure restent dans le menu PILOT.
