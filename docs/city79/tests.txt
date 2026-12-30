@@ -1,0 +1,42 @@
+director true 122.15 20.795199929618835 24.2064 3.18
+director true 128 10.426234850253753 13.837434920634916 3.18
+director true 131.6 -2.1648000703811645 1.2464 3.18
+director true 134 -8.123352577747344 -4.71215250736618 3.18
+director true 144 -32.95065469177315 -29.53945462139199 3.18
+director false 122.15 25.35999991416931 29.52 3.18
+director false 128 12.714920549089943 16.87492063492063 3.18
+director false 131.6 -2.6400000858306885 1.52 3.18
+director false 134 -9.906527533838226 -5.746527448007537 3.18
+director false 144 -40.1837252338697 -36.02372514803901 3.18
+directorLow true 122.15 20.795199929618835 24.2064 3.18
+directorLow true 128 10.426234850253753 13.837434920634916 3.18
+directorLow true 131.6 -2.1648000703811645 1.2464 3.18
+directorLow true 134 -8.123352577747344 -4.71215250736618 3.18
+directorLow true 144 -32.95065469177315 -29.53945462139199 3.18
+directorLow false 122.15 25.35999991416931 29.52 3.18
+directorLow false 128 12.714920549089943 16.87492063492063 3.18
+directorLow false 131.6 -2.6400000858306885 1.52 3.18
+directorLow false 134 -9.906527533838226 -5.746527448007537 3.18
+directorLow false 144 -40.1837252338697 -36.02372514803901 3.18
+✔ Orphéon • sections, offsets, index bounds and local joint trees (310.366076ms)
+✔ Orphéon • a single crossing at the conductor, axial bearing and deck clearance (900.94146ms)
+✔ Orphéon • articulated gestures, ictus, relay, individual channels and resting phases (306.910111ms)
+✔ Orphéon • two spatial signatures and deterministic seeks at all thresholds (902.65171ms)
+✔ Orphéon • live draw batches, LOD, direction of travel and disposal (347.51028ms)
+✔ Orphéon • continuous bridge, clearance and moving trains across both mesh sets (300.253598ms)
+✔ City • V75 master and isolated signals, independent bridge and vocal sections (263.030879ms)
+✔ City • phrases and both drops coincide with authored arm poses (54.915538ms)
+✔ City • seek, pause and 30/60/120 Hz sampling preserve every joint phase (688.776743ms)
+✔ Cité • volumes animés dans leurs travées et couloir ferroviaire indépendant (651.237178ms)
+✔ Cité • ouverture, dégagement du chef et repositionnement indépendants du framerate (151.91278ms)
+✔ Cité • contact des mailloches et des peaux à chaque frappe (29.229565ms)
+✔ Boss 1 • articulation follows isolated stems, including after seek (428.391498ms)
+✔ Boss 1 • complete Blender rig, cabinet range first for the two drops (55.162017ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4381.858944

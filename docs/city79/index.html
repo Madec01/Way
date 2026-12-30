@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orphéon • Boss 1 — RIFT</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:4vw 20px;background:#090e1b;color:#e5e6ed;font:16px/1.5 system-ui}a,small,label,figcaption{color:#ffb97a}small{font-weight:bold;letter-spacing:.24em}h1{font-size:clamp(38px,7vw,72px);letter-spacing:-.05em;line-height:1.04;margin:.25em 0}p{max-width:65ch;color:#acbdd6}button,select{background:#1b263b;color:inherit;border:0;border-radius:10px;font:inherit;padding:12px;margin:3px;cursor:pointer}button.active{background:#ffbc83;color:#25192a}figure{margin:0}section{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:20px auto}img,video{width:100%;display:block;max-height:72vh;object-fit:contain;background:#070a12;border-radius:8px}figcaption{margin-bottom:6px}video{margin:10px auto 36px;max-width:800px}h2{margin-top:42px}@media(max-width:680px){section:not(.portrait){grid-template-columns:1fr}select{max-width:100%}}
+</style>
+<small>RIFT　/　MADEC　·　V79</small><h1>La Cité symphonique</h1>
+<p>Une rue se déplie en place publique. Au-delà du pont, le bras d’un chef d’orchestre devient une arche au-dessus de la ville.</p>
+<a href="../../#boss1">Jouer à Boss 1</a>　<a href="https://github.com/Madec01/Way/tree/main/docs/city79">Dossier de fabrication et contrôles</a>
+<h2>Avant et après</h2>
+<select id="scene" aria-label="Tableau"><option>01　Rue　·　6 s</option><option>02　Place　·　24,6 s</option><option>03　Pont　·　70,1 s</option><option>04　Cœur　·　105 s</option><option>05　Maestro　·　126 s</option></select>
+<button id="w" class="active">Paysage</button><button id="p">Portrait</button>
+<section></section>
+<p>Normal Duo. En bas, étude des masses sans éclairage instrumental puis décor seul. Pour ces deux vues, la place est prise à 24 s et le pont à 70 s.</p>
+<h2>Le vol de la caméra</h2><p>Images du moteur WebGL calculées une à une à 8 i/s. Les gestes de la partie suivent la partition, avec contacts simulés. Le son est extrait du master de Boss 1. Ces extraits conservent la durée musicale et ne mesurent pas la fluidité.</p>
+<div id="movies"></div>
+<script>
+const frames=document.querySelector('section'),scene=document.querySelector('select');
+let view='wide';
+function display(){
+ frames.className=view;
+ frames.innerHTML=['77cap','79cap','79clay','79bare'].map((key,i)=>{
+ const path=key+view+scene.selectedIndex+'.jpg',caption=['V77','V79','Volumes','Sans gestes'][i];
+ return '<figure><figcaption>'+caption+'</figcaption><a href="'+path+'"><img alt="'+caption+'" src="'+path+'"></a></figure>'
+ }).join('');
+}
+scene.onchange=display;
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ view=b.id==='p'?'portrait':'wide';
+ document.querySelector('.active').classList.remove('active');b.classList.add('active');display()
+});
+display();
+for(const [id,title] of [['place','16,8 s　/　La place'],['pont','67 s　/　Les marteaux du pont'],['maestro','114,7 s　/　Le Maestro et les toits'],['stable','126 s　/　Horizon stable']]){
+document.querySelector('#movies').insertAdjacentHTML('beforeend','<a href="'+id+'.mp4">'+title+'</a><video playsinline controls preload="none" src="'+id+'.mp4"></video>')
+}
+</script></html>

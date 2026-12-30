@@ -1,0 +1,122 @@
+[
+  {
+    "update": false,
+    "initial": [
+      "way-run-79"
+    ],
+    "current": [
+      "way-run-79"
+    ],
+    "city": [
+      [
+        "chrono/city.js",
+        "7262317a18b247846ffd54c432bbb3facdfbc29a5209a4a66bfb4f3404b72919"
+      ],
+      [
+        "pilot-city.js",
+        "21c270f3552500396b4e86f156a58cfb56d037d37824f313e0c501312bfea1cd"
+      ],
+      [
+        "city.js",
+        "2a15aa7af2304a118483cf54ac7b98ecf91fba7ef6f5a6ca08fabf7f31ee8c71"
+      ],
+      [
+        "metropolis.js",
+        "ee53128ddcfff9482f240d756a7560cc87d9d543c782a066617e3dbef94a7b3c"
+      ],
+      [
+        "city-score.js",
+        "94e5158024fe622577c89c1bf6048a1508ddcbcb33477c324cc9ffbbf93df34d"
+      ],
+      [
+        "tracks/boss1/city-motion.json",
+        "1c8dcc49e030eb386e300f9aa4af18f55f51b07e15674b15b783280aa1258daf"
+      ],
+      [
+        "tracks/boss1/city.json",
+        "c9bfd68013dc03e3020b8a554a53702baf06ac6d76a14f386c0a27e7d36a9933"
+      ],
+      [
+        "tracks/boss1/city.bin",
+        "63eb468e49f81fe17dc70f1e46e6f0d1f3c3dacb4614b70ecbc02f2c0e9b4d68"
+      ]
+    ],
+    "filesChecked": 130,
+    "online": {
+      "version": "V79",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "offline": {
+      "version": "V79",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "playing": "0.0532605%",
+    "errors": []
+  },
+  {
+    "update": true,
+    "initial": [
+      "way-run-77"
+    ],
+    "waiting": [
+      "way-run-77",
+      "way-run-79"
+    ],
+    "current": [
+      "way-run-79"
+    ],
+    "city": [
+      [
+        "chrono/city.js",
+        "7262317a18b247846ffd54c432bbb3facdfbc29a5209a4a66bfb4f3404b72919"
+      ],
+      [
+        "pilot-city.js",
+        "21c270f3552500396b4e86f156a58cfb56d037d37824f313e0c501312bfea1cd"
+      ],
+      [
+        "city.js",
+        "2a15aa7af2304a118483cf54ac7b98ecf91fba7ef6f5a6ca08fabf7f31ee8c71"
+      ],
+      [
+        "metropolis.js",
+        "ee53128ddcfff9482f240d756a7560cc87d9d543c782a066617e3dbef94a7b3c"
+      ],
+      [
+        "city-score.js",
+        "94e5158024fe622577c89c1bf6048a1508ddcbcb33477c324cc9ffbbf93df34d"
+      ],
+      [
+        "tracks/boss1/city-motion.json",
+        "1c8dcc49e030eb386e300f9aa4af18f55f51b07e15674b15b783280aa1258daf"
+      ],
+      [
+        "tracks/boss1/city.json",
+        "c9bfd68013dc03e3020b8a554a53702baf06ac6d76a14f386c0a27e7d36a9933"
+      ],
+      [
+        "tracks/boss1/city.bin",
+        "63eb468e49f81fe17dc70f1e46e6f0d1f3c3dacb4614b70ecbc02f2c0e9b4d68"
+      ]
+    ],
+    "filesChecked": 130,
+    "online": {
+      "version": "V79",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "offline": {
+      "version": "V79",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "playing": "0.0026188%",
+    "errors": []
+  }
+]

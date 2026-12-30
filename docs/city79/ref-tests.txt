@@ -1,0 +1,16 @@
+✔ City • V75 master and isolated signals, independent bridge and vocal sections (71.121338ms)
+✔ City • phrases and both drops coincide with authored arm poses (14.245884ms)
+✔ City • seek, pause and 30/60/120 Hz sampling preserve every joint phase (317.114764ms)
+✔ Cité • volumes animés dans leurs travées et couloir ferroviaire indépendant (364.981477ms)
+✔ Cité • ouverture, dégagement du chef et repositionnement indépendants du framerate (61.060437ms)
+✔ Cité • contact des mailloches et des peaux à chaque frappe (39.665989ms)
+✔ Boss 1 • articulation follows isolated stems, including after seek (64.81554ms)
+✔ Boss 1 • complete Blender rig, cabinet range first for the two drops (8.572494ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 798.050052

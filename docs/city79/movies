@@ -1,0 +1,10 @@
+set -e
+out=../way/docs/city79
+video(){
+ffmpeg -v error -threads 2 -y -framerate 8 -start_number "$1" -i "79${2}wide%d.jpg" -ss "$3" -i ../way/tracks/boss1/music.mp3 -t "$4" -threads 3 -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart "$out/$5.mp4"
+ffmpeg -y -loglevel error -i "$out/$5.mp4" -vf 'fps=1,scale=160:-1,tile=6x6' -frames:v 1 "$5.jpg"
+}
+video 0 film 16.8 15.5 place
+video 124 film 67 8.125 pont
+video 189 film 114.7 32.875 maestro
+video 0 under 126 8.5 stable

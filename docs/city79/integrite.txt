@@ -1,0 +1,5 @@
+728 → 738 hors preuves
+modifiés ['README.md', 'art/city.blend', 'city.js', 'city.test.js', 'offline/city-blender.py', 'offline/rig-export.py', 'release.js', 'rift.js', 'sw.js', 'tracks/boss1/city.bin', 'tracks/boss1/city.json', 'tunnel.js', 'voyage.js']
+ajoutés ['city-orpheon.test.js', 'metropolis.js', 'offline/bays-blender.py', 'offline/boulevard-art.py', 'offline/city-verify.py', 'offline/director-art.py', 'offline/facade-art.py', 'offline/viaduct-art.py', 'tracks/boss1/bays.bin', 'tracks/boss1/bays.json']
+0 suppression, 0 renommage, 0 modification hors périmètre
+15 270 90 fef50f6e2283c50a2b49c32c9438cb0437d091b1cba08cd4e1835f43dda380fe

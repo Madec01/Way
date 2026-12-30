@@ -1,0 +1,3295 @@
+{
+ "sets": [
+  {
+   "id": "finalbattle",
+   "mode": "accessible",
+   "edition": 69,
+   "src": "b0f14097fbf2d3ec54f6eb752782de94a79002d32409bf8a2d2a66f7ae2cea66",
+   "audio": {
+    "sampleRate": 48000,
+    "duration": 247.76,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "247.800000"
+    },
+    "sha256": "3b435a2c3009e4b1a865131e855cabf847104a13700f3b4df61ebc3145bd78e4"
+   },
+   "notes": "b2bcc684f48b8729c2456668efee16ee836a32e08329dc89b1b89e30f0e12fd5",
+   "soloNotes": "074df2af7c76d77086e050d6195b98dfb89fed0ce493017b8e9798c33855648b",
+   "fx": "07c507e543837a3007507778c15cf230814eb5334cd0cc516e707622f67c5799",
+   "cases": [
+    {
+     "key": "way.rift.v69.finalbattle.accessible",
+     "shown": "123456",
+     "span": "short",
+     "N": 193,
+     "startHash": "862f22c998978139ede09b9776e69004e221e634799f6f7f2d0865bee1fc7738",
+     "replayHash": "74002dc8897e2c32071b86cee0d91b1f59c8c2fd2086983770e7a5cdbb0f22a8",
+     "eventsHash": "0eb89620ee1507b119939d84996ab4475b9248bd2659a961c48abdf62c19477c",
+     "points": 204217,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible",
+     "shown": "123456",
+     "span": "normal",
+     "N": 193,
+     "startHash": "785b274847ee1dcc98114df5697c3e018b45b7bbdae6f1c02194bb5041e7eea0",
+     "replayHash": "7d08d7507ff19305a48dd27d26088aad1d02c23b5c8d57208f718cd26a0db190",
+     "eventsHash": "03fb77be8baad4b688ae4f5be35a3e8e3bc420f9acd9d9f676330426a6543737",
+     "points": 204217,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible",
+     "shown": "123456",
+     "span": "wide",
+     "N": 193,
+     "startHash": "fd89aeaa42c63463405e26449abf569bb85a53520b6aa7b71e9cf3d2de4ba9d2",
+     "replayHash": "79632d836130b7bf10e2eff72e565dccca9e7970f9fe771b4fbbd06dd78534fb",
+     "eventsHash": "aaa585ed73d459d237f5c2e71b48824d867cacfd7d1260f30b9f43067711ed5b",
+     "points": 204217,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 188,
+     "startHash": "07b2e0ee3ca9c1d8f2ecc7f68dda6ed54d3983f7f22eecc9965d38b2ce039c24",
+     "replayHash": "cf76a136ead481d8a497df6bddba10d5e4ceb4bde51fc81f8637c27dc7bc3f64",
+     "eventsHash": "690bd97878cac08fd5ec62d91d19a74700a59f3b40a34f77f9d098c32d0d3410",
+     "points": 203657,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 188,
+     "startHash": "dc2d21d610e63ef7ae33c67142134b6f3508202b796f23cea5f1da8b84c16ba7",
+     "replayHash": "6d9bb746aab43e20b260d234e20c6a20333273859e548d87205922bd0f8d3f8c",
+     "eventsHash": "9523197a5c1d87df84cd07f9cdc7f0237be1d75589d3a7bf0a04c67d06759631",
+     "points": 203657,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 188,
+     "startHash": "a2546339939d2d300582e6a4094dc7003ddbb9fd57d3910ea299727f411a3ee1",
+     "replayHash": "8a2bcf1b7cf5ff1143d5d283d0962810b7b4f424c9f06f36f40c4bdf2c3a510d",
+     "eventsHash": "7a3889c3ceb5fdfe93edb605516d6f5c5bfe53a63c0fb98c0b951025b460cdfb",
+     "points": 203657,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 193,
+     "startHash": "e6903e9f904df54edc8600b8c250218f97b7a4389b0853e8235b61e4f59c7e75",
+     "replayHash": "ed520c35e61bd6f97a2de24e5d97eee701aaf43e829fdff4a1fd7b68e637ad3c",
+     "eventsHash": "cddd21cfb741d0a57da3b7ea6376329cee99358c37bc95c13004767cf30273de",
+     "points": 204217,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 193,
+     "startHash": "a7a85e01061425e30becb4d780eda54f79ed73c1f92a97726fffe9b45f01647d",
+     "replayHash": "88ac3c2618302e6ddcfed80db9913f0084690deade6bd4fb60effa52f924884c",
+     "eventsHash": "134527b2f046047e77d19b3c5a5df21753c1f66eb512fd443eb7fa44c7c7980c",
+     "points": 204217,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 193,
+     "startHash": "a6ddc6598a0e474674c12f28cdced501957bdc03b9161a1d5db1c3670832b3ac",
+     "replayHash": "f18fc9fa856ca06413652225acb134867f9af32eaf2f84bb69b42a406da537f5",
+     "eventsHash": "9ef5a7cae1a065231b945d2520757b903d76436436395d82d6cd5dde775a1498",
+     "points": 204217,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 188,
+     "startHash": "3858df62244cc28468182eb2fff9c1ba79c863dbd7ed3142f468b3535e5c1c30",
+     "replayHash": "8e60eb4de31e997decbb04a330c5e84a543300ad0583de61865ca76e6bae6e69",
+     "eventsHash": "87bfc95947b61bcdf5dc98aa1382bccf7d810166ae6697f5b712d2d075c7a364",
+     "points": 203657,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 188,
+     "startHash": "a1b34fe74673de88108745e4169ee6be02e753a7291f08d43645cb92ac36f528",
+     "replayHash": "9e0d47e867ff5d4252dc89d50aa5daecdf3916398687d0206986937c399408b4",
+     "eventsHash": "af32def98ee2b7d7e4fe5d2c6d932ff57f77184a2b205be595aed520975f9cc7",
+     "points": 203657,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 188,
+     "startHash": "2aa29f459dcfcbe30de7fb969e26b24faea923fe1935fcc56b333311b73c9bbd",
+     "replayHash": "31d2332efec099ed82959acfb2c2cc6e11d2a4a070082ec8ad4edc1a6940e78b",
+     "eventsHash": "4c0ec658ac7acb4679edf576b432c2c01e7bafdf7e22fcf341c07d53a396211e",
+     "points": 203657,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 187,
+     "startHash": "409d6f4a73196b309796f2b50d91a5c26efbb5dcde60af4a2e3241bd727c5310",
+     "replayHash": "0c68ad7d4f48ae53e185f3467b00f9398ef77b6d3f790baa85820333379e2a59",
+     "eventsHash": "5fb86bfa5b024161be9b6bc1c23eb799ab8e68edff39cffb16804c83f5f61774",
+     "points": 193379,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 187,
+     "startHash": "9f4a9499ac992e6198e1f6b687daadacd25eb787df6338384bd76922b0e958de",
+     "replayHash": "ba09deca8a48972c11116ee25677fe0391c91d9ac8cb8bd20175533c0e0c807f",
+     "eventsHash": "85893269bc8344a840e50f6fed4a057882fdafd776b7d11769f11c22c7d045fc",
+     "points": 193379,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 187,
+     "startHash": "f9551b63466c0a038ceb2c75b47e0f089fd3ab6e41d8452e7fda2fe6e39799e9",
+     "replayHash": "a0bf2675d69c5ccbfbbb4e0c4a199791699ebc291808571b59a4c3650a817a2a",
+     "eventsHash": "991a5a5f23ea7c46471b7857103a5fe45c146908d136c99b6bd1e07a6a5a78bb",
+     "points": 193379,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 187,
+     "startHash": "825f94b1e93c5c420e90d4e9ae9a10699f04bbfad79db244e777eea67596d7d3",
+     "replayHash": "3f5e78e6effeaf48ec7884584a03663a58c8149c6b22a15a67e5924d534d5f6a",
+     "eventsHash": "469bce90d37ab7be70b7dbd162d97783a674dc43523e2ec9d796c7a78574100a",
+     "points": 193379,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 187,
+     "startHash": "7cb4b96aa55184469005083f097953c45c6e3fd7740b3a9233cb8925f2813f8c",
+     "replayHash": "b421ef73c2a34bb3de4d9c3290f1212479fee173e03f4269378298cb6ead5b33",
+     "eventsHash": "c7e85b043dd6c626ac52e606c72ca0e966e91aaeddf0910554ecedb4a3b9826b",
+     "points": 193379,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.accessible.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 187,
+     "startHash": "4ef5c7d8b00cfa727b2d78defdf77e8df84cd59d850adb163823dd1d8941485f",
+     "replayHash": "2fd01bbdac796808c9242dd6c6d080c6ebf2659eea9ee62e3608e1c2076a80f4",
+     "eventsHash": "5f2b5c7cd3fd9245b55a27c40da7428944fd05c3a5ab95f53ca2f74711f6c996",
+     "points": 193379,
+     "combo": 10
+    }
+   ]
+  },
+  {
+   "id": "finalbattle",
+   "mode": "normal",
+   "edition": 69,
+   "src": "7fb3de02a1c7c00cf2946a5d99fd2a426e14cd2fcc4a105887d0d99bf4f8cb91",
+   "audio": {
+    "sampleRate": 48000,
+    "duration": 247.76,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "247.800000"
+    },
+    "sha256": "3b435a2c3009e4b1a865131e855cabf847104a13700f3b4df61ebc3145bd78e4"
+   },
+   "notes": "d0de2b2bcc9efcbe486fd0687e82d01ccf409be55666606c2734f751e71b97d9",
+   "soloNotes": "05c17e7e52868a6e775fa58f5311e0857cd7c9efb5ae514949652b01c3daa463",
+   "fx": "07c507e543837a3007507778c15cf230814eb5334cd0cc516e707622f67c5799",
+   "cases": [
+    {
+     "key": "way.rift.v69.finalbattle.normal",
+     "shown": "123456",
+     "span": "short",
+     "N": 347,
+     "startHash": "7dd825c302d93a539877c941a889aa93a5ce06023de728760dd63107ab330a7b",
+     "replayHash": "d25205d0840d4f5ab8b60a9239797490efee46b87103c7ce6cdd8d861e43c4dd",
+     "eventsHash": "20dab993ac24e4a94cdddd239ab91a7f168b09aeaff047d0b6363f7c5f8abc63",
+     "points": 429545,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal",
+     "shown": "123456",
+     "span": "normal",
+     "N": 347,
+     "startHash": "f5885e7ab9cce044f5c8b438a2bc2515e9a564a53f3a8e984dd2f405ea459836",
+     "replayHash": "be600c0a8e1883ebabcfbcdc44e957ebcc15627454bb663ace02f02530b79246",
+     "eventsHash": "f6b9cd98b8966c8a6b9111b712b5ae08d699026fcfaa4db2a7775742626b0bf9",
+     "points": 429545,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal",
+     "shown": "123456",
+     "span": "wide",
+     "N": 347,
+     "startHash": "949ae50aaeefea0be5f9e9eee9081dcceb8c86be08d5f18852f799dcd1f3f52b",
+     "replayHash": "f689ea508696f056eb2a4189b719701f2c3e2bd90ea6f43c764453fc21101fc9",
+     "eventsHash": "0a147b51d587ef4f023bde39ccd0dda3c2e55dc7b8278726b614a2489ffd0bd5",
+     "points": 429545,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 280,
+     "startHash": "069a5a796eebbd260b8c169d5a6f848fbf090b2398e777d47a7e0d3f2774ec13",
+     "replayHash": "c48ff753e82bc2ec193c809505d251c1b2b6016d4e0ceded9c06ba217e371cd6",
+     "eventsHash": "c9d41b3cec0a99a7bff9087abfc0f0847a3452cfc64d01937c6c2478d2f58229",
+     "points": 344100,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 280,
+     "startHash": "e18fc584bc57de79ffe59d7542f289555f66b22e02589f49f4eb77c50016f451",
+     "replayHash": "cc0f88923e9e5c0568e98a1a3e0326979cf913b6d93976cb3457855820a34049",
+     "eventsHash": "a583044b3df66d64cfc323e81e47f920c4b5835eaee9b7d001166a51a804875a",
+     "points": 344100,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 280,
+     "startHash": "96c6a927b1bab538c51e203f67cd36b4b00930daabea1830b3b0811cebf6b8e3",
+     "replayHash": "d61b2b952553719788d8b9d9279391251ff61be55e5d3850aa8d2af95fc8d6d7",
+     "eventsHash": "0587fa55c9aa2108f3eb0c3c5a8a58db8433a6ad896627bd92a33f48ccf2101f",
+     "points": 344100,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 347,
+     "startHash": "749b989ac0277bc0e23410eba84e1844e70f5ee456457e61bb826ce0bd0c6dc6",
+     "replayHash": "f560b75ffde3cf52378a77e899a63dc2bba2477b5fd1f4ecaa50492b5a273016",
+     "eventsHash": "f174e22e67a0016e0083e32bd6a495f9c5f6842efa1f856908d57442149a6118",
+     "points": 429545,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 347,
+     "startHash": "6ff093fb9882c749e961f2ff38c2c48d7d38194a1a1a0fb6c8130017aa3bcaae",
+     "replayHash": "ad5ebcafb5afca835c8e07e63772b39f133f742a71ab3b22d7dbbe2c59cb9a25",
+     "eventsHash": "77df90505b293c5aaaea1684ca2b0c28e383094e3d5973e522ba24991506c5ec",
+     "points": 429545,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 347,
+     "startHash": "8e8091db04f37e65b5dadac9c4fb57030a3289d41c37ddf9a3029ee63ec79f5d",
+     "replayHash": "9c687986305cc95c407e743476ab5674de8b014d98db25f76706850f9941d217",
+     "eventsHash": "d22a237be667a8e616cd9a977dab3b141e704c76b97c45894a5ade896c894ed1",
+     "points": 429545,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 280,
+     "startHash": "65b137ac5b43db4f77e78047ec5ee83eb00305671a1b89939fa638cbf85ac6f7",
+     "replayHash": "f1abf8cba5076513f48da47b660223e4f50ad627fd8798fc3de2fe9c19934c56",
+     "eventsHash": "09eb4bc0848a302ae90a23a3b69ffb8e2c4d244856cc342c859d16d5571d7417",
+     "points": 344100,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 280,
+     "startHash": "9ef66d89fc70a001014858bcd169d215141ea83c3142113a0e51e971b105b8d4",
+     "replayHash": "d76bfd8ad73df59523c9abb9133dd1cf3784d600f2ac36d56d0f50655fd4b3d4",
+     "eventsHash": "6a49f299671286c674a9769b1f48ecb9d252ea3ec18b1afc800402617390d72a",
+     "points": 344100,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 280,
+     "startHash": "200624eacd664c6570e49477294680303e40b8eb7f10438ed5af8a19d1336b35",
+     "replayHash": "1ac9c59eb06ec27c3478d079217ff522f1b19e6a3fbbbe6c84a5cd0fe6e18a59",
+     "eventsHash": "11de57261b704be132d2174f342e4fd5558fcf678d97c127faf0e816dc007aca",
+     "points": 344100,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 248,
+     "startHash": "0e21c3100591c8651d4924794fbd448a19f397af2251322e115cbbeb3a401bea",
+     "replayHash": "350d63a76897b206bc6638266040b5d09c8f209cf358e1aa6db49ec9613db3df",
+     "eventsHash": "d373c3b7d46b495513a54943ae57ab2da06403a40a0c7ba6cab42b809f704bc0",
+     "points": 296493,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 248,
+     "startHash": "ccc70f91446d886aaa34cba5bc5837b33a7ca69d5b43efb6e1435db792009ee7",
+     "replayHash": "d91dbefb7973d71bfe7ebb03ec1327d580d363e89372dda14228387f18d874e8",
+     "eventsHash": "2de282ca1eb704e04d26369f2a428f46c20db196bbd1521b91c8559cf1e7a3c1",
+     "points": 296493,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 248,
+     "startHash": "ae712b6fd7a505145e99ec7d854f8f783ec24ddef6211bef5ce1443495dbc03d",
+     "replayHash": "ed0c69a92b4371de7a0d93fdce26516c52a4e17c7092b7d6a13e1961a6fc02a0",
+     "eventsHash": "e546e9708b8408e047605accf31bdd19e54db3f0b58fb7c6332ef6ea7fb8d9dc",
+     "points": 296493,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 248,
+     "startHash": "7d8d898614be07a8dc17add2c570f1938e02edd68249fc123a6b3d3b16c8fe1b",
+     "replayHash": "68a768f51cce5eab4102e80d2cf8cabf524807f93d7a9ceb7646fa8429f0577c",
+     "eventsHash": "1e479e571aac3a6441309bc5a0dd1c9520e001bd53f768d658d2f7c952277d13",
+     "points": 296493,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 248,
+     "startHash": "8af2cca8311e71d0402d0aec320eb98e7e2b9a55bef75d2f172896b560d2a8d8",
+     "replayHash": "194e0618310ec4dd830dd31c147396f056f0e47417204d3a1dd4c9cab564e998",
+     "eventsHash": "b3ed703107798bc20ba1f8bdaf5015de02ffb330711668a473da796ac36a1fd1",
+     "points": 296493,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.normal.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 248,
+     "startHash": "a7719d4c6e3d0d2776735d1e3995db05aaf4cb16f05a3e93af0f6460e47dad00",
+     "replayHash": "296e3779fd83ad12acec8eab8aa77e2a4bd1647d4286bc9e9b142c5f8831dc14",
+     "eventsHash": "5a106ade79fe476ca4e8adc9bdf4c304bc236bda3382b692d9f7fb0d302e6edb",
+     "points": 296493,
+     "combo": 10
+    }
+   ]
+  },
+  {
+   "id": "finalbattle",
+   "mode": "expert",
+   "edition": 69,
+   "src": "e5e911efd29b3bae5478307c7148c47325eac75323edf2c34a9eab262f14c59f",
+   "audio": {
+    "sampleRate": 48000,
+    "duration": 247.76,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "247.800000"
+    },
+    "sha256": "3b435a2c3009e4b1a865131e855cabf847104a13700f3b4df61ebc3145bd78e4"
+   },
+   "notes": "8fc1139ef36ab1bbb83023835a0618ba6074fca551b6d21ec117843a33008ea4",
+   "soloNotes": "6f2e77f9c386d51a59a7c4c43941fd8f9819747d1497e979539eddc4be8a6a7c",
+   "fx": "07c507e543837a3007507778c15cf230814eb5334cd0cc516e707622f67c5799",
+   "cases": [
+    {
+     "key": "way.rift.v69.finalbattle.expert",
+     "shown": "123456",
+     "span": "short",
+     "N": 467,
+     "startHash": "4b1135ef16ed6ec4abe741f902e6f8b1b739d2ab8229714d797a605728e1db2c",
+     "replayHash": "f658566207a1e0942c3c8cef8755e227d8e93533f5073c485cfbd54e80116d03",
+     "eventsHash": "7de34376197d08369d230d7426ce526d7efe392de38388557645b15592b22587",
+     "points": 465128,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert",
+     "shown": "123456",
+     "span": "normal",
+     "N": 467,
+     "startHash": "a4b55f2b6418dd7d11ecd9ac608be5d78f36fe927c74b08431d58d36e08e1985",
+     "replayHash": "d2eec150eb3d707e0908714be720b97eaae77a935d922e0874d8993ebb65a5ba",
+     "eventsHash": "2bc40bb08b88fe67503affe93439d48879835cf2b0ed533c19e604fdb0a99fcd",
+     "points": 465128,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert",
+     "shown": "123456",
+     "span": "wide",
+     "N": 467,
+     "startHash": "06037b49912ab242698a26b49e21416c9182b47cea98ffddb406792adf25c901",
+     "replayHash": "e8fef9d5ae4c029eada6a2f98b014b5e3cf6d0e3e900feddf26b327a4d97f658",
+     "eventsHash": "2bc722c44dba51e2a2fc1743a75cb7e4704c404942ecff0f62cab437e8d80735",
+     "points": 465128,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 364,
+     "startHash": "e01f45725bc7ba0c5e8e73d0654e899969be14555d133f4a2f16a8ee962497b8",
+     "replayHash": "ff8067326fef79349cf9036c5a80be4acf9d3e4a72e887ab070e15bfae4db5f4",
+     "eventsHash": "672a2df359e8210534d62c2df0f7f7e125bd267198dfa6a9b1a823d04b0a0df9",
+     "points": 353451,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 364,
+     "startHash": "126b4e50593f2adf3e1bd48bdd415a81d7f67124a83919880e90b430143a24f6",
+     "replayHash": "1d083d675c8b0df2a119ad1c72168c37b652437f774eb385e55a0d8a1c803866",
+     "eventsHash": "4e71628b558cc53414c269c15ea20df9dd1d19a35b111d8621d125919092b969",
+     "points": 353451,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 364,
+     "startHash": "9176f40932b796c1f7028ac5822994ddd6f8734e46c2cd25fd54c80191248c69",
+     "replayHash": "39f4c394a8c88a6e8e73cfbbcfb0f2387331f63fc595f6607785fb1f51280636",
+     "eventsHash": "3af94154ef1cc9d2596027b250d9bd59df02437519e7bc002467bf5d82cf10d3",
+     "points": 353451,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 467,
+     "startHash": "56a40843140b5650783595af7d288ce86dfc13de8d792d6ffc377f0843374c2f",
+     "replayHash": "51e00cc6f35879990e54e234b8e524fb07923933a9d100b51ee0766edfff172f",
+     "eventsHash": "5fefd903784503fb5522c36a4f1f1992ab3d58cfa6805d5a772c5e94857e09eb",
+     "points": 465128,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 467,
+     "startHash": "b93ad4a24bbc8e5bd791c3545216698078833b3563fa6c53b8c677430a6b08bc",
+     "replayHash": "1c3f297c35c9655a6e672754e528082d2a730c489d87da7d78acb6133f9323f1",
+     "eventsHash": "34df4e0ab60667306065ca2e3f84a359d8217330d1bdd2e1f6f18dd9a9c2662e",
+     "points": 465128,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 467,
+     "startHash": "c488a582666abb7494da265e841b22d69a6851532e67f506d112f6cff75076cd",
+     "replayHash": "072e97abf260d098e72147577bb8e70bd21b878b45d3d9a9f78c525e47d6cd08",
+     "eventsHash": "aecbef81575de1d99d6ba5e57a24f199d4bb9a8619601399adaa01bc5dd033d4",
+     "points": 465128,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 364,
+     "startHash": "073e99ec0cd02183f1554e4ade9ad37d84b1a0a04bafba3b907ca0d05442faf7",
+     "replayHash": "c334e3980183c0179abb7dbec7ce96f74097be07d9e567fb12791055414255e6",
+     "eventsHash": "8d109c4fbc260d52608bec590d83aa9561d839885c985506b88be87c14bc1b47",
+     "points": 353451,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 364,
+     "startHash": "e0514abaab4bd2eb50260b632eb7b25843533b5dea680048588202d56f120ee7",
+     "replayHash": "b3ae976ae842fb3b0b4553f202890c11955b1dd15bba1c6d199d889210ac7380",
+     "eventsHash": "a7ef7d5160b02f80c6be58ed72cbcd2cd074505a4d80ad7d2ac02d15eb664f5a",
+     "points": 353451,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 364,
+     "startHash": "3093069cac543265ed4edbf258e5bb0db1dac0f5e62da0b685afcc34fad99680",
+     "replayHash": "093eac4bed497b927ca50c7a1bce3fec33e059daf007ea4c694a6f0ac68e6e0b",
+     "eventsHash": "003e69b61eb7d200fc17dc39358ff5a53ad5811327a90a32386ca6ae81b7b4cf",
+     "points": 353451,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 336,
+     "startHash": "71c0a5ebd4176472730630c1659df5e8df6a785325333bc8500cb98063cb2599",
+     "replayHash": "7e593c3b466e7fd3a5ba6480c328e0e2ddf6a7c632f9147ae1c2771465a06063",
+     "eventsHash": "e56cc728725015973f5e0d4e3a036cffed7efc9685c2e5c81ab2898161af7aba",
+     "points": 316841,
+     "combo": 3
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 336,
+     "startHash": "cc5e7838fbe3e0fad165cd049bb53f84d11610c7726c0b6dacb14d4f6f7635e2",
+     "replayHash": "a4d71c9812d710256185ee5a442df63180a769ef7a9e32e6908cdc0b05b9060d",
+     "eventsHash": "316ec500cab6bc5d8bfb1f6d30e97ca7ec06826256bccea191e3c3dfdcac0ca9",
+     "points": 316841,
+     "combo": 3
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 336,
+     "startHash": "bd3560d2fecca8cb8718e60864e96ad981cc45c82c8dd4b2eca0b3ebcc11f441",
+     "replayHash": "be6eea93e4af123759f4e8abf97726282d3d5c90ea217599baa24bd0aaa52bb0",
+     "eventsHash": "3d7041b80e5d69644b108af3db4ff20c84c7d927d6c52420a527f17d288c509e",
+     "points": 316841,
+     "combo": 3
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 336,
+     "startHash": "8cebfbae5ec0002479b838a209f3021560b2d368e20e8b7163f794adb493b2ad",
+     "replayHash": "552db5dfde1b7824cb7c4358b6cb2e111a0982ea4bac3dfca8e027dbad3677db",
+     "eventsHash": "5d952475d2728ad4719b1d754a7538764f9c5f5bf32c2f0e802981b5e7e3e385",
+     "points": 316841,
+     "combo": 3
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 336,
+     "startHash": "1344aefb6b696c26411579c6169ed54bc4478ae5d2baa2974d7aec0a79391e09",
+     "replayHash": "e3ba64ae1cc731f2936a51060a52d9a80aebfef80f0b7d848f8f6374ce8277e0",
+     "eventsHash": "7a5bb54fb6d7c06138240df7c1ac0105a81c365c82641fc956e12116b3d276b4",
+     "points": 316841,
+     "combo": 3
+    },
+    {
+     "key": "way.rift.v69.finalbattle.expert.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 336,
+     "startHash": "cdb540abb277750c5def83a58f0c3f3ba47e873176de424d348dc2864ad2d736",
+     "replayHash": "ff512125700b13662edfa3082fa312afae4516535a452b89349f6b8286bf1b2b",
+     "eventsHash": "10bbf301e3a409b9c163d9b7f3319afeafad5ecf95ef47cf71ab4bb10a0ad30e",
+     "points": 316841,
+     "combo": 3
+    }
+   ]
+  },
+  {
+   "id": "finalbattle",
+   "mode": "rift",
+   "edition": 69,
+   "src": "cbb9a719ca1185f1099e3c631b7a1bfc9d762bf10e807d38ba5fdedf8bcf60bd",
+   "audio": {
+    "sampleRate": 48000,
+    "duration": 247.76,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "247.800000"
+    },
+    "sha256": "3b435a2c3009e4b1a865131e855cabf847104a13700f3b4df61ebc3145bd78e4"
+   },
+   "notes": "1dee25e0366a51482fd54108cfbc2708b068f21c3927d791ec9b514178762a72",
+   "soloNotes": "c84a37417290e0d41fa9d2c45db55f288ae1635afa67b6a008093aa009bb1653",
+   "fx": "07c507e543837a3007507778c15cf230814eb5334cd0cc516e707622f67c5799",
+   "cases": [
+    {
+     "key": "way.rift.v69.finalbattle.rift",
+     "shown": "123456",
+     "span": "short",
+     "N": 629,
+     "startHash": "e8402accdb1b5561b03a19e707432d865a4b3281f78830e7b8df007afcc35c60",
+     "replayHash": "7467d4befab24288dc740b27ca9449811c8411f4704a913c3cbd0596157ab1c1",
+     "eventsHash": "fae1c005d5a1a8b35e0e20af2fa993ee4e679e47f7b6d57c4f555dd26e116a93",
+     "points": 626805,
+     "combo": 6
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift",
+     "shown": "123456",
+     "span": "normal",
+     "N": 629,
+     "startHash": "6b01c5daf9148837376915976ee800bca526a6c94abb50fda2e869c2ea0d1a9d",
+     "replayHash": "66abab85504a6ca9a122ab58a77f396f4d7776c92fbba327bc3ed6708fe6eea5",
+     "eventsHash": "cbbd4c96f742a00d1c81da153816a29e938802651ce2352a26d3c36e195f3ec9",
+     "points": 626805,
+     "combo": 6
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift",
+     "shown": "123456",
+     "span": "wide",
+     "N": 629,
+     "startHash": "3bf8cf4b570d8f88bb1468e7425e14d82a5518dae49c67b6b242227a1b0fe542",
+     "replayHash": "216a8facf8515710d09272a2ad0fecd9b58b32165161a42305f23ee5d389cf28",
+     "eventsHash": "e09eebc12e4f4550747897a4f5ebe3e5f883e050d99632b4d1cc0298de79e946",
+     "points": 626805,
+     "combo": 6
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 497,
+     "startHash": "25b768da295d4584b1280ec2fbb983f6172076e8d7c777d5a1af792d5961ab88",
+     "replayHash": "15b5c220c5a1404952f0cbae4c75a0a8af019af78bce3ca21fa313c0ed5d1a9b",
+     "eventsHash": "f23fa94136d852fdf9755411c0a66600aa730e63837f90aa937bf0c69489c30a",
+     "points": 497505,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 497,
+     "startHash": "b184f92e2d02a3426940130300985112ce1b910a995d6a672ffc34d5f5476576",
+     "replayHash": "00e9aeb5e8bbfd23e5b53e89aab1dd94b6184514b3333ed419e11e2a9c98506a",
+     "eventsHash": "5e67dc991b917bd7a69af2f70d36979e9f92979ee4e4f7268de250c532591779",
+     "points": 497505,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 497,
+     "startHash": "1096c12b3b7f837134431ac59131ab050a6950fb6d98e53e71ac4f5b87643d4c",
+     "replayHash": "795b75f20ae8ebbffcbc88dd94743fdf7678a1a54ff1325746e422fda11003f7",
+     "eventsHash": "7b26b534c638e5806e428ae6d7ef5060a92ac62fd1a3285fd4b0f6f863acad7f",
+     "points": 497505,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 629,
+     "startHash": "0c616b7fb019387fe6c00ebba810b0809c439306d6ef4a78826b993de5b57f5b",
+     "replayHash": "00ec9c85583eba04c5ac24d5cecd5c50ea479f3d828793d30b817f62c40458fb",
+     "eventsHash": "23c5e5b7e3f1e6c17ffe6dea6d96916cb149ad2a4611c667015163feca9314dd",
+     "points": 626805,
+     "combo": 6
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 629,
+     "startHash": "144acd4ed84ec7364b5fed5113c5751c1f300acb403388ef4e33dcf88dad1e20",
+     "replayHash": "bfb66ce8c88f98cd9a56c68307e9a884cd9cfefa8e985946357927320c9e38be",
+     "eventsHash": "b988d5bb33ec82fcd7bdf54c16ad91fe8ca73d2c5ef8868b94ea4e6e404a8aac",
+     "points": 626805,
+     "combo": 6
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 629,
+     "startHash": "193f4127e2181064bbfebe31e9272900047471c3119f774e5d833acfe7261d83",
+     "replayHash": "48e50436a69a53530561e378b6b43e6d2702a6bfe2aa971343ccee9d9ad68e95",
+     "eventsHash": "716251da62ef3baf1a4db9b73254b8709aa29be56df8f51ca73c97dbdc6ad6f3",
+     "points": 626805,
+     "combo": 6
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 497,
+     "startHash": "3abefc0564838876c3a6327f74271e27ab9ab8a2c706cb2f7d822b58b6452e03",
+     "replayHash": "219fb9e4890df2e2a51380b1406baffacf4bbfb891af78e6d249d7c31436e631",
+     "eventsHash": "5e483f35823d054eeee604eedb870b5f31d6416944bd4d76b3b7245abdbf09f9",
+     "points": 497505,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 497,
+     "startHash": "47face39ff797910bca89634bf04a019477ccb3aab00a1ed172973dc94d63c1d",
+     "replayHash": "062da4296050a936bf338bddafbebb9937b57370a76ca664297827b403228cdc",
+     "eventsHash": "7d94e8d62e1a322c7cc41a82c4ffcf40f64b7623671b9e8f5f86bf5b905f57a0",
+     "points": 497505,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 497,
+     "startHash": "291126514c20aa9ecbb6fb32c362f8082e59a32bed96b328e36653ab34636198",
+     "replayHash": "9aaee70030383c6860082346a286c8a4ff2a2c226da37cd672bfa17ff7245840",
+     "eventsHash": "b59f17ef2eaae3b97e3eab82bd1e587575d138a9ea720663a4d61f898591d5cf",
+     "points": 497505,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 351,
+     "startHash": "a20ed606f6108e53372d03309b1c976d3d27714c029a2960fe1ab252cb1fad6d",
+     "replayHash": "6b62f467b8205ad60464c23521393d61f30b86a0af03f58dc09762b8ffb267da",
+     "eventsHash": "6c6cd6c7d47c4404cbb44390fda9016c2f1176064cc14d01a56f06d89617c5fe",
+     "points": 349864,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 351,
+     "startHash": "d0c71b6571bc7d8d2b8d0438b90261d03431e2464cdec2e257fd9a156db120fb",
+     "replayHash": "a8ee3e80439532811ba618f17961d9d0d74b637dccbe49c12b07beca7599a2eb",
+     "eventsHash": "fc818fbe857fd01fdaefcf43f9219f91a92663dfdb3baad47929daae9916eddc",
+     "points": 349864,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 351,
+     "startHash": "45b47f6ac46c9da9decbb3d905e4686f73d5cfa9d9d4298ca2a6c5a2e081bfe0",
+     "replayHash": "b09506a9f3aa7b5bbbe235460889855e41d9bdc4242075bc72db901c7567b05d",
+     "eventsHash": "44d139d7d57914c753d3fcf1a4de8d5fe36fbdbbd8da8f579ff91cd34796a13b",
+     "points": 349864,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 351,
+     "startHash": "288b953ebf044764cfa1792ce82c7d377c423bd1e84e5d70d5e2306a2ebce923",
+     "replayHash": "042148e7543cf051f966717b5620d7cd70cf21dc0f5de66baedba9bdc82f2ba4",
+     "eventsHash": "27f0bca3e670c5ee7f59bc0421b5a59cbe533a37ddb6c7ae6f64e531dedeed72",
+     "points": 349864,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 351,
+     "startHash": "90a1b8eda21a8f47579c5fed6d40fe0d1832fa827f8340a6c5744ab268c2c668",
+     "replayHash": "469a843a5ce9638f3a925aaa2a6fbb479c4598b03ca3f3ddab3502a2a1907741",
+     "eventsHash": "4c3f90055b26c905150d2a625d1d86cc8f054d583ad1ba3d1fb0d4cec622b8b8",
+     "points": 349864,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.finalbattle.rift.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 351,
+     "startHash": "2ec97efbb34cc4e0cb21c856c9fd8d918b0ebd2876f80a14c34780747881e365",
+     "replayHash": "53d0a14ee93079a4e49a8ded826a361fb2ef0a7d605bd640b3bb0acc53be7b01",
+     "eventsHash": "ebd30c5e958653944b0bd3158f47b3614693a6390e74ef00af0df749bba6adbc",
+     "points": 349864,
+     "combo": 4
+    }
+   ]
+  },
+  {
+   "id": "finalbattle",
+   "mode": "voyage",
+   "edition": 69,
+   "src": "c243e377b3ebd561135c871f0231bba6fc1465ca5f0c1e98995fe6333ce60087",
+   "audio": {
+    "sampleRate": 48000,
+    "duration": 247.76,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "247.800000"
+    },
+    "sha256": "3b435a2c3009e4b1a865131e855cabf847104a13700f3b4df61ebc3145bd78e4"
+   },
+   "notes": "d46de8a92f8b54e29bfd412e7201fc976aa9395623ea065ee0907f9029a62f6e",
+   "soloNotes": "5d56db8e48d674b0ff84b845b34b6fa5484a4894fee799bc419f509249187ad0",
+   "fx": "07c507e543837a3007507778c15cf230814eb5334cd0cc516e707622f67c5799",
+   "cases": [
+    {
+     "key": "way.rift.v69.finalbattle.voyage",
+     "shown": "123456",
+     "span": "short",
+     "N": 286,
+     "startHash": "4feff9ee4c1a299505ffd79325bc8051bd5e8825ed45daffe8e66f55ddf4f333",
+     "replayHash": "5285212deb19f03d72b7ac25f8117f2e0423dfb956e6b482ffc83fb25dc1a055",
+     "eventsHash": "e5cbcf72210fde4747df04f17ce64c7192ee91a0da5f69bff8b2156ef677f74a",
+     "points": 327261,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage",
+     "shown": "123456",
+     "span": "normal",
+     "N": 286,
+     "startHash": "342cb84408309862a73f6398d0bab5b4ff448e3d095eab06d5b5df1ee8b0554d",
+     "replayHash": "975f2f658364a9272fb846387fe4438b7a86697cb4b1c99f383fbd08b9803f7d",
+     "eventsHash": "a296df07e279f555795093f13bebaac00cc8094a63b556b580059b741810dca6",
+     "points": 327261,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage",
+     "shown": "123456",
+     "span": "wide",
+     "N": 286,
+     "startHash": "7b929525199b974418c0faf5b647c9a3372ac29040b139714a5ee7710e4299bf",
+     "replayHash": "62b4fd947502ac02fe8d9de866d02dbf64021d0cf56aa532d308fcb30fb1f1e4",
+     "eventsHash": "c2ce7bfabcd43ec1e1476fcedda477bab240557ae908a7050beb1d81e8a040e2",
+     "points": 327261,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 204,
+     "startHash": "19d2e6a24b26643c3abaa9483335230b0c2bc36d1cc79219a21f9ec86558ff67",
+     "replayHash": "39137eaafeaa55f1fb72aefe52c3a70840c5d50535eaf61f1d0014f278468437",
+     "eventsHash": "b0e26fed67b4ac8d0a29182b4358fa944858422f8554e92e3a9b542f981a0f02",
+     "points": 224739,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 204,
+     "startHash": "c81056cdbeff05bb5a23b1cf39334593c662c6cd75570e37c1f983c544df5698",
+     "replayHash": "984312c8bd5975379b494e58be3dcf694d7b04e63c92532bc3b4100cd348bca4",
+     "eventsHash": "ac5c9313b72684bea5b6fab6ef0449e2f506976d50d81e218f45a5046d313491",
+     "points": 224739,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 204,
+     "startHash": "c303612f572c8d488ce40c4b515a622b9e38f30fe0da17e945a97c768f7a0a94",
+     "replayHash": "cf537fa094cc31fce680cc852d53aa0c30f76fe78a071a4ee6ebd3551c5cc435",
+     "eventsHash": "1e27bea4efe6692423d82e00f0699fe07b9ddb6736a4e51da278a29074ccbff9",
+     "points": 224739,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 286,
+     "startHash": "a2f0287be6c992dab54709925e79c0c93849a238a05f491a6655872b2cfbbed5",
+     "replayHash": "080dc819de0eedd7bf86b0b49b25a5afd86943cf2767e9fb4b57dd6fae1dc88a",
+     "eventsHash": "f19b268be8e9bb83ec48e7f97212608c170cb63af81951ba23283ca5e34f3aa6",
+     "points": 327261,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 286,
+     "startHash": "befc1ab18aed8ff0b363da87bc82f51220c5b5c57456466eca0e49d4ba90342b",
+     "replayHash": "5f539b8eb026bf5d3edf961ffd3052b7857159b5afa536a7145939079216f5be",
+     "eventsHash": "43ca6f7fd85c8de922925cbed98417d15814d7ad5e2e48353336bdafa6d0e55b",
+     "points": 327261,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 286,
+     "startHash": "0f9268a2039a2d63ce9e2f9ceb4aaf2f237b6add4ea6b6b060762eaec1d6ac47",
+     "replayHash": "8b11d90c0206a7658eee315a596ab8e574aff471fe916000eaf5c5150580c42d",
+     "eventsHash": "427ed273d491f2756cd840222af092119408fe4c90f89e98a3ba6935d47ab808",
+     "points": 327261,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 204,
+     "startHash": "81e23f0f779293d6e8534896af10f86aa740ec1d1821e750a9e63f7003e36e6d",
+     "replayHash": "b68019f8e72ab9825ec71504d86d141382837839e05015544ab3ecea314e81de",
+     "eventsHash": "c8c369311607c4430bea524b9f69772b7845f8074a9d0c26e2a7aa7ffc898097",
+     "points": 224739,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 204,
+     "startHash": "b7eba86bbabd57e02cfff2d90448476f366937f2df40c77b35072b84b265d931",
+     "replayHash": "94d1197034dd3f2a103caf863285d1f38b438a852c93eff7b13bb97a44fb2c35",
+     "eventsHash": "d31e6fd6ce970d9a50f3c2c0d4d2cac7a91ac08523bb876b9e6ba6048902f9e5",
+     "points": 224739,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 204,
+     "startHash": "d080cdd4b6ad96bcf9393699a29da9ebc0f5a07c5f1a2a55f25d57d26c9ce635",
+     "replayHash": "d53d3f19a9c1e2ec7a97321f63412a2ba27ba551162578248ffe79e14250f28f",
+     "eventsHash": "dd40bdfbf5d87597feaf0e3c8de6eec96a69840a8f73b9edfa943ffc02b6411f",
+     "points": 224739,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 196,
+     "startHash": "4f3e21d5fc12602b490632c6afe45b59fd2ddfdd46c2414342f1911a398936c8",
+     "replayHash": "0b48591c776c28b8cc8be4591480c1494009b19478bf644ad9eaf1133dceb133",
+     "eventsHash": "83ee06d9cffc91d1ceb18b8b6463e4ceae86e93363c8245627a993c2f7027b14",
+     "points": 214138,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 196,
+     "startHash": "593cf1eefbba70723fb71b6a2b6b54632af10477465db009a2c1d8b275eaef97",
+     "replayHash": "d61bcd18ac8f8af3311a4f89e45c5ab680d56d123d42f326ecb72668e5eb4745",
+     "eventsHash": "3755c53227073c78f5898ec7badac35de84c41eff0566555dd42798ee3cdbc51",
+     "points": 214138,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 196,
+     "startHash": "c04eca0339257e4ff147fd7bb5ced3504aa14aa4d41750493f1a6f9ab5988380",
+     "replayHash": "2f4e6abb67ca154d08e5646aee4c63db03caf5349dd505d4a33188b8f1cde386",
+     "eventsHash": "d572313475f3416e8042ebcaacc5e9405c3b540a7a5b0213dd96736a114f8277",
+     "points": 214138,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 196,
+     "startHash": "bbeb8619428596b5d09495f3d9190c0d256e0939d6e1254058a337da606a6155",
+     "replayHash": "f469a24531a9591bcbcd029dab4a5dac32cef4d06c7763a2c49b724671edbee7",
+     "eventsHash": "b6396872399406a351613c33c1c3f9fbccf6c2f292b9a449c78c9dd91eac3ba4",
+     "points": 214138,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 196,
+     "startHash": "d9d7a60c6f7426cc53ab8a611a8e6697828100afe0bcfd378b6eb379ab210d24",
+     "replayHash": "4ae7946efac8aee3089b09bd22f5f8001cb68151a008c7ff02672cb1431134bf",
+     "eventsHash": "f93d66105909a17bf1774dcfbfc109a2a5f4172424228c075bc952de333edbd7",
+     "points": 214138,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.finalbattle.voyage.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 196,
+     "startHash": "0076fa4006a59922047d74c71e962932998455ce40117025d85df85934e17042",
+     "replayHash": "2d21f05631e3912a900914294b53f40cd60497f3ae27799b7f8ae1df8b1d861b",
+     "eventsHash": "47deeae90e3bf9ffcdace0a29848e4d446e7426af43143dd6ad9a85efae5ef8a",
+     "points": 214138,
+     "combo": 10
+    }
+   ]
+  },
+  {
+   "id": "attraction2",
+   "mode": "accessible",
+   "edition": 69,
+   "src": "5e43a2b8b7dcb701291cf29b5244b9d2817f36eaffb09b4c0884bd4f6949ef36",
+   "audio": {
+    "sha256": "534f0413bb523e3d3b63fc6d070c16793d99698a545afee877d75c81dbf5b75c",
+    "duration": 166.25351473922902,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "166.296000"
+    }
+   },
+   "notes": "24460d86ea59d561269cccc04c868dba7be233f07a7ee43d628f4798986ba729",
+   "soloNotes": "58cb550f7470de2187c971e7fe53e50b1d4809584da1075aaf2b35d0fc3102f4",
+   "fx": "66f829537a764b1453ec3b7208d1fce7c086b3e212bf8529935f375eda198c62",
+   "cases": [
+    {
+     "key": "way.rift.v69.attraction2.accessible",
+     "shown": "123456",
+     "span": "short",
+     "N": 140,
+     "startHash": "88034d426c5006508280f5cbba0cc18638bfb4c970d5862847a238b726a6b685",
+     "replayHash": "57a2e1a626076ac389ad894928a0b97c59a43aafb092353db9beeecf67fdc255",
+     "eventsHash": "f4ec3bd9351c490c7b16626434e6264a3ec332f4bfd5dadfb717bb7bad7dd672",
+     "points": 152506,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible",
+     "shown": "123456",
+     "span": "normal",
+     "N": 140,
+     "startHash": "dc1cb2f5bbdb3404318c9392323290459d3fa809bfea1e98cecb5129b9e91c61",
+     "replayHash": "9bf453f44288a7f890d0b4256e0ec1f17d9458b18a8cd514b63d405648420c9c",
+     "eventsHash": "735802d7aa2957ba12b7d8ee6dad138414dacdaa59ca2777fe168e433717e4d3",
+     "points": 152506,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible",
+     "shown": "123456",
+     "span": "wide",
+     "N": 140,
+     "startHash": "25aa8ccc5f3aac48574d2b6a2ba06e072a6602f95b453bdd1f495f32b4a912ee",
+     "replayHash": "1603af12590240d02d3527eb12e56edea52b2f6894f0c6f908ef381439315123",
+     "eventsHash": "3936873e076cd71d3e54a21168951fcb0b640f1c4ee5b86a7aa5b53be24b789a",
+     "points": 152506,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 135,
+     "startHash": "3b627c9859ce34d1d0f6a082ddfad2820ac23c5cab825fd7e6e78b99734ceb2c",
+     "replayHash": "6af59a7cf21ae19c34c68efb3a48b5c4e608d8ecf0ba621abc1b867fb4f9c808",
+     "eventsHash": "50424f3c9fa2471520ae8c6ec44895870d2bd7185ec00a600e9c3814740e7082",
+     "points": 151968,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 135,
+     "startHash": "6064e7681a91e67fb3325e2e3bc6c6d19d7075c538f55ac37076581fdfc27704",
+     "replayHash": "be5a413ed822ba136167e10dfea8aeff8d7537f8e7453fcb34f13069dd38e2bd",
+     "eventsHash": "ecc7dc95b369fd273ea0c0067c29fea0ceda6cb63db32f8f48a38859f9ae9ab8",
+     "points": 151968,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 135,
+     "startHash": "bd996f889ad8a7c71ec285b665fdf02af884a05107916ce1fc3c2b11460d0136",
+     "replayHash": "4e49baf659a35def5ff616080985886755224030bb2e3f8ce7aa594d83be9640",
+     "eventsHash": "3669894833edfb0074c04de751f21d61f3abed1a81488e8a0b2db51b722dbd04",
+     "points": 151968,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 140,
+     "startHash": "c2495220f944b33349523bbcd4ff46d4eee429adc32f1ce24cf58ce7dfb98e5a",
+     "replayHash": "dd792b4d6663530f487f7fe3c499757cd155d00195e57da49eba6b636d50ff7c",
+     "eventsHash": "2b11a42293d93d6db78e88686008d754f4aa3014065757bcced4e53b13c55165",
+     "points": 152506,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 140,
+     "startHash": "5caea3940977a1b8c8f06bf29d1d91404cc783115822c5123c0ea58757f4c443",
+     "replayHash": "02a4a4e241018ebbda8881075ab902f1acf2bce513c4a065049a89061fd61d3d",
+     "eventsHash": "d2c479ff9c09a7d6bdc8f6b3fa632eb3f46b6434bad3bade48160c1978ed8a62",
+     "points": 152506,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 140,
+     "startHash": "df8fd63d59f06758c6a8c6e6edab60ddbf648152e5aa0362a5f269fd2ba71b00",
+     "replayHash": "9f8afe8c6210967a73c9e81befa40ab93b5d388c9f43ef97541f381b6d2db068",
+     "eventsHash": "506eb0ff0407782142f89b18cdf2388154e2b64a65491e620e6fbefe2ea009bb",
+     "points": 152506,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 135,
+     "startHash": "f4c4f13693572907558352181a929cfaaaa712acc117e0ab0944885231244c8f",
+     "replayHash": "b3cf478b3ccb312d8bc027f7352b39b6e436558b11b03e26b36e8a61efb13e46",
+     "eventsHash": "ea28a1da55184602217042231862e5a39405dd55d49f1a7a0d2e34fe4ba5b7e6",
+     "points": 151968,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 135,
+     "startHash": "5142a67e76fe2e926847444333a5449ee3a9c4bde7025adf275bf4fc6e7349d9",
+     "replayHash": "80f98490c03f2513fa103dca2569b6c2c18beab4d3975d53de37d00e36266528",
+     "eventsHash": "3618567f4e95ea1c8b1f6d7cb995d8f6a0148de589f2f1e693fea2c3c98ba4ed",
+     "points": 151968,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 135,
+     "startHash": "7101ca7acce6ee8981a4791009c65bb54a8c0789a640d2771092217d34712357",
+     "replayHash": "6cc7bb509fba6eff98ae42b3ce15f875dbab31a83df92089a42e586e2f6a0c10",
+     "eventsHash": "79401bacef39e433f228e5a4490023ec0be6d62aab712b793b3ad94b5da83577",
+     "points": 151968,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 135,
+     "startHash": "dc611df8731253d64c2c0ddb007f77583d6fdc6b868ab2ea05a14077633cd2ed",
+     "replayHash": "31278c5f32aa4502b7b88ff52e0cc59aeac8ccb256f30a035a19d031586ea563",
+     "eventsHash": "b573488f4f876dfe1f7676e3a9bba3ceeaf97edfb9b389d64c61a711d4dff110",
+     "points": 151795,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 135,
+     "startHash": "004b5b77c6f63cba940b80062a3395ef2caaa3c6b644dc03eff2af0d232e1048",
+     "replayHash": "4c36e0092f1a9e8e1feeafbf61011163c488d5553f4ffcc6318a46da3db9d7c5",
+     "eventsHash": "42a36dc85110971c32675da5fc86523f4e0e8005b38d1a1ea0ab3c71f40f6f60",
+     "points": 151795,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 135,
+     "startHash": "2cafef94751b6eb90fd6212cbdeec515cfb0dd6be285698bb7901dfdda0c0cfa",
+     "replayHash": "d523f38768e288730b9acbe7c08ba95ba8ae65cc27e58d2bb29d158d11a88b88",
+     "eventsHash": "486a91917597d3b6dfc29402ce5445d2081ddc2f05c1ee8d8fd62418213cd0e5",
+     "points": 151795,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 135,
+     "startHash": "64fd3e4f5dfc013bbece7c8b000dc94ab505e348bea9b9194dc88d4d6eed49a0",
+     "replayHash": "2f3b5cddd007fd4f1caae948bb047f175d858b5febb13c34b9e4270869051863",
+     "eventsHash": "17f13e28891dc4ebad058c9805fc4f7e0701814567a4759e46546d1756b47842",
+     "points": 151795,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 135,
+     "startHash": "9b40833149c9d994601e4dfa13b53a2db14914ce7c4b53b465718a43a8ea15ea",
+     "replayHash": "ddedf4450a1aea7fa1adc3d1c794b5ac48ff997b21970307deece16ae7234e86",
+     "eventsHash": "8c29dfebf2dc17d9282489269cb394081293810618262c2bf0a355061d105c30",
+     "points": 151795,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.accessible.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 135,
+     "startHash": "5b699804f480a216e6d84e083d7dd2e7cbdcf15cc02ed59684674f678f1af38c",
+     "replayHash": "1bd107260975ce0fbcf04a7e01b2f3c616384ff9d57ea19c7a568d14964bf993",
+     "eventsHash": "5d162cdf4cf37816b3e5f7ab4e51d0e78337d17516d3ed677d21466d2dce55f0",
+     "points": 151795,
+     "combo": 10
+    }
+   ]
+  },
+  {
+   "id": "attraction2",
+   "mode": "normal",
+   "edition": 69,
+   "src": "88affb9125cda886d5b1cb4e77c553b7beede742d0faa6bbffe473fe30d7aadb",
+   "audio": {
+    "sha256": "534f0413bb523e3d3b63fc6d070c16793d99698a545afee877d75c81dbf5b75c",
+    "duration": 166.25351473922902,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "166.296000"
+    }
+   },
+   "notes": "3cfd768b91f0a07964e74520ea924ca922e7c8c2591d63550ac6b8c8dffbe372",
+   "soloNotes": "ffa48f3b0c912bbd3ca519cb7ec11b5d5e079ad228c635ba56f6cbe48c8c8ea3",
+   "fx": "66f829537a764b1453ec3b7208d1fce7c086b3e212bf8529935f375eda198c62",
+   "cases": [
+    {
+     "key": "way.rift.v69.attraction2.normal",
+     "shown": "123456",
+     "span": "short",
+     "N": 265,
+     "startHash": "7ba14248d9b5949aa8253bb6900ffc91eff0e41ac69d9863db002c81e013c9b8",
+     "replayHash": "9a5f99f9fa936c8c45cc86d0ddc3ab3ef2229ba10b44a962ff1415c3b3b22e48",
+     "eventsHash": "a84033ee21317abbe93960ed8c1b863b6626969706a190c00efab68c3471d63e",
+     "points": 342491,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal",
+     "shown": "123456",
+     "span": "normal",
+     "N": 265,
+     "startHash": "f7319253c5e8a73d9076587462af45324ebcd8bb3b99e1e7adec18a490e710b9",
+     "replayHash": "134841249b7b968e75f720bd7b87fb0d4024b98615231977b7327e62034d9071",
+     "eventsHash": "1408c0725902b42308d549ae7e7994f80d51df4ccfa554fe90de15ced7e7043e",
+     "points": 342491,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal",
+     "shown": "123456",
+     "span": "wide",
+     "N": 265,
+     "startHash": "9ac362d6b94fc14b7836daccf36d40e7781779bbdc86c04c4562c1119d7d5712",
+     "replayHash": "3432ea36f8837ee1e0d6332dbcad444d3a2f1d36c7aac3725a39841f7e239a5f",
+     "eventsHash": "46411dedf81fe944f1135e4997e19012aa5bd0658265973e3a4365f9475a3e25",
+     "points": 342491,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 243,
+     "startHash": "063f7a029d7a4f43b8a7a4cdb3bf6f5d533dc5a320a54917cde5e7ce11f6eb79",
+     "replayHash": "3e9d7f495e0ecfcfab8e0fab9a9e4be4fd35476222b69234a4736169c76e4cae",
+     "eventsHash": "086d3338af8bbef344ab51ff40048cad93b6fc955175ee1eec246204f95ecf96",
+     "points": 318903,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 243,
+     "startHash": "8d6cb79043bde9989f9429c8474580126957f4a3b3c598d4a867cc86213e4731",
+     "replayHash": "f1361ec90265a32ac1c52fdd76e877dcbc70086f9cd9266e1c3b1d4ba67fef81",
+     "eventsHash": "4a226ce43b62ca731458de33be63c0762396f8d7ba6cb1441f5e5da70af15283",
+     "points": 318903,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 243,
+     "startHash": "79cf1f135abbaa83fb71ba6e198dc9f06415a17ad18300a4a21a66972a1c9953",
+     "replayHash": "594c245e2f11bcd61c56485baa7537cf1be208e0fcc124611399ae695b1e188d",
+     "eventsHash": "9044d7345a4cbd597ebc9be27ca769effb32cba11fcb010ae377a6b57fb44dfa",
+     "points": 318903,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 265,
+     "startHash": "56bc7c4f067742ac010ca4f1b1153812613e11ae07393feedcfd0228366758e0",
+     "replayHash": "02506f10b382bc6ecfc0db800812afffe46290dbf0c753435eca17ee4bd90859",
+     "eventsHash": "f6ae1413bf417bdd259de58b1e848b4d12ca8785b00b04d6908a1238ed95f0c9",
+     "points": 342491,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 265,
+     "startHash": "24ef5465e5f46f6f7e62bd7071ceb63d54240efa262938889cd83e22340b9721",
+     "replayHash": "b506f8fc44a3c21686b5ca576fd5dd87afcb82c5d399cbe3a0e9484c8a0f6cc5",
+     "eventsHash": "5871d310a09ac8f52f6092818dd6d419af271f6b1a5ba73e19c42e80bb228cef",
+     "points": 342491,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 265,
+     "startHash": "e8bfd96c4c19fc8715538fe5cab9cabda708fd01527cd562eed6d8ec3c9c7f48",
+     "replayHash": "5969ac898d5414383adc9c33bf30a676a4bd3655b237f61319fd4f4fd3a28bcb",
+     "eventsHash": "187a03b80d1dc104dc9e1064afe73e14a5bf99cb3f7d720ea27eaca71424afa5",
+     "points": 342491,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 243,
+     "startHash": "3c7d659e7654555f4f4f98b6facadd4fd10de13fb3849e4ed31ab0e80f701a9b",
+     "replayHash": "0797980f7301a41e86f86c9af5570b155bd846cbedc6aaa485a5bce83ce1203d",
+     "eventsHash": "62d79fb71a1a8852afbfdf2443b2a70d079efe20cfab1047218aef9470b2e12e",
+     "points": 318903,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 243,
+     "startHash": "3990f1f6d1bb5b429fa2c519516394331f152fbe3be632f7c0faa6cfad09b8df",
+     "replayHash": "7fd90a205a143db4f8866f565ba7c49e369ac4fd10ac16644b73f93e7b7af875",
+     "eventsHash": "c21ffd913d197c6be378e1beb5625ffb93f26a48bfe132ab3d62f4dde9030f11",
+     "points": 318903,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 243,
+     "startHash": "7f6bc7a9c881e7d9a586be9098e65d802892dc0835f63093c044dfc2ecbf2cd9",
+     "replayHash": "aa2f2aced74b0e931d0ee0d72973286f6dba0b468ab234975e66a816fcd9d758",
+     "eventsHash": "51702614b18fbc139c3066a90d1ec6f8d1665f83240db7d05e885d63a23bce1e",
+     "points": 318903,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 230,
+     "startHash": "f3dd7c476c8e7c6ac66b454ca17af327696d4b6a8799f420973021c7a863a3bc",
+     "replayHash": "e19be29e830d5fd2f629b91c9fa37f6268e35567c7c66701279861133044b8cd",
+     "eventsHash": "a99fa3d3a0ef4e23b09c63ffdaee903ad036475fbffd37e34056f6dc66f5539c",
+     "points": 302271,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 230,
+     "startHash": "def91d9622bbc2d250d151efd0f0d8bc34e4468bf5243027592a7c0b411f0d36",
+     "replayHash": "94b1754bb52c1f0901dc52b1699cdb51aa269f12037c5ddb1fd5943f8b13bbe6",
+     "eventsHash": "ac5f73c46cad19fc6a150f7b3e0ba01f4a36787847df2bd35a01d43e8bd53051",
+     "points": 302271,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 230,
+     "startHash": "0a9fc6385c2a23d7cf23f217854ce7be81263326530c2cd1cd85bd1dd950e08b",
+     "replayHash": "1ad5e4670d7b3828501bdff7ef9970582f797c121c3b3c6d3bd2dcf7f8d0b46b",
+     "eventsHash": "a750552c59eaee208f77365e96ff091845196c6a140e87740f3c080219446125",
+     "points": 302271,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 230,
+     "startHash": "e5f85eeeb3fa6e3bd22cbeaccfde4b7d56445f9b99fec05328469b198c427c48",
+     "replayHash": "e97de1bd3e8468d018411ad268d52462076c611d607919d723863a4e2667f669",
+     "eventsHash": "39134cf2f994d0eefc0ea61ce54ba4494227296600b520308a9a56f808ffa635",
+     "points": 302271,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 230,
+     "startHash": "fe57ad8d5f2232dc60bb73e5bfe0807886f456a068f7f40ba62493a3a5626a82",
+     "replayHash": "e2d2cd4c45aeac801230ab583cc0d455ef9d45cdb2a211b53d3af8c8a89d893d",
+     "eventsHash": "913f13b600b7e6ed7d70cd4f402c3f86dd80c65e656e9ecc00d1883c32e76fba",
+     "points": 302271,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.normal.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 230,
+     "startHash": "15119b25a675a1cebf6aeb6d3886dab969c6e775272bdf1a039a2b5b6be6464e",
+     "replayHash": "d3341439d125878ad8f8066aa509910387c32b8d41ef4c1445c4c139a6132d3d",
+     "eventsHash": "de824efbde0fa9ac311f447a8e43995e4b54f3501b2b78003a4d71e19d3e751c",
+     "points": 302271,
+     "combo": 10
+    }
+   ]
+  },
+  {
+   "id": "attraction2",
+   "mode": "expert",
+   "edition": 69,
+   "src": "5489ae9ae26c4a0ee61f7051b1fcc0beb8971b7e7c6fb4e77509e706fc80178a",
+   "audio": {
+    "sha256": "534f0413bb523e3d3b63fc6d070c16793d99698a545afee877d75c81dbf5b75c",
+    "duration": 166.25351473922902,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "166.296000"
+    }
+   },
+   "notes": "00d35cc5918c6e820d98b7945c96ef35be22f1ec653ee394f571e149778d9d87",
+   "soloNotes": "718e0b79a9d0e03babdc1c1eac54e144d237f2862c81f35f6038001cd0429825",
+   "fx": "66f829537a764b1453ec3b7208d1fce7c086b3e212bf8529935f375eda198c62",
+   "cases": [
+    {
+     "key": "way.rift.v69.attraction2.expert",
+     "shown": "123456",
+     "span": "short",
+     "N": 343,
+     "startHash": "4183f14a39c7597913e58300b28a358c8ad69921a8b2b74e13698055609f3219",
+     "replayHash": "85ad95abcdf3137b5c661c7d8d24660301d10293c9836555f562b724494378cb",
+     "eventsHash": "c8773067fc1a89388452fd950b4654bdd60216f4afb19bd82d907af0f7d15853",
+     "points": 354593,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert",
+     "shown": "123456",
+     "span": "normal",
+     "N": 343,
+     "startHash": "c009e4654288183d655844a254ddbf85e7ab851e608fc32c3b041fdfd0feb05e",
+     "replayHash": "ff14f6c75a62b8be5174991b1158b31004457a2c9ea3e6135515a6db79c6643f",
+     "eventsHash": "4d3e24c6269169cabb6e629fbf59ed8d6a59b3b8767c6aedbef7f7ec4c67c4af",
+     "points": 354593,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert",
+     "shown": "123456",
+     "span": "wide",
+     "N": 343,
+     "startHash": "1c7346d28993890a58e20a83cc04bef4bdac1ee0c1974f6f1532f2361397591c",
+     "replayHash": "b9134fa917775898bf542a18f0f62627818b31b0f2bef1cfceb4f73e65def60d",
+     "eventsHash": "b83218b5b6fb52307ad6bc952aba3dc98ecfe5783d24e8fe48c7f695ea386b95",
+     "points": 354593,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 309,
+     "startHash": "2c026734b96a43a5f74e741338b27c9fa99b627b56021de805c0c54975664ea1",
+     "replayHash": "40b0476df1e7a6dd11e332d7366be55b3030ac915d5de6f1558d0979146f70a9",
+     "eventsHash": "310857d3888b2216ee9298db0ade38be6229086f15e1b42a1ebb1b1ad632a6ab",
+     "points": 320859,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 309,
+     "startHash": "0706cd2e79592515664b11ae7ee5be76372758bcb49ad64d48fa8e3e826411db",
+     "replayHash": "728faa026eb95bb5f66f8b8220984eaab27bed4f3fb52ddd29b2b2210440adb4",
+     "eventsHash": "be78cac913b72654ee1954176e2e0ecd702bba62481c74c44aefd71d3fc5e9c4",
+     "points": 320859,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 309,
+     "startHash": "9997b9da9368b900cbe5db04f4e2e96fe81449d0cf6441c7de69ba626930035a",
+     "replayHash": "9253995e5691999d66093063f50d648ae8c0d5c50305d6ca451595044f2d95ee",
+     "eventsHash": "0a7531b0b094272c64abad7378caf296ebb93db42a4a6f583995f88c4f1b3074",
+     "points": 320859,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 343,
+     "startHash": "6279df0b4ff88ea6f0d912243b59fd5c931948dde2522224b30af97e273a90a7",
+     "replayHash": "d1050519b222f3dc3fc99cff559b209d638e512ed2593020d6a83f5ebf3652f0",
+     "eventsHash": "96b6e43207fe663d76cd5ad7380fe7b7cf40f6ce28c9141bc9ba0a52a8f2d5ba",
+     "points": 354593,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 343,
+     "startHash": "a229f7e7fcb72ce3c195e6c401d131806a69bffa7ff1be04128ce413b1dd23e7",
+     "replayHash": "4f93d7b18df57b7e71c65f1fb8cb5465e9b241593601e1857c50023dbe0bdc16",
+     "eventsHash": "708f0031e4130248964a5677a76232ff19d98d61e99689a96f8f1ceda177bdb3",
+     "points": 354593,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 343,
+     "startHash": "f777122ca66f5f5039843401a30e53bec484e16db04fe44bac540dfc7b16fdb8",
+     "replayHash": "62f8a51e9ff02a1bc46d8677377e02b23c6dc9f3c6c0ef7c30ecb501bc7eba4b",
+     "eventsHash": "61c5633332360cd2a570b61fd703d84a86ce77a3bcccb7b8219e75c748acce0f",
+     "points": 354593,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 309,
+     "startHash": "b646a3b63edf9ea4792c21c72bd273422f17a559a824f0cab06fe0fd905aca23",
+     "replayHash": "cdcc66e8f650db37ce805d54665a5a72807bf16b61acc65e6ce9496b4cff166f",
+     "eventsHash": "d359e384bd434b2a9f3a66df0799a1b3255edbd2cdd7e462fb446df9200b5f55",
+     "points": 320859,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 309,
+     "startHash": "2c84036a9358cda5c0ee55e20e0acc500bd6132fc63ce1255c74f61da02ed063",
+     "replayHash": "0ba2171edc4f04918dce60b20fcc6926bd96a318a8b50331667288999f15455a",
+     "eventsHash": "3cfac6454ab70742ad328f20b67d27e4d336a85d868e383c1f4a2cb7536d5d1f",
+     "points": 320859,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 309,
+     "startHash": "a825c9419c7be56df136c3ff31d346962fc2a7a6db110167b10fe8fa783d88f3",
+     "replayHash": "0f3350e56f85ef957d5be11738cb3721200582126cd7e9f0abbc0a2fc03df3db",
+     "eventsHash": "dfa6392b5fbcc1799513db5a54e5272b6b90036d64e3f6223bf2f10d771b5a54",
+     "points": 320859,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 267,
+     "startHash": "5e14eadfb1ac9a1a61ab202c838ab14a58640b1d99906dfeb104f27f81509fdf",
+     "replayHash": "6cddf7dbaa0e5be7f744836dffb9ce3a320165f0217a80193188eccc2fee7886",
+     "eventsHash": "64d339289ac02c589c74a20e686cb72e23fe0f4c896e21cfdb3307398f67ba5f",
+     "points": 273305,
+     "combo": 3
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 267,
+     "startHash": "0cfd2bfb9c8fce247a3ff8328a9a90cb40efecd8d2d4ae45d0ad95d35ecde0d2",
+     "replayHash": "5aaeeafbcf82a2c277259050b3e41b65963d6577bcb34c6e213f939fa9f85d79",
+     "eventsHash": "8aa4202718e46ec8ecbb11b11f287cc8d4fd32591a4bca46014be0ef070d853b",
+     "points": 273305,
+     "combo": 3
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 267,
+     "startHash": "05e7f76c452c26023f8ad2a841c275098b4ecce028791abb2a00d329cb33e3c3",
+     "replayHash": "d52ee75c5ba2bbcadafb519a43d67065aacf6461f73f6c374387233dc17dfb12",
+     "eventsHash": "490496088e01ce544d17ecfe5aa23f3dfe655c8611650d70451b63bf7f27500e",
+     "points": 273305,
+     "combo": 3
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 267,
+     "startHash": "4d7adbdb8a0c5f7eb1260badc7a103be220315b3357248f4189292a406e97856",
+     "replayHash": "953d4820ef1ffe4769041b23597c2002d1d52aba4223af7e8ded7d5bd6e29d00",
+     "eventsHash": "a22df36164b834dbe90c92924070e9494180b110db8e9df319e059b5703ec4be",
+     "points": 273305,
+     "combo": 3
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 267,
+     "startHash": "d5fdf10c48fc22f709d0f843aab1cd5f8874ab92fbb13d10b26e51ceaa2831ee",
+     "replayHash": "72294753cc620e002c66fb02e38825996271fd41117152e78ab991aadb2eddbd",
+     "eventsHash": "ad5d2e63ad413013a51896f06b3437dbf3b2ab614f0611056ea06fbd9e2f140b",
+     "points": 273305,
+     "combo": 3
+    },
+    {
+     "key": "way.rift.v69.attraction2.expert.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 267,
+     "startHash": "a56856de1b7409267faaf6963a20b7a6169f89269b09a1073c0a07b4337c0d4b",
+     "replayHash": "7ad05d09f5dbe7c2b1c80e7cea365eaa1c60a23f416225e6ee4e5308b7a49ce3",
+     "eventsHash": "12c9b7d86219a7a41141971b7ddbd46ca68a7b6b35f105996458a8d0bccb8ffe",
+     "points": 273305,
+     "combo": 3
+    }
+   ]
+  },
+  {
+   "id": "attraction2",
+   "mode": "rift",
+   "edition": 69,
+   "src": "0f7c80236196cc31491df0769d4dcd61ff379b5f5e8c79080ab074b931db68ea",
+   "audio": {
+    "sha256": "534f0413bb523e3d3b63fc6d070c16793d99698a545afee877d75c81dbf5b75c",
+    "duration": 166.25351473922902,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "166.296000"
+    }
+   },
+   "notes": "60d86f6cb21d8446690fbe38f4fdb55742794064b5cc907ae7a9bcf24d2bcc6f",
+   "soloNotes": "bc6b01201ecdd2290438728595131a32ae9819be2bb91fc201863e813d2b0db3",
+   "fx": "66f829537a764b1453ec3b7208d1fce7c086b3e212bf8529935f375eda198c62",
+   "cases": [
+    {
+     "key": "way.rift.v69.attraction2.rift",
+     "shown": "123456",
+     "span": "short",
+     "N": 476,
+     "startHash": "66f518df800c195a7c603869323c3ea4f2627e0e3bc5c894db486b18e5ed037d",
+     "replayHash": "0e50a55efd483f17bdd80fdb02253e2577b9d4d9c8a6732880326b117be71690",
+     "eventsHash": "f1c4a20d6f2bf5021a1ccae4e4537f403dc8151b8d42445487ece5da31321e3b",
+     "points": 495186,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift",
+     "shown": "123456",
+     "span": "normal",
+     "N": 476,
+     "startHash": "2d671b0842382a2ec5884d5da6ffd1120d56229e276f517222acd1de592a2abb",
+     "replayHash": "28ee48b793af336e4e38060378dd58bf65c58ee7e5b595e9c5eb0050a4ff7855",
+     "eventsHash": "89bc354b7043a28e7b983299195d0c8aca12538b4a16ae7b18c210deb66b7288",
+     "points": 495186,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift",
+     "shown": "123456",
+     "span": "wide",
+     "N": 476,
+     "startHash": "944b6d2143f78ff80dca5c55b3bc39a22d4954c869df2930e25b0e1c9038e0b6",
+     "replayHash": "7eb00e43382b18a51c2bbef4d378b12436cbeaeb650092248e8a95ba3919c12c",
+     "eventsHash": "97f9d41ed0e2abad49dec38b66c0dff0fc529705c9c53e8f5767c789dc865a97",
+     "points": 495186,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 426,
+     "startHash": "e66340f585d98a7dcfb0cfd5f9301d3ff3c3fbe5585e14fed3dbfa05486144c2",
+     "replayHash": "653cfe04d0d65982cb6b583f10cf0736b80e6dc0e5c93db2613261f0c36238a0",
+     "eventsHash": "f25ed1c8a4ce7009a119527ca84b905bfb7e4e8d19e5649ea268e2427ee344cb",
+     "points": 450315,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 426,
+     "startHash": "bf70d1eb09e6303959d35b47b9aa3196a9bc2d3af684eaad30efb619a5799810",
+     "replayHash": "9d77b88c7ec80ffb4cda164764352e9fe6240c3bf7987c08c7edd4e89fe7cbf2",
+     "eventsHash": "e09799968c2b7bffb0bc7948ae67c5fedf6d453f9e7d89ecc3add0e3e71a01ee",
+     "points": 450315,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 426,
+     "startHash": "28371ce5398445cde83acff6f4c52bc97f5db69e1a11d8a58af4f95b07b462ad",
+     "replayHash": "e395e002c9fd9858f197628853831c30e871b7aa4a378aed81e30c585c0486ed",
+     "eventsHash": "3b4714de099ce6af59bb9b2578932c45372cdd949d4e3fc8185a2a048e45d937",
+     "points": 450315,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 476,
+     "startHash": "b86be9fb193f0d1ee806e273258c28152d9af495ee0925cf1e12b56d80e46286",
+     "replayHash": "c043af2d1aef944a4c4f4967468c7bd68091b61214b7123751d8e553420a34a8",
+     "eventsHash": "88c08b2b9b7c8ce3f30b424a4957cf08f6875523149ca1a90dd1329b23820f98",
+     "points": 495186,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 476,
+     "startHash": "2a65dd6da30fa30c19e68dffe7c2ebe5ce0c6cfe7c9f647b18ce3798ce0c1987",
+     "replayHash": "1f302ca3286d52382d55996ad6b4268dc93aec9b07bdd255ea25709452843d80",
+     "eventsHash": "03b1d781791a122b79c4633684b4d11a13e0fce616c8054bcdbf4a8c6b2780c2",
+     "points": 495186,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 476,
+     "startHash": "0f9b5cd70d9ae339faaa0377b351e488c176d3703a48d14bf186a09982b9391d",
+     "replayHash": "281dd99de6c658ddcb5d658da1104df5b57c140b692e051ca2996c080f792941",
+     "eventsHash": "be4751c6228857a1436de5bac54cd86abfa4a1b50cb468da0b02fe598488aa0c",
+     "points": 495186,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 426,
+     "startHash": "4174f70f2a29f1c46780ef654cd1e2c48bcf9544c450b5becfbaa7808b1294f8",
+     "replayHash": "0d6f39bc3f865688651f4b02bcefa30bd6914a3bcd8f1e07aefe745ffcc9fa0d",
+     "eventsHash": "173c83f4c04ecc8e0c30a4994e11a0793ef3d62b0d65c4248765d76645c8ddaf",
+     "points": 450315,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 426,
+     "startHash": "e036d90fae01405b478026e14c9074aa9f36e81dc916009658a1f33692e62dc1",
+     "replayHash": "4bf2c9a46922a92af43714e3e955dd99027ff9b68565e19df5620471349e46f6",
+     "eventsHash": "7b5a51735b2490f00064708f4828e8ef205518ca6225487bc2e80ce0517eb9bc",
+     "points": 450315,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 426,
+     "startHash": "be8f7bc5f2ee013a7f54f923e772dbefbc977312cfa1c0bc21af9698c419df81",
+     "replayHash": "e3709c60ed48317a25d0923d83ee4d9fd2c397dba38b1be3c363fedc5e6b800a",
+     "eventsHash": "3c5def93aac96ade33fc3680d09cec53edf52d91882ae6c107b2d58d77479a6a",
+     "points": 450315,
+     "combo": 5
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 292,
+     "startHash": "6a784c8e97d595cbf252d8cec7a0f65d2ca4728a5f503d4560ef26c82249581a",
+     "replayHash": "9749b4427c02729be8eeb835a302bcf114a2b57b1d1562fe77bba8801735e744",
+     "eventsHash": "9c96926dbd05e6c8466124839b6795a0787121f00c04f36b5400d75ed22d6e30",
+     "points": 287414,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 292,
+     "startHash": "d0bcac404aea4e43a3a9cece2f10dd5215c7ef536d62a4d5c715fb7d8d5c371a",
+     "replayHash": "fc57c840748664dd9eeffc73da4cc325ccd90e4cd64da6b4a19675ceb6d2c90a",
+     "eventsHash": "d40650a6e29c4ecef0c0184318d38d94aa4922611bb0dbcc53e7ab928f1444d4",
+     "points": 287414,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 292,
+     "startHash": "ccd349cc9a5d25b44c38c3909b3c77b2cfa28691423860b69fac853dbf899a38",
+     "replayHash": "e2b611f78ac84035c981ae0b121f75f4103ed56e49ad0e94183f2a9412204fb9",
+     "eventsHash": "ca5473895c57454a0f3b99242c0f034717c6a525740a5fec03f2c957d31ba83e",
+     "points": 287414,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 292,
+     "startHash": "1e936f4b692670c4ee7285fc0e430660503283710d5f3851a6b0924941517767",
+     "replayHash": "f7b324508eb0d4bdec4be8b94d1c4dea843aef652e28dadfca4035c1d7368d4f",
+     "eventsHash": "eaa56aa4c6cc99041ca8fb30bdb13e50a0636ac8697d36fd0ea0c92305ee2637",
+     "points": 287414,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 292,
+     "startHash": "403b022a5804110c203618d4d9f93c52a0f64b7f964c7235516bde5a25bae159",
+     "replayHash": "8d8232aba9e068271e700619622d595ac15430d1a0a4405cdc42eba780b147c6",
+     "eventsHash": "5073ff3701fef959288589a0182aa3f2f44212f32ba54e79eeec47cce360afd7",
+     "points": 287414,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.attraction2.rift.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 292,
+     "startHash": "1c1d2f8fa9ca5d03a007985f6390f67ff374ed0b587c608bd560a2d9602be070",
+     "replayHash": "9a3f12ce97ddd521948aa44a468b44627cdfca22aec0bcd638239ced19b06ea5",
+     "eventsHash": "090ac8272d0c9eecabe467002e569c14a10f78f59c7aae55c2aad760817419cb",
+     "points": 287414,
+     "combo": 4
+    }
+   ]
+  },
+  {
+   "id": "attraction2",
+   "mode": "voyage",
+   "edition": 69,
+   "src": "4b6eb39d552f85c8c1ead17507db7f69cb3b8d8be42355ab68c2538c2d7c0b5d",
+   "audio": {
+    "sha256": "534f0413bb523e3d3b63fc6d070c16793d99698a545afee877d75c81dbf5b75c",
+    "duration": 166.25351473922902,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "166.296000"
+    }
+   },
+   "notes": "88a9fd1a473d30b046176b13f92b8467512417f9bafc31ac472cd7d9dc779975",
+   "soloNotes": "14882078e8f8db2317bc1a64562dcbda2eb7778484c8e02c3a17f8618bcf5c2c",
+   "fx": "66f829537a764b1453ec3b7208d1fce7c086b3e212bf8529935f375eda198c62",
+   "cases": [
+    {
+     "key": "way.rift.v69.attraction2.voyage",
+     "shown": "123456",
+     "span": "short",
+     "N": 201,
+     "startHash": "bcdcf314e212dfd81c0a6b36b0c8b6c06218641d8bcb9676e7ec84b2d96d20da",
+     "replayHash": "35b6390f321fa5207a9bced0d943f52f156697c319f6a9586c0cc70a509253c8",
+     "eventsHash": "e2b39afeae947c7424e02f0c782836e3b63fcd3da1957e6783c770e087901919",
+     "points": 232220,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage",
+     "shown": "123456",
+     "span": "normal",
+     "N": 201,
+     "startHash": "c01f6bb091f2a8d43da9fd8071ee9578e2230094a50e4abc77bd7384fb594446",
+     "replayHash": "8f3c86ba629f402e8247f9163ea7c5d8748b90eb761c35dbbca33bd849da96c9",
+     "eventsHash": "b528197aebd52badbcfb8bd603d3508553a043eadef67b9fed753becbde3d0ac",
+     "points": 232220,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage",
+     "shown": "123456",
+     "span": "wide",
+     "N": 201,
+     "startHash": "0e5e17b3b953275da32c6c89b6e548339c8b467eca04079a3e25179acf9a0468",
+     "replayHash": "534c8dd159c714079a63d9716232c3ca4720db66cef9a66b6fc8462b20ae53cf",
+     "eventsHash": "f21dc24d7668ab409a61163c6415c9779b6068ebc6dba2338a09e36ee8b93a70",
+     "points": 232220,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 151,
+     "startHash": "a6e576da474ee8f4ff9383522f69aacbfa456c73ba1244cdc45c45b2590b7e70",
+     "replayHash": "5fbaea7664baae6d09f7102fa122435a5bbdbd09dbefadf1ccda2104a21d4862",
+     "eventsHash": "a7be1becb58a4b3cf2b48a8d6f991c583209a05dd98f58854cbcefa5439d2148",
+     "points": 175482,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 151,
+     "startHash": "c19047596486b2b0eebf349ff747614e7be1318559d75768fc6f8a189fdf7fe3",
+     "replayHash": "7ee954ee726d4923812c565f289bbec497330330f4a4059444ca921f38350c0e",
+     "eventsHash": "d8f879b901f633cad2477b38ad8fc5ef825065947315c670a134881401dfbc56",
+     "points": 175482,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 151,
+     "startHash": "6cd3aa7c3b229ab3f7c4fa4ef638d28259e2c90de3acd49be81a8bf962dd6f29",
+     "replayHash": "e663f5c734cdd8d6e512d3624812ae6139aa812a242e273386b8359d1586c7a5",
+     "eventsHash": "74c20cc354b8ae99f833fd5b494634fc2fae56d1b2c7db2453dfd89a47580518",
+     "points": 175482,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 201,
+     "startHash": "1d94da2f52d90e8e66871f7d508cb91093744dd4d59d0c7b146940fd8949093d",
+     "replayHash": "620043948b552062d0c97b395f5f745ea36dc9dacb55f5b067eb3bbc949050a7",
+     "eventsHash": "c0bfcd1e427d97561f481502cac5e44393bdddfa9212d29faf8342253f78387c",
+     "points": 232220,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 201,
+     "startHash": "2780a6f2b9117ddfa6cedd9e14b8e21a5bd142dedbe83b5446890b6ec14ab6a9",
+     "replayHash": "b9cab5c661cf9a265539f898b88c175fe853e3c23dd79af65f284292aaacc165",
+     "eventsHash": "1096ab38a60bf00e61ebced9a9865f58cfee22d7d8809d3457167575f2a42e0d",
+     "points": 232220,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 201,
+     "startHash": "9f03c846335fc649c42bd9b480489641d53042adb230d66f9cbffd5f12775d33",
+     "replayHash": "12bc43ae7d792faca917e5ded0f5b73821b0d9030df229b8663c1d9b901a801b",
+     "eventsHash": "bc60f33e78cf25a229d03e29798ce042225d1beba44c78d7467326f78eaa2e2f",
+     "points": 232220,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 151,
+     "startHash": "50a1d87c865bf65a9ab5f6f823c3c65a086f6505951224d0dfbae3febe6e730c",
+     "replayHash": "5c76459ae5732a2e025295b789c808a6057fda3f96b8245a817398e5ae8259f9",
+     "eventsHash": "e5ccabed0e92a8e6f02b514ffc9dc5481d019c8a3ede6b1e5eab10c526be82f2",
+     "points": 175482,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 151,
+     "startHash": "febc73c64fba18f272a1e87d3bc255b7511604a34c3901ea0011f91f7788c062",
+     "replayHash": "9a009dca48163079f4c3e7631851f6e0ba39183c2f27a6a2c9a64b9c6ae5a002",
+     "eventsHash": "b29410737e7e5e93d91a06d489f1f5000ef46845acc65edaf393c5e6c01adaff",
+     "points": 175482,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 151,
+     "startHash": "95fe5893443f54be053b6b00bca454e3dd8554473776918175e8eeb388cec255",
+     "replayHash": "0e18be1ce74c0624d977fd365017b00d5d20b240b7653459e1df601d27a82122",
+     "eventsHash": "72c8d2bb82c7bbc361a037bc92f82046a2a0cc99c9546e90ba74f9ab4bed08df",
+     "points": 175482,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 149,
+     "startHash": "1925b501218febbf179390e8fcdaad9dae3b385f45aca5ce4438abc84660e06a",
+     "replayHash": "d1f75568676966030698ab08ad1a4266ade9477489eb660f6552a8fe73b116d4",
+     "eventsHash": "210047d02af3653b1e56b38c4113fe0ae89f526ff39a21c0c369b73074bb13c9",
+     "points": 172341,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 149,
+     "startHash": "20b71f3c6bd06c4e0077c13113219e56aef8cf0343b1c08577be22488a7cb1a8",
+     "replayHash": "03933d45075bb14353d7d78245aca69dd98e917526fb1756f80a3bdaec4cdfdf",
+     "eventsHash": "dfc608e710c09b5ff2dc5ecae1b456f1783c3ecbbb9a7069a41db65ccdf85f56",
+     "points": 172341,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 149,
+     "startHash": "a7a5a5089acf87d0b2a67ebe2ffadbc15c1caf993ea355690207b657a3282581",
+     "replayHash": "4bc53564596cdd95f543d259df382d734d7de0407a6395233bc4ddbaff117667",
+     "eventsHash": "979198e42fbcc8df717b0d549bc77b7710e95858bb74848d961eb19098e13b68",
+     "points": 172341,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 149,
+     "startHash": "49c5983ee6ea74f1225cc69d3e348d3601cef888030f8a64d756a6a0a10f6367",
+     "replayHash": "4fe1b7b5a1c31dcafb0b0519c8de44852e53e7e464c1e24ed0016ae328abd5a4",
+     "eventsHash": "f2038ac9b53c614b514bcebbdb51a452f57a3bb98e3cc67e0fbc8b6e1c889c14",
+     "points": 172341,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 149,
+     "startHash": "5138f74224547b7a9e12980c4cd03dc15b7cbc4005c70f63dcacae54293ade37",
+     "replayHash": "e34224e80a275c4d827b0d7664e41ace912344c861fb75f3398d48d87066f7a9",
+     "eventsHash": "e1cfd9ec346909e7e99361a625af8c5753fc9ade87774063800a319e3fbda66e",
+     "points": 172341,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.attraction2.voyage.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 149,
+     "startHash": "b369bd3752a674a6a83c9d4cc2f071bb25bfb5f6c0ce782dbbd54c90289d0086",
+     "replayHash": "a2b7de9ccacb7c6f5b0cce59878e10648342003d02ab2bfb3605352d249f4635",
+     "eventsHash": "d83f414bd0261f06e89996a64f4fe85d22e9919c774f82055950eb385cac111a",
+     "points": 172341,
+     "combo": 10
+    }
+   ]
+  },
+  {
+   "id": "boss1",
+   "mode": "accessible",
+   "edition": 69,
+   "src": "3a03b057060a5a07c6b4a5af8178f8d68d19be50a85f9349246cb34a69af65fd",
+   "audio": {
+    "sha256": "22f5de98d67af840e6a48e45cb414f5eda066918774b485cbd56726b73ab44aa",
+    "duration": 147.45351473922904,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "147.480000"
+    }
+   },
+   "notes": "cc85585011c293ba5a2437c574703cbb30a1c88b4c5d98ef3bd6943926ee8a47",
+   "soloNotes": "08710decadb11eb6e02321143b2b2e7a42333f6069e6fab51b29b26235daec45",
+   "fx": "af8b0f134ee29b47bdc5b64f509c2049f79b399e514d67b4f2e1bf5c365559f1",
+   "cases": [
+    {
+     "key": "way.rift.v69.boss1.accessible",
+     "shown": "123456",
+     "span": "short",
+     "N": 95,
+     "startHash": "aa807d93878c4015793aa5dcb36b4e135eb0ab8394e34289601f1d55a9c3dc47",
+     "replayHash": "f019b8c5f482906e30f7162a951fb668b2ade6a00fc4a2d276a0ab765037493d",
+     "eventsHash": "7d2dd267d666319736b012b4fb179c859eb69eb0afe875d8e6b84747e3542130",
+     "points": 86951,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible",
+     "shown": "123456",
+     "span": "normal",
+     "N": 95,
+     "startHash": "208883cc2bc2ae697c5f5e40fb3d8436db9207cbd3f16b480483f7b4eda641e8",
+     "replayHash": "d8eba5d5a7d62b694f78f18f8a9afe242d266c8d6488b827528cb3a8ddc3abcb",
+     "eventsHash": "957bd323664ad0664c72e1e880accc36d5026536b8a72f163eb86583b41be1da",
+     "points": 86951,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible",
+     "shown": "123456",
+     "span": "wide",
+     "N": 95,
+     "startHash": "91ab5424998816b30ef15a07335f136654c952117edac98c3e32afa527a52807",
+     "replayHash": "7e0286b8803b00075ac8de2873c822f6e83adb0d2d675d058e1b4e29d1b52210",
+     "eventsHash": "e7eedeb4b7bbd0139e5f3783d3aff81df6b77d4fa47d33a339a6f071cdbb218f",
+     "points": 86951,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 89,
+     "startHash": "d2771c54c3b2ff8d9e6bc4c7d3ec31e69d67a47dca761bbad19fc54aef3f1862",
+     "replayHash": "6e6f77fe0d5b90c0d92b3e19d3d5e13aad662dab2a308ae88876550a0d3cf13d",
+     "eventsHash": "a270144888450cedbc47c06f7b33d6650a2506a1f7208c1e3c3a2eaa2b5a7ee1",
+     "points": 85986,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 89,
+     "startHash": "5c3d0963fbd044bed6c16bd4d8ff0b0049338e3db97903e412aff2eb413cce75",
+     "replayHash": "5c86f7580b753a6c8ca2581e3c9c6a3051fc9e82b7d62c00b62b221ae828bd3b",
+     "eventsHash": "67c4959bace5c7acd790e5e01b2a392f029a8f2c1c681d81c36f67c4bfb071b0",
+     "points": 85986,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 89,
+     "startHash": "03619768582da3d58a084b63b6cd478582e355d62d071fee3bb21c58503bcc39",
+     "replayHash": "73be8641687a63976b4302b39505ef719f957d234bb16115ff03b16ae7ad94e7",
+     "eventsHash": "40912955b4b2661985feecc8cfb0d15faf8a203b5f8da747b468612a61070c8f",
+     "points": 85986,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 95,
+     "startHash": "2d515f3b9af4a143e455fc8c79a39fea020d7dc0056a519941e5cdf77d0ed723",
+     "replayHash": "b8b3c24caff9a876d3c7e53da2c181f153a00e84eef59407ae6c9bc89ab3dc4e",
+     "eventsHash": "ecd18102004a48bf5f56c92dfc0f4c1965163231dfacde2fc23ff69c43acc64a",
+     "points": 86951,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 95,
+     "startHash": "53003d5a71d977cc3f8d9f6b81653bdb1a53e5f88de540f1ecd4664866fc5233",
+     "replayHash": "235de8c3057e37e656146657aa3be061caaeb652f78c334aa102be0e636ad6c1",
+     "eventsHash": "bca29b16bfad137802eb47e0cee36e060da444670c16fa729b28e19af6b5c877",
+     "points": 86951,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 95,
+     "startHash": "fdc3d07611255f858c9ecd535b5f3dca50f710f5e01f125d13d31b14b2eeb1ed",
+     "replayHash": "d3c05e5213b8a3877857cdc3078cde0131f9f5e97765359e3a33fd1afc451d2d",
+     "eventsHash": "1623deffdb32436d39ecb4e3ff531030aa87a0ff96d417a801f25ade2f3ccdfa",
+     "points": 86951,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 89,
+     "startHash": "4b517d27f586f8c1b1771cef535fd7feb98afed4d8c59758de7131773979e5e5",
+     "replayHash": "856400049f2602b3c2b6b1517f6e86ec5bba760a9ca27a489307d659749296db",
+     "eventsHash": "e56f0278808497ad31bb45b699b34254625f97de5230ba4cb6870537596b6723",
+     "points": 85986,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 89,
+     "startHash": "d14124b3daf942eaa948003ba3771dc12ca1ffb63d112559ca77276c27658757",
+     "replayHash": "1fa0f71541835e0b684b95a94551dade696f7a4b99f850f86fd6ae2a62704f2f",
+     "eventsHash": "28b6f8e95419aaa30576debb11a9727de70ce83c68e8abfdeac3a58dd94bd61b",
+     "points": 85986,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 89,
+     "startHash": "3dedc3fe5234ab39242f4e63428fee4f528fc6d988bd77865a9e4ef01e007858",
+     "replayHash": "61b0b48d016a165910aab96cc3b0308784f92ac9fe3093854c3eac0205fa5b6f",
+     "eventsHash": "2a5fb56af0106f8577576343875944216010c67a01dec7baebe02e8f7f100923",
+     "points": 85986,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 88,
+     "startHash": "d38421557a168f0b92a4f8e08885e042c597e4f78b6800eb2b126078c3e7fd2c",
+     "replayHash": "d12774df491af3e7807814af466c8c1aecabf69c0badc4626c2ddede50bd69e9",
+     "eventsHash": "1584feff3e5bc74eef8b4bb1cdd5344d6b3f9b8b04efae0145e7e4ce0df98147",
+     "points": 85363,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 88,
+     "startHash": "3829de97f5eb247b71900b7354414e229813fd3ce8cb5120cc0f9a6ed223ea6f",
+     "replayHash": "5e1e8b0ff1a676d88e8b9b21efb161ea9e6d7ce44470114e2c8ee0283aeb9caa",
+     "eventsHash": "f53e5af7637a224a48a9853649069d47749a0a92e009ac7565bfec13fac48576",
+     "points": 85363,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 88,
+     "startHash": "4ae115a6130e8caae18864117a558fde3229a4782c28bc8e9edde82c25f44642",
+     "replayHash": "b871c87392a7d96196bdeedea313e4ba177ce45db113ec4fa93ba42cc6952b29",
+     "eventsHash": "ea49ba3b6b4965ba560d1620c4c7b17311d9a717e0d6ebf0b5026836f2102990",
+     "points": 85363,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 88,
+     "startHash": "c8e256eca70776c4f1c5aa3f436e1f90732c4166d2acdae8c588cc1706aad0cb",
+     "replayHash": "832565b0428aaaea1605fa6e45065e9b37f8297170fc51c79292f3241f20cdc0",
+     "eventsHash": "3df869a2555d5eb91fe2909be00a8b1f2d07f40fc9c28ec55b6f56d15769c519",
+     "points": 85363,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 88,
+     "startHash": "6c67bb278023c1dd265870f6df52c856095808fc3aaa0b620719dcccbd74f940",
+     "replayHash": "e14f90c30dd7caf2fadaaef14c0aac132b0f59c1147b2649d61a6ad806deecfb",
+     "eventsHash": "31489f85bcf92206637cc8dc71b67869d6e64cfb7809804fd85a35fd3cfc9474",
+     "points": 85363,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.accessible.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 88,
+     "startHash": "d477a77c5ab01ca044e3f2dcbd089d4bd9c6f2b3a50f46a54cfc96bd00c4cafc",
+     "replayHash": "5ecd6aa9bcd2bf3f65d431da8d516fdbb48a535897a98398d0cb5e2097099033",
+     "eventsHash": "51fd12ea177e824dfeb3ac1943d9b51f81d28f43d227acdf3961ff5d3335522a",
+     "points": 85363,
+     "combo": 10
+    }
+   ]
+  },
+  {
+   "id": "boss1",
+   "mode": "normal",
+   "edition": 69,
+   "src": "daa82f1a86a832bde2babc562f5da0c9b96ccff0c2a2f69fa9010d63ed80a734",
+   "audio": {
+    "sha256": "22f5de98d67af840e6a48e45cb414f5eda066918774b485cbd56726b73ab44aa",
+    "duration": 147.45351473922904,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "147.480000"
+    }
+   },
+   "notes": "c6b6649fc05e69b9ce3d718016d2a52dd86682cf8c6994416670c9f16e2f4513",
+   "soloNotes": "24cf807e28bf0b0708e0d26d6a9409ce6f7bdb18ba7c11aca4e30ba83250daa4",
+   "fx": "af8b0f134ee29b47bdc5b64f509c2049f79b399e514d67b4f2e1bf5c365559f1",
+   "cases": [
+    {
+     "key": "way.rift.v69.boss1.normal",
+     "shown": "123456",
+     "span": "short",
+     "N": 177,
+     "startHash": "6b78be28782df28cd191fb454975c008cbc4c8e06f427f66cfb55fc9a5e95652",
+     "replayHash": "cd5a51c041b1bb45e6069e96bc69bae416246fc14382477efcff510c73a9e9cc",
+     "eventsHash": "4d67a976bc3d34026c66e17a5b38ce7a300e230a1ff56f5cee6a30c72492f615",
+     "points": 206293,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.boss1.normal",
+     "shown": "123456",
+     "span": "normal",
+     "N": 177,
+     "startHash": "9659f8cea67b33deccb135badcbb3b55d94b791c95d5d6ca5ccd792202d3ba46",
+     "replayHash": "48e321808f161d0a17bbe8a134811e9f3d0a23e00700e4a49f80ad5e2ae061dc",
+     "eventsHash": "bd90b506f54a3d9df4617cb140f0416116b40e68307289ea905f7482c1d73622",
+     "points": 206293,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.boss1.normal",
+     "shown": "123456",
+     "span": "wide",
+     "N": 177,
+     "startHash": "0613aef92b21c2877b5f5d8837d9ccae62fb6d6943b443935efca5f7b2df1098",
+     "replayHash": "d3f56442e4036b69dd6bb5da92d61875131006d5d5272cd3c8bbe859ccabcf4a",
+     "eventsHash": "2d40fc89eb5bc756fe794c323bd3cd4dc863584de777d548a6b71bfb35c79640",
+     "points": 206293,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 145,
+     "startHash": "11acedcfef9ee0e6c0de76e9074bcea6782948fc51cd9e6037d5330ab2850935",
+     "replayHash": "274c73400b0f06f97bc2440492192c3373467564a98c0bbe8f6da34bb0fa526c",
+     "eventsHash": "1c6f986e8155b6fbb1bb90cede028293f8a0f5fad26d9222ffcc2398482241ae",
+     "points": 164147,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 145,
+     "startHash": "18faf01ac4da6eb45d4f1602ce24a0df3a60be24e5152d6a0a27ae32f44ff327",
+     "replayHash": "4f3b33a4ebd43c0b012ea7f7408f8aea5a107de2c1cf06338f80296a79e2cbf9",
+     "eventsHash": "6a79e8f9e16cf9e877e1e833bf4884a8164cb5e2c8c40176c741ced0479c6738",
+     "points": 164147,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 145,
+     "startHash": "57301e8fd25c4ec2797bc0f0f33a92ef7781a257d443d192f5be3e218af0a8a3",
+     "replayHash": "1b166b233bd8a3914bcca3ea1c7475bf58bf4c8011b97d6272840e4400510cc3",
+     "eventsHash": "78707dd6b2ec8a2716900fb65b15a067c7a192d603b2c51774e2cf74ad94a1bd",
+     "points": 164147,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 177,
+     "startHash": "0f698be12559f107bbeb6bc1a1fb1c530c1de0355dd882c2ed58e18ad817bae9",
+     "replayHash": "fe8033ea37a81e7113c6db3e12f6e929847a889c4795e44f540190d9d939fae3",
+     "eventsHash": "3a13e97597096e28cac15543d6443fafbb9c6a3d2d2d07bb2ed13bcf104923fa",
+     "points": 206293,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 177,
+     "startHash": "bdcdd62066d35bf4cbc28498cd4a2791e83738bc5f6ebb36583399de3c06cf4a",
+     "replayHash": "b0426d306be337b66a894f69f943afb47f5d89920e45d0367af52f9b56228af4",
+     "eventsHash": "0eebc4d805c3aecb48bf277698fd057e2eaeeb9169fe0a7466495ce3bce0da5e",
+     "points": 206293,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 177,
+     "startHash": "77ed022ae5cc293620448813ef0d628dcddbfe052791a72ea164b396c101309f",
+     "replayHash": "e9b14bd5a907915dcebfb7440b0f3744ecd4c8003271cadb4c15094e12a20774",
+     "eventsHash": "8cc1fbdb00e347eca4b88ce65007611e2ed10006515109615d5823bc005ee5fa",
+     "points": 206293,
+     "combo": 11
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 145,
+     "startHash": "9c8d25b591494ed305b2ef6a9ce2f013dc2dafed8026479d314f218143e820bd",
+     "replayHash": "3cea68d3f84d6c17f22f0376aecd168e9b5a91511d14437de4b6b694f78a90de",
+     "eventsHash": "6b995967d920db889fab44d557b02fba040673f5e9d917437f14dd3c7632b1b4",
+     "points": 164147,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 145,
+     "startHash": "64e5cb2ad15b868317c33484f2e37333e4bdb20442f0ddb2a7042e5135fe1900",
+     "replayHash": "2fc9682bea73f9d1dc5fee59f41688fdcb1685a9707ce7f66acae25c08208ac0",
+     "eventsHash": "aadd26ba550e35c575058635ed14c2ccfc3ee0e1437bd90b2c9685e46fa132b6",
+     "points": 164147,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 145,
+     "startHash": "d2a637f61c46e3c9dd48b45846b6cab315a5cd292a981023797cb436ee43b9ac",
+     "replayHash": "131e7beea6dcc8b3b2fb8e5a4ced9abe9b177a0804e88b353ac74f9582176bda",
+     "eventsHash": "554cb8b18ec4ffb2426bf465b05af942522975ac9eb2e0c1e7b1f300e289903d",
+     "points": 164147,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 132,
+     "startHash": "079fe8a3aa73698bdf5af3ceda0d5637f54f07fd33d07ad7e29f6d0751fdb861",
+     "replayHash": "95fbee22ce5ce187bdbbc76b68359f200a57b1cab4b6eb11d36f4f49c6abb4a2",
+     "eventsHash": "ff1cc8ba9e81f632704931aa886d5323e131d2b203d304d98b94a56e122f38a2",
+     "points": 146811,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 132,
+     "startHash": "74541eaa70e2324b591da9ef779504b1fa9b6ddb8b315adb94a38d3ca2cb4512",
+     "replayHash": "e6280176a48c7375b05a2ee8b1b6784e08b3e5a6756fc0c4b3a5928f42b51cb9",
+     "eventsHash": "1f23601fb59881db256b06390566a7a82c269a6657202696bb9824c8639ab2f8",
+     "points": 146811,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 132,
+     "startHash": "997229ab093aca90f98995a2df6e16c2c20c4cd3d251c8dacb2bc0e973c86293",
+     "replayHash": "90b34e187153764785b19aebf1eb915941e80890d39bfddb6f7d6e31e0fa7028",
+     "eventsHash": "21052c302c09ed4d44e318657283e1f781a0b6c0a9a036f857edb473312dc4c3",
+     "points": 146811,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 132,
+     "startHash": "a01d78750915f4c2ea23c4e49f6976111f894560f0b921db81d114072c904e4e",
+     "replayHash": "6d359c64c8f021f7e3e3fa1517ea9ba918d76804ecaec4b375740aa898f0f389",
+     "eventsHash": "beba500f92e4d2541f749bd84a60733fb237b89b98d055a8312ced77685224d0",
+     "points": 146811,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 132,
+     "startHash": "736dcb1166aae59b00c1d1271433f1748d2afac23bc85068001561b54ed9912c",
+     "replayHash": "d87e51bdaa2eeb180d2b35b22d9854f9f847e4735151d74c193fa3a395f71895",
+     "eventsHash": "27dcc128f872ecdf2e983e6e7a10744affba74780fe0a574276a864e8a70c418",
+     "points": 146811,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.normal.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 132,
+     "startHash": "b71e465bf997ff1001e5f23c29c8a0b851d1f4143d0ecdcd2423d5d6bb3d5962",
+     "replayHash": "2b884677a236dea17f973afb21487691e5351b0627c143dcdf32109e1ca60677",
+     "eventsHash": "e3acbf839c37cc25b5f7e0c556f3ee5bd42bbe793252b59ff6e7e7f99196d69f",
+     "points": 146811,
+     "combo": 10
+    }
+   ]
+  },
+  {
+   "id": "boss1",
+   "mode": "expert",
+   "edition": 69,
+   "src": "72859223cfdd7da9fb637a6c2fc8038ed878d54455d30cd7b742351c2f3e3b75",
+   "audio": {
+    "sha256": "22f5de98d67af840e6a48e45cb414f5eda066918774b485cbd56726b73ab44aa",
+    "duration": 147.45351473922904,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "147.480000"
+    }
+   },
+   "notes": "44f8725fa26b5d698ef847e649791427a0b5cde356f857fd41eedd2cb03edfcb",
+   "soloNotes": "c6c76bc2200bf85e49b0930f815942de8375910b5407b96e55e0bd9f1a9fd0d7",
+   "fx": "af8b0f134ee29b47bdc5b64f509c2049f79b399e514d67b4f2e1bf5c365559f1",
+   "cases": [
+    {
+     "key": "way.rift.v69.boss1.expert",
+     "shown": "123456",
+     "span": "short",
+     "N": 262,
+     "startHash": "1df6019a3f406302c4287e56c514acff05733bf4f97d1414f6f0d0679b37591a",
+     "replayHash": "7917f50365108f24369046c678f8bf1a12fe8c6c8ecd02b417e4531c000c5125",
+     "eventsHash": "ef8a730b519eb2c48dc05bcbfd1100d49f24ab9f0d13e7d7a69f2064392fa671",
+     "points": 251312,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert",
+     "shown": "123456",
+     "span": "normal",
+     "N": 262,
+     "startHash": "343a9e5358efb58e89b31566e5eec2f6280a02043aa21fce5986c101a0ab432c",
+     "replayHash": "4e3837416f75fed76e19c36ab1ae197e97b2dc9f1eb30970bf56453518348509",
+     "eventsHash": "eba4b8f64fdb93f330581fba5a948f09c93ec51683b265936e693f9fb514ed61",
+     "points": 251312,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert",
+     "shown": "123456",
+     "span": "wide",
+     "N": 262,
+     "startHash": "e575ef6762cbe96eb3500e40ae36b936ea2c27acd3297182fcae74f15091bea1",
+     "replayHash": "09e126987b27e424109e2b23047361ea423c4776b3c62a4e387a3dc96eb6483a",
+     "eventsHash": "c9b974de5683a16cc367d538ee040d1e5a90481c19092a698bfd1d5f8c096064",
+     "points": 251312,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 209,
+     "startHash": "57263f6aebafff069f18a9566e8f38f0976964e94ef610d38c4d7ec1ddb6331e",
+     "replayHash": "dc643117bb5a5f6afaf465ec5b9e396e79883a43894639f83991ad911f328db4",
+     "eventsHash": "dac17e6ca9c3ba23f36a4a0bb58b1fc89c57cc3d363caabd20a61cbd5d2742df",
+     "points": 200693,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 209,
+     "startHash": "06c2144cd54d48118a175b36f3c68a6e3c0351a18d1eb4bb34b22a84ba51cf22",
+     "replayHash": "9cceb21dcf3e84cd3b43cc45f7cf9c06bef5b6c664370e74687c0780e8fdff85",
+     "eventsHash": "5ca4258a059a0daf37bfb28b69d2d594cff4ef05582a3843ed16f3b6e1f490c7",
+     "points": 200693,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 209,
+     "startHash": "65cfb175feabd24dcb6b75dbe9de2dda47cecd5014f4ede3babe8972862c5e74",
+     "replayHash": "22b124588a87ce1aa452698dc121db44b5ca6faee4ad514044da58e63c0494fc",
+     "eventsHash": "c1ac0db3c739e53b24ae889e51e9e2e4aac5657ee065d8c4c6b0e4eaa76a46ce",
+     "points": 200693,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 262,
+     "startHash": "7919ecb888ad48bc480e7d62d576110d37d382e01bb4b2826263f2fca15602ab",
+     "replayHash": "48a5988d7ee881a07964921d688f8a2f2e3b67abf46db22c8022350d0f104228",
+     "eventsHash": "1d413a6bc999b623ee26924dea76c9b9d4910a21b65a84a4139b265f109e700a",
+     "points": 251312,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 262,
+     "startHash": "029e8a494eeaf1504b4b12dcbb7eda1d896223d306a7319679251d14f54d4f30",
+     "replayHash": "e704b4b0a96f7b8ea6943b011e90a4744226b0a3a1cdf2096129389b07a5fc99",
+     "eventsHash": "9e349d5f9d2df594ed1b114e3745ef27b062b13926f88ccc729fd0e9ff8896a2",
+     "points": 251312,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 262,
+     "startHash": "3cf14cb322462b5032b9d0cabd6c7590fadce255dbd41e68e22cf51f4813ef5e",
+     "replayHash": "52b5423ba37e1ad6141c3213102a8a71ed32e01f14e5f36f81910db3c43704cc",
+     "eventsHash": "1c9164631b2652911053d7ca9532e9bafe35eba8565930f18cfce1a8a26903e8",
+     "points": 251312,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 209,
+     "startHash": "b5f7e2e354da1837f13b8cc7ec71423577ac1498dfe0bd4e8ec5a22733714dbe",
+     "replayHash": "d0547a9898650096768fdc85ad0199377bc7d77f51358232f09c0f15034f38f7",
+     "eventsHash": "e1af9305da138f46bb5d6327b276a0e1d813023f3d93e180e0a0bf4f04b21898",
+     "points": 200693,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 209,
+     "startHash": "30292cb6f2a9d3618e75f5fe7147033afd394829a895a2c514942bf7c49a7653",
+     "replayHash": "31ff9aca1cc1a7596fd91764d470137236f3e2f9d3842b1748b14df06c0680f0",
+     "eventsHash": "4b1f2c9751bd26b06a5cc926bad669a1efb5173e32a06a6785edf993dfd54f49",
+     "points": 200693,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 209,
+     "startHash": "d1740abdbd3705e5d73b65d8c3be0f1063b346a61bc711d26893db0f4ba27b50",
+     "replayHash": "54343dfb47b123e6c08395a24c4ed03779d97e523c7be5638b2c7ca788acfb19",
+     "eventsHash": "31bf5c80290da054b7ba1d430e4cdb238346d425caea5054d08abc6f853dd57f",
+     "points": 200693,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 154,
+     "startHash": "dd92f4f74803f2d0bfe1017cee334c84c5d7645dba807d166e900672e8088d3e",
+     "replayHash": "45f3c45e10d618a8a54210b179b2f2f2158bd6b11a5728632ea4e2a6d9ee832f",
+     "eventsHash": "538b67548fc65643851b0e6b59c94ea810c5c176e6321884b5b0bb1d2d724755",
+     "points": 133608,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 154,
+     "startHash": "f6d315a1ddd86380ec5b637814cb23f14aac4e702e7b169b6aab577c2fb53889",
+     "replayHash": "bec9f8e220a0f84529bfc48c47996efe982a247158ff726f36b52dc282656464",
+     "eventsHash": "0401d7856c89156082b59003868bc406bdd43095e2bbf238fe8ed594eadf1453",
+     "points": 133608,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 154,
+     "startHash": "625ce986fdb0d322154d4933261f9c29451a32e54e120852b8fb9a13ad7dd0eb",
+     "replayHash": "ce3193fedf61c3230c7bded1dc67a34362df24f85563628db1f45c9662914f15",
+     "eventsHash": "501d3ccd2880ccab021870e25a4007cfe5d22b49d379d082f65e398c45e7073f",
+     "points": 133608,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 154,
+     "startHash": "6a7a9a968e818425c2a1355421bc31f72f7787a73ab9c7a3baeb9012f86d552c",
+     "replayHash": "ac04fefb15978a3e4f25c0655cbebd279876948c39da0b483ac9dbcf2c894024",
+     "eventsHash": "637d6be06e114a0b42df49bd7c8859389c9a24ca3e43d86f470db617fb554f0b",
+     "points": 133608,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 154,
+     "startHash": "23133906f69e8a563620fefe890a32df9028c373e586788c57d168084c09fce1",
+     "replayHash": "686f340b8dbaaba4dcbce6da453ebeb2c74c92a6b5432e29253d4391696cac30",
+     "eventsHash": "4903d3f6215a3261acc27d3aa1621137c16d3c6f3859c8eafad3db7152dcd114",
+     "points": 133608,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.expert.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 154,
+     "startHash": "844fe104077321131b420a47a91ae658886f244acda340784d5a9e7d98a508d0",
+     "replayHash": "a36892d5538af0102d7a9cb266e5f078f9a2fa6ec15d9c5f2f668363f8a84d22",
+     "eventsHash": "897e87a9862202a3ed5cbd9f20d91ceb37790a0affb553b5952ff2bf6cdc68bd",
+     "points": 133608,
+     "combo": 4
+    }
+   ]
+  },
+  {
+   "id": "boss1",
+   "mode": "rift",
+   "edition": 69,
+   "src": "0f5f0c46d42a0c6dce882d992d410b1a9cf1e90850f1629b62c319f6b9a52ebb",
+   "audio": {
+    "sha256": "22f5de98d67af840e6a48e45cb414f5eda066918774b485cbd56726b73ab44aa",
+    "duration": 147.45351473922904,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "147.480000"
+    }
+   },
+   "notes": "0d537fee2cd1a938141ae31ef2739ac1d616991616341494f19de8c866e9742c",
+   "soloNotes": "795049d1c36db1d03f934d67cacc996515701bccda7fea71e9b69d2cdcc25834",
+   "fx": "af8b0f134ee29b47bdc5b64f509c2049f79b399e514d67b4f2e1bf5c365559f1",
+   "cases": [
+    {
+     "key": "way.rift.v69.boss1.rift",
+     "shown": "123456",
+     "span": "short",
+     "N": 338,
+     "startHash": "27135784c94c9e2bc76ac1f5fb58e3d044bacfe0f13553eaf5b780bd7ff1e811",
+     "replayHash": "9a3de624bba1188a3f797ab2c960b29182da6046f95d823c577444f40a9e5d22",
+     "eventsHash": "cb030f528bf3d9fb20540e7a2b4931aff8a3811fe4d209fca0711591665a378a",
+     "points": 326849,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift",
+     "shown": "123456",
+     "span": "normal",
+     "N": 338,
+     "startHash": "0e0fb93ff239772e59855041eb0c896b38645c992a7dcf9027edb98cb06c02f3",
+     "replayHash": "2b3a693e6d645c219cd4242b6342b1c6b53ad24d8c2769c93db11fc840032e69",
+     "eventsHash": "6390626dab27c59b432af3a12fb0d6706bb5192c0dc8581b337a97cd63d0a64c",
+     "points": 326849,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift",
+     "shown": "123456",
+     "span": "wide",
+     "N": 338,
+     "startHash": "3975ffb89267f5e903c591c16590e4fdb30d8dd3ad195fc35efe9b2818e7b957",
+     "replayHash": "3979aa95793a823bfc4fa720aeb41edcdf8a4cccfaaea96d5fe3eef899cfa902",
+     "eventsHash": "8cf31fe8378bf419fcb4fd0c005503befcb144bf487d728d4d435dccfa37de62",
+     "points": 326849,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 258,
+     "startHash": "57d5990ffaab57f913027dd1cd3b396e4ec36e6200ec0437ec9c247b8cb810ef",
+     "replayHash": "06ff66513f575195459123e6741fd695bda1f90661b0c1d905d43b7ae86c5a59",
+     "eventsHash": "c48f520f3d5db42698cb5e3e8835f19c3bdcd571fb927b1554cccf1ac2f49b1d",
+     "points": 222986,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 258,
+     "startHash": "68a280a877c67869cbb88f47a376ced7dc76c1ebd805bd8b91e3de2baeadaf5f",
+     "replayHash": "efe8b0f2759593d35bd8fe3518abf5994735c95b6cc841e7b73c899166bc8afe",
+     "eventsHash": "745db1d12b9727d56860dfa180c429edb9b049bc242930ec6fc6b86fbad5ef2d",
+     "points": 222986,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 258,
+     "startHash": "5b4f395df952335a6814472b1d5632b8fbe325f5077161af48090f754db9907e",
+     "replayHash": "acd58fa0c0ad94cb57da8623afa206c9c32d11f239932f570316f72df9166e24",
+     "eventsHash": "64bcfe1a82bfd7167b2bd9e6c21fbbfb4827a10b994911347e4b2d632f420fea",
+     "points": 222986,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 338,
+     "startHash": "60cb5ccf3e8a8011cb373a4002e3a525d5fa5ff5086a1a3efa083c4915d64e30",
+     "replayHash": "1c60b7aabe180f86beedf2c61e2b4fd4a7b1c854184bf65480e39acce723fed0",
+     "eventsHash": "0e23d4b044dccd42da5b0b8b92c79d0f2dc8795e2b318256d9e2b0896d577764",
+     "points": 326849,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 338,
+     "startHash": "b3553cd9005421d94810786ac0e940eeae901210224da76f88ca3e75f607c630",
+     "replayHash": "d33f89ffb85ba52a379003799d67a9e66c3ad699bb6ddd22fc368f2bd4057ed5",
+     "eventsHash": "ceeb4749c5672247e86e711a439b22ccf71d9fe5a8e60f3753ce4216ce090f35",
+     "points": 326849,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 338,
+     "startHash": "de803db6ef0c77a5fbccf62ba492d38be6e24485944ae7fbcb22a0ae80a99b74",
+     "replayHash": "8d9b5482c5f63d2fd0bbe24d083ad88da55b2f72a08715214d0a70cf9f90852c",
+     "eventsHash": "aa87d2c7805234ce441fd49d0b9f43e5d6ffe346696d306db35f70e52a34a914",
+     "points": 326849,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 258,
+     "startHash": "13ec905bb9796409771358201a1bf1ffb0fedb0c47e1a4ff5a9e5f48a99a2afd",
+     "replayHash": "8a92325d39f60adfd58393e4c173b5bbdd72edb207feeb17c06f5b35e179347c",
+     "eventsHash": "304f6024b4908d7005f0361ca2bec4719f107cc27a8458e292f5ff3d0f8e57be",
+     "points": 222986,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 258,
+     "startHash": "419271cd1e2705ebf800eaefef96701809f8cd8efa23d8c060c37e01b615f497",
+     "replayHash": "7883422e9c1f116e1f10fef31b13368d76de3584267fd5cae1d374fa5d99abbe",
+     "eventsHash": "03fe29635ba5c28619132ccfddf304f5ec82b9d89d74190130a0a4f4f24dfc62",
+     "points": 222986,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 258,
+     "startHash": "b5206bbbcab5eae22efc8f669f4e189a77c462ae2c16a962e78fc76f43df5ffc",
+     "replayHash": "2beb42d694cc7b588b9cc7cbf28e5e9a56ee6ac491f6f929ed5b8e5f75f45b2c",
+     "eventsHash": "a101527fd36635c818d08aedd5d50b77bc3f608e29d855697314eadf1e62ebc2",
+     "points": 222986,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 163,
+     "startHash": "bb406fa13cfa3edb994cbdc97c58eb061fe2ac7aa5e5c54ae729d7c862798b78",
+     "replayHash": "3f9eb3d741306d70b3b8990bb80cde1d9eb5fa94b1f6e7b9f53bbda892945f2c",
+     "eventsHash": "ae3054c98dda569ab1d8e1177fa4f0d4f9b260bac1a6c22871c90f2ae40bb98f",
+     "points": 155673,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 163,
+     "startHash": "f10c4f20d9206daedd9e8a29d29c6b0c3fc2579b853371d6e5fe6dfd2393afdd",
+     "replayHash": "7977b3d66672920efe5c362a4f7cd8c4a7ff39b9efe68e4d4a45a96288682e09",
+     "eventsHash": "63b3d667e1602879c4c0a4601b10ed806478d1bdcfdb2b59b4924c1294b21342",
+     "points": 155673,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 163,
+     "startHash": "cdc9ce3a62ec9b116b1a35381a32d4b7d7ee9d88583d1ba8d0c528b2305b398b",
+     "replayHash": "0fc1b427dd75850841c2fd8c640c424361d1c10ae8812a308917f1149e3c76c9",
+     "eventsHash": "754fa900378f6d97d26200209ad3589638ebc81131a918633b361e6152cc624d",
+     "points": 155673,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 163,
+     "startHash": "3dde5a7cf3d972b9def99e7e1fff6df954d545657a8688669941e91c59fb97b0",
+     "replayHash": "8e3f47067c547a6ed6574bdcc07877450645120861f25519990e64500ad75fe4",
+     "eventsHash": "93fd8c31ab8c76c4908ff34db7d184e1edadb9d1f7494f16332ab53063deb6ac",
+     "points": 155673,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 163,
+     "startHash": "877fa05ff02faf2fdd817bac42e7d6554bce23544a761783b9ced9b428241ec5",
+     "replayHash": "4e272946ed22711930f4b8e1acb9fb45b6736d9a2dc5cc9f6469043a7993a384",
+     "eventsHash": "2e4a712112f633687f300cf2b2132546f73a494f68c83e752acaf980aad40432",
+     "points": 155673,
+     "combo": 4
+    },
+    {
+     "key": "way.rift.v69.boss1.rift.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 163,
+     "startHash": "30e02bfebb892d3e87c258d4419942eece1fa91274daf149beec4c7a3fd223d0",
+     "replayHash": "37516c5057d53636390d27ff521668d5173e72ec78674da7485b7761eb34c5b4",
+     "eventsHash": "a04293fc2c1231f6341dabb6c9378c4db1495b1ca61cd5e34a2348316fd630ce",
+     "points": 155673,
+     "combo": 4
+    }
+   ]
+  },
+  {
+   "id": "boss1",
+   "mode": "voyage",
+   "edition": 69,
+   "src": "ea19a5e51e7dff4c9e868e11fa562f6e4091265b17517c8869dc2d59dfcdc4c3",
+   "audio": {
+    "sha256": "22f5de98d67af840e6a48e45cb414f5eda066918774b485cbd56726b73ab44aa",
+    "duration": 147.45351473922904,
+    "stream": {
+     "codec_name": "mp3",
+     "sample_rate": "48000",
+     "channels": 2,
+     "duration": "147.480000"
+    }
+   },
+   "notes": "35dee9d84d02f66436ba349d448ef4365b5e4c7f7cc2ed3d797f62d71b0ae32d",
+   "soloNotes": "77098c97f6b44a0e5999f45ee50000f8d307bc360eeb4f2fcdb91df1b9feca0d",
+   "fx": "af8b0f134ee29b47bdc5b64f509c2049f79b399e514d67b4f2e1bf5c365559f1",
+   "cases": [
+    {
+     "key": "way.rift.v69.boss1.voyage",
+     "shown": "123456",
+     "span": "short",
+     "N": 163,
+     "startHash": "35639a648808d546f0ce71c5c0b5d28f6dc49ff2ec016e00ac295372d7ecdef1",
+     "replayHash": "dc2f0f2f4c0579b83935d70a6cbb375f7d85202ccd6742aa12e0f741d7ebe885",
+     "eventsHash": "9c89898b1f78857b983fcf2fa3e54b7916ee79540ceac67f04504912499cc40c",
+     "points": 181039,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage",
+     "shown": "123456",
+     "span": "normal",
+     "N": 163,
+     "startHash": "b8009dc3a10cd4e5141c04c7f62425fa778eada580bbaafbe3f06af11033eff2",
+     "replayHash": "9247ab3cf9e179c5810b85e5fb0090bf3c31f79a6db1b958537be887a6714dd7",
+     "eventsHash": "994b33ea81a14b2819ea3fe0100d8b9781a1d5f06208d5433ea4edc56beedb37",
+     "points": 181039,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage",
+     "shown": "123456",
+     "span": "wide",
+     "N": 163,
+     "startHash": "7144d786b0cc3ccf523b7db0a5358ad14f04e8914d440f287bc84e8309df4874",
+     "replayHash": "20d37c992210abe0bd4bd3295fd5675669946ab8cabe58d2d4f71d15118ebf7a",
+     "eventsHash": "c303a06a49a628118141f1ab4fd98ad5c49eb25dfe369369740de836402288f7",
+     "points": 181039,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 134,
+     "startHash": "a30eb63c86db8b5f0fbb91c0b6e47a26ee2522262ef4eb3524e28cb490fb1430",
+     "replayHash": "8ff756ed06d7a37bbaa5c3db5c8728206cd4a0d42850204639f7cb5bd8474d07",
+     "eventsHash": "177e42dc43a36c5b7eb71e667d367e979343fd97d3585d45c682e973ca4a5d58",
+     "points": 146689,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 134,
+     "startHash": "4a1d275b65511792739efcb2ca5b43ae0376ee92560979cca5b08dcd99cec818",
+     "replayHash": "7b75c9f7668cc300a6aa11f9c0993bba415e66bd26db17f9663a0b333044cc9b",
+     "eventsHash": "4d02a8847e192cfa0765bbb73921fc102a5b080bdf440c4102edc8b84b18b799",
+     "points": 146689,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 134,
+     "startHash": "0026b64cae55759bbb8fe8a18c09b95c07dd1aa5e6c5f8784541a14b909b5eef",
+     "replayHash": "adda6b3be0b2cb3f6b68721193032abcdf502a55ef5eb0894f42a8b6a75bdb15",
+     "eventsHash": "b4dbc8826236944dd5f92e8941ae8063f75fa8f5b41a085ec790a100e4987fbf",
+     "points": 146689,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.quad",
+     "shown": "123456",
+     "span": "short",
+     "N": 163,
+     "startHash": "0d3afa9bd4f515a32cc9e5b708c4a5e580e90fce446bee35d5e85da285ce59e8",
+     "replayHash": "16271e25a7105139142a1d72580eb2fa6b74d38a22ab7ad8d31b931a20e2a453",
+     "eventsHash": "be5d98ac9534414858f55599e7197d4d5e02b0fc267eacea4d7a2e2549a1678e",
+     "points": 181039,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.quad",
+     "shown": "123456",
+     "span": "normal",
+     "N": 163,
+     "startHash": "a265f1d2c4af14142f2a7d16dd2742135269dec69a6afe5920a0537e4589181c",
+     "replayHash": "33b8acadd1323e3ac73eb572f8c0faf8ce3edc0fc1add83b4f7ffb1f65ef80e9",
+     "eventsHash": "9a205e3e0b0015d028b354f9170dfe0bdd72ed19abcf0a7b6fec79e7e9e13442",
+     "points": 181039,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.quad",
+     "shown": "123456",
+     "span": "wide",
+     "N": 163,
+     "startHash": "593215b4deeda8c97cd7d2d22d8b4e57a6988f87f7ad3160d64714e1fd5bcc62",
+     "replayHash": "f48d24453e180779115021a43c08643344d2e8a8bdd9d378d401065d68a31995",
+     "eventsHash": "b465a49b107eec61848171e08d0b8682bc30123bf4f06494942a43122d63c1eb",
+     "points": 181039,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.quad.solo",
+     "shown": "123456",
+     "span": "short",
+     "N": 134,
+     "startHash": "a9f6409068ebe594a83edaddbd414fbacd9195a0e42c79f5f99fb3b348486172",
+     "replayHash": "3dcd3dbfd04badc873f90b6b4b8718931a4f04796235aa7b526083cbac74204a",
+     "eventsHash": "e327ad78effaf32694194f654d6143152927c4516f6c9026d8445a65e995f6a2",
+     "points": 146689,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.quad.solo",
+     "shown": "123456",
+     "span": "normal",
+     "N": 134,
+     "startHash": "e2b71271e162f160d2a40e1948a974b16e86d1d333c425ee9f5d95a5d34914f5",
+     "replayHash": "d1953610c2a76acbac5bd6ae49803056149e6ff2d17a4a5f951e04f90ae37c35",
+     "eventsHash": "71e6ee1aa61b6ce22cca0e9f5198225ac3966f7d7bfbd9e4cfb793af0d84ce91",
+     "points": 146689,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.quad.solo",
+     "shown": "123456",
+     "span": "wide",
+     "N": 134,
+     "startHash": "3c68e2bc2ec1c60f93a9d0aee5a8003d50561840306ef5277a0b0d58764c275f",
+     "replayHash": "384269585d966221f5a493b30df3a2748b9251cc54adc2a2115516fa3a7d4ff2",
+     "eventsHash": "6336245689bf53452d1f9e3f45a77ccec6ad12efaa3d02b6a3e7f2cb503018d5",
+     "points": 146689,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.hand-1",
+     "shown": "123456",
+     "span": "short",
+     "N": 132,
+     "startHash": "8e69cc5ef8638818f30b6d77db830feabe189c503017a138ba55f63bf2834341",
+     "replayHash": "6cc2acf9737df1f72da3ea66e142a742576796b65d2580d39957c938d104ff39",
+     "eventsHash": "00448210813880a938a608e91340f190efc590cecf704beb4dae94fe6f87f85d",
+     "points": 146017,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.hand-1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 132,
+     "startHash": "d74573aeb430053a014a9787461d80c29bfdcc53d1b4837315e394e1e375c953",
+     "replayHash": "2b58c4fe9260b73b34077deb72941a30f2b46a81ecb13a87f253abe11ea32fdf",
+     "eventsHash": "d9ad8b412a66304e8118abff2e9bf9dfd8e802dcae42623535b98866c5b3ca56",
+     "points": 146017,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.hand-1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 132,
+     "startHash": "8037bd4d56efaffc921eeb6ba77262df7940a89c7eb3617121981ae3b87fa88c",
+     "replayHash": "644ab55a6275bf00995d054570a26fec440ac946c7ea88aa8cc106d0834ccaa6",
+     "eventsHash": "92f5043e6aeadf8a45effd389c5ba564db31474b955e931a8a7e9c3ae01f9c08",
+     "points": 146017,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.hand1",
+     "shown": "123456",
+     "span": "short",
+     "N": 132,
+     "startHash": "adf52064de3a6be0c147e523cd5b01d5caebed09aa52071f44e374bc5203f545",
+     "replayHash": "ed5b1afb32486d518db8202af2bbdc35ff91e24c53464555b34d273f85a77036",
+     "eventsHash": "2dad658f74e467a7197f9ad1b005661b2b3025f2cda528e1a578e73423fed219",
+     "points": 146017,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.hand1",
+     "shown": "123456",
+     "span": "normal",
+     "N": 132,
+     "startHash": "e53277f6f0d503c533d978fcf935004bf12167f5d3245303706e1dd0b142690c",
+     "replayHash": "4fdb5e0c0edcd9a2c2dad90f36ae31321e81c79a11c279ed84593f74438e3c1f",
+     "eventsHash": "870a647b2fd5be5cf27a3f6c7b1bd793fe9c0362904dd4e48f6d3a1fb8b96764",
+     "points": 146017,
+     "combo": 10
+    },
+    {
+     "key": "way.rift.v69.boss1.voyage.hand1",
+     "shown": "123456",
+     "span": "wide",
+     "N": 132,
+     "startHash": "60d6433dddd8043830c4b177604edb5bb3bf849c1461564a1700d06d512998f2",
+     "replayHash": "0bb2dc7e6fdf8da276713bc7d5fe25002a7f133902bce111084e4d92f2090bf1",
+     "eventsHash": "0de7c4b9b430d99398c9cec00673d3cfcdd4b47753d03e89cc485be55b27538b",
+     "points": 146017,
+     "combo": 10
+    }
+   ]
+  }
+ ],
+ "errors": []
+}

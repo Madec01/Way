@@ -1,0 +1,7 @@
+city 854 67 ['bridge', 'express', 'horn', 'lock', 'maestro', 'reactor', 'skyline', 'spire', 'tower']
+orchestra 120 0 []
+Blender 4.3.2
+Read blend: "/workspace/ref77/art/city.blend"
+Read blend: "/workspace/ref77/art/orchestra.blend"
+
+Blender quit

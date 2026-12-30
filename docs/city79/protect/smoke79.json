@@ -1,0 +1,191 @@
+{
+ "results": [
+  {
+   "id": "finalbattle",
+   "zen": false,
+   "health": 0,
+   "glDraws": [
+    14556,
+    6012
+   ],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "1.03113%",
+   "quality": "auto",
+   "cam": "soft"
+  },
+  {
+   "id": "boss1",
+   "zen": false,
+   "health": 0,
+   "glDraws": [
+    3132,
+    2448,
+    1536,
+    17868,
+    16344,
+    16080,
+    41016,
+    13398,
+    8496,
+    11289,
+    2124,
+    13290,
+    2496
+   ],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "3.16319%",
+   "quality": "auto",
+   "cam": "soft"
+  },
+  {
+   "id": "attraction2",
+   "zen": false,
+   "health": 0,
+   "glDraws": [],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "0.834057%",
+   "quality": "auto",
+   "cam": "soft"
+  },
+  {
+   "id": "boss1",
+   "zen": false,
+   "health": 0,
+   "glDraws": [
+    3132,
+    2448,
+    1536,
+    17868,
+    16344,
+    16080,
+    41016,
+    13398,
+    8496,
+    11289,
+    2124,
+    2496,
+    13290
+   ],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "4.44608%",
+   "quality": "auto",
+   "cam": "stable"
+  },
+  {
+   "atelier": 4,
+   "track": "boss1"
+  },
+  {
+   "seeks": [
+    {
+     "t": 16.4,
+     "w": 429,
+     "h": 113,
+     "sha": "fc7bc32632230673e5f67664e54fd7305e73a05bf3656c84c0b8c0c4cfb74e32"
+    },
+    {
+     "t": 70,
+     "w": 429,
+     "h": 113,
+     "sha": "3b408a63f4fe11a3647d43d9127229b5be708ca8290eadfe7376ef55fc7fc074"
+    },
+    {
+     "t": 125,
+     "w": 429,
+     "h": 113,
+     "sha": "75316c419425037fcb75da0f78ff59e2c5ff92c1b763b45d4c664c31606fbaf7"
+    },
+    {
+     "t": 70,
+     "w": 429,
+     "h": 113,
+     "sha": "3b408a63f4fe11a3647d43d9127229b5be708ca8290eadfe7376ef55fc7fc074"
+    },
+    {
+     "t": 122.15,
+     "w": 429,
+     "h": 113,
+     "sha": "4272c186a3cceebdc7fee257b7000aaba33a93ebd5a71e603ca4a1661ca0e037"
+    },
+    {
+     "t": 125,
+     "w": 429,
+     "h": 113,
+     "sha": "75316c419425037fcb75da0f78ff59e2c5ff92c1b763b45d4c664c31606fbaf7"
+    }
+   ]
+  },
+  {
+   "id": "boss1",
+   "zen": false,
+   "health": 0,
+   "glDraws": [
+    3132,
+    2448,
+    1536,
+    17868,
+    16344,
+    16080,
+    41016,
+    13398,
+    8496
+   ],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "0.711419%",
+   "quality": "auto",
+   "cam": "off"
+  },
+  {
+   "id": "boss1",
+   "zen": true,
+   "health": 0,
+   "glDraws": [],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "0.0125808%",
+   "quality": "lite",
+   "cam": "soft"
+  },
+  {
+   "id": "boss1",
+   "zen": false,
+   "health": 0,
+   "glDraws": [],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "0.0083355%",
+   "quality": "auto",
+   "cam": "soft"
+  },
+  {
+   "mode": "live",
+   "title": "LIVE",
+   "playing": true
+  },
+  {
+   "mode": "chrono",
+   "title": "CHRONOFALL",
+   "playing": true
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,4 @@
+Director • independent pose test 96
+Spread [0, .5, 1], conduct [0,.62,.8,1], call [0,1], prepare [0,1], coda [0,1]
+Head follows coda, fan follows call, chest follows prepare, bass follows spread, gaze follows conduct
+sampled bounds [-11.78401776 -15.          -2.59810298] [8.16       9.38831263 3.28579216] min axial clearance 3.1239474964866454 min throughout 5.2m wide corridor 2.6435714285714282

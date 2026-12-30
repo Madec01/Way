@@ -1,0 +1,31 @@
+63eb468e49f81fe17dc70f1e46e6f0d1f3c3dacb4614b70ecbc02f2c0e9b4d68  tracks/boss1/city.bin
+c9bfd68013dc03e3020b8a554a53702baf06ac6d76a14f386c0a27e7d36a9933  tracks/boss1/city.json
+objects 3936 collections 24 actions 208
+canal 1 pivots × 25 · max component error 0
+exitQuay 1 pivots × 25 · max component error 0
+gantry 1 pivots × 25 · max component error 0
+dais 1 pivots × 25 · max component error 0
+rotunda 1 pivots × 25 · max component error 0
+arcade 3 pivots × 25 · max component error 4.778137207006594e-06
+canopy 1 pivots × 25 · max component error 0
+belfry 5 pivots × 25 · max component error 4.999999999810711e-06
+atrium 15 pivots × 25 · max component error 4.832458495585001e-06
+escapement 3 pivots × 25 · max component error 4.8755347728732246e-06
+iris 31 pivots × 25 · max component error 4.999999999810711e-06
+blocks 1 pivots × 25 · max component error 0
+expressway 2 pivots × 25 · max component error 3.969116210811308e-06
+generator 2 pivots × 25 · max component error 4.8755347728732246e-06
+crownRoof 1 pivots × 25 · max component error 0
+viaductEntry 13 pivots × 25 · max component error 4.9580001830751286e-06
+viaductHarp 43 pivots × 25 · max component error 4.990883469582069e-06
+viaductArch 16 pivots × 25 · max component error 4.963741302543845e-06
+viaductExit 1 pivots × 25 · max component error 0
+terrace 5 pivots × 25 · max component error 4.99671936049495e-06
+shell 7 pivots × 25 · max component error 4.952316284168035e-06
+flower 24 pivots × 25 · max component error 4.995956420894565e-06
+bugle 6 pivots × 25 · max component error 4.980926513908912e-06
+director 48 pivots × 25 · max component error 4.9976348877045496e-06
+Blender 4.3.2
+Read blend: "/workspace/way/art/city.blend"
+
+Blender quit

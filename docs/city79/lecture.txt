@@ -1,0 +1,36 @@
+{
+  name: 'place',
+  duration: 15.5,
+  rate: 1,
+  frames: 124,
+  dropped: 0,
+  colors: 16,
+  elapsed: 17069
+}
+{
+  name: 'pont',
+  duration: 8.125,
+  rate: 1,
+  frames: 65,
+  dropped: 0,
+  colors: 9,
+  elapsed: 8583
+}
+{
+  name: 'maestro',
+  duration: 32.875,
+  rate: 1,
+  frames: 263,
+  dropped: 0,
+  colors: 33,
+  elapsed: 34288
+}
+{
+  name: 'stable',
+  duration: 8.5,
+  rate: 1,
+  frames: 68,
+  dropped: 0,
+  colors: 9,
+  elapsed: 9298
+}

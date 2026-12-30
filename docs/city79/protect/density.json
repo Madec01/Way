@@ -1,0 +1,536 @@
+[
+ {
+  "key": "way.rift.v69.boss1.accessible",
+  "window": {
+   "time": 47.153,
+   "count": 5,
+   "kinds": "tap",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.accessible.solo",
+  "window": {
+   "time": 47.153,
+   "count": 5,
+   "kinds": "tap",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.accessible.quad",
+  "window": {
+   "time": 47.153,
+   "count": 5,
+   "kinds": "tap",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.accessible.quad.solo",
+  "window": {
+   "time": 47.153,
+   "count": 5,
+   "kinds": "tap",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.accessible.hand-1",
+  "window": {
+   "time": 47.153,
+   "count": 5,
+   "kinds": "tap",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.accessible.hand1",
+  "window": {
+   "time": 47.153,
+   "count": 5,
+   "kinds": "tap",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.normal",
+  "window": {
+   "time": 69.075,
+   "count": 9,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 130.457,
+   "count": 8,
+   "kinds": "tap/cut/flow",
+   "pair": true
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.normal.solo",
+  "window": {
+   "time": 69.075,
+   "count": 9,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 20.687,
+   "count": 6,
+   "kinds": "tap/cut/flow",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.normal.quad",
+  "window": {
+   "time": 69.075,
+   "count": 9,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 130.457,
+   "count": 8,
+   "kinds": "tap/cut/flow",
+   "pair": true
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.normal.quad.solo",
+  "window": {
+   "time": 69.075,
+   "count": 9,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 20.687,
+   "count": 6,
+   "kinds": "tap/cut/flow",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.normal.hand-1",
+  "window": {
+   "time": 27.997,
+   "count": 7,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 20.687,
+   "count": 6,
+   "kinds": "tap/cut/flow",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.normal.hand1",
+  "window": {
+   "time": 27.997,
+   "count": 7,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 20.687,
+   "count": 6,
+   "kinds": "tap/cut/flow",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.expert",
+  "window": {
+   "time": 61.229,
+   "count": 14,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 28.757,
+   "count": 10,
+   "kinds": "tap/cut/hold",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.expert.solo",
+  "window": {
+   "time": 61.229,
+   "count": 14,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 28.757,
+   "count": 10,
+   "kinds": "tap/cut/hold",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.expert.quad",
+  "window": {
+   "time": 61.229,
+   "count": 14,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 28.757,
+   "count": 10,
+   "kinds": "tap/cut/hold",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.expert.quad.solo",
+  "window": {
+   "time": 61.229,
+   "count": 14,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 28.757,
+   "count": 10,
+   "kinds": "tap/cut/hold",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.expert.hand-1",
+  "window": {
+   "time": 106.291,
+   "count": 8,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 108.225,
+   "count": 7,
+   "kinds": "tap/cut/hold",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.expert.hand1",
+  "window": {
+   "time": 106.291,
+   "count": 8,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 108.225,
+   "count": 7,
+   "kinds": "tap/cut/hold",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.rift",
+  "window": {
+   "time": 45.309,
+   "count": 15,
+   "kinds": "tap/cut",
+   "pair": true
+  },
+  "diverse": {
+   "time": 130.283,
+   "count": 14,
+   "kinds": "tap/cut/flow",
+   "pair": true
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.rift.solo",
+  "window": {
+   "time": 27.619,
+   "count": 14,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 28.757,
+   "count": 12,
+   "kinds": "tap/cut/hold",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.rift.quad",
+  "window": {
+   "time": 45.309,
+   "count": 15,
+   "kinds": "tap/cut",
+   "pair": true
+  },
+  "diverse": {
+   "time": 130.283,
+   "count": 14,
+   "kinds": "tap/cut/flow",
+   "pair": true
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.rift.quad.solo",
+  "window": {
+   "time": 27.619,
+   "count": 14,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 28.757,
+   "count": 12,
+   "kinds": "tap/cut/hold",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.rift.hand-1",
+  "window": {
+   "time": 26.855,
+   "count": 8,
+   "kinds": "cut/tap",
+   "pair": false
+  },
+  "diverse": {
+   "time": 108.225,
+   "count": 8,
+   "kinds": "tap/cut/hold",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.rift.hand1",
+  "window": {
+   "time": 26.855,
+   "count": 8,
+   "kinds": "cut/tap",
+   "pair": false
+  },
+  "diverse": {
+   "time": 108.225,
+   "count": 8,
+   "kinds": "tap/cut/hold",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.voyage",
+  "window": {
+   "time": 43.459,
+   "count": 7,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 130.457,
+   "count": 7,
+   "kinds": "tap/cut/flow",
+   "pair": true
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.voyage.solo",
+  "window": {
+   "time": 43.459,
+   "count": 7,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 51.307,
+   "count": 6,
+   "kinds": "tap/cut/flow",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.voyage.quad",
+  "window": {
+   "time": 43.459,
+   "count": 7,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 130.457,
+   "count": 7,
+   "kinds": "tap/cut/flow",
+   "pair": true
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.voyage.quad.solo",
+  "window": {
+   "time": 43.459,
+   "count": 7,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 51.307,
+   "count": 6,
+   "kinds": "tap/cut/flow",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.voyage.hand-1",
+  "window": {
+   "time": 45.309,
+   "count": 7,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 51.307,
+   "count": 6,
+   "kinds": "tap/cut/flow",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ },
+ {
+  "key": "way.rift.v69.boss1.voyage.hand1",
+  "window": {
+   "time": 45.309,
+   "count": 7,
+   "kinds": "tap/cut",
+   "pair": false
+  },
+  "diverse": {
+   "time": 51.307,
+   "count": 6,
+   "kinds": "tap/cut/flow",
+   "pair": false
+  },
+  "flow": [
+   133.2235,
+   139.2181
+  ]
+ }
+]

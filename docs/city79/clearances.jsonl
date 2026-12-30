@@ -1,0 +1,8 @@
+{"name":"terrace","channels":["bass","coil"],"samples":29,"lo":[-4.32,-13,-3],"hi":[4.32,21.77,2.8499999904632567]}
+{"name":"terraceLow","channels":["bass","coil"],"samples":29,"lo":[-4.32,-13,-3],"hi":[4.32,21.77,2.8499999904632567]}
+{"name":"shell","channels":["bass","coil","shutter"],"samples":33,"lo":[-4.32,-13,-3],"hi":[4.32,16.7,2.822]}
+{"name":"shellLow","channels":["bass","coil","shutter"],"samples":33,"lo":[-4.32,-13,-3],"hi":[4.32,16.7,2.813]}
+{"name":"flower","channels":["bass","coil","bloom"],"samples":33,"lo":[-4.32,-13,-3],"hi":[4.32,20.06,3.6859446536004543]}
+{"name":"flowerLow","channels":["bass","coil","bloom"],"samples":33,"lo":[-4.32,-13,-3],"hi":[4.32,20.06,3.7034096335340294]}
+{"name":"bugle","channels":["brass","key1","key2","key3","slide"],"samples":57,"lo":[-4.32,-13,-3],"hi":[4.32,20.96,2.7820000023841858]}
+{"name":"bugleLow","channels":["brass","key1","key2","key3","slide"],"samples":57,"lo":[-4.32,-13,-3],"hi":[4.32,20.96,2.7820000023841858]}
