@@ -1,3 +1,4 @@
+import { pulseCity } from './boss-pulse.js';
 import { ribbonLook } from './ribbon.js';
 import { chapterAt, itinerary, hues } from './itinerary.js';
 import { choreography, worlds } from './worlds.js';
@@ -1515,8 +1516,8 @@ export function render(
   c.setTransform(scale, 0, 0, scale, 0, 0);
   if (!preview && reduced) energy = { ...energy, fixed: document.getElementById('autoMotion').value === 'off' };
   if (!preview && !reduced) {
-    const mode = energy.pilot ? 'stable' : document.getElementById('autoMotion').value;
-    const automatic = choreography(local, beats, fx, track, mode);
+    const mode = energy.pilot ? 'stable' : energy.boss?.mode ?? document.getElementById('autoMotion').value;
+    const automatic = choreography(local, beats, energy.boss?.motionFx ?? fx, track, mode);
     const steady = mode === 'stable' || mode === 'off';
     const gestureScale = mode === 'soft' ? 0.05 : 1;
     energy = {
@@ -1524,8 +1525,8 @@ export function render(
       ...automatic,
       steady,
       fixed: mode === 'off',
-      roll: steady ? 0 : automatic.bank + gestureScale * (energy.roll ?? 0),
-      dive: steady ? 0 : automatic.dive + gestureScale * (energy.dive ?? 0),
+      roll: steady ? 0 : automatic.bank + gestureScale * (energy.roll ?? 0) + (energy.boss?.roll ?? 0),
+      dive: steady ? 0 : automatic.dive + gestureScale * (energy.dive ?? 0) + (energy.boss?.dive ?? 0),
       opening: steady ? 0 : Math.max(automatic.opening, energy.opening ?? 0),
     };
   }
@@ -1546,6 +1547,7 @@ export function render(
   portal(local, beats, fx, preview, spectrum, track, energy);
   if (!preview && spectrum?.lights && !energy.fixed && !energy.pilot) skyline(spectrum.lights, local, energy);
   if (energy.pilot || energy.live) return;
+  if(energy.boss)pulseCity(c,W,H,t,energy.boss,energy.trance,reduced);
   if (energy.scene?.gate) gateway(energy.scene, energy.fixed || reduced);
   else {
     const cue=fx.find(e=>e.type==='portal'&&t>=e.time-1.6&&t<e.time+.65);

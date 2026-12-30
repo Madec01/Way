@@ -309,7 +309,7 @@ export function choreography(t, beats, fx, track, mode = 'immersive') {
     const finish = beats[Math.ceil(start + count)] ?? cue.time + count * 0.5;
     const duration = Math.max(4.8, finish - cue.time);
     until = cue.time + duration;
-    if (age < duration && strength === 1 && cue.time >= 2) spin = sign * TAU * ease(age / duration);
+    if (!cue.ribbonRoll && age < duration && strength === 1 && cue.time >= 2) spin = sign * TAU * ease(age / duration);
     sign *= -1;
   }
   const swell = 0.5 - 0.5 * Math.cos(phase);

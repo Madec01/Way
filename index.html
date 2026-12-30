@@ -261,6 +261,12 @@
       <label>Écart avec mon fantôme<input id="showGhost" type="checkbox" checked></label>
       <label>Graphismes <select id="quality"><option value="auto">3D adaptative</option><option value="lite">Décor léger</option></select></label>
       <label>Caméra <select id="autoMotion"><option value="stable">Horizon stable</option><option value="immersive" selected>Immersifs · 360°</option><option value="soft">Doux</option><option value="off">Décor fixe</option></select></label>
+      <details id="bossSettings" hidden>
+        <summary>Boss 1 · Résonance</summary>
+        <label>Portée du pouce <select id="thumbSpan"><option value="short">Courte</option><option value="normal" selected>Naturelle</option><option value="wide">Ample</option></select></label>
+        <label>Réaction du décor <select id="cityGain"><option value="soft">Douce</option><option value="normal" selected>Intense</option><option value="full">Spectaculaire</option></select></label>
+        <label>Rotation <select id="cityRoll"><option value="auto">Selon la caméra</option><option value="stable">Stable</option><option value="soft">Immersive</option><option value="immersive">360°</option></select></label>
+      </details>
       <label>Aide visuelle <select id="guidance"><option value="numbers">Chiffres et cercles</option><option value="rings">Cercles seuls</option><option value="pulse">Billes seules</option></select></label>
       <div id="settingsBody"></div>
       <label>Volume de la musique <input type="range" min="0" max="100" id="volume" /></label>

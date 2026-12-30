@@ -37,7 +37,7 @@ const { chromium } = require('playwright'),
     await p.waitForSelector('#studio[open]');
     console.log(await p.inputValue('#name'));
     await p.tap('#back');
-    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-47'));
+    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-48'));
     await p.context().setOffline(true);
     await p.reload();
     await ready(201);

@@ -1,3 +1,4 @@
+import { BossPulse, fitThumbs } from './boss-pulse.js';
 import { experiences } from './stage.js';
 import { conductor, timeline, markerPads } from './conductor.js';
 import { musicMap, loadMap, annotated, addMoment, kinds, colors, storeMap } from './music-map.js';
@@ -38,6 +39,12 @@ let state = 'home',
   session,
   bursts = [],
   frozen = 0;
+let bossPulse;
+for(const id of ['thumbSpan','cityGain','cityRoll']){
+  const control=$(id),key='way.boss1.'+id;
+  if(Array.from(control.options).some(o=>o.value===localStorage.getItem(key))) control.value=localStorage.getItem(key);
+  control.onchange=()=>localStorage.setItem(key,control.value);
+}
 let current,
   countdown = 0;
 const shelf = library(audio, clock, async (id, mode) => {
@@ -273,6 +280,7 @@ function pulse(duration) {
   navigator.vibrate(Array.isArray(duration) ? duration.map(length) : length(duration));
 }
 function showBest() {
+  $('bossSettings').hidden=current.track!=='boss1';
   shelf.update(current, buffer, record());
 }
 function feedback(note, time, value) {
@@ -289,6 +297,7 @@ function feedback(note, time, value) {
   // Expired notes still count, but never stack stale flashes after a stalled frame.
   if (!hit && (zen || (note.reason === 'miss' && time - note.expires > 0.12))) return;
   bursts.push({ note, time: now - Number($('visual').value) / 1000, hit });
+  if(hit)bossPulse?.hit(note,bursts.at(-1).time);
   if (hit && note.kind === 'tap' && Math.abs(note.offset) < 0.32) {
     samples.push(note.offset * 1000 + Number($('delay').value));
   }
@@ -793,6 +802,13 @@ async function start(resume = false) {
       energy,
       draft?.lesson ? '0' : !draft || draft.sample ? hand.value : 0
     );
+    bossPulse=fusion && level.track==='boss1' ? new BossPulse() : null;
+    if(bossPulse){
+      fitThumbs(session.notes,{short:.63,normal:.87,wide:1.04}[$('thumbSpan').value]);
+      // A drop already played with a long ribbon gets one roll, not two.
+      const flows=session.notes.filter(n=>n.thumb && n.end-n.time>=3.2);
+      bossPulse.motionFx=level.fx.map(f=>f.type==='drop' && flows.some(n=>f.time>=n.time-6 && f.time<n.end) ? {...f,ribbonRoll:true}:f);
+    }
     if (!draft || draft.sample) markResonance(session.notes, level.fx);
     session.zen = zen;
     if (excerpt) {
@@ -833,6 +849,7 @@ async function start(resume = false) {
 }
 function home() {
   stopMix();
+  bossPulse=null;
   freeMode = fusion = zen = false;
   document.body.classList.remove('zen', 'trance');
   $('power').hidden = false;
@@ -1032,7 +1049,7 @@ board.onpointerdown = e => {
   }
   if (n && n.kind !== 'tap') {
     pulse(9);
-    $('verdict').textContent = n.kind === 'flow' ? 'Suis la traîne' : labels[n.kind];
+    $('verdict').textContent = n.thumb ? (n.recovered ? 'Repris' : 'Flow') : n.kind === 'flow' ? 'Suis la traîne' : labels[n.kind];
     $('verdict').style.color = '#a4ffef';
     hintUntil = songTime() + 0.25;
   }
@@ -1069,7 +1086,13 @@ board.onpointerup = e => {
   if (trail) trail.ended = true;
   if (state === 'play') session.release(e.pointerId, heard(e.timeStamp));
 };
-board.onpointercancel = () => panel();
+board.onpointercancel = e => {
+  const flow = bossPulse && state==='play' && session.notes.find(n=>n.id===e.pointerId&&!n.done&&n.thumb);
+  if(!flow || document.hidden)return panel();
+  mix?.input('up',e);
+  trails.delete(e.pointerId);
+  session.release(e.pointerId,heard(e.timeStamp));
+};
 window.addEventListener('keydown', e => {
   if (e.repeat || $('app-dialog').open) return;
   if (state === 'play' && e.code === 'KeyP') panel();
@@ -1134,7 +1157,7 @@ function frame() {
         : next.path
           ? next.id == null
             ? 'Attrape la violette'
-            : 'Suis la traîne'
+            : next.thumb && next.detached != null ? 'Reprends la traîne' : 'Suis la traîne'
           : next.resonant
             ? 'Résonance · Maintiens'
             : labels[next.kind]
@@ -1169,6 +1192,12 @@ function frame() {
   if (stage) {
     stage.power = Math.max(stage.power * 0.55, power.power);
     stage.extra = power.extra;
+    if(bossPulse){
+      const mode=$('cityRoll').value;
+      const rotation=mode==='auto'||camera.value==='off'||camera.value==='stable'?camera.value:mode;
+      bossPulse.frame(lastDraw,session.notes,stage,{soft:.42,normal:.85,full:1.24}[$('cityGain').value],rotation,
+        matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
     if ([...trails.values()].some(p => !p.ended && p.note?.link && !p.note.link.done && p.note.value))
       $('hint').textContent = 'Glisse vers la seconde bleue';
     else if (camera.value === 'immersive' && stage.points.some(p => p.orb?.kind === 'tap'))

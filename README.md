@@ -2,6 +2,14 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V48 • Résonance de la cité
+
+Dans [Boss 1](https://madec01.github.io/Way/#boss1), ouvrir **Réglages → Boss 1 · Résonance**. Choisir la portée du pouce, la réaction lumineuse et la rotation. La caméra globale stable ou fixe reste prioritaire. En 360°, les longs Flow peuvent faire tourner la ville si les mouvements tactiles sont réglés à 50 % ou plus. Les cibles restent fixes par rapport à l’écran.
+
+Suivre la traîne dans la moitié basse. En cas de perte de contact, retoucher la traîne dans les 200 ms. Les marques du morceau, les prises de l’Atelier, le son et les records restent inchangés. Le mode léger conserve les ondes et les déchirures. Les façades réagissent en 3D adaptative.
+
+Tests locaux avec un serveur HTTP sur le port 4211 et Chromium installé dans /usr/bin/chromium. Lancer `npm test`, `node boss-pulse-check.cjs` et `node flow-duo-check.cjs`.
+
 ### V47 • PILOT, Ciel de braise
 
 [Décoller sur Boss 1](https://madec01.github.io/Way/#pilot). En paysage, garder un doigt sur l’écran pour piloter. Suivre les éclats dorés, contourner les pylônes par la gauche ou la droite, passer sous les ponts et rester entre les rails turquoise. Une fois le drone aligné, taper avec le deuxième doigt au signal **TIR**. Au clavier, utiliser les flèches et la barre d’espace. En Accessible et en Zen le tir est automatique après alignement.

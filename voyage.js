@@ -11,6 +11,11 @@ uniform vec3 mainColor, accent, bands;
 uniform float time, travel, opening, burst, beat, movement;
 uniform int world;
 uniform vec2 camera,response;
+uniform vec4 cityPulse;
+float cityWave(float d){
+ if(cityPulse.y<=0.) return 0.;
+ return cityPulse.y*exp(-abs(d-cityPulse.x*118.)*.145);
+}
 float echoLight(float d){
  float wave=response.y<0.?0.:exp(-abs(d-160.*response.y)*.21)*(1.-smoothstep(.26,.44,response.y));
  return wave*.75+response.x*.21*exp(-abs(d)*.045);
@@ -366,6 +371,7 @@ void main(){
     p=roll(.12*tunnel)*p*(1.-.78*tunnel);
     p.y-=.088*z*tunnel;
   }
+  if(abs(side)==1.) p.x+=sign(p.x)*cityPulse.w*2.7;
   p=roll(camera.x)*p;
   float focal=1.48;
   p.y+=camera.y*.26*z/focal;
@@ -391,6 +397,7 @@ void main(){
     float lamp=step(.51,k)*step(.25,fract(p.x))*step(.62,fract(p.y));
     float block=hash(floor(p/vec2(4.,8.)));
     col+=mix(mainColor,accent,step(.64,block))*lamp*light*(.31+.85*block);
+    col+=lamp*(cityWave(depth)*(mainColor+vec3(.52)) + vec3(1.,.51,.13)*cityPulse.z);
     float signboard=step(.92,block)*step(.38,fract(p.x*.25))*step(.3,fract(p.y*.125));
     col=mix(col,accent*(.46+.43*step(.5,k)),signboard);
     col+=mainColor*.11*light;
@@ -520,6 +527,7 @@ void main(){
     col=mix(col,clouds,finale()*.78);
   }
   if(world==1)col=mix(col,mainColor*(.18+.36*n)+accent*reflection*.45,ruins()+finale());
+  col+=cityWave(abs(y))*(mainColor+accent)*.41;
   col+=echoLight(abs(y))*(mainColor+col);
   if(world==0){
     float wet=noise2(vec2(x*2.,y*.26+3.*n));
@@ -597,6 +605,7 @@ function create(canvas) {
     const names = [
       'camera',
       'response',
+      'cityPulse',
       'pull',
       'torsion',
       'chapter',
@@ -702,6 +711,13 @@ function create(canvas) {
     );
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);
+    const city = m.energy.boss;
+    const wave = city?.waves.findLast(w => w.kind !== 'cut' && city.t >= w.time);
+    const age = wave ? city.t - wave.time : 0;
+    const glow = wave ? city.strength * (wave.resonant ? 2 : wave.paired || wave.kind !== 'tap' ? 1.4 : .82) : 0;
+    const fracture = city?.waves.findLast(w => w.kind === 'cut' && w.collision);
+    const split = fracture && !fixed && !steady ? city.strength *
+      Math.sin(Math.PI * Math.min(1, Math.max(0, (city.t - fracture.time) / .54))) ** 2 : 0;
     for (const u of [sky, ground, geometry]) {
       if (u === ground) {
         gl.enable(gl.DEPTH_TEST);
@@ -709,6 +725,7 @@ function create(canvas) {
       }
       gl.useProgram(u.p);
       gl.uniform2f(u.size, width, height);
+      gl.uniform4f(u.cityPulse, age, glow, city ? city.strength * (city.charge + .24 * Math.max(0, trance - .2)) : 0, split);
       gl.uniform2f(u.response, m.energy.impact ?? 0, m.energy.resonance ?? -1);
       gl.uniform1f(u.pull, m.energy.pull ?? 0);
       gl.uniform1i(u.world, world.id);

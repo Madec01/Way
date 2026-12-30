@@ -616,3 +616,6 @@ header { pointer-events: none; }
  letter-spacing:.04em;white-space:nowrap;pointer-events:none;text-shadow:0 1px 5px #000;
 }
 #reward {font:bold 14px Barlow;letter-spacing:.05em;color:#93ffdf;margin:.3rem 0}
+#bossSettings{border:1px solid #ac8aff66;border-radius:12px;padding:0 .7em;background:#21173e80}
+#bossSettings summary{color:#dabaff;cursor:pointer;padding:.85em 0;letter-spacing:.07em}
+#bossSettings select{max-width:53%;background:#16233d;color:white;border:1px solid #53667c;border-radius:8px;padding:.45em}

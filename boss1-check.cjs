@@ -58,7 +58,7 @@ const { chromium } = require('playwright'),
     await check('sample', book.charts.rift.soloNotes.filter(n => n.end <= 30).length);
     await check('learn', 22);
     await check('zen', 303);
-    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-47'));
+    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-48'));
     await p.context().setOffline(true);
     await p.reload();
     await p.waitForSelector('#start:enabled');

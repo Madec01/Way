@@ -153,6 +153,21 @@ export function target(w, h, n, t) {
   // curve, including its initial height, in both Duo and Quad.
   const x = a.x + f * (b.x - a.x);
   const y = a.y + f * (b.y - a.y);
+  if (n.thumb && n.kind === 'flow') {
+    // Preserve the contour in physical pixels on tall displays. Move the
+    // whole stroke into reach rather than clipping the tops of phrases.
+    const short = Math.min(w,h);
+    const reach = Math.min(.25*w, .48*short);
+    const localX = x - (path[0].x < .5 ? .25 : .75);
+    const amplitude = n.thumb * short;
+    const dx = localX * amplitude * 1.64 * (n.hand && n.hand !== Math.sign(path[0].x-.5) ? -1 : 1);
+    const dy = (y-.575)*.68*amplitude;
+    return {
+      x:(n.side<0?reach:w-reach)+dx,
+      y:.70*h+dy,
+      r:n.quad?quadPad(w,h,n.side,n.lane).r:n.hand?short*.12:g.r
+    };
+  }
   if (n.hand) {
     // Fold either authored hand onto the chosen thumb's reachable area.
     const inset = Math.min(1, Math.max(0, (Math.abs(x - 0.5) - 0.1) / 0.25));
@@ -452,7 +467,7 @@ export class Session {
         gap = Math.min(gap, Math.hypot(x - nearby.x, y - nearby.y) + 0.16 * p.r);
       }
     }
-    const d = Math.min(gap, Math.hypot(x - n.x, y - n.y) + (1 - settle) * gap) / (p.r * (n.solo ? 1.65 : this.mode.radius));
+    const d = Math.min(gap, Math.hypot(x - n.x, y - n.y) + (1 - settle) * gap) / (p.r * (n.solo ? 1.65 : this.mode.radius) * (n.thumb ? 1.1 : 1));
     return Math.max(0, Math.min(1, (1 - d) / 0.65));
   }
 
@@ -556,10 +571,12 @@ export class Session {
   release(id, t) {
     const n = this.notes.find(a => !a.done && a.id === id);
     if (!n) return;
-    if (!longNote(n) || n.finishDirection) return this.judge(n, t, 0, 'slice');
+    const releaseLead = n.solo ? .30 : n.duet === 'pass' ? .18 : n.releaseWindow;
+    const reconnect = n.thumb && t < n.end - releaseLead;
+    if (!longNote(n) || (n.finishDirection && !reconnect)) return this.judge(n, t, 0, 'slice');
     this.integrate(n, t, n.px, n.py);
     this.track(n, t);
-    if ((n.solo || n.duet) && t < n.end - 0.3 && n.detached == null) {
+    if ((reconnect || ((n.solo || n.duet) && t < n.end - 0.3)) && n.detached == null) {
       n.detached = t;
       n.outside = t;
       n.id = Symbol('reconnect');
