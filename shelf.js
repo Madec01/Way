@@ -15,7 +15,7 @@ export function setArt(node, i) {
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const statKey = 'way.rift.profile.16';
 const stats = () => JSON.parse(localStorage.getItem(statKey) || '{}');
-const names = { accessible: 'Accessible', normal: 'Normal', expert: 'Expert', rift: 'RIFT' };
+const names = { accessible: 'Accessible', normal: 'Normal', expert: 'Expert', rift: 'RIFT', voyage: 'Voyage' };
 export function saveRun(key, grade, combo, notes) {
   const all = stats(),
     before = summary(all, readProgress()),

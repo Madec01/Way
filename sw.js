@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-40';
+const version = 'way-run-41';
 const files = [
   './',
   'tracks/boss1.json',
@@ -10,6 +10,7 @@ const files = [
   'tracks/boss1/v30/normal.rift.json',
   'tracks/boss1/v30/expert.rift.json',
   'tracks/boss1/v30/rift.rift.json',
+  'tracks/boss1/voyage.rift.json',
   'tracks/boss1/reference.rift.json',
   'atelier.css',
   'index.html',

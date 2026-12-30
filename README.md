@@ -2,6 +2,10 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V41 • Boss 1 — Voyage
+
+[Ouvrir Voyage](https://madec01.github.io/Way/#voyage) ou sélectionner **Voyage** sur la fiche Boss 1. Cette variante utilise la précision Normal et possède ses propres records. Elle propose 298 gestes en Duo et Quad, 216 à une main. Le bouton **Normal** retrouve la partition précédente. Le master reste identique. Les six courbes de lumière et la partition suffisent au jeu.
+
 ### V40 • Atelier V3
 
 [Guide de création](ATELIER-V3.md) · [Analyse locale des stems et MIDI](offline/STEMS.md)

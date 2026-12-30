@@ -90,8 +90,8 @@ async function read(path, id = current.track, signal) {
   return r;
 }
 async function generated(mode, id = current.track, music = buffer, sha = current.audio.sha256) {
-  if (!['accessible', 'normal', 'expert', 'rift', 'reference'].includes(mode)) throw Error('Difficulté inconnue');
-  const level = await (await read((mode === 'reference' ? '' : 'v30/') + mode + '.rift.json', id)).json();
+  if (!(mode === 'voyage' && id === 'boss1') && !['accessible', 'normal', 'expert', 'rift', 'reference'].includes(mode)) throw Error('Difficulté inconnue');
+  const level = await (await read((['reference','voyage'].includes(mode) ? '' : 'v30/') + mode + '.rift.json', id)).json();
   if (
     level.version !== 2 ||
     level.track !== id ||
@@ -111,7 +111,12 @@ async function loadTrack(id, signal) {
     ).join('');
     music = await audio.decodeAudioData(bytes);
   }
-  const mode = select.value;
+  const mode = select.value === 'voyage' && id !== 'boss1' ? 'normal' : select.value;
+  if (mode === 'voyage') {
+    const level = await generated(mode, id, music, sha);
+    level.soloNotes = level.notes;
+    return { level, music };
+  }
   const [level, arrangement] = await Promise.all([
     generated(mode, id, music, sha),
     read('solo/' + mode + '.rift.json', id).then(r => r.json()),
@@ -150,7 +155,8 @@ async function choose(id) {
     preloadScenes(id);
     buffer = music;
     localStorage.riftSong = song.value = id;
-    localStorage.riftMode = select.value;
+    localStorage.riftMode = select.value = level.variant || level.difficulty;
+    document.querySelector('[data-mode="voyage"]').hidden = id !== 'boss1';
     $('metadata').textContent =
       Math.round(level.bpm) +
       ' BPM　 /　 ' +
@@ -162,7 +168,7 @@ async function choose(id) {
   } catch (e) {
     if (current) {
       song.value = current.track;
-      select.value = current.difficulty;
+      select.value = current.variant || current.difficulty;
       $('best').textContent = 'Chargement impossible · vérifie la connexion';
     }
     throw e;
@@ -200,7 +206,7 @@ const record = () =>
   (solo.checked || ['expert', 'rift'].includes(current.difficulty) ? 'way.rift.v32.' : 'way.rift.v30.') +
   current.track +
   '.' +
-  current.difficulty +
+  (current.variant || current.difficulty) +
   (hand.value === 'quad' ? '.quad' : '') +
   (Number(hand.value) ? '.hand' + hand.value : solo.checked ? '.solo' : '');
 let samples = [];
@@ -1151,14 +1157,18 @@ try {
     ? localStorage.riftMode
     : 'normal';
   try {
-    await choose(localStorage.riftSong || 'boss1');
+    const direct = location.hash === '#voyage';
+    if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
+    await choose(direct ? 'boss1' : localStorage.riftSong || 'boss1');
+    if (direct) history.replaceState(null, '', location.pathname + location.search);
   } catch {
+    if (select.value === 'voyage') select.value = 'normal';
     await choose('boss1');
   }
   setupMixer({
     audio,
     stop: () => shelf.stop(),
-    settings: () => [current.difficulty, hand.value, solo.checked].join('.'),
+    settings: () => [current.variant || current.difficulty, hand.value, solo.checked].join('.'),
     load: async (id, signal) => {
       await audio.resume();
       const { level, music } = id === current.track ? { level: current, music: buffer } : await loadTrack(id, signal);
@@ -1198,7 +1208,8 @@ try {
   };
   $('sample').onclick = async () => {
     await audio.resume();
-    draft = { ...(await generated('reference')), sample: true, start: 0, end: 30, music: buffer };
+    const clip = current.variant === 'voyage' ? current : await generated('reference');
+    draft = { ...clip, notes: clip.notes.filter(n => n.end <= 30), sample: true, start: 0, end: 30, music: buffer };
     start();
   };
   openStudio = atelier({

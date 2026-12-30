@@ -974,3 +974,17 @@ body.trance #power span {
 #takeStatus {margin-top:.5em;color:#bbd4ed}
 #recorder button {padding:10px 6px;font-size:14px;min-height:40px}
 @media(max-height:460px){#recorder{padding:10px}}
+
+#home #modes [data-mode="voyage"] {
+  color: #ffcd91;
+  background: linear-gradient(120deg, #62376666, #a052342e);
+}
+#home #modes [data-mode="voyage"][aria-pressed="true"] {
+  background: linear-gradient(110deg, #ffc986, #ff9fbb);
+  color: #23132a;
+  box-shadow: none;
+}
+#home #modes:has([data-mode="voyage"]:not([hidden])) button {
+  padding-inline: 2px;
+  min-width: 0;
+}

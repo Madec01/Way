@@ -78,49 +78,7 @@ for (const track of ['boss1', 'boss3', 'mywork', '28012022', 'desert3', 'attract
     });
     for (const fps of [30, 60, 120])
       test(track + " " + key + ' • ' + fps + ' fps, complete chart', () => {
-        const size = { width: 844, height: 390 };
-        const run = new Session(chart.notes, () => {}, chart.difficulty,solo);
-        const actions = [];
-        for (const n of run.notes) {
-          const point = t => target(size.width, size.height, n, t);
-          const press = n.time - (n.kind === 'cut' ? 0.025 : 0);
-          actions.push([
-            press,
-            () => {
-              const { x, y, r } = point(n.time);
-              run.press(n.side, press, n.side, x, y, r, size);
-            },
-          ]);
-          if (n.kind === 'flow') {
-            for (let t = n.time; t < n.end; t += 1 / fps) {
-              const { x, y } = point(t);
-              actions.push([t, () => run.move(n.side, t, x, y, 16)]);
-            }
-          }
-          actions.push([
-            n.end,
-            () => {
-              const { x, y } = point(n.end);
-              if (n.kind === 'flow') run.move(n.side, n.end, x, y, 16);
-              if (n.direction || n.finishDirection) {
-                const a = directionAngle(n.direction || n.finishDirection);
-                run.move(n.side, n.end, x + 40 * Math.cos(a), y + 40 * Math.sin(a), 16);
-              }
-              run.release(n.side, n.end);
-            },
-          ]);
-        }
-        actions.sort((a, b) => a[0] - b[0]);
-        let j = 0;
-        for (let f = 0; f <= Math.ceil((chart.clipEnd ?? chart.audio.duration) * fps); f++) {
-          while (j < actions.length && actions[j][0] <= f / fps) actions[j++][1]();
-          run.tick(f / fps);
-        }
-        assert.deepEqual(
-          run.notes.filter(n => n.reason !== 'hit').map(n => [n.time, n.kind, n.reason]),
-          []
-        );
-        assert.equal(run.best, chart.notes.length);
+        simulate(chart, fps, solo, 0, chart.notes.length);
       });
   }
 }
@@ -180,3 +138,69 @@ test('Boss 1 • guided Duo uses real attacks and a musical resonance',()=>{
  assert.equal(s.notes.find(n=>n.resonant).time,20.934);
  for(const n of s.notes)assert.ok(instruction(n.time)&&n.end<45);
 });
+
+function simulate(chart, fps, solo, hand, expected) {
+  const size = { width: 844, height: 390 };
+  const run = new Session(chart.notes, () => {}, chart.difficulty, solo, null, hand);
+  const actions = [];
+  for (const n of run.notes) {
+    const point = t => target(size.width, size.height, n, t);
+    const press = n.time - (n.kind === 'cut' ? 0.025 : 0);
+    actions.push([
+      press,
+      () => {
+        const { x, y, r } = point(n.time);
+        run.press(n.side, press, n.side, x, y, r, size);
+      },
+    ]);
+    if (n.kind === 'flow') {
+      for (let t = n.time; t < n.end; t += 1 / fps) {
+        const { x, y } = point(t);
+        actions.push([t, () => run.move(n.side, t, x, y, 16)]);
+      }
+    }
+    actions.push([
+      n.end,
+      () => {
+        const { x, y } = point(n.end);
+        if (n.kind === 'flow') run.move(n.side, n.end, x, y, 16);
+        if (n.direction || n.finishDirection) {
+          const a = directionAngle(n.direction || n.finishDirection);
+          run.move(n.side, n.end, x + 40 * Math.cos(a), y + 40 * Math.sin(a), 16);
+        }
+        run.release(n.side, n.end);
+      },
+    ]);
+  }
+  actions.sort((a, b) => a[0] - b[0]);
+  let j = 0;
+  for (let f = 0; f <= Math.ceil((chart.clipEnd ?? chart.audio.duration) * fps); f++) {
+    while (j < actions.length && actions[j][0] <= f / fps) actions[j++][1]();
+    run.tick(f / fps);
+  }
+  assert.deepEqual(
+    run.notes.filter(n => n.reason !== 'hit').map(n => [n.time, n.kind, n.reason]),
+    []
+  );
+  assert.equal(run.best, expected);
+}
+
+const voyage = JSON.parse(readFileSync('tracks/boss1/voyage.rift.json'));
+test('Boss 1 Voyage • private sources excluded, lighting covers the master', () => {
+  assert.equal(voyage.audio.sha256, createHash('sha256').update(readFileSync('tracks/boss1/music.mp3')).digest('hex'));
+  assert.equal(validateNotes(voyage.notes, voyage.audio.duration, 'normal', voyage.bpm), '');
+  assert.equal(voyage.notes.length, 298);
+  assert.equal(voyage.spectrum.lights.length, 2);
+  for (const rgb of voyage.spectrum.lights) {
+    assert.equal(rgb.length, Math.ceil(voyage.audio.duration * 10) * 3);
+    assert.ok(rgb.every(v => Number.isInteger(v) && v >= 0 && v <= 255));
+  }
+  assert.doesNotMatch(JSON.stringify(voyage), /studio|sourceId|stemId|\.mid\b|\.mp3\b/);
+});
+for (const hand of ['quad', 0, -1, 1]) {
+  for (const fps of [30, 60, 120]) {
+    test('Boss 1 Voyage • ' + hand + ' • ' + fps + ' fps', () => {
+      simulate(voyage, fps, true, hand, Number(hand) ? 216 : 298);
+    });
+  }
+}

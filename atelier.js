@@ -1450,9 +1450,9 @@ export function atelier({
   );
   const open = guard(async () => {
     dialog.showModal();
-    if (!music || previousTrack !== level().track || (!project && !dirty && level().difficulty !== previousLevel))
+    if (!music || previousTrack !== level().track || (!project && !dirty && (level().variant || level().difficulty) !== previousLevel))
       await prepare(original(), null, level(), '');
-    previousLevel = level().difficulty;
+    previousLevel = level().variant || level().difficulty;
     previousTrack = level().track;
     draw();
     list().catch(() => message('Sauvegarde locale indisponible.', true));

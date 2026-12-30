@@ -280,6 +280,54 @@ function panorama(track, chapter, width) {
   if (loadedTrack !== track || !draw(slides[i], 1)) c.drawImage(bg, (W - width) / 2, 0, width, H);
   if (loadedTrack === track && chapter > i) draw(slides[i + 1], chapter - i);
 }
+// Two low-rate RGB envelopes drive the city without decoding extra audio.
+function skyline(lights, t, energy) {
+  const upper = { step: .1, rgb: lights[1] };
+  const strings = band({ step: .1, rgb: lights[0] }, t, 2);
+  const synth = band(upper, t, 0), brass = band(upper, t, 1), choir = band(upper, t, 2);
+  const phase = reduced || energy.fixed ? 0 : t * (energy.steady ? .22 : .54);
+  const strength = reduced ? .32 : .74;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.globalAlpha = strength;
+  if (choir > .03) glow(X, Y, W * (.28 + choir * .28), '#89caff', choir * .32);
+  if (brass > .03) {
+    for (const sign of [-1, 1]) {
+      const x = X + sign * W * .31;
+      const beam = c.createLinearGradient(x, Y, x, 0);
+      beam.addColorStop(0, '#ff884400');
+      beam.addColorStop(.24, '#ff904155');
+      beam.addColorStop(1, '#ffc26000');
+      c.globalAlpha = strength * brass;
+      c.fillStyle = beam;
+      c.beginPath();
+      c.moveTo(x, Y);
+      c.lineTo(x - V * .085, 0);
+      c.lineTo(x + V * .085, 0);
+      c.fill();
+    }
+  }
+  for (let i = 0; i < (limited ? 2 : 4); i++) {
+    const y = H * (.16 + i * .028);
+    const lift = V * (.05 + .10 * synth);
+    const height = V * (.012 + .06 * strings);
+    const g = c.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0, '#49cfff00');
+    g.addColorStop(.32, '#76cfff');
+    g.addColorStop(.68, '#f080ef');
+    g.addColorStop(1, '#f080ef00');
+    c.globalAlpha = strength * (.18 * strings + .07 * synth);
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(0, y);
+    const a = y + lift * Math.sin(phase + i * .43), b = y - lift * Math.cos(phase + i * .35);
+    c.bezierCurveTo(.28 * W, a, .65 * W, b, W, y);
+    c.bezierCurveTo(.65 * W, b - height, .28 * W, a + height, 0, y);
+    c.fill();
+  }
+  c.restore();
+}
+
 function portal(t, beats, fx, preview, spectrum, track, energy) {
   reflective = false;
   const m = music(t, beats, fx);
@@ -306,6 +354,11 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
   if (spectrum) {
     m.silence *= 1 - Math.max(low, mid, high);
     m.bass = low;
+    if (spectrum.lights) {
+      const rhythm = { step: .1, rgb: spectrum.lights[0] };
+      m.bass = .36 * low + .64 * band(rhythm, t, 0);
+      m.kick = Math.max(m.kick, .76 * band(rhythm, t, 1));
+    }
     m.intensity = 0.55 * mid + 0.45 * high;
   }
   if (
@@ -1441,6 +1494,7 @@ export function render(
     energy.pull = clamp(1 + energy.scene.age / 1.6) ** 2;
   }
   portal(local, beats, fx, preview, spectrum, track, energy);
+  if (!preview && spectrum?.lights && !energy.fixed) skyline(spectrum.lights, local, energy);
   if (energy.scene?.gate) gateway(energy.scene, energy.fixed || reduced);
   else {
     const cue=fx.find(e=>e.type==='portal'&&t>=e.time-1.6&&t<e.time+.65);
