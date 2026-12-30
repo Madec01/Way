@@ -1,0 +1,163 @@
+{
+ "results": [
+  {
+   "id": "boss1",
+   "zen": false,
+   "health": 0,
+   "glDraws": [
+    7272,
+    1428,
+    20280,
+    8664
+   ],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "0.919242%",
+   "quality": "auto",
+   "cam": "soft"
+  },
+  {
+   "id": "finalbattle",
+   "zen": false,
+   "health": 0,
+   "glDraws": [
+    14556,
+    6012
+   ],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "0.189772%",
+   "quality": "auto",
+   "cam": "soft"
+  },
+  {
+   "id": "attraction2",
+   "zen": false,
+   "health": 0,
+   "glDraws": [],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "0.0197698%",
+   "quality": "auto",
+   "cam": "soft"
+  },
+  {
+   "id": "finalbattle",
+   "zen": false,
+   "health": 0,
+   "glDraws": [
+    14556,
+    6012
+   ],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "0.333434%",
+   "quality": "auto",
+   "cam": "stable"
+  },
+  {
+   "atelier": 4,
+   "track": "finalbattle"
+  },
+  {
+   "seeks": [
+    {
+     "t": 16.4,
+     "w": 429,
+     "h": 113,
+     "sha": "8b8e92c2ec5c22010768f1cd81029efe20cc18bf984536e1809a48b7715b7d51"
+    },
+    {
+     "t": 150,
+     "w": 429,
+     "h": 113,
+     "sha": "de86efa4ae475bdb4025f876c398ced65d542cab71d06c6d241ee308f91704c0"
+    },
+    {
+     "t": 233,
+     "w": 429,
+     "h": 113,
+     "sha": "12d52a4f48660e08176a767d4015d99c829fecc2073c614c46a977e93921d500"
+    },
+    {
+     "t": 150,
+     "w": 429,
+     "h": 113,
+     "sha": "de86efa4ae475bdb4025f876c398ced65d542cab71d06c6d241ee308f91704c0"
+    },
+    {
+     "t": 223.808,
+     "w": 429,
+     "h": 113,
+     "sha": "f28a4879215088c3a3b3b228ddc43d2a1ce97da4239ebb5400d470d4031c4276"
+    },
+    {
+     "t": 233,
+     "w": 429,
+     "h": 113,
+     "sha": "12d52a4f48660e08176a767d4015d99c829fecc2073c614c46a977e93921d500"
+    }
+   ]
+  },
+  {
+   "id": "finalbattle",
+   "zen": false,
+   "health": 0,
+   "glDraws": [
+    24852
+   ],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "0.104027%",
+   "quality": "auto",
+   "cam": "off"
+  },
+  {
+   "id": "finalbattle",
+   "zen": true,
+   "health": 0,
+   "glDraws": [],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "0.0061024%",
+   "quality": "lite",
+   "cam": "soft"
+  },
+  {
+   "id": "finalbattle",
+   "zen": false,
+   "health": 0,
+   "glDraws": [],
+   "field": [
+    455,
+    265
+   ],
+   "progress": "0.0016092%",
+   "quality": "auto",
+   "cam": "soft"
+  },
+  {
+   "mode": "live",
+   "title": "LIVE",
+   "playing": true
+  },
+  {
+   "mode": "chrono",
+   "title": "CHRONOFALL",
+   "playing": true
+  }
+ ],
+ "errors": []
+}

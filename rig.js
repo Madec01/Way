@@ -20,7 +20,7 @@ export function rigMesh(gl,models,bytes){
   const vbo=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
   gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(bytes),gl.STATIC_DRAW);
-  const all={};
+  const all={},buffers=[vbo];
   for(const [name,m] of Object.entries(models)){
     const vao=gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -28,7 +28,9 @@ export function rigMesh(gl,models,bytes){
     gl.vertexAttribPointer(1,3,gl.BYTE,true,12,m.start+6);
     gl.vertexAttribPointer(2,3,gl.UNSIGNED_BYTE,false,12,m.start+9);
     for(let i=0;i<3;i++)gl.enableVertexAttribArray(i);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+    const elements=gl.createBuffer();
+    buffers.push(elements);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,elements);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(bytes,m.start+m.count*12,m.length),gl.STATIC_DRAW);
     const rigs=models[m.source??name].rigs;
     all[name]={...m,rigs,vao,matrix:new Float32Array(rigs.length*12)};
@@ -52,5 +54,9 @@ export function rigMesh(gl,models,bytes){
     gl.drawElementsInstanced(gl.TRIANGLES,m.length,gl.UNSIGNED_SHORT,0,count);
     count=0;
   }
-  return {place,draw};
+  function dispose(){
+    for(const {vao} of Object.values(all))gl.deleteVertexArray(vao);
+    for(const buffer of buffers)gl.deleteBuffer(buffer);
+  }
+  return {place,draw,dispose};
 }

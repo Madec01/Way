@@ -1,0 +1,8 @@
+atlas 294 0 ['Atlas • right bay', 'Gate • right leaf']
+sanctuary 2849 257 ['arcade', 'bearer', 'belvedere', 'bird', 'choirLoft', 'citadel', 'colossus', 'court', 'crypt', 'dome', 'door', 'guardian', 'keystone', 'oracle', 'orbits', 'pendulum', 'relic', 'relief', 'ruin', 'sibyl', 'suspension', 'throne', 'titan', 'wheel']
+verified 49
+Blender 4.3.2
+Read blend: "/workspace/way/art/atlas.blend"
+Read blend: "/workspace/way/art/sanctuary.blend"
+
+Blender quit

@@ -329,9 +329,10 @@ function skyline(lights, t, energy) {
   c.restore();
 }
 
-function portal(t, beats, fx, preview, spectrum, track, energy) {
+function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
   reflective = false;
   const m = music(t, beats, fx);
+  if(track==="finalbattle") m.foreground=notes;
   m.energy = energy;
 
   const chapter = energy.fixed ? (energy.fixedStage ?? 0) : chapterAt(track, t, beats, fx);
@@ -427,9 +428,11 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
       c.fillStyle = 'rgba(1,4,24,' + 0.52 * m.silence + ')';
       c.fillRect(0, 0, W, H);
     }
-    if (m.impact) glow(X, Y, V * 0.91, secondary, m.impact * 0.63);
-    if (m.snare) glow(X + m.side * W * 0.4, H * 0.3, V * 0.42, secondary, m.snare * 0.64);
-    if (m.halo) glow(X, Y, V * 0.37, primary, m.halo * 0.44);
+    const veil = track === 'finalbattle' && !energy.fixed
+      ? .19 * Number(document.getElementById('sacredLight')?.value ?? 85) / 100 : 1;
+    if (m.impact) glow(X, Y, V * 0.91, secondary, m.impact * 0.63*veil);
+    if (m.snare) glow(X + m.side * W * 0.4, H * 0.3, V * 0.42, secondary, m.snare * 0.64*veil);
+    if (m.halo) glow(X, Y, V * 0.37, primary, m.halo * 0.44*veil);
     return;
   }
   // The flat fallback banks through turns without the full 3D barrel roll.
@@ -1602,7 +1605,7 @@ export function render(
   if (energy.scene?.gate && energy.scene.age < 0 && !reduced && !energy.steady) {
     energy.pull = clamp(1 + energy.scene.age / 1.6) ** 2;
   }
-  portal(local, beats, fx, preview, spectrum, track, energy);
+  portal(local, beats, fx, preview, spectrum, track, energy, notes);
   if (!preview && spectrum?.lights && !energy.fixed && !energy.pilot) skyline(spectrum.lights, local, energy);
   if (energy.pilot || energy.live) return;
   if(energy.boss)pulseCity(c,W,H,t,energy.boss,energy.trance,reduced);

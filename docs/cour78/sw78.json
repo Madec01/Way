@@ -1,0 +1,90 @@
+[
+  {
+    "update": false,
+    "initial": [
+      "way-run-78"
+    ],
+    "current": [
+      "way-run-78"
+    ],
+    "sanctuary": [
+      [
+        "precinct.js",
+        "ccb2389758bf05ae0b57c00b446aadbb6014ceae73fa0fd55475ac2947accf85"
+      ],
+      [
+        "sanctuary.js",
+        "024f7f40f4a4d733d746deac24203c38c842b5ca8a38e4506405f14458474940"
+      ],
+      [
+        "tracks/finalbattle/sanctuary.json",
+        "568fe04ea37e966c9a32bf822ff173090f50491a575d5e97e8950f7ae0fc7c7f"
+      ],
+      [
+        "tracks/finalbattle/sanctuary.bin",
+        "f8ec5547649c4c08c77fea19ebe04342845e685be28a54934822bee36f889568"
+      ]
+    ],
+    "filesChecked": 127,
+    "online": {
+      "version": "V78",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "offline": {
+      "version": "V78",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "playing": "1.01279%",
+    "errors": []
+  },
+  {
+    "update": true,
+    "initial": [
+      "way-run-76"
+    ],
+    "waiting": [
+      "way-run-76",
+      "way-run-78"
+    ],
+    "current": [
+      "way-run-78"
+    ],
+    "sanctuary": [
+      [
+        "precinct.js",
+        "ccb2389758bf05ae0b57c00b446aadbb6014ceae73fa0fd55475ac2947accf85"
+      ],
+      [
+        "sanctuary.js",
+        "024f7f40f4a4d733d746deac24203c38c842b5ca8a38e4506405f14458474940"
+      ],
+      [
+        "tracks/finalbattle/sanctuary.json",
+        "568fe04ea37e966c9a32bf822ff173090f50491a575d5e97e8950f7ae0fc7c7f"
+      ],
+      [
+        "tracks/finalbattle/sanctuary.bin",
+        "f8ec5547649c4c08c77fea19ebe04342845e685be28a54934822bee36f889568"
+      ]
+    ],
+    "filesChecked": 127,
+    "online": {
+      "version": "V78",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "offline": {
+      "version": "V78",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "playing": "0.634255%",
+    "errors": []
+  }
+]

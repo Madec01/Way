@@ -2,6 +2,12 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V78 • Final Battle Drop, la Cour solaire
+
+[Jouer](https://madec01.github.io/Way/#finalbattle) · [Comparer V76 et V78](https://madec01.github.io/Way/docs/cour78/) · [Voir la dernière phrase](docs/cour78/titan.mp4) · [Fabrication et recette](docs/cour78/README.md)
+
+Choisir **Classique**, **3D adaptative** et **Caméra douce**. Le nouveau décor s’étend sous les pas du joueur, de la crypte à la plateforme solaire. Le réglage **Éclat · Final Battle Drop** ajuste les lumières. Le profil 3D allégé conserve les articulations. Le décor léger, la réduction des animations et la caméra fixe ont leurs propres chemins de secours.
+
 ### V77 • Boss 1, la Cité symphonique
 
 [Jouer à Boss 1](https://madec01.github.io/Way/#boss1) · [Voir le pont et les deux drops](docs/city.mp4) · [Ouvrir les modules Blender](art/city.blend)

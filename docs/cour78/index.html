@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIFT · Final Battle Drop — carnet de réalisation</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:clamp(15px,4vw,48px);max-width:1220px;color:#ffeeda;background:radial-gradient(ellipse at 63% 0%,#301b32,transparent 58%),#0d0b14;font:16px/1.5 system-ui,sans-serif}nav,section,header,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{justify-content:space-between;font-size:14px}h1{font:normal clamp(38px,6.4vw,82px)/1 Georgia,serif;letter-spacing:-.04em;margin:40px 0 12px}a,small,label,figcaption{color:#fac283}a{text-underline-offset:.25em}p{color:#c5bacc}button,select{background:#211c2b;color:inherit;font:inherit;border:1px solid #554559;padding:10px 13px;border-radius:8px;max-width:100%}button{cursor:pointer}button[aria-pressed=true]{color:#1d1320;background:#fbc883}header{justify-content:space-between;margin:22px 0 10px}figure{margin:0;flex:1;min-width:min(100%,360px)}img,video{display:block;width:100%;border-radius:8px;object-fit:contain;max-height:73vh;background:#080610}figcaption{padding:9px 0 14px}input{width:100%;accent-color:#ffc070;height:34px}h2{font:normal 31px Georgia,serif;margin:38px 0 13px}.tall figure{min-width:40%}footer{margin-top:32px;display:flex;gap:20px;flex-wrap:wrap}
+</style>
+<nav><strong>R I F T　/　78</strong><a href="../../#finalbattle">Jouer à Final Battle Drop ↗</a></nav>
+<h1>La Cour solaire</h1>
+<p>Final Battle Drop ・ MaDeC　 /　 Caméra douce ・ Éclat 85 %</p>
+<header><div class="tools"><button id="w" aria-pressed="true">Paysage</button><button id="p" aria-pressed="false">Portrait</button></div><select id="scene" aria-label="Instant du master"></select></header>
+<section id="compare"><figure><img id="old" alt="Scène V76"><figcaption>V76 ・ référence</figcaption></figure><figure><img id="next" alt="Scène V78"><figcaption>V78 ・ deuxième passe</figcaption></figure></section>
+<input id="slide" type="range" min="0" value="0" aria-label="Parcourir les instants">
+<p>Les deux vues utilisent les mêmes gestes du jeu, au même instant du master. Déplace le curseur pour traverser les cinq tableaux et les passages chargés de RIFT Quad.</p>
+<h2>Les transformations</h2>
+<section><figure><video src="seuils.mp4" controls preload="none" playsinline poster="78capwide17.jpg"></video><figcaption>Les quatre premiers seuils et le silence de l’Éclipse</figcaption></figure>
+<figure><video src="titan.mp4" controls preload="none" playsinline poster="78capwide13.jpg"></video><figcaption>De 3 min 34 à la fin du master, sans coupe</figcaption></figure></section>
+<p>Vidéos de contrôle rendues image par image à 8 images/s avec le moteur du jeu et les gestes Normal Duo. Les mesures de cadence en lecture réelle sont séparées.</p>
+<footer><a href="https://github.com/Madec01/Way/tree/main/docs/cour78">Rapport et preuves</a><a href="https://github.com/Madec01/Way/blob/main/art/sanctuary.blend">Scène Blender</a><a href="https://github.com/Madec01/Way/blob/main/offline/precinct-art.py">Construction des salles</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const names=['Sanctuaire','Nef','Procession','Éclipse','Cour solaire','Titan'];
+const stamps=[2,16,75,92,115.5,124,150,166,190,204,217,224.7,230,238,245,247.5,60,64,105,159.844,184,223.808];
+const items=[...stamps,...[194.248,194.65,195,195.33,227.554,228.18,228.9,229.21]].map((t,i)=>({t,i})).sort((a,b)=>a.t-b.t);
+const options=$('scene'),slide=$('slide');
+for(const {t,i} of items)options.add(new Option(t.toLocaleString('fr')+' s · '+names[[63.658,104.904,134.66,183.658,223.808].filter(x=>x<=t).length]+(i>=stamps.length?' · Quad':'')));
+slide.max=items.length-1;
+function show(k,portrait=$('compare').classList.contains('tall')){
+ $('compare').classList.toggle('tall',portrait);
+ $('w').setAttribute('aria-pressed',!portrait);$('p').setAttribute('aria-pressed',portrait);
+ const {i}=items[k];options.selectedIndex=k;slide.value=k;
+ const quad=i>=stamps.length,key=(portrait?'portrait':'wide')+(quad?i-stamps.length:i)+'.jpg';
+ $('old').src='76'+(quad?'quad':'compare')+key;
+ $('next').src='78'+(quad?'quad':'cap')+key;
+}
+slide.oninput=()=>show(+slide.value);options.onchange=()=>show(options.selectedIndex);
+$('w').onclick=()=>show(+slide.value,false);$('p').onclick=()=>show(+slide.value,true);show(items.findIndex(e=>e.t===238),innerWidth<740);
+</script>
+</html>

@@ -1,3 +1,4 @@
+import {exposures,veilShader} from './precinct.js';
 import {loadSanctuary,sacredVertex,sacredFragment,sanctuaryMesh} from './sanctuary.js';
 import {cityVertex,cityFragment,cityMesh,loadCity} from './city.js';
 import {statueVertex,statueFragment,statueMesh,gateAt} from './sentinels.js';
@@ -232,6 +233,7 @@ void main(){
   if(battle>.5){
     col=mix(col,vec3(.008,.003,.022),climax()*(1.-smoothstep(.88,.96,d)));
     col+=climax()*vec3(.94,.41,.13)*exp(-abs(d-.952)*58.)*.84;
+    if(battle<1.5){
     // A choir of gold pipes, with a split down the nave on each release.
     float ax=abs(p.x)-opening*.054;
     float cell=ax*35.;
@@ -246,6 +248,14 @@ void main(){
     vec3 stone=vec3(.039,.012,.082)+mainColor*.19*(.6-face)+accent*(.36*glint+windows*(.33+.63*bands.z));
     col=mix(col*.72,stone,silhouette);
     col+=accent*.25*exp(-abs(p.y-.01)*19.)*(.44+beat);
+  }else{
+    col*=.74*(1.-.41*smoothstep(3.1,4.,chapter));
+    float constellations=pow(noise2(p*370.),24.)*smoothstep(.07,.38,abs(p.x));
+    col+=vec3(.76,.57,.88)*constellations;
+    col=mix(col,vec3(.032,.016,.075),.34*smoothstep(3.3,4.,chapter));
+    col+=.105*vec3(.37,.14,.67)*exp(-abs(p.y)*3.);
+    if(p.y<0.)col*=.24+.76*exp(p.y*6.);
+  }
   }
   if(orchestraSpan>0.) {
     vec3 day=mix(vec3(.91,.34,.45),vec3(1.,.77,.41),exp(-3.8*abs(p.y-.05)));
@@ -721,7 +731,7 @@ function create(canvas) {
       );
     }
     const names = [
-      'joints','angles','mount','carving','metal','voices','sacred',
+      'shade','joints','angles','mount','carving','metal','voices','sacred',
       'pose', 'orchestraSpan', 'pipes', 'gate', 'camera',
       'response',
       'cityPulse', 'battle','electric',
@@ -760,7 +770,7 @@ function create(canvas) {
     gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(i, i ? 4 : 3, gl.FLOAT, false, 28, i ? 12 : 0);
   }
-  let temple, artwork, band, instruments, statues, sculpt, active,
+  let veil, mask, temple, artwork, band, instruments, statues, sculpt, active,
     count,
     sections,
     plants,
@@ -772,6 +782,18 @@ function create(canvas) {
     if (gl.isContextLost()) return false;
     const world = worlds[track] ?? worlds.boss1;
     const choir = track === 'finalbattle';
+    if(!choir && statues){
+      statues.dispose();
+      gl.deleteProgram(sculpt.p);
+      statues=sculpt=undefined;
+    }
+    if(!choir && temple){
+      temple.dispose();
+      for(const {p} of [artwork,veil]){
+        gl.deleteProgram(p);
+      }
+      temple=artwork=veil=mask=undefined;
+    }
     if (choir && statues === undefined) {
       try {
         statues = statueMesh(gl);
@@ -794,6 +816,7 @@ function create(canvas) {
         if(temple){
           const common='#version 300 es\n'+uniforms;
           artwork=program(common+sacredVertex,common+sacredFragment);
+          veil=program(skyVertex,veilShader);mask=exposures();
         }
       }catch(error){
         temple=null;
@@ -894,8 +917,8 @@ function create(canvas) {
     const fracture = city?.waves.findLast(w => w.kind === 'cut' && w.collision);
     const split = fracture && !fixed && !steady ? city.strength *
       Math.sin(Math.PI * Math.min(1, Math.max(0, (city.t - fracture.time) / .54))) ** 2 : 0;
-    for (const u of hall ? [sky, ground, artwork] : orchestra ? [sky, ground, instruments] : nave ? [sky, ground, geometry, sculpt] : [sky, ground, geometry]) {
-      if (u === ground) {
+    for (const u of hall ? [sky, artwork] : orchestra ? [sky, ground, instruments] : nave ? [sky, ground, geometry, sculpt] : [sky, ground, geometry]) {
+      if (u === ground || u === artwork) {
         gl.enable(gl.DEPTH_TEST);
         if (world.id === 3) continue;
       }
@@ -906,7 +929,7 @@ function create(canvas) {
       gl.uniform2f(u.response, m.energy.impact ?? 0, m.energy.resonance ?? -1);
       gl.uniform1f(u.pull, m.energy.pull ?? 0);
       gl.uniform1i(u.world, world.id);
-      gl.uniform1f(u.battle, track === 'finalbattle' ? 1 : 0);
+      gl.uniform1f(u.battle, hall ? 2 : track === 'finalbattle' ? 1 : 0);
       gl.uniform1f(u.orchestraSpan, orchestra ? Math.min(1.38,Math.max(.69,width/height*.74)) : 0);
       gl.uniform4f(u.electric,urban?.age??-1,urban?.force??0,urban?.charge??0,urban?.sunrise??0);
       gl.uniform2f(u.camera, (m.energy.roll ?? 0) + (m.energy.spin ?? 0), m.energy.dive ?? 0);
@@ -958,6 +981,17 @@ function create(canvas) {
           const [first, length] = sections[i];
           if (length) gl.drawArrays(gl.TRIANGLES, first, length);
         }
+    }
+    if(hall && m.foreground?.length){
+      gl.disable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(veil.p);
+      gl.uniform2f(veil.size,width,height);
+      gl.uniform1fv(veil.shade,mask(m.foreground,t,w,h));
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      gl.disable(gl.BLEND);
+      gl.blendFunc(gl.ONE,gl.ZERO);
     }
     if (bloom) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);

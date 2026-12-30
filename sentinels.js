@@ -149,13 +149,14 @@ export function statueMesh(gl){
   const vao=gl.createVertexArray();
   gl.bindVertexArray(vao);
   const bytes=new DataView(data).getUint32(0,true)*12;
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  const vertices=gl.createBuffer(),elements=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,vertices);
   gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(data,4,bytes),gl.STATIC_DRAW);
   gl.vertexAttribPointer(0,3,gl.SHORT,false,12,0);
   gl.vertexAttribPointer(1,3,gl.BYTE,true,12,6);
   gl.vertexAttribPointer(2,2,gl.UNSIGNED_BYTE,false,12,9);
   for(let i=0;i<3;i++)gl.enableVertexAttribArray(i);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,elements);
   const indices=new Uint16Array(data,4+bytes);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
   // Blender writes complete material groups in descending articulation order.
@@ -163,7 +164,7 @@ export function statueMesh(gl){
   const first = group => indices.findIndex(i=>groups.getUint8(i*12+10)<=group);
   const bayStart=first(6), faceStart=first(1);
   gl.bindVertexArray(null);
-  return (uniforms,t,live,compact,passage)=>{
+  const draw=(uniforms,t,live,compact,passage)=>{
     gl.bindVertexArray(vao);
     gl.uniform4fv(uniforms.pose,expression(track,t,live));
     gl.enable(gl.BLEND);
@@ -178,6 +179,12 @@ export function statueMesh(gl){
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
   };
+  draw.dispose=()=>{
+    gl.deleteVertexArray(vao);
+    gl.deleteBuffer(vertices);
+    gl.deleteBuffer(elements);
+  };
+  return draw;
 }
 
 export function expression({lead,choir,kicks},t,live) {

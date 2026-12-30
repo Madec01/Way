@@ -1,3 +1,5 @@
+import {arrangement,solo} from './precinct.js';
+const clay=false;
 import {rigMesh} from './rig.js';
 export {poseRig} from './rig.js';
 import { sacredScore } from './sacred-score.js';
@@ -18,6 +20,13 @@ const flights=[[113.151,118.355],[120.771,126.51],[146.2,150.5],[162.474,168.183
 
 export function tableau(data,choir,t,fx,steady,live){
   const music=sacredScore(data,t);
+  if(live){
+    music.bass*=live[1]??1;
+    music.synth*=live[2]??1;
+    music.brass*=live[3]??1;
+    music.strings*=live[4]??1;
+    music.air*=live[5]??1;
+  }
   const [lead,chorus,nod,kick]=expression(choir,t,live);
   let propagation=-2,amplitude=0;
   for(const [stamp,force] of choir.kicks){
@@ -26,19 +35,24 @@ export function tableau(data,choir,t,fx,steady,live){
     if(age<.52){propagation=age;amplitude=force/255*(live?.[0]??1)}
   }
   const gate=gateAt(t,fx,steady);
+  // Continue the very same closed leaves into the fog before gateAt takes
+  // over. Never infer a door from the chapter (the eclipse is a silence).
+  const upcoming=!gate && fx.find(c=>c.type==='drop' && c.time>t);
+  const approach=upcoming?10+(upcoming.time-t)*(steady?9:15):Infinity;
   const waking=ease(t,4,14.234);
   const solar=ease(t,180.8,184.8);
-  const eclipse=ease(t,130,135)*(1-solar);
+  const eclipse=ease(t,130,134.66)*(1-solar);
   const height=ease(t,100,107)*(1-ease(t,130,136));
   const reveal=ease(t,223.18,225.7);
   const closing=ease(t,214,220.48)*(1-reveal);
   const order=flights.findIndex(([a,b])=>t>=a && t<=b);
   const flight=order<0?0:(t-flights[order][0])/(flights[order][1]-flights[order][0]);
+  const quiet=ease(t,132,134.66)*ease(t,137,136.26);
   const awake=clamp(.65*waking+.45*chorus+.35*music.brass);
-  return {...music,propagation,amplitude,lead,chorus,kick:clamp(nod*2.7),pulse:kick,gate:gate?.open??0,passage:gate,
-    wake:waking,eyes:awake,turn:clamp(.85*height+.5*solar+.16*chorus),
+  return {...music,fx,steady,...solo(t),propagation,amplitude,lead,chorus,kick:clamp(nod*2.7),pulse:kick,gate:gate?.open??0,passage:gate??(approach<68?{open:0,z:approach}:null),
+    wake:waking-.43*quiet,eyes:awake,turn:clamp(.85*height+.5*solar+.16*chorus),
     vault:clamp(height*.82+solar*.97+.21*eclipse+.08*music.bass+.14*music.strings),
-    fracture:eclipse*(.34+.44*ease(t,143,166)+.21*music.synth)*(1-ease(t,178,183.658)),
+    fracture:eclipse*(.34+.44*ease(t,143,166)+.14*music.synth)*(1-ease(t,178,183.658)),
     bloom:clamp(.16+.48*music.synth+.26*music.melody+.17*music.strings+.35*solar-.4*eclipse-.6*closing),
     spin:loop(music.spin),gear:loop(music.gear),wing:loop(3*flight+.08*music.melody),
     eclipse,solar,height,reveal,closing,order,flight};
@@ -49,6 +63,7 @@ layout(location=0) in vec3 point;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 part;
 uniform vec4 joints[144],mount[14],angles[14];
+uniform float carving;
 out vec3 N,P;
 out float depth,opacity,height,patina;
 flat out int surface;
@@ -68,7 +83,9 @@ void main(){
   height=base.y+p.y;
   surface=int(part.x);
   opacity=a.z;patina=part.z/255.;
-  gl_Position=projectWorld(base.xy+p.xy,depth);
+  vec2 actual=base.xy+p.xy;
+  if(carving!=2. && carving!=1.)actual.x*=clamp(.54+.36*size.x/size.y,.69,1.08);
+  gl_Position=projectWorld(actual,depth);
 }`;
 
 export const sacredFragment=`
@@ -81,7 +98,10 @@ out vec4 color;
 void main(){
   vec2 uv=gl_FragCoord.xy/size;
   float free=max(smoothstep(.15,.36,abs(uv.x-.5)),smoothstep(.48,.73,uv.y));
-  float visibility=opacity*(carving>1.5?1.:1.-smoothstep(42.,65.,depth));
+  float fade=smoothstep(42.,65.,depth);
+  if(carving==3.)fade=smoothstep(64.,100.,depth);
+  if(carving==4.)fade=smoothstep(55.,88.,depth);
+  float visibility=opacity*(carving==2.?1.:1.-fade);
   if(visibility<.009)discard;
   vec3 n=normalize(N);
   if(n.z<0.)n=-n;
@@ -89,15 +109,16 @@ void main(){
   vec3 sun=vec3(1.,.51,.155);
   vec3 bronze=vec3(.39,.13,.069);
   vec3 base=vec3(.064,.037,.106);
-  if(surface==1)base=vec3(.91,.467,.155);
+  if(surface==1)base=vec3(.84,.403,.116);
   if(surface==3)base=vec3(.016,.006,.02);
   if(surface==4)base=mix(bronze,vec3(.045,.28,.266),smoothstep(.75,1.,sin(P.x*21.+P.y*12.)*sin(P.z*19.)));
   if(surface==6)base=vec3(.235,.144,.247);
-  if(surface==7)base=vec3(.96,.75,.49);
+  if(surface==7)base=vec3(.67,.45,.32);
   float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
   float key=max(0.,dot(n,normalize(vec3(.48,.73,.58))));
-  float spec=pow(max(0.,dot(n,normalize(vec3(-.26,.42,1.)))),22.);
+  float spec=pow(max(0.,dot(n,normalize(vec3(-.26,.42,1.)))),surface==1?31.:10.);
   float heat=metal.y;
+  spec*=mix(.18,1.,patina)*(.5+.5*metal.x);
   vec3 light=mix(accent,sun,heat);
   vec3 c=base*(.28+key*.99+.13*grain+.24*patina);
   c+=mix(vec3(.165,.079,.31),light,.4+heat*.32)*rim*.84;
@@ -108,94 +129,75 @@ void main(){
   if(surface==7)c+=vec3(.68,.4,.16)*metal.x;
   if(surface==0 || surface==6)c*=.76+.2*key;
   if(surface==2||surface==5||surface==8){
-    vec3 glass=surface==2?vec3(1.,.64,.24):surface==5?vec3(.15,.93,.91):vec3(1.,.15,.048);
+    vec3 glass=surface==2?vec3(1.,.64,.24):surface==5?vec3(.23,.48,.42):vec3(1.,.15,.048);
     c=glass*(.2+.67*metal.x+.42*voices.x+.6*current+line*(.3*voices.y+.42*voices.z));
   }
   float mist=(carving>1.5?.14:.74)*smoothstep(13.,61.,depth);
   c=mix(c,mainColor*.19+light*.12,mist);
   c*=mix(.45,1.,metal.x)*(.46+.54*sacred.w);
-  c*=mix(.36,1.,free);
+  // Gold grazing the stone, quieter cavities. Preserve cool negative space.
+  float face=step(4.,carving);
+  float inset=pow(max(0.,1.-abs(n.y)),4.);
+  vec3 rimLight=vec3(.29,.146,.039)*pow(rim,2.)+.069*vec3(.51,.28,1.);
+  c+=rimLight*(.32+.52*patina+.55*face)*(.54+.46*metal.x);
+  c*=.81+.19*smoothstep(-5.,1.,height);
+  if(surface==0||surface==6)c+=inset*.045*vec3(.85,.31,.09)*patina;
+  c*=mix(.46,1.,free);
+  c*=1.+face*.37;
+  if(carving==3.)c=mix(c*.38,vec3(.113,.066,.147),smoothstep(19.,76.,depth));
+  ${clay?'c=vec3(.16+.48*key+.1*rim);':''}
   color=vec4(c,visibility);
 }`;
 
 export function sanctuaryMesh(gl){
   if(!assets)return;
   const [models,music,choir,bytes]=assets;
-  const {place,draw}=rigMesh(gl,models,bytes);
+  const {place,draw,dispose}=rigMesh(gl,models,bytes);
+  const rooms=arrangement(place,draw,models);
   function render(u,s,t,distance,aspect,compact){
-    const span=6.8*Math.max(.9,aspect);
-    const stride=12; // Immutable world spacing keeps the entire bay on the same clock.
-    const first=Math.floor((distance-6)/stride);
-    const limit=compact?6:7;
+    const model=name=>compact&&models[name+'Low']?name+'Low':name;
     const charge=clamp(s.solar*.37+s.reveal*.48+s.brass*.22-.34*s.closing);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    gl.uniform4f(u.metal,.16+.84*s.wake,charge,s.piano,6.283*s.spin);
+    gl.uniform4f(u.metal,.16+.84*s.wake-.21*s.coda,charge*(1-.46*s.coda),s.piano,6.283*s.spin);
     gl.uniform4f(u.voices,Math.max(s.lead,s.chorus),s.synth,s.strings,s.air);
-    // Flanking bays. Recycle behind the near plane, never at the contact line.
-    for(let i=first;i<first+limit;i++){
-      const z=i*stride-distance;
-      if(z< -6.01)continue;
-      for(const side of [-1,1])place(side*(span-6.8),0,z,1,0,side);
-    }
-    draw(u,'arcade',s);
-    for(const side of [-1,1]){
-      const sing=side<0?s.lead:s.chorus;
-      for(let j=0;j<2;j++)for(let lod=compact?1:0;lod<2;lod++){
-        for(let i=first;i<first+limit;i++){
-          const depth=i*stride-distance;
-          if((i%3===0?1:0)!==j || depth< -6 || Number(compact||depth>21)!==lod)continue;
-          const size=(j?2.36:2.79)+s.height*(j?2.4:1.04)+s.solar*.48;
-          const z=i*stride-distance;
-          place(side*(span+.21+s.height*3.4),size*2.04-3.85,z,size,1.81-.35*j,side);
-        }
-        draw(u,(j?'oracle':'guardian')+(lod?'Low':''),{...s,sing,eyes:clamp(s.eyes+.62*sing)});
+    rooms(u,s,t,distance,aspect,compact,clay);
+    if(!clay){
+      const size=Math.min(1,aspect+.32);
+      const rose=ease(t,67,75)*ease(t,94,90)+ease(t,136,142)*ease(t,184,179);
+      if(rose>0){
+        const bloom=ease(t,69,82)*ease(t,94,91)+ease(t,136,145)*ease(t,162,150)+ease(t,178,183.658);
+        place(0,7.36,44,(4.81+s.fracture)*size,0,1,rose);
+        draw(u,model('wheel'),{...s,bloom},2);
       }
-    }
-    if(t>35 && s.reveal<1){
-      for(let i=first;i<first+limit;i++){
-        if(i%3!==0 || i*stride-distance< -6)continue;
-        const z=i*stride-distance;
-        if(!compact && s.height+s.eclipse>.01){
-          for(const d of [-1,1])place(d*(span+2.6),6.6,z,2.38,1.06,d,s.height+s.eclipse);
-        }
-        place(0,7.44+s.vault*3.6,z,1.04+.56*s.solar,0,1,ease(t,35,55)*(1-s.reveal));
+      if(s.passage){
+        const {z,open}=s.passage;
+        for(const side of [-1,1])place(0,0,z,1,0,side);
+        draw(u,model('door'),s);
+        place(0,5.08+6.8*open,z-1.17,2.66);
+        draw(u,model('keystone'),{...s,eyes:ease(z,42,16),turn:0,sing:.72*Math.max(s.lead,s.chorus),brass:clamp(s.brass+open)});
       }
-      draw(u,'wheel',s);
-    }
-    // The chancel rosette and the broken eclipse are the same mechanism.
-    const rose=ease(t,55,64)*ease(t,106,100)+ease(t,134,141)*ease(t,186,181);
-    if(rose>0){
-      const size=(3.95+1.24*s.synth+1.31*s.fracture)*Math.min(1,aspect+.27);
-      place(0,7.36,44, size,0,1,rose);
-      draw(u,'wheel',s,2);
-    }
-    if(s.passage){
-      const {z,open}=s.passage;
-      for(const side of [-1,1])place(0,0,z,1,0,side);
-      draw(u,'door',s);
-      place(0,5.08+6.8*open,z-1.17,2.66);
-      draw(u,'keystone',{...s,eyes:ease(z,42,16),turn:0,sing:.72*Math.max(s.lead,s.chorus),brass:clamp(s.brass+open)});
-    }
-    if(s.order>=0){
-      const f=s.flight;
-      place(0,5.42+1.24*s.melody+.55*s.woodwind,30-17*f,2.02,0,s.order%2===0?1:-1,ease(f,0,.13)*ease(f,1,.85));
-      draw(u,'bird',s,1);
-    }
-    if(s.reveal>0){
-      const approach=ease(t,223,246);
-      const z=55-16*approach;
-      const scale=7.25*Math.min(1,aspect+.21);
-      const y=z*.151;
-      const sun={...s,wake:ease(t,223.808,227.6),sing:Math.max(s.chorus,s.lead),
-        brass:ease(t,224,230),bloom:ease(t,223.808,231),spin:loop(s.spin+approach*.24)};
-      place(0,y,z+scale*1.1,scale,0,1,s.reveal);
-      draw(u,'wheel',sun,2);
-      place(0,y,z,scale,0,1,s.reveal);
-      draw(u,'titan',sun,2);
+      if(s.order>=0){
+        const f=s.flight;
+        place(0,(s.eclipse>0?3.5:5.09)+.81*s.melody+.55*s.woodwind,32-10*f,1.76*size,0,s.order%2===0?1:-1,ease(f,0,.13)*ease(f,1,.85));
+        draw(u,model('bird'),s,1);
+      }
+      if(s.closing>0||s.reveal>0){
+        const z=56-14*ease(t,223,246),scale=z*Math.min(.144,.055+.066*aspect);
+        const y=z*.105;
+        const sun={...s,wake:ease(t,223.808,227.6),sing:Math.max(s.chorus,s.lead),
+          brass:ease(t,224,230),bloom:ease(t,223.808,231)};
+        place(0,y,z,scale,0,1,.23*s.closing+s.reveal);
+        draw(u,model('orbits'),sun,2);
+        if(t>=223.808)for(const part of ['throne','titan']){
+          place(0,y,z,scale,0,1,Math.min(1,s.reveal*5.2));
+          draw(u,model(part),sun,2);
+        }
+      }
     }
     gl.disable(gl.BLEND);
+    gl.blendFunc(gl.ONE,gl.ZERO);
     gl.bindVertexArray(null);
   }
-  return {render,at:(...args)=>tableau(music,choir,...args)};
+  return {render,dispose,at:(...args)=>tableau(music,choir,...args)};
 }

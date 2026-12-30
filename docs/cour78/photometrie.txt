@@ -1,0 +1,20 @@
+wide nef valeurs moyennes RVB du tiers supérieur
+20 [75.82 43.04 42.79]
+40 [85.35 50.69 48.01]
+85 [104.7   66.67  60.19]
+100 [109.97  71.72  64.34]
+wide titan valeurs moyennes RVB du tiers supérieur
+20 [51.08 27.02 34.76]
+40 [54.24 28.73 35.47]
+85 [58.95 32.51 37.14]
+100 [59.96 33.76 37.69]
+portrait nef valeurs moyennes RVB du tiers supérieur
+20 [71.87 38.74 39.86]
+40 [82.24 45.12 43.76]
+85 [102.79  60.77  53.08]
+100 [108.5   66.2   56.34]
+portrait titan valeurs moyennes RVB du tiers supérieur
+20 [64.55 37.26 38.57]
+40 [69.18 39.77 39.59]
+85 [76.19 45.42 42.01]
+100 [77.76 47.3  42.85]

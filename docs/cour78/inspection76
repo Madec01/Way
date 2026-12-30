@@ -1,0 +1,8 @@
+atlas 294 0 ['Atlas • right bay', 'Gate • right leaf']
+sanctuary 1208 143 ['arcade', 'bird', 'door', 'guardian', 'keystone', 'oracle', 'titan', 'wheel']
+verified 49
+Blender 4.3.2
+Read blend: "/workspace/way/art/atlas.blend"
+Read blend: "/workspace/way/art/sanctuary.blend"
+
+Blender quit
