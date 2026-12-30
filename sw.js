@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-60';
+const version = 'way-run-61';
 const files = [
   'flight-tricks.js','flight-editor.js','tracks/boss1/deck-bands.json','flight-physics.js','flight-path.js','rhythm-flight.js','flight-course.js','tracks/boss1/flight.json',
   'boss-pulse.js',
@@ -25,7 +25,7 @@ const files = [
   'music-map.js', 'conductor.js', 'conductor.css',
   'setlist.js', 'mixer.js',
   'biomes.js', 'ribbon.js', 'ghost.js', 'progression.js', 'progression.css','mix.css','mix-phrases.json',
-  'app-actions.js', 'update.css',
+  'release.js', 'app-actions.js', 'update.css',
   'rift.css',
   'covers.webp',
   'tracks/desert3/cover.webp',
@@ -72,7 +72,9 @@ async function download() {
     while (!failure && index < files.length) {
       const file = files[index++];
       try {
-        const response = await fetch(file, {cache:'reload', signal:controller.signal});
+        // Avoid reusing a previous deployment's cached script from a CDN edge.
+        const url = /\.(js|css|html)$/.test(file) || file === './' ? file + '?build=' + version : file;
+        const response = await fetch(url, {cache:'reload', signal:controller.signal});
         if (!response.ok) throw new Error('HTTP '+response.status+' '+file);
         await cache.put(file, response);
       } catch (error) {
@@ -93,6 +95,7 @@ async function download() {
 self.addEventListener('install', event => event.waitUntil(download()));
 // Activate early only after the player asks from the home screen.
 self.addEventListener('message', e => {
+  if (e.data === 'RIFT_VERSION') e.source?.postMessage({type:'RIFT_VERSION',version});
   if (e.data === 'WATCH_UPDATE' && e.source) {
     listeners.add(e.source);
     e.source.postMessage(progress);

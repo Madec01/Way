@@ -2,7 +2,7 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-### V60 • Rhythm Flight
+### V61 • Rhythm Flight
 
 Choisir **Arcade** pour diriger le vol avec un joystick invisible. Le point de contact sert de neutre. Un écart de 50 pixels donne la vitesse maximale. Maintenir le décalage pour continuer le virage et revenir au neutre ou lever le pouce pour freiner. **Assisté** ajoute une correction légère vers la courbe pendant le mouvement. **Direct** conserve le déplacement relatif de la V59.
 

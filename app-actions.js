@@ -1,3 +1,4 @@
+import { release } from './release.js';
 const install = document.querySelector('#install');
 const update = document.querySelector('#update');
 const dialog = document.querySelector('#app-dialog');
@@ -69,6 +70,29 @@ install.onclick = async () => {
 const workers = navigator.serviceWorker;
 const snapshots = new WeakMap();
 let registration;
+const label = document.querySelector('#buildLabel');
+if (label) label.textContent = 'Version ouverte · ' + release;
+let stale = false;
+function reloadGame() {
+  const status = show(
+    'Nouvelle version prête',
+    'Cette fenêtre utilise encore RIFT ' + release + '. Recharge le jeu pour appliquer la mise à jour.'
+  );
+  const button = document.createElement('button');
+  button.textContent = 'Recharger RIFT';
+  button.onclick = () => location.reload();
+  status.after(button);
+}
+function upToDate(title) {
+  if (stale) return reloadGame();
+  show(title, 'RIFT est à jour. Version ' + release + ' · Vos morceaux et vos records sont conservés.');
+  if (label) {
+    const flight = document.createElement('button');
+    flight.textContent = 'Ouvrir Flight';
+    flight.onclick = () => location.assign('./#flight');
+    dialog.querySelector('p').after(flight);
+  }
+}
 const percent = data => Math.floor((data.done * 100) / data.total);
 
 function meter(status) {
@@ -97,14 +121,16 @@ function register() {
     .then(reg => {
       const badge = () => {
         const data = snapshots.get(reg.installing);
-        update.classList.toggle('ready', !!reg.waiting);
+        update.classList.toggle('ready', stale || !!reg.waiting);
         update.toggleAttribute('data-loading', !!data);
         update.style.setProperty('--done', data ? percent(data) + '%' : '0%');
-        update.textContent = data
-          ? 'Téléchargement · ' + percent(data) + ' %'
-          : reg.waiting
-            ? 'Installer la mise à jour'
-            : 'Mettre à jour';
+        update.textContent = stale
+          ? 'Recharger RIFT'
+          : data
+            ? 'Téléchargement · ' + percent(data) + ' %'
+            : reg.waiting
+              ? 'Installer la mise à jour'
+              : 'Mettre à jour · ' + release;
       };
       const watch = () => {
         const worker = reg.installing;
@@ -113,12 +139,22 @@ function register() {
         worker.postMessage('WATCH_UPDATE');
       };
       workers.addEventListener('message', e => {
+        if (e.data?.type === 'RIFT_VERSION' && e.source === workers.controller) {
+          const current = /^way-run-(\d+)$/.exec(e.data.version);
+          stale = !!current && 'V' + current[1] !== release;
+          if (stale && label) label.textContent = 'Version ouverte · ' + release + ' · Rechargement nécessaire';
+          badge();
+          return;
+        }
         if (e.data?.type !== 'RIFT_PROGRESS' || e.source !== reg.installing) return;
         snapshots.set(e.source, e.data);
         badge();
       });
       reg.addEventListener('updatefound', watch);
-      workers.addEventListener('controllerchange', badge);
+      const verify = () => workers.controller?.postMessage('RIFT_VERSION');
+      workers.addEventListener('controllerchange', verify);
+      window.addEventListener('pageshow', verify);
+      verify();
       watch();
       badge();
       return reg;
@@ -155,6 +191,7 @@ function reached(worker, states, onProgress) {
 }
 
 update.onclick = async () => {
+  if (stale) return reloadGame();
   if (!workers) return show('Mise à jour', 'Ouvrez RIFT dans un navigateur compatible en HTTPS.');
   const status = show('Mise à jour', 'Recherche d’une nouvelle version…');
   const paint = meter(status);
@@ -163,10 +200,16 @@ update.onclick = async () => {
   try {
     const reg = (await registration) || (await (registration = register()));
     if (!reg) throw new Error('Registration failed');
-    if (!reg.waiting && !reg.installing) await reg.update();
-    const candidate = reg.waiting || reg.installing;
+    if (!reg.installing) {
+      try {
+        await reg.update();
+      } catch (error) {
+        if (!reg.waiting) throw error;
+      }
+    }
+    const candidate = reg.installing || reg.waiting;
     if (!candidate) {
-      if (dialog.open && status.isConnected) show('Mise à jour', 'RIFT est à jour.');
+      if (dialog.open && status.isConnected) upToDate('Mise à jour');
       return;
     }
     const replacing = !!reg.active;
@@ -186,7 +229,7 @@ update.onclick = async () => {
       if (replacing) {
         sessionStorage.wayUpdated = 'yes';
         location.reload();
-      } else show('Installation terminée', 'RIFT est à jour.');
+      } else upToDate('Installation terminée');
     } finally {
       dialog.removeEventListener('cancel', lock);
     }
@@ -208,5 +251,5 @@ update.onclick = async () => {
 
 if (sessionStorage.wayUpdated === 'yes') {
   sessionStorage.removeItem('wayUpdated');
-  show('Mise à jour terminée', 'RIFT est à jour. Vos morceaux et vos records sont conservés.');
+  upToDate('Mise à jour terminée');
 }

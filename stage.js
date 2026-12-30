@@ -1,3 +1,4 @@
+import { release } from './release.js';
 import { drawFigure } from './flight-tricks.js';
 import { RhythmFlight } from './rhythm-flight.js';
 import { validateFlight } from './flight-path.js';
@@ -105,7 +106,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     ({ level, music } = current());
     if (kind === 'pilot') {
       dialog(
-        'Rhythm Flight',
+        'Rhythm Flight · ' + release,
         `
       <div class="flightArt"><canvas id="shipDemo" width="520" height="196"></canvas><div><b>Boss 1</b><small>${edit ? 'Boucle Atelier' : '02:27 · MaDeC'}</small></div></div>
       <p id="controlHint"></p>
@@ -341,7 +342,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     }
     status = 'running';
     frameTime = 0;
-    text('stageBrand', (settings.lab ? profiles[settings.profile] : caption()) + (game && settings.zen ? ' · ZEN' : ''));
+    text('stageBrand', (game ? profiles[settings.profile] : caption()) + (game && settings.zen ? ' · ZEN' : ''));
     if (document.hidden || audio.state !== 'running') pause();
     else frame();
   }

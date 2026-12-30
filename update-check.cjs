@@ -15,7 +15,8 @@ const server = createServer(async (req, res) => {
   }
   try {
     let data = await readFile(file);
-    if (name === 'sw.js') data = data.toString().replace(/way-run-\d+/, 'way-run-local-' + version);
+    if (name === 'sw.js') data = data.toString().replace(/way-run-\d+/, 'way-run-' + version);
+    else if (name === 'release.js') data = "export const release='V" + version + "';";
     else if (version > 1) await new Promise(r => setTimeout(r, 90));
     if (fail && name === 'rift.css') throw Error();
     res.writeHead(200, {
@@ -33,13 +34,18 @@ const server = createServer(async (req, res) => {
   const b = await chromium.launch({ executablePath: '/usr/bin/chromium' });
   try {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-    const page = await b.newPage({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+    const context = await b.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.setDefaultTimeout(15000);
     await page.goto('http://127.0.0.1:' + server.address().port + '/install.html');
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await page.evaluate(() => (localStorage.record = 'kept'));
+    const other = await page.context().newPage();
+    await other.goto(page.url());
+    await other.waitForSelector('text=Version ouverte · V1');
+    await page.bringToFront();
     version++;
     await page.tap('#update');
     await page.waitForFunction(() => document.querySelector('progress')?.value > 22);
@@ -47,6 +53,12 @@ const server = createServer(async (req, res) => {
     console.log(await page.innerText('#app-dialog'));
     await page.waitForSelector('text=Mise à jour terminée');
     assert.equal(await page.evaluate(() => localStorage.record), 'kept');
+    await other.bringToFront();
+    await other.waitForSelector('#update.ready');
+    await other.tap('#update');
+    await other.tap('#app-dialog button:has-text("Recharger RIFT")');
+    await other.waitForSelector('text=Version ouverte · V2');
+    await other.close();
     await page.tap('text=Retour');
     await page.tap('#update');
     await page.waitForSelector('text=RIFT est à jour.');
@@ -55,16 +67,16 @@ const server = createServer(async (req, res) => {
     fail = true;
     await page.tap('#update');
     await page.waitForSelector('text=Réessayer');
-    assert.deepEqual(await page.evaluate(() => caches.keys()), ['way-run-local-2']);
+    assert.deepEqual(await page.evaluate(() => caches.keys()), ['way-run-2']);
     fail = false;
     await page.tap('text=Réessayer');
     await page.waitForFunction(() => document.querySelector('progress')?.value > 10);
     await page.tap('text=Retour');
     await page.waitForSelector('#update.ready');
-    assert.deepEqual(await page.evaluate(() => caches.keys()), ['way-run-local-2', 'way-run-local-3']);
+    assert.deepEqual(await page.evaluate(() => caches.keys()), ['way-run-2', 'way-run-3']);
     await page.tap('#update');
     await page.waitForSelector('text=Mise à jour terminée');
-    assert.deepEqual(await page.evaluate(() => caches.keys()), ['way-run-local-3']);
+    assert.deepEqual(await page.evaluate(() => caches.keys()), ['way-run-3']);
     await page.setViewportSize({ width: 740, height: 360 });
     await page.goto('http://127.0.0.1:' + server.address().port + '/#reglages');
     await page.waitForSelector('#settings[open]');
