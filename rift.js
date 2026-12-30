@@ -1,5 +1,5 @@
 import {loadMetropolis} from "./metropolis.js";
-import { loadSanctuary } from './sanctuary.js';
+import { loadSanctuary, prepareCourt } from './sanctuary.js';
 import { loadCity } from './city.js';
 import { loadSentinels } from './sentinels.js';
 import { BossPulse, fitThumbs } from './boss-pulse.js';
@@ -186,6 +186,11 @@ async function choose(id) {
     if (signal.aborted) return;
     if (!localStorage.riftCamera26 && localStorage.riftAutoMotion !== 'off')
       setCamera(level.difficulty === 'accessible' ? 'stable' : 'immersive');
+    if(id==='finalbattle'){
+      prepareCourt(level.fx);
+      await loadSanctuary();
+      if(signal.aborted)return;
+    }
     current = level;
     preloadScenes(id);
     buffer = music;
@@ -479,6 +484,7 @@ function previewTunnel(chart, notes, t) {
     power: 0,
     extra: 0,
     viewportHeight: height,
+    solarChoir: chart.track === 'finalbattle',
     symphony: chart.track === 'boss1',
     viewportWidth: width,
   });
@@ -1226,6 +1232,7 @@ function frame() {
   (stage ?? power).fixedStage = excerpt?.stage ?? 0;
   const scene = level.clips ? sceneAt(level.clips, lastDraw) : null;
   const world = scene?.clip.level ?? level;
+  (stage ?? power).solarChoir = world.track === 'finalbattle' && !zen && !take && !freeMode && !scene;
   (stage ?? power).symphony = world.track === 'boss1' && !take && (!draft || !!scene);
   if (scene) (stage ?? power).scene = { ...scene, hybrid: level.mode === 'fusion' };
   render(lastDraw, session.notes, bursts, false, world.beats, world.fx, world.spectrum, world.track, stage ?? power, trails);

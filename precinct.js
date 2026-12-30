@@ -3,18 +3,22 @@ import {flight,worlds} from './worlds.js';
 const plans=new WeakMap();
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ease=(t,a,b)=>{let u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
-export const rests=[[0,8],[42,50],[94,97],[137,175],[202,211]];
-export function sequence(fx,steady){
+export const rests=[[0,8],[42,50],[94,97],[137,175]];
+export function sequence(fx,steady,extended=false){
+  const slot=+steady+(extended?2:0);
   let pair=plans.get(fx);
   if(!pair)plans.set(fx,pair=[]);
-  if(pair[+steady])return pair[+steady];
+  if(pair[slot])return pair[slot];
   const d=t=>steady?t*5.4:flight(t,[],fx,worlds.finalbattle).distance;
   const doors=fx.filter(c=>c.type==='drop').map(c=>d(c.time)+10);
   const items=[];
   function add(name,x,y,z,r=1,angle=0,side=1,face=false,far=false){
     items.push({name,x,y,z,r,angle,side,face,far});
   }
-  for(let i=0;i*22<d(248)+99;i++){
+  // Longitudinal overrun includes the maximal integral of Euphoria, plus
+  // the depth of a complete row beyond the camera's far plane.
+  const limit=d(247.76)+(steady?0:1743)+156;
+  for(let i=0;i*22<(extended?limit:d(248)+99);i++){
     const z=i*22;
     const t=z<doors[0]?0:z<doors[1]?1:z<d(134.66)?2:z<doors[2]?3:4;
     const gap=doors.some(p=>Math.abs(p-z)<12);
@@ -49,15 +53,15 @@ export function sequence(fx,steady){
         if(i%4===0)add('ruin',0,0,z,1,0,-hand);
         else add('belvedere',0,-2-i%4,z,1,.43,-hand);
       }
-    }else if(z<doors[4]+9){
+    }else if(!extended && z<doors[4]+9){
       if(!gap && i%2===0)both('court');
       else if(!gap)add('belvedere',hand*6,-1,z,1,.21,hand);
     }
-    if(t>0 && i%2===0 && z<doors[4]+9){
-      for(const side of [-1,1])add('citadel',side*(23+i%7),-5-(i%3)*3,z,1.42,.51,side,false,true);
+    if(t>0 && i%2===0 && (extended || z<doors[4]+9)){
+      for(const side of [-1,1])add('citadel',side*((extended?34:23)+i%7),-5-(i%3)*3,z,1.42,.51,side,false,true);
     }
   }
-  return pair[+steady]=items.sort((a,b)=>a.z-b.z);
+  return pair[slot]=items.sort((a,b)=>a.z-b.z);
 }
 export function solo(t){
   return {iris:ease(t,223.18,225.7),shoulders:ease(t,227.6,229.4),arms:ease(t,229.4,235.9),
@@ -67,7 +71,7 @@ export function arrangement(place,draw,models){
   const groups=new Map();
   return function(u,s,t,distance,aspect,compact,clay){
     for(const g of groups.values())g.length=0;
-    const plan=sequence(s.fx,s.steady);
+    const plan=sequence(s.fx,s.steady,s.assembly);
     const available=rests.reduce((k,[a,b])=>Math.min(k,Math.max(ease(t,a,a-.94),ease(t,b,b+.92))),1);
     let lo=0,hi=plan.length;
     while(lo<hi){const mid=(lo+hi)>>1;if(plan[mid].z<distance-23)lo=mid+1;else hi=mid}

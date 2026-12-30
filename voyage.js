@@ -981,7 +981,7 @@ function create(canvas) {
       gl.uniform3fv(u.accent, neon[1]);
       gl.uniform3f(u.bands, m.bass, mid, high);
       if(u===artwork){
-        temple.render(u,act,t,steady?t*world.speed*.36:distance+m.energy.extra,width/height,m.compact);
+        temple.render(u,act,t,steady?t*world.speed*.36:distance+m.energy.extra,width/height,m.compact,!!m.energy.solarChoir);
         continue;
       }
       if (u === instruments) {

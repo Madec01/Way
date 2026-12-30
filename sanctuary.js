@@ -1,4 +1,5 @@
-import {arrangement,solo} from './precinct.js';
+import {solarRender,stalls} from './solar.js';
+import {arrangement,solo,sequence} from './precinct.js';
 const clay=false;
 import {rigMesh} from './rig.js';
 export {poseRig} from './rig.js';
@@ -7,7 +8,7 @@ import { expression, gateAt } from './sentinels.js';
 
 let assets, loading;
 export function loadSanctuary(){
-  return loading ??= Promise.all(['sanctuary.json','sacred.json','choir.json','sanctuary.bin'].map(async name=>{
+  return loading ??= Promise.all(['sanctuary.json','sacred.json','choir.json','sanctuary.bin','solar.json','solar.bin'].map(async name=>{
     const r=await fetch('tracks/finalbattle/'+name);
     if(!r.ok)throw Error(name);
     return name.endsWith('bin') ? r.arrayBuffer() : r.json();
@@ -18,6 +19,12 @@ const ease=(t,a,b)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
 const loop=x=>x-Math.floor(x);
 const flights=[[113.151,118.355],[120.771,126.51],[146.2,150.5],[162.474,168.183],[194.248,200.3],[229.4,235.9]];
 
+export function prepareCourt(fx){
+  for(const steady of [false,true]){
+    sequence(fx,steady,true);
+    stalls(fx,steady);
+  }
+}
 export function tableau(data,choir,t,fx,steady,live){
   const music=sacredScore(data,t);
   if(live){
@@ -49,7 +56,7 @@ export function tableau(data,choir,t,fx,steady,live){
   const flight=order<0?0:(t-flights[order][0])/(flights[order][1]-flights[order][0]);
   const quiet=ease(t,132,134.66)*ease(t,137,136.26);
   const awake=clamp(.65*waking+.45*chorus+.35*music.brass);
-  return {...music,fx,steady,...solo(t),propagation,amplitude,lead,chorus,kick:clamp(nod*2.7),pulse:kick,gate:gate?.open??0,passage:gate??(approach<68?{open:0,z:approach}:null),
+  return {...music,fx,steady,kicks:choir.kicks,kickGain:live?.[0]??1,...solo(t),propagation,amplitude,lead,chorus,kick:clamp(nod*2.7),pulse:kick,gate:gate?.open??0,passage:gate??(approach<68?{open:0,z:approach}:null),
     wake:waking-.43*quiet,eyes:awake,turn:clamp(.85*height+.5*solar+.16*chorus),
     vault:clamp(height*.82+solar*.97+.21*eclipse+.08*music.bass+.14*music.strings),
     fracture:eclipse*(.34+.44*ease(t,143,166)+.14*music.synth)*(1-ease(t,178,183.658)),
@@ -100,6 +107,7 @@ void main(){
   float free=max(smoothstep(.15,.36,abs(uv.x-.5)),smoothstep(.48,.73,uv.y));
   float fade=smoothstep(42.,65.,depth);
   if(carving==3.)fade=smoothstep(64.,100.,depth);
+  if(carving>=15.)fade=smoothstep(66.,104.,depth);
   if(carving==4.)fade=smoothstep(55.,88.,depth);
   float visibility=opacity*(carving==2.?1.:1.-fade);
   if(visibility<.009)discard;
@@ -145,6 +153,39 @@ void main(){
   c*=mix(.46,1.,free);
   c*=1.+face*.37;
   if(carving==3.)c=mix(c*.38,vec3(.113,.066,.147),smoothstep(19.,76.,depth));
+  if(carving>=15.){
+    float rank=carving-15.;
+    float spread=exp(-abs(sacred.x*54.-(height+2.6+abs(depth)*.13))*.53)*sacred.y;
+    float back=pow(max(0.,dot(n,normalize(vec3(-sign(uv.x-.5)*.8,.26,.45)))),3.);
+    vec3 fill=vec3(.081,.058,.162)*(.64+.55*rim);
+    vec3 dusk=vec3(.208,.124,.297);
+    float edgeLight=back*.54+.35*rim+max(-n.y,0.)*.29;
+    vec3 warmth=vec3(.81,.37,.09)*(edgeLight+spread*.42)*(.51+.25*metal.y);
+    // Violet skylight on cold stone, grazing brazier light under the bronze.
+    c=base*(.22+.57*key+.14*patina)+fill+warmth+.034*grain;
+    c+=vec3(.082,.045,.211)*max(0.,-n.y)*(.58+patina);
+    c+=vec3(.21,.135,.29)*rim*rim;
+    c+=spec*vec3(.56,.36,.15)*(.53+.47*patina);
+    if(surface==3)c=vec3(.015,.006,.023)+rim*.031;
+    if(carving==15. && surface==1)c+=vec3(.11,.065,.022)*key;
+    if(surface==2||surface==5||surface==8){
+      c=mix(vec3(.32,.134,.045),c,.18);
+      c+=sun*sacred.w*(.14+.52*spread+.15*line*voices.y+.15*voices.z);
+      if(carving==15.&&surface==2)c+=vec3(.42,.21,.062)*(.58+.42*sacred.w);
+    }
+    if(carving==19.)c*=.57+.32*spread;
+    else if(carving==20.){
+      float tread=exp(-abs(fract((P.z+11.)*.5)-.5)*42.);
+      c*=.65;
+      float echo=exp(-abs(depth-35.+sacred.x*71.)*.25)*sacred.y;
+      c+=vec3(.16,.082,.24)*(.38+.47*echo)*smoothstep(1.,4.,abs(P.x));
+      if(surface==2)c+=sun*(.23+echo*.63+.18*metal.z);
+      if(surface==6)c+=vec3(.13,.062,.1)*(.6+echo);
+      c+=sun*(.04+spread*.6)*tread*smoothstep(1.7,4.,abs(P.x));
+    }else c*=1.04-.044*rank;
+    c*=mix(.53,1.,free);
+    c=mix(c,dusk,smoothstep(21.,99.,depth)*.67);
+  }
   ${clay?'c=vec3(.16+.48*key+.1*rim);':''}
   color=vec4(c,visibility);
 }`;
@@ -153,8 +194,16 @@ export function sanctuaryMesh(gl){
   if(!assets)return;
   const [models,music,choir,bytes]=assets;
   const {place,draw,dispose}=rigMesh(gl,models,bytes);
+  const choirRig=rigMesh(gl,assets[4],assets[5]);
   const rooms=arrangement(place,draw,models);
-  function render(u,s,t,distance,aspect,compact){
+  function render(u,s,t,distance,aspect,compact,classic=false){
+    if(classic && t>=183.658){
+      s={...s,assembly:true};
+    }
+    if(classic && t>=177){
+      sequence(s.fx,s.steady,true);
+      stalls(s.fx,s.steady);
+    }
     const model=name=>compact&&models[name+'Low']?name+'Low':name;
     const charge=clamp(s.solar*.37+s.reveal*.48+s.brass*.22-.34*s.closing);
     gl.enable(gl.BLEND);
@@ -162,6 +211,16 @@ export function sanctuaryMesh(gl){
     gl.uniform4f(u.metal,.16+.84*s.wake-.21*s.coda,charge*(1-.46*s.coda),s.piano,6.283*s.spin);
     gl.uniform4f(u.voices,Math.max(s.lead,s.chorus),s.synth,s.strings,s.air);
     rooms(u,s,t,distance,aspect,compact,clay);
+    if(s.assembly){
+      // A continuous engraved bridge also carries the camera through the door gaps.
+      const slab=Math.floor(distance/22);
+      for(let j=slab-1;j<=slab+5;j++)choirRig.place(0,0,22*j-distance,1);
+      choirRig.draw(u,'causeway',s,20);
+      for(const side of [-1,1])for(let j=slab-1;j<=slab+5;j++)
+        choirRig.place(side*12,-3.3,22*j-distance,1);
+      choirRig.draw(u,'causeway',s,19);
+      solarRender(choirRig,u,s,t,distance,compact,aspect);
+    }
     if(!clay){
       const size=Math.min(1,aspect+.32);
       const rose=ease(t,67,75)*ease(t,94,90)+ease(t,136,142)*ease(t,184,179);
@@ -185,7 +244,7 @@ export function sanctuaryMesh(gl){
       if(s.closing>0||s.reveal>0){
         const z=56-14*ease(t,223,246),scale=z*Math.min(.144,.055+.066*aspect);
         const y=z*.105;
-        const sun={...s,wake:ease(t,223.808,227.6),sing:Math.max(s.chorus,s.lead),
+        const sun={...s,kick:s.assembly?salute(s,t):s.kick,wake:ease(t,223.808,227.6),sing:Math.max(s.chorus,s.lead),
           brass:ease(t,224,230),bloom:ease(t,223.808,231)};
         place(0,y,z,scale,0,1,.23*s.closing+s.reveal);
         draw(u,model('orbits'),sun,2);
@@ -199,5 +258,18 @@ export function sanctuaryMesh(gl){
     gl.blendFunc(gl.ONE,gl.ZERO);
     gl.bindVertexArray(null);
   }
-  return {render,dispose,at:(...args)=>tableau(music,choir,...args)};
+  return {render,dispose(){choirRig.dispose();dispose()},at:(...args)=>tableau(music,choir,...args)};
+}
+
+
+// One weighted downstroke per major phrase. Smaller singers carry the subdivisions.
+export function salute(s,t){
+  let weight=0;
+  for(const [stamp,force] of s.kicks){
+    if(stamp<22384||force<212)continue;
+    if(stamp!==22384 && stamp!==22781 && stamp!==23134 && stamp!==23575)continue;
+    const age=t-stamp/100;
+    weight=Math.max(weight,.64*force/255*ease(age,-.48,.065)*ease(age,1.26,.065));
+  }
+  return weight*s.kickGain;
 }
