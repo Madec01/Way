@@ -16,10 +16,10 @@ const assert = require('node:assert/strict');
       if (process.env.CAPTURE) await p.screenshot({ path: process.env.CAPTURE + '/' + name + '.png' });
     };
     await p.goto(process.argv[2] || 'http://localhost:4142/');
-    await p.waitForSelector('#sample:enabled');
+    await p.waitForSelector('#config:enabled');
     await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     await p.reload();
-    await p.waitForSelector('#song:enabled');
+    await p.waitForSelector('#config:enabled');
     const titles = await p.locator('#song option').evaluateAll(options => options.map(o => o.value));
     assert.deepEqual(titles, ['boss1', 'attraction2', 'finalbattle']);
     const selection = process.env.NEW_ONLY ? titles.slice(1) : [...titles.slice(1), titles[0]];
@@ -29,6 +29,7 @@ const assert = require('node:assert/strict');
       assert.equal(await p.inputValue('#song'), id);
       console.log(id, await p.innerText('#metadata'));
       await snap(id + '-home');
+      await p.tap('#atelierTab');
       await p.tap('#openStudio');
       await p.waitForSelector('#studio[open]');
       await p.waitForTimeout(700);
@@ -44,7 +45,7 @@ const assert = require('node:assert/strict');
     }
     await p.context().setOffline(true);
     await p.reload();
-    await p.waitForSelector('#song:enabled');
+    await p.waitForSelector('#config:enabled');
     for (const id of selection) {
       await p.tap('#covers button:nth-child(' + (titles.indexOf(id) + 1) + ')');
       await p.waitForSelector('#start:enabled');
@@ -60,6 +61,7 @@ const assert = require('node:assert/strict');
     await p.waitForSelector('#start:enabled');
     assert.equal(await p.inputValue('#song'), 'finalbattle');
     assert.equal(await p.textContent('#trackTitle'), 'Final Battle Drop');
+    await p.tap('#config');
     await p.tap('#openMix');
     assert.deepEqual(await p.locator('#lineup select').evaluateAll(nodes => nodes.map(n => n.value)),
       ['finalbattle', 'boss1', 'attraction2']);

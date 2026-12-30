@@ -650,10 +650,11 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
   audio.addEventListener('statechange', () => {
     if (audio.state !== 'running') pause();
   });
-  return (mode, edit) => {
+  return (mode, edit, quick = false) => {
     if (status !== 'closed') return;
     stop();
     kind = mode === 'chrono' ? 'chrono' : mode === 'live' ? 'live' : 'pilot';
     options(edit);
+    if (quick && kind !== 'pilot') launch(false);
   };
 }

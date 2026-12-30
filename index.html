@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="workbench.css" />
     <link rel="stylesheet" href="stage.css" />
     <link rel="stylesheet" href="update.css" />
+    <link rel="stylesheet" href="player.css" />
   </head>
   <body>
     <dialog id="studioIdent" aria-label="MaDeC Games présente RIFT">
@@ -47,14 +48,15 @@
     </header>
     <main id="home">
       <div class="topline">
-        <button class="signature" id="replayIdent" aria-label="Rejouer l’intro MaDeC Games avec le son" title="Rejouer l’intro MaDeC Games"><b>R<span>I</span>FT</b><i>MaDeC<br>GAMES</i></button>
+        <div class="signature"><b>R<span>I</span>FT</b><i>MaDeC<br>GAMES</i></div>
         <nav>
-          <button id="library" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 5v14M8 3v18m5-18v18m4-17 4 15"/></svg>Jouer</button>
-          <button id="openStudio" disabled><svg viewBox="0 0 24 24"><path d="M3 9h6m4 0h8M3 16h10m4 0h4M9 6v6m8 1v6"/></svg>Atelier</button>
+          <button id="library" aria-current="page"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>Jouer</button>
+          <button id="musics"><svg viewBox="0 0 24 24"><path d="M3 5v14M8 3v18m5-18v18m4-17 4 15"/></svg>Musiques</button>
+          <button id="atelierTab"><svg viewBox="0 0 24 24"><path d="M3 9h6m4 0h8M3 16h10m4 0h4M9 6v6m8 1v6"/></svg>Atelier</button>
           <button id="openProfile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>Profil</button>
-          <button id="options"><svg viewBox="0 0 24 24"><path d="M5 5 9 5 11 2h2l2 3h4l2 4-2 3 2 3-2 4h-4l-2 3h-2l-2-3H5l-2-4 2-3-2-3Z"/><circle cx="12" cy="12" r="3"/></svg>Réglages</button>
+
         </nav>
-        <div id="apps">
+        <div id="apps"><button aria-label="Réglages" id="options"><svg viewBox="0 0 24 24"><path d="M5 5 9 5 11 2h2l2 3h4l2 4-2 3 2 3-2 4h-4l-2 3h-2l-2-3H5l-2-4 2-3-2-3Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           <button id="sound" aria-pressed="false" disabled><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="muteMark" d="m16 10 5 5m0-5-5 5"/></svg><span>Préécoute</span></button>
           <button id="full" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
         </div>
@@ -67,23 +69,34 @@
             <button id="prev" aria-label="Morceau précédent">‹</button>
             <div id="cover" class="art" aria-describedby="pressHint"><span id="pressHint">♫ Maintenir pour écouter</span><div id="wavelet"></div></div>
             <button id="next" aria-label="Morceau suivant">›</button>
-            <button id="createTake" disabled>Créer</button>
+
           </div>
           <div id="covers"></div>
         </div>
         <div class="info">
-          <div class="eyebrow"><span id="trackIndex"></span><button hidden disabled id="learn">Tutoriel · 45 s</button><span id="best"></span></div>
+          <div class="eyebrow"><span id="trackIndex"></span><button id="heart" aria-label="Favori"><svg viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 6 17 0 27 4 21 12Z"/></svg></button></div>
           <div class="songTitle">
             <h1 id="trackTitle">Boss 1</h1>
-            <select id="song" aria-label="Morceau" disabled>
+            <select hidden id="song" aria-label="Morceau" disabled>
               <option value="boss1">Boss 1</option>
               <option value="attraction2">Attraction 2</option>
               <option value="finalbattle">Final Battle Drop</option>
             </select>
           </div>
-          <div class="metrics"><span id="metadata"></span><span id="amount"></span><button id="travel" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></svg>Carte</button><button id="openMix" disabled>∞ Mix</button></div>
+
+          <div class="artist">MaDeC <span id="metadata"></span></div>
+          <span id="best"></span>
+          <button id="config" aria-haspopup="dialog" disabled></button>
+          <button class="primary" id="start" disabled>Chargement…</button>
+        </div>
+      </div>
+      <dialog id="trackSheet" aria-labelledby="sheetTitle">
+        <div class="sheetHead"><div id="thumb" class="art"></div><div><strong id="sheetTitle"></strong><small id="sheetMeta"></small></div><button aria-label="Fermer" data-close>×</button></div>
+        <div id="experiences"></div>
+        <div id="arrangement">
+          <div class="switches"><button id="standard">Standard</button><button data-mode="voyage" hidden title="Voyage musical en difficulté normale">Voyage</button><span id="amount"></span></div>
           <div id="modes" role="group" aria-label="Difficulté">
-            <button data-mode="accessible">Accessible</button><button data-mode="normal">Normal</button><button data-mode="expert">Expert</button><button data-mode="rift">RIFT</button><button data-mode="voyage" hidden title="Voyage musical en difficulté normale">Voyage</button>
+            <button data-mode="accessible">Accessible</button><button data-mode="normal">Normal</button><button data-mode="expert">Expert</button><button data-mode="rift">RIFT</button>
           </div>
           <select id="difficulty" aria-label="Difficulté" hidden><option value="accessible">Accessible</option><option value="normal" selected>Normal</option><option value="expert">Expert</option><option value="rift">RIFT</option><option value="voyage">Voyage</option></select>
           <div id="gestures"></div>
@@ -95,14 +108,30 @@
               <option value="1">Une main · Droite</option>
             </select>
           </div>
-          <div class="launch">
-            <button class="primary" id="start" disabled>Chargement…</button>
-            <button id="pilot" disabled>CHRONOFALL</button>
-            <button id="free" disabled><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/></svg>LIVE</button>
-            <button id="zen" disabled>ZEN</button><button id="sample" disabled aria-label="Extrait de 30 secondes">30 s</button>
-          </div>
+
         </div>
-      </div>
+        <div class="extras"><button id="travel" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></svg>Carte</button><button id="openMix" disabled>∞ Mix</button><button hidden disabled id="learn">Tutoriel · 45 s</button><button id="pilot" disabled>Guide Chronofall</button>
+            <button id="free" disabled><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/></svg>Options LIVE</button>
+            <button hidden id="zen" disabled>ZEN</button><button id="sample" disabled aria-label="Extrait de 30 secondes">30 s</button>
+          </div>
+        <button id="sheetPlay" class="primary">Jouer</button>
+      </dialog>
+      <dialog id="creation" aria-label="Atelier">
+        <div class="sheetHead"><strong>Atelier</strong><button aria-label="Fermer" data-close>×</button></div>
+        <p id="studioTrack"></p><button id="openStudio" disabled>Éditer la partition</button><button id="createTake" disabled>Créer en direct</button>
+      </dialog>
+      <dialog id="musicShelf" aria-labelledby="musicTitle">
+        <div class="sheetHead"><strong id="musicTitle">Musiques</strong><button aria-label="Retour à Jouer" data-close>×</button></div>
+        <div class="filters">
+          <input type="search" placeholder="Titre ou artiste" aria-label="Rechercher" id="searchMusic">
+          <button id="faves" aria-pressed="false">♡ Favoris</button>
+          <select id="sortMusic" aria-label="Trier"><option value="">Catalogue</option><option value="recent">Récemment joués</option></select>
+          <select id="tempoFilter" aria-label="Tempo"><option value="">BPM</option><option value="slow">≤ 131 BPM</option><option value="fast">132 BPM et plus</option></select>
+          <select id="moodFilter" aria-label="Ambiance"><option value="">Ambiance</option></select>
+          <select id="gradeFilter" aria-label="Difficulté"></select>
+        </div>
+        <div id="albums"></div>
+      </dialog>
     </main>
     <div id="stage" hidden>
       <canvas id="surface"></canvas>

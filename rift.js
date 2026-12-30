@@ -217,7 +217,7 @@ async function choose(id) {
         $('sample').disabled =
         $('openStudio').disabled =
           !current;
-      $('start').textContent = current ? '▶　RIFT' : 'Réessayer';
+      $('start').textContent = current ? '▶　JOUER' : 'Réessayer';
     }
   }
 }
@@ -1340,8 +1340,13 @@ try {
   window.addEventListener('hashchange', route);
   route();
 
-  $('start').textContent = '▶　RIFT';
-  $('start').onclick = () => start();
+  $('start').textContent = '▶　JOUER';
+  $('start').onclick = () => {
+    const mode = $('config').dataset.experience;
+    if (mode === 'zen') $('zen').click();
+    else if (mode === 'live' || mode === 'chrono') openExperience(mode, null, true);
+    else start();
+  };
 } catch (e) {
   console.error(e);
   $('start').textContent = 'Réessayer';

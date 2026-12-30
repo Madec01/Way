@@ -1,6 +1,7 @@
+import { setupPlayer } from './player.js';
+import { previewWorld } from './tunnel.js';
 import { achievements, daily, styles, summary, readProgress, equip, cosmetics, award, medal } from './progression.js';
 import { Session } from './orbs.js';
-import { band } from './spectrum.js';
 const $ = id => document.getElementById(id);
 const tracks = Array.from($('song').options, option => option.value);
 const themes = { boss1:'#69f5ff', attraction2:'#ffd6aa', finalbattle:'#ffbc55' };
@@ -198,7 +199,9 @@ export function library(audio, clock, onDaily) {
     mode = $('difficulty'),
     cover = $('cover'),
     sound = $('sound');
+  const updatePlayer = setupPlayer({ tracks, setArt, stop, stats, themes });
   function hint(on) {
+    if(!on) $("home").classList.remove("audible");
     cover.classList.toggle('audition',on);
     $('pressHint').textContent=on?'♫ En écoute':'♫ Maintenir pour écouter';
   }
@@ -268,7 +271,6 @@ export function library(audio, clock, onDaily) {
     listen();
   }
   sound.onclick = () => player ? stop() : preview();
-  $('replayIdent').addEventListener('click',stop);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
@@ -393,7 +395,7 @@ export function library(audio, clock, onDaily) {
     b.onclick = () => pick(i);
     $('covers').append(b);
   });
-  for (const b of $('modes').children)
+  for (const b of document.querySelectorAll("#trackSheet [data-mode]"))
     b.onclick = () => {
       if (mode.disabled || mode.value === b.dataset.mode) return;
       mode.value = b.dataset.mode;
@@ -412,7 +414,7 @@ export function library(audio, clock, onDaily) {
     setArt(cover, index);
     medals(stats());
     cover.setAttribute('aria-label', chart.name + ' · Balayer pour changer de morceau, maintenir ou appuyer sur Entrée pour écouter');
-    for (const b of $('modes').children) b.setAttribute('aria-pressed', mode.value === b.dataset.mode);
+    for (const b of document.querySelectorAll("#trackSheet [data-mode]")) b.setAttribute('aria-pressed', mode.value === b.dataset.mode);
     const { notes } = new Session(
       $('solo').checked ? chart.soloNotes : chart.notes,
       undefined,
@@ -439,16 +441,25 @@ export function library(audio, clock, onDaily) {
         return el;
       })
     );
+    updatePlayer();
     sound.disabled = false;
     if (changed || (enabled && !player)) listen();
   }
   function frame() {
     if (player) {
       const t = player.offset + audio.currentTime - player.t;
-      let i = 0;
-      for (const b of $('wavelet').children) {
-        b.style.transform = 'scaleY(' + (0.06 + 0.94 * band(level.spectrum, t - 0.016 * i, i % 3)) + ')';
-        i++;
+      if (!reduce.matches && previewWorld(level,t)) $("home").classList.add("audible");
+      // RMS of the last 768 ms of the decoded preview, newest samples on the right.
+      const pcm = buffer.getChannelData(0);
+      const width = Math.round(buffer.sampleRate * .016);
+      const bars = $('wavelet').children;
+      let start = Math.floor(t * buffer.sampleRate) - width * bars.length;
+      for (const bar of bars) {
+        let sum = 0;
+        for (let j = Math.max(0,start); j < Math.min(start + width,pcm.length); j++)
+          sum += pcm[j] * pcm[j];
+        bar.style.transform = 'scaleY(' + Math.min(1,.06 + 2.2 * Math.sqrt(sum / width)) + ')';
+        start += width;
       }
     }
   }

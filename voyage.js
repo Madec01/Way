@@ -720,13 +720,13 @@ function create(canvas) {
     }
     const dt = t - last;
     if (dt >= 0 && dt < 0.014 && canvas.width > 0) return true;
-    if (dt > 0.038 && dt < 0.5) slow++;
+    if (!m.menu && dt > 0.038 && dt < 0.5) slow++;
     else slow = Math.max(0, slow - 1);
     if (slow >= 10 && budget > 165000) {
       budget = Math.floor(budget * 0.55);
       slow = 0;
     }
-    const scale = Math.min(devicePixelRatio, 1.35, Math.sqrt(budget / (w * h)));
+    const scale = Math.min(devicePixelRatio, 1.35, Math.sqrt((m.menu ? 155000 : budget) / (w * h)));
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
     const bloom = budget > 275000;

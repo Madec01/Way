@@ -1,0 +1,156 @@
+import { medal } from './progression.js';
+
+const $ = id => document.getElementById(id);
+const catalog = {
+  boss1: [130, '2:27', 'Cyberpunk'],
+  attraction2: [131, '2:46', 'Planant'],
+  finalbattle: [136, '4:07', 'Épique']
+};
+const experiences = {
+  classic: ['Classique','Jouer la musique'],
+  chrono: ['Chronofall','Courir en rythme'],
+  zen: ['Zen','Se laisser porter'],
+  live: ['Live','Réinventer la musique']
+};
+const pressed = (el,on) => el.setAttribute('aria-pressed',String(on));
+const read = key => JSON.parse(localStorage.getItem(key) || '[]');
+const normalize = s => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+
+export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
+  const song = $('song'), difficulty = $('difficulty'), sheet = $('trackSheet'), library = $('musicShelf');
+  const favorites = new Set(read('riftFavorites'));
+  const cards = new Map();
+  let selected = !location.hash && Object.hasOwn(experiences,localStorage.riftExperience)
+    ? localStorage.riftExperience : 'classic';
+  let record = '';
+  const videos = () => {
+    for (const [mode,button] of cards) {
+      const video = button.querySelector('video');
+      if (sheet.open && mode === selected && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        video.play().catch(()=>{});
+      else video.pause();
+    }
+  };
+  sheet.addEventListener('close',videos);
+  document.addEventListener('visibilitychange',videos);
+  for (const [mode,[title,description]] of Object.entries(experiences)) {
+    const button = document.createElement('button');
+    button.innerHTML = '<video muted loop playsinline preload="none" poster="cards/'+mode+'.webp" src="cards/'+mode+'.webm"></video><b>'+title+'</b><small>'+description+'</small>';
+    button.dataset.experience = mode;
+    button.onclick = () => {
+      selected = localStorage.riftExperience = mode;
+      refresh();
+    };
+    cards.set(mode,button);
+    $('experiences').append(button);
+  }
+  function refresh() {
+    const id = song.value, boss = id === 'boss1';
+    if (!boss && selected === 'chrono') selected = localStorage.riftExperience = 'classic';
+    const classic = selected === 'classic', chart = classic || selected === 'zen';
+    const voyage = difficulty.value === 'voyage';
+    if (!voyage) localStorage.riftStandard = difficulty.value;
+    for (const [mode,button] of cards) pressed(button,mode === selected);
+    const chrono = cards.get('chrono');
+    chrono.disabled = !boss;
+    chrono.lastChild.textContent = boss ? 'Courir en rythme' : 'Sur Boss 1 uniquement';
+    $('arrangement').hidden = !chart;
+    $('free').hidden = selected !== 'live';
+    $('pilot').hidden = selected !== 'chrono';
+    for (const key of ['travel','openMix','sample','learn'])
+      $(key).hidden = !classic || (!boss && ['sample','learn'].includes(key));
+    $('modes').hidden = voyage;
+    pressed($('standard'),!voyage);
+    pressed(sheet.querySelector('[data-mode=voyage]'),voyage);
+    const label = experiences[selected][0];
+    const hand = {quad:'Quad',0:'Duo',1:'Main droite','-1':'Main gauche'}[$('hand').value];
+    $('config').dataset.experience = selected;
+    $('config').textContent = chart ? [label,difficulty.selectedOptions[0].text,hand].join(' · ') : label;
+    const high = Number(localStorage['stage.chrono62']);
+    $('best').textContent = classic ? record || 'Aucun record' : selected === 'chrono'
+      ? high ? 'Record · '+high.toLocaleString('fr-FR') : 'Aucun record' : 'Sans score';
+    $('sheetTitle').textContent = $('studioTrack').textContent = song.selectedOptions[0].text;
+    $('sheetMeta').textContent = 'MaDeC · '+$('metadata').textContent;
+    setArt($('thumb'),song.selectedIndex);
+    pressed($('heart'),favorites.has(id));
+    videos();
+  }
+  function sync() {
+    const pending = $('start').disabled;
+    for (const id of ['sheetPlay','config','atelierTab','heart','musics','standard']) $(id).disabled = pending;
+    sheet.querySelector('[data-mode=voyage]').disabled = pending;
+    $('sheetPlay').textContent = pending ? 'Chargement…' : '▶　JOUER';
+  }
+  new MutationObserver(sync).observe($('start'),{attributes:true,attributeFilter:['disabled']});
+  sync();
+  function openSheet() {
+    stop();
+    sheet.showModal();
+    sheet.scrollTop = 0;
+    videos();
+  }
+  $('config').onclick = openSheet;
+  $('sheetPlay').onclick = () => {sheet.close(); $('start').click();};
+  $('standard').onclick = () => {
+    if (difficulty.value === 'voyage') {
+      difficulty.value = localStorage.riftStandard || 'normal';
+      difficulty.dispatchEvent(new Event('change'));
+    }
+  };
+  $('atelierTab').onclick = () => { stop(); $('creation').showModal(); };
+  for (const b of document.querySelectorAll('[data-close],#creation button,.extras button'))
+    b.addEventListener('click',()=>b.closest('dialog').close(),true);
+  $('start').addEventListener('click',()=>{
+    localStorage.riftRecent = JSON.stringify([song.value,...read('riftRecent').filter(id=>id!==song.value)]);
+  });
+  function favorite(id) {
+    if (favorites.has(id)) favorites.delete(id);
+    else favorites.add(id);
+    localStorage.riftFavorites = JSON.stringify([...favorites]);
+    pressed($('heart'),favorites.has(song.value));
+  }
+  $('heart').onclick = () => favorite(song.value);
+  const grade = $('gradeFilter');
+  grade.add(new Option('Difficulté',''));
+  for (const option of difficulty.options) if (option.value !== 'voyage') grade.add(option.cloneNode(true));
+  grade.value = '';
+  for (const mood of new Set(Object.values(catalog).map(c=>c[2]))) $('moodFilter').add(new Option(mood,mood));
+  function albums() {
+    const recent = read('riftRecent'), order = [...tracks];
+    if ($('sortMusic').value) order.sort((a,b)=>[...recent,...tracks].indexOf(a)-[...recent,...tracks].indexOf(b));
+    const query = normalize($('searchMusic').value.trim()), tempo = $('tempoFilter').value;
+    const ratings = stats(), mode = grade.value || difficulty.value;
+    const grid = $('albums');
+    grid.replaceChildren();
+    for (const id of order) {
+      const i = tracks.indexOf(id), title = song.options[i].text, [bpm,length,mood] = catalog[id];
+      if (!normalize(title+' MaDeC').includes(query) ||
+        ($('faves').ariaPressed === 'true' && !favorites.has(id)) ||
+        ($('moodFilter').value && $('moodFilter').value !== mood) ||
+        (tempo && (tempo==='slow') !== (bpm<=131))) continue;
+      const item = document.createElement('article');
+      item.style.setProperty('--accent',themes[id]);
+      const rank = medal(ratings,id,mode);
+      item.innerHTML = '<button class="album"><span class="art"></span><b>'+title+'</b><small>'+bpm+' BPM · '+length+' · '+mood+'</small><small>Classique · Zen · Live'+(id==='boss1'?' · Chronofall':'')+'</small><em>'+difficulty.querySelector('[value="'+mode+'"]').text+' · '+(rank || 'Non classé')+'</em></button><button class="like" aria-label="Favori '+title+'">♥</button>';
+      setArt(item.querySelector('.art'),i);
+      item.firstChild.onclick = () => {
+        library.close();
+        const change = id !== song.value || difficulty.value !== mode;
+        song.value = id;
+        difficulty.value = mode;
+        if (change) song.dispatchEvent(new Event('change'));
+        if (grade.value && !['classic','zen'].includes(selected)) selected = localStorage.riftExperience = 'classic';
+        refresh();
+        openSheet();
+      };
+      pressed(item.lastChild,favorites.has(id));
+      item.lastChild.onclick = () => { favorite(id); albums(); };
+      grid.append(item);
+    }
+    if (!grid.children.length) grid.textContent = 'Aucun titre pour ces filtres.';
+  }
+  $('musics').onclick = () => { stop(); albums(); library.showModal(); };
+  $('faves').onclick = () => { pressed($('faves'),$('faves').ariaPressed !== 'true'); albums(); };
+  library.oninput = albums;
+  return () => {record = $('best').textContent;refresh();};
+}

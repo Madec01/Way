@@ -1,0 +1,126 @@
+#home {
+  --art:min(54dvh,33vw,505px);
+  --nav:clamp(48px,8vh,74px);
+  padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom));
+}
+#home.audible {background:linear-gradient(115deg,#05092244,#02071bc9)}
+body:has(#home.audible:not([hidden])) #field {visibility:hidden}
+#home .topline {display:flex;justify-content:space-between;min-height:clamp(50px,10vh,90px)}
+#home nav {
+  position:fixed;inset:auto 0 0;z-index:3;gap:0;justify-content:center;
+  height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+  background:#040b1cf7;border-top:1px solid #fff2
+}
+#home nav button {flex:1;max-width:180px;height:100%;font-size:clamp(12px,1.9vh,16px);gap:7px}
+#home nav [aria-current]:after {top:0;left:30%;right:30%}
+#home #apps button {background:none;border:none;min-width:36px;padding:0 6px}
+#home .shelf {padding:1.6vh 0}
+#home .info {gap:clamp(7px,1.7vh,18px)}
+#home .eyebrow {justify-content:space-between}
+#trackTitle:after {display:none}
+#home #heart {width:40px;height:36px;color:white}
+#home #heart svg {margin:auto;width:23px;height:23px}
+#home #heart[aria-pressed=true] svg {fill:var(--accent);stroke:var(--accent)}
+.artist {display:flex;align-items:center;gap:18px;font-weight:bold;color:var(--accent);letter-spacing:.08em}
+#home #metadata {font-size:.84em;font-weight:500;letter-spacing:.07em;color:#d4dff2}
+#home #best {min-height:1.25em;color:#ffdfaa;font-size:.81em}
+#home #config {display:flex;align-items:center;justify-content:space-between;background:#bccfff12;padding:0 16px;height:clamp(42px,6vh,56px);font:600 clamp(14px,2.1vh,18px) Barlow;color:white;border-radius:12px}
+#config:after {content:'›';font:26px Arial;color:var(--accent)}
+#home #start,#home #sheetPlay {
+  width:100%;height:clamp(48px,7.8vh,76px);border-radius:14px;color:#020d22;
+  font:italic 1000 clamp(18px,3vh,28px) Arial;letter-spacing:.09em;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--accent),white 32%),var(--accent));
+  box-shadow:0 9px 36px color-mix(in srgb,var(--accent) 15%,transparent)
+}
+#home dialog {
+  width:min(94vw,680px);max-height:94dvh;padding:clamp(14px,3vw,26px);
+  border:1px solid #ffffff20;border-radius:22px;overflow:auto;text-align:left;
+  font:16px Barlow,sans-serif;background:linear-gradient(155deg,#162641,#060c21 65%);
+}
+#home dialog::backdrop {background:#040919ce}
+#home dialog button {width:auto;margin:0;font:600 14px Barlow;letter-spacing:.025em;min-height:40px}
+.sheetHead,.switches,.extras,.filters {display:flex;align-items:center;gap:10px}
+.sheetHead {margin-bottom:14px}
+.sheetHead strong {font-size:23px}
+#home dialog small {display:block;font:13px/1.35 Barlow;color:#bacbe4;margin-top:3px}
+#home dialog [data-close] {margin-left:auto;width:40px;font:26px Arial;background:#fff1;border-radius:50%}
+#thumb {width:48px;height:48px;border-radius:9px}
+#experiences {display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+#home #experiences button {border-radius:12px;overflow:hidden;text-align:left;padding-bottom:10px;background:#ffffff0b}
+#experiences video {display:block;aspect-ratio:16/9;width:100%;object-fit:cover;margin-bottom:8px;pointer-events:none}
+#experiences :is(b,small) {margin-inline:9px}
+#experiences b {text-transform:uppercase;letter-spacing:.05em}
+#home #experiences button[aria-pressed=true] {outline:2px solid var(--accent);color:var(--accent)}
+#home .switches button,#home .extras button,#home #creation button:not([data-close]),#home .filters :is(button,input,select) {
+  padding:0 12px;color:#d3dff1;background:#ffffff0e;border:none;border-radius:9px;min-height:40px;font:600 14px Barlow
+}
+#home .switches button[aria-pressed=true],#home .filters button[aria-pressed=true] {color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#home #amount {margin-left:auto;font-size:13px}
+#home #modes {display:grid;grid-template-columns:repeat(4,1fr);margin:8px auto}
+#home #modes button {font-size:14px}
+#home .solo {justify-content:space-between;margin:10px 0}
+#home .solo :is(label,select) {height:42px}
+#home .extras {flex-wrap:wrap;gap:6px;margin:12px 0}
+#home .extras button svg {width:15px;margin-right:6px}
+#home #creation {max-width:390px}
+#home #creation button:not([data-close]) {width:100%;margin-top:8px;height:50px;color:var(--accent);font-size:17px}
+#home #musicShelf {width:min(96vw,1040px);height:94dvh}
+.filters {flex-wrap:wrap;margin-bottom:18px;gap:6px}
+#home .filters input {min-width:125px;flex:1}
+.filters input::placeholder {color:#bacbe4}
+.filters option {background:#102039}
+#albums {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(42%,235px),1fr));gap:22px 14px}
+#albums article {position:relative}
+#home .album {display:block;width:100%;text-align:left;color:white}
+.album .art {display:block;aspect-ratio:1;border-radius:13px;margin-bottom:10px}
+.album b {font-size:18px}
+.album em {display:block;color:var(--accent);margin-top:6px;font-style:normal}
+#home .like {position:absolute;top:6px;right:6px;border-radius:50%;width:40px;background:#05091ac9;font-size:22px}
+#home .like[aria-pressed=true] {color:var(--accent)}
+@media(max-aspect-ratio:1/1){
+  #home {--art:min(68vw,36dvh);--nav:60px}
+  #home nav button {gap:4px}
+  #home .info {gap:clamp(5px,1.1vh,13px)}
+  #home .artist {justify-content:center}
+  #home .eyebrow {height:30px}
+  #home #trackTitle.long {font-size:min(10vw,50px)}
+  #home.audible {background:linear-gradient(#05092255,#02071b77 42%,#02071bed 76%)}
+}
+@media(max-width:600px){
+  #experiences {grid-template-columns:repeat(2,1fr)}
+  #experiences video {height:clamp(45px,9vh,84px)}
+  #home #modes button {font-size:13px;letter-spacing:0}
+  #home .extras button,#home .filters select {padding:0 7px;font-size:13px}
+  #home .signature i {display:none}
+}
+@media(max-height:500px){
+  #home .info {gap:5px}
+  #home .deck {gap:8px}
+  #home .eyebrow {height:26px}
+  #home .shelf {padding:3px 0}
+  #home #trackSheet {padding:12px 16px}
+  #experiences video {height:56px}
+  #home #trackSheet .sheetHead {margin-bottom:8px}
+}
+#home #start {flex:none}
+#home .artist {justify-content:flex-start;text-transform:none}
+#home #albums em {font:600 13px Barlow}
+#home dialog small {text-transform:none;letter-spacing:.02em;font-family:system-ui;font-size:12px}
+#home #experiences small {font-size:clamp(10px,2.8vw,12px);letter-spacing:0}
+#home #arrangement .flowSwitch:has(input:disabled){display:none}
+#home #arrangement .solo:has(input:disabled) select{width:100%}
+@media(min-width:650px) and (max-height:520px) {
+  #home #trackSheet[open] {width:min(96vw,920px);display:grid;grid-template-columns:42% 1fr;gap:6px 18px;align-items:center}
+  #trackSheet .sheetHead {grid-column:span 2}
+  #trackSheet #experiences {grid-row:2/5;grid-template-columns:repeat(2,1fr);margin:0}
+  #trackSheet #experiences video {height:clamp(42px,14vh,76px)}
+  #trackSheet .extras,#trackSheet .solo {margin:0}
+  #home #trackSheet .extras button {padding:0 6px;font-size:12px;min-height:34px}
+  #home #trackSheet #sheetPlay {grid-column:2}
+  #home #trackSheet #modes button {min-height:34px;height:34px}
+}
+@media(max-width:650px) {
+  #home .filters {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #home .filters select {width:100%;padding-inline:6px;grid-column:span 2}
+  #home .filters :is(input,button) {grid-column:span 2}
+}

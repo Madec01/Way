@@ -26,9 +26,7 @@ const { chromium } = require('playwright'),
     console.log('Audio enabled');
     await p.waitForSelector('#studioIdent', { state: 'hidden' });
     await p.waitForSelector('#start:enabled');
-    await p.tap('#replayIdent');
-    await p.waitForFunction(() => clip.currentTime > 0.1 && !clip.paused);
-    await p.tap('#introSkip');
+    assert.equal(await p.locator('#replayIdent').count(),0);
     await p.waitForFunction(() => clip.paused);
     const box = await p.locator('#cover').boundingBox();
     const c = await p.context().newCDPSession(p);
@@ -61,7 +59,9 @@ const { chromium } = require('playwright'),
     await p.reload();
     await p.waitForSelector('#start:enabled');
     await p.context().setOffline(true);
-    await p.tap('#replayIdent');
+    await p.evaluate(() => sessionStorage.removeItem('riftIdent'));
+    await p.reload();
+    await p.tap('#introSound');
     await p.waitForFunction(() => window.clip?.currentTime > 0.1 && !clip.paused);
     console.log('Offline OK');
     assert.deepEqual(errors, []);

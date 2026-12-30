@@ -1735,3 +1735,14 @@ export function render(
   for (const b of bursts) burst(b, t);
   if (assistance === 'numbers') for (const { n, rank, repeat } of pads.values()) orderBadge(n, rank, repeat);
 }
+
+export function previewWorld({track,beats,fx,spectrum}, t) {
+  if (reduced || document.getElementById('quality').value === 'lite') return false;
+  if (!prepared) prepareGame();
+  const m = music(t, beats, fx);
+  m.menu = true;
+  m.energy = {steady:true,power:0,extra:0};
+  m.chapter = chapterAt(track,t,beats,fx);
+  m.bass = band(spectrum,t,0);
+  return voyage(track,t,innerWidth,innerHeight,beats,fx,m,band(spectrum,t,1),band(spectrum,t,2));
+}

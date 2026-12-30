@@ -154,9 +154,6 @@
   document.addEventListener('visibilitychange',()=>{
     if (document.hidden && panel.open) panel.close();
   });
-  document.addEventListener('DOMContentLoaded',()=>{
-    document.getElementById('replayIdent').onclick=open;
-  });
   if (location.hash || reduced.matches) return;
   try {
     if (sessionStorage.riftIdent) return;
