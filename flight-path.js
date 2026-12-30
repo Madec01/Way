@@ -1,3 +1,4 @@
+import { clearSection, depth, flightTime, flightDistance } from './flight-physics.js';
 // Centred flight coordinates. Y grows downwards. Shared by editor, scoring and 3D.
 export const gateKinds = ['ring', 'door', 'pillar', 'bridge', 'barrier', 'drone', 'portal'];
 function tangent(path, i, k) {
@@ -46,7 +47,7 @@ export function motionBounds(path, i) {
   const v = x.map((n, j) => Math.hypot(n, y[j]));
   return { speed: Math.max(...v.slice(0, 4)), acceleration: Math.max(v[4], v[5]) };
 }
-export function validateFlight(chart, duration) {
+export function validateFlight(chart, duration, table = chart.distance) {
   const { path, gates } = chart;
   if (!Array.isArray(path) || path.length < 2 || path[0].time !== 0 || Math.abs(path.at(-1).time - duration) > 0.001)
     return 'Couvrir toute la durée du master.';
@@ -54,9 +55,9 @@ export function validateFlight(chart, duration) {
   for (const [i, p] of path.entries()) {
     if (!valid(p)) return 'Coordonnées hors champ.';
     if (!i) continue;
-    if (p.time - path[i - 1].time < 0.25) return 'Points trop rapprochés à ' + p.time + ' s.';
+    if (p.time - path[i - 1].time < 0.2) return 'Points trop rapprochés à ' + p.time + ' s.';
     const { speed, acceleration } = motionBounds(path, i - 1);
-    if (speed > 2.25 || acceleration > 10) return 'Virage trop brusque avant ' + p.time + ' s.';
+    if (speed > 4.3 || acceleration > 64) return 'Virage trop brusque avant ' + p.time + ' s.';
   }
   if (!Array.isArray(gates) || !gates.length) return 'Aucun passage.';
   for (const [i, g] of gates.entries()) {
@@ -69,10 +70,20 @@ export function validateFlight(chart, duration) {
       !(g.r >= 0.2 && g.r <= 0.75)
     )
       return 'Ouverture invalide à ' + g.time + ' s.';
-    if (g.time - (gates[i - 1]?.time ?? 0) < 0.42 || g.time >= duration)
+    if (g.time - (gates[i - 1]?.time ?? 0) < 0.339 || g.time >= duration)
       return 'Passages trop proches ou hors musique à ' + g.time + ' s.';
     const p = samplePath(path, g.time);
     if (Math.hypot(g.x - p.x, g.y - p.y) > 0.35 * g.r) return 'Passage éloigné du tracé à ' + g.time + ' s.';
+    if (['dash', 'slalom', 'dive'].includes(g.move) && (!(g.span > 0) || !(Math.hypot(g.dx, g.dy) >= 0.14)))
+      return 'Déplacement trop court pour cette figure à ' + g.time + ' s.';
+    if (table) {
+      const d = flightDistance(table, g.time);
+      for (let j = -10; j <= 10; j++) {
+        const t = flightTime(table, d + (j * depth[g.kind]) / 10);
+        const pos = samplePath(path, t);
+        if (!clearSection(g, pos.x, pos.y, t, table)) return 'Structure sur le trajet à ' + g.time + ' s.';
+      }
+    }
     // Permit a 65 ms timing error crossing the thickest gate.
     for (const shift of [-0.065, 0.065]) {
       const q = samplePath(path, g.time + shift);

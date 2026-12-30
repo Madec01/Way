@@ -1,3 +1,4 @@
+import {flightTime} from './flight-physics.js';
 import * as T from './three.js';
 
 // Dawn above the thermal canal. Distant districts are procedural silhouettes;
@@ -150,7 +151,7 @@ void main() {
 }
 `;
 
-export function city(scene, route, lite = false) {
+export function city(scene, route, lite,table) {
   const uniforms = {
     clockTime: { value: 0 },
     dawn: { value: 0 },
@@ -196,11 +197,11 @@ export function city(scene, route, lite = false) {
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const groups = [];
   const transform = new T.Matrix4();
-  for (let sector = -1; sector < 32; sector++) {
+  for (let sector = -1; sector < Math.ceil(table.at(-1)/72)+3; sector++) {
     const parts = [];
     const block = (x, y, z, w, h, d, id, type) => parts.push([x, y, z, w, h, d, id, type]);
     const start = sector * 72;
-    const base = route((start + 36) / 14);
+    const base = route(flightTime(table,start+36));
     block(base.x, -7.2, -start - 36, 170, 1, 72, 0.5, 4);
     for (const side of [-1, 1]) {
       for (let row = 0; row < 5; row++) {
@@ -208,7 +209,7 @@ export function city(scene, route, lite = false) {
         const pace = 72 / count;
         for (let i = 0; i < count; i++) {
           const along = start + (i + 0.5) * pace;
-          const t = along / 14;
+          const t = flightTime(table,along);
           const path = route(t);
           const w = (row ? 9 : 5) + rand() * (row ? 8 : 4);
           const d = pace * (0.62 + rand() * 0.32);

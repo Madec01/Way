@@ -1,3 +1,4 @@
+import { clears, stroke, flightDistance, clearSection, depth } from './flight-physics.js';
 import { samplePath } from './flight-path.js';
 
 const bound = x => Math.max(-1, Math.min(1, x));
@@ -23,6 +24,11 @@ export class RhythmFlight {
     this.segment = this.count = 0;
     this.effects = [];
     this.feedback = { accuracy: 0, combo: 0, power: 0, score: 0, fluidity: 0, progress: 0 };
+    this.history = new Float64Array(128);
+    for (let i = 0; i < 64; i++) {
+      this.history[i * 2] = x;
+      this.history[i * 2 + 1] = y;
+    }
     this.keys = new Set();
     this.resetInputs();
   }
@@ -58,20 +64,32 @@ export class RhythmFlight {
   }
   cross(gate) {
     const distance = Math.hypot(this.vx - gate.x, this.vy - gate.y) / gate.r;
-    const pass = distance <= 1,
-      perfect = distance <= 0.41;
+    const timing = stroke(gate, this.history, Math.max(0, this.tick - 1), this.chart.difficulty);
+    const safe = !this.contact && clears(gate, this.vx, this.vy);
+    this.contact = false;
+    const pass = safe && timing >= (this.chart.difficulty === 'accessible' ? 0.09 : 0.21);
+    const perfect =
+      pass && distance <= 0.41 && timing >= 0.78 && (gate.move !== 'glide' || this.segment >= this.count * 0.72);
+    this.lastTiming = timing;
     const f = this.feedback;
     const line = this.count ? this.segment / this.count : 1;
     this.segment = this.count = 0;
-    this.precision += perfect ? 1 : pass ? 1 - 0.56 * (distance - 0.41) : 0;
+    this.precision += perfect
+      ? 1
+      : pass
+        ? Math.max(0.25, 1 - 0.56 * Math.max(0, distance - 0.41)) * (0.5 + 0.5 * timing)
+        : 0;
     if (pass) this.hits++;
     if (perfect) this.perfect++;
     f.combo = pass ? f.combo + 1 : 0;
     this.peak = Math.max(f.combo, this.peak);
     f.power = Math.max(0, Math.min(1, f.power + (perfect ? 0.14 : pass ? 0.06 : -0.18)));
     f.score += Math.round(((perfect ? 750 : pass ? 450 : 0) + 250 * line) * (1 + 0.025 * Math.min(20, f.combo)));
-    this.effects.push({ t: gate.time, x: this.vx, y: this.vy, pass, perfect, combo: f.combo, gate });
-    if (!this.settings.zen) this.settings.vibrate?.(perfect ? 13 : pass ? 5 : 21);
+    this.effects.push({ t: gate.time, x: this.vx, y: this.vy, pass, perfect, timing, safe, combo: f.combo, gate });
+    if (!this.settings.zen)
+      this.settings.vibrate?.(
+        !pass ? 19 : !perfect ? 5 : ({ dash: 14, slalom: 8, dive: [8, 28, 12], glide: 4, thread: 17 }[gate.move] ?? 10)
+      );
   }
   advance(songTime) {
     const t = Math.min(songTime, this.end);
@@ -96,7 +114,7 @@ export class RhythmFlight {
           this.y + k * (this.keys.has('ArrowDown') - this.keys.has('ArrowUp')) * (this.settings.invert ? -1 : 1)
         );
       }
-      const smooth = this.settings.assist ? 0.195 : 0.43;
+      const smooth = this.settings.assist ? 0.29 : 0.52;
       const dx = (this.x - this.vx) * smooth,
         dy = (this.y - this.vy) * smooth;
       this.vx += dx;
@@ -112,6 +130,18 @@ export class RhythmFlight {
       const bass = (this.chart.mix?.bass?.[Math.floor(next * 20)] ?? 0) / 100;
       const push = Math.min(1, bass * 0.6 + Math.abs(this.roll) * 0.8 + Math.max(0, -this.lift) * 1.1 + f.power * 0.21);
       this.thrust += (push - this.thrust) * (push > this.thrust ? 0.065 : 0.032);
+      const table = this.chart.distance;
+      if (
+        g &&
+        table &&
+        g.time - next < 0.13 &&
+        flightDistance(table, g.time) - flightDistance(table, next) <= depth[g.kind]
+      ) {
+        if (!clearSection(g, this.vx, this.vy, next, table)) this.contact = true;
+      }
+      const slot = ((this.tick - 1) % 64) * 2;
+      this.history[slot] = this.vx;
+      this.history[slot + 1] = this.vy;
       const p = samplePath(path, next);
       const error = Math.hypot(p.x - this.vx, p.y - this.vy) / radius;
       const q = Math.max(0, Math.min(1, 1.3 - error));

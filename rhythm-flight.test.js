@@ -52,6 +52,13 @@ test('Flight • relative, inverted, single pointer, hold after release, recover
   drag('move', 6, 300 + (g.x - run.vx) * 74.16, 150 - (g.y - run.vy) * 74.16, 5.23);
   run.frame(g.time);
   assert.equal(run.feedback.combo, 1);
+  // Recover at the second ring, then earn Perfect by following the full glide.
+  assert.equal(run.perfect, 0);
+  for (let t = g.time; t < chart.gates[2].time; t += 1 / 60) {
+    const q = samplePath(chart.path, t);
+    drag('move', 6, 300 + (q.x - before) * 74.16, 150 - (q.y + 1) * 74.16, t);
+  }
+  run.frame(chart.gates[2].time);
   assert.equal(run.perfect, 1);
 });
 test('Flight • loop counts only crossings inside the selection', () => {
@@ -95,4 +102,39 @@ test('Flight • drop surge, chase damping and stable horizon', () => {
   assert.ok(Math.abs(camera(0.18).roll) < Math.abs(peak.roll));
   game.motion = 0;
   for (const key of ['yaw', 'pitch', 'roll', 'widen']) assert.ok(camera(0.18)[key] === 0);
+});
+for (const [i, trial] of book.trials.entries())
+  for (const start of [15, 115]) {
+    test('Flight • drop ' + start + ' variant ' + i + ' rewards movement on the accent', () => {
+      function play(lead) {
+        const run = new RhythmFlight({ ...book, ...trial }, { assist: true, edit: { start, end: start + 20 } });
+        const a = samplePath(trial.path, start);
+        run.input('down', 1, 220, 220, start, 800, 400);
+        for (let tick = 0; tick <= 1200; tick++) {
+          const t = start + tick / 60;
+          if (lead !== null) {
+            const p = samplePath(trial.path, t + lead);
+            run.input('move', 1, 220 + (p.x - a.x) * 82.4, 220 + (p.y - a.y) * 82.4, t, 800, 400);
+          }
+          run.frame(t);
+        }
+        return run;
+      }
+      const exact = play(0),
+        early = play(0.28),
+        still = play(null);
+      assert.equal(exact.perfect, exact.index - exact.first);
+      assert.ok(exact.feedback.score > early.feedback.score * 1.65);
+      assert.ok(early.feedback.score > still.feedback.score);
+    });
+  }
+test('Flight • arriving early and parking at a dash cannot earn a Perfect', () => {
+  const chart = { ...book, ...book.charts.normal };
+  const gate = chart.gates.find(g => g.move === 'dash');
+  const run = new RhythmFlight(chart, { edit: { start: gate.time - 0.8, end: gate.time + 0.1 } });
+  run.x = gate.x;
+  run.y = gate.y;
+  run.frame(gate.time);
+  assert.equal(run.effects[0].safe, true);
+  assert.equal(run.effects[0].pass, false);
 });

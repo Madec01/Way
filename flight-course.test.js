@@ -1,3 +1,4 @@
+import { flightDistance, flightTime, depth, clearSection, clears } from './flight-physics.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,9 +12,9 @@ test('The cabin, chase lens and wings clear the entire tunnel even at the flight
     const count = Math.ceil((b - a) * 4);
     for (let i = 0; i < count; i++) {
       const t = a + ((b - a) * (i + 0.5)) / count;
-      const center = route(t);
+      const center = route(t, book.distance);
       for (let d = -0.21; d <= 0.21; d += 1 / 120) {
-        const p = route(t + d);
+        const p = route(t + d, book.distance);
         // The chase lens is 1.12 m higher. The fuselage half-span is 57 cm.
         const bounds = Math.hypot(scale + Math.abs(p.x - center.x), scale + 1.12 + Math.abs(p.y - center.y));
         margin = Math.min(margin, (Math.abs(d) < 0.13 ? 6.32 : 7) - bounds);
@@ -25,23 +26,31 @@ test('The cabin, chase lens and wings clear the entire tunnel even at the flight
 
 for (const chart of Object.values(book.charts))
   test('3D chord through gate volumes • ' + chart.difficulty, () => {
-    let clearance = Infinity;
-    for (const gate of chart.gates) {
-      const pos = point(gate.time, gate.x, gate.y);
-      const solidDepth = { bridge: 0.92, pillar: 1.52, door: 0.78, barrier: 0.09, portal: 0.78, drone: 0, ring: 0.2 }[
-        gate.kind
-      ];
-      const extra = { bridge: 0.72, pillar: 0.71, door: 0.55, barrier: 0.6, portal: 0.55, drone: 0.4, ring: 0.08 }[
-        gate.kind
-      ];
-      for (let offset = -solidDepth; offset <= solidDepth; offset += 0.01) {
-        const t = gate.time + offset / 14;
+    for (const g of chart.gates) {
+      const along = flightDistance(book.distance, g.time);
+      assert.ok(Math.abs(flightTime(book.distance, along) - g.time) < 1e-6);
+      for (let j = -20; j <= 20; j++) {
+        const t = flightTime(book.distance, along + (j * depth[g.kind]) / 20);
         const q = samplePath(chart.path, t);
-        const p = point(t, q.x, q.y);
-        const margin = gate.r * scale + extra - Math.hypot(p.x - pos.x, p.y - pos.y) - 0.57;
-        clearance = Math.min(clearance, margin);
-        assert.ok(margin > 0, gate.id + ' • ' + margin);
+        assert.ok(clearSection(g, q.x, q.y, t, book.distance), g.id + ' @ ' + t);
       }
     }
-    assert.ok(Number.isFinite(clearance));
   });
+test('Distance • propulsion and braking have real depth at both drops', () => {
+  const d = t => flightDistance(book.distance, t);
+  for (const t of book.resonance) {
+    assert.ok(d(t + 1) - d(t) > (d(t) - d(t - 1)) * 1.55);
+  }
+  assert.ok(book.distance.slice(1).every((s, i) => s > book.distance[i]));
+});
+test('Collision • pylon, bridge, shutter and rotating beam have different free space', () => {
+  const g = { x: 0, y: 0, dx: 1, r: 0.32 };
+  assert.ok(clears({ ...g, kind: 'pillar' }, 0.9, 0.8));
+  assert.ok(!clears({ ...g, kind: 'pillar' }, -0.5, 0));
+  assert.ok(clears({ ...g, kind: 'bridge' }, 0.7, 0.7));
+  assert.ok(!clears({ ...g, kind: 'bridge' }, 0, -0.7));
+  assert.ok(clears({ ...g, kind: 'door' }, 0.28, 0));
+  assert.ok(!clears({ ...g, kind: 'door' }, 0.28, 0, 0.4));
+  assert.ok(clears({ ...g, kind: 'barrier' }, 0.61, 0));
+  assert.ok(!clears({ ...g, kind: 'barrier' }, 0, 0.61));
+});

@@ -1,3 +1,4 @@
+import { opening, hull, flightTime } from './flight-physics.js';
 import { wake, architecture, route, point, guidance, scale } from './flight-course.js';
 import { samplePath } from './flight-path.js';
 import { instruments } from './cockpit.js';
@@ -60,7 +61,9 @@ export function flightWorld(surface, chart, color, data, settings) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(57, 1, 0.18, 330);
   scene.fog = new T.FogExp2(0x754368, 0.011);
-  const district = city(scene, route, lite);
+  const place = (t, x, y) => point(t, x, y, chart.distance);
+  const road = t => route(t, chart.distance);
+  const district = city(scene, road, lite, chart.distance);
   const sun = new T.DirectionalLight(0xffdfd2, 2.1);
   scene.add(new T.HemisphereLight(0xbde2ff, 0xac85cc, 1.9), sun, sun.target);
   renderer.shadowMap.enabled = !lite;
@@ -99,10 +102,10 @@ export function flightWorld(surface, chart, color, data, settings) {
   const enemy = drone();
   const segments = chart.gates.map(e => {
     const g = new T.Group();
-    g.position.copy(point(e.time, e.x, e.y));
+    g.position.copy(place(e.time, e.x, e.y));
     scene.add(g);
     const r = scale * e.r,
-      side = e.x < 0 ? -1 : 1;
+      side = opening(e, 0).side;
     const edge = new T.MeshBasicMaterial({ color: 0x6fffff, transparent: true, depthWrite: false });
     const ticks = new T.Group();
     g.add(ticks);
@@ -110,6 +113,21 @@ export function flightWorld(surface, chart, color, data, settings) {
       const part = new T.Mesh(arc, edge);
       part.rotation.z = i * Math.PI * 0.5 - 0.16 * Math.PI;
       ticks.add(part);
+    }
+    const arrow = new T.Group();
+    const ink = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, depthTest: false });
+
+    g.add(arrow);
+    if (['dash', 'slalom', 'dive'].includes(e.move)) {
+      arrow.rotation.z = Math.atan2(-e.dy, e.dx);
+      for (const d of [-1, 1]) {
+        const v = new T.Mesh(box, ink);
+        v.renderOrder = 7;
+        v.position.set(-0.06, 0.165 * d, 0.43);
+        v.scale.set(0.49, 0.108, 0.07);
+        v.rotation.z = (-d * Math.PI) / 4;
+        arrow.add(v);
+      }
     }
     const parts = [];
     const mount = (name, x = 0, y = 0, z = 0) => {
@@ -129,7 +147,7 @@ export function flightWorld(surface, chart, color, data, settings) {
       update = dt => {
         const gap = 1 + 0.64 * smooth(dt, 0, 1.8);
         ticks.rotation.z = dt * 0.64;
-        rim.scale.setScalar((r + 0.15) * gap);
+        rim.scale.setScalar(((r + hull) * gap) / 0.938);
         ticks.scale.setScalar(r * gap);
         if (iris) iris.rotation.z = dt * 0.58;
       };
@@ -142,26 +160,27 @@ export function flightWorld(surface, chart, color, data, settings) {
       const animate = update;
       update = dt => {
         animate(dt);
-        const gap = r + 0.55 + (portal ? 3 : 1.2) * (1 - smooth(dt, 0, 1.18));
+        const gap = opening(e, dt).slot;
         parts.at(-2).position.x = -gap;
         parts.at(-1).position.x = gap;
       };
     } else if (e.kind === 'pillar') {
-      const pylon = mount('Pylon', -side * (r + 2.25));
+      const pylon = mount('Pylon', -side * (r + hull + 1.54));
+      pylon.scale.z = 0.52;
       bar(pylon, 0, -33, 0, 2.38, 51, 2.25, 0x231e3e);
       bar(pylon, side * 1.14, -33, 1.13, 0.052, 51, 0.1, 0xff8163);
     } else if (e.kind === 'bridge') {
-      const m = mount('Viaduct', 0, r + 0.76);
+      const m = mount('Viaduct', 0, r + hull - 0.22);
       m.scale.z = 0.48;
       for (const s of [-1, 1]) bar(m, s * 8, -32, 0, 1.35, 50, 3, 0x211c38);
     } else if (e.kind === 'barrier') {
       const beam = new T.Group();
       g.add(beam);
       for (const s of [-1, 1]) {
-        bar(beam, s * (r + 4.4), 0, 0, 7.6, 0.12, 0.08, 0xff427a);
-        bar(beam, s * (r + 4.4), 0, 0.05, 7.6, 0.036, 0.03, 0xffead3);
+        bar(beam, s * (r + hull + 3.8), 0, 0, 7.6, 0.12, 0.08, 0xff427a);
+        bar(beam, s * (r + hull + 3.8), 0, 0.05, 7.6, 0.036, 0.03, 0xffead3);
       }
-      update = dt => (beam.rotation.z = side * 1.52 * smooth(dt, 0, 1.42));
+      update = dt => (beam.rotation.z = opening(e, dt).angle);
     } else if (e.kind === 'drone') {
       const wing = new T.Group();
       g.add(wing);
@@ -175,13 +194,13 @@ export function flightWorld(surface, chart, color, data, settings) {
         wing.position.y = smooth(dt, 0.4, 2.1) * 2.1 + smooth(-dt, 0, 0.32) * 1.6;
         wing.rotation.z = 0.55 * Math.sin(dt * 2.7);
         wing.scale.setScalar(1 - collapse);
-        wing.position.z = -4;
+        wing.position.x = opening(e, dt).offset;
       };
     }
-    return { e, g, ticks, edge, update };
+    return { e, g, ticks, edge, update, arrow, ink };
   });
-  const laser = bar(scene, 0, 0, 0, 0.08, 0.08, 1, 0xfff9ad);
-  const afterburn = wake(scene, camera, lite);
+  const laser = bar(scene, 0, 0, 0, 0.026, 0.026, 1, 0xfff9ad);
+  const afterburn = wake(scene, camera, lite, chart.distance);
   surface.before(canvas);
   let width,
     height,
@@ -209,16 +228,24 @@ export function flightWorld(surface, chart, color, data, settings) {
       renderer.setSize(Math.round(w * k), Math.round(h * k), false);
       camera.aspect = w / h;
     }
-    const path = route(t),
-      ahead = route(t + 0.7);
-    const origin = point(t, game.vx, game.vy);
+    const path = road(t),
+      ahead = road(t + 0.7);
+    const origin = place(t, game.vx, game.vy);
     const level = id => (chart.mix[id]?.[Math.floor(t * 20)] || 0) * 0.01;
     const beat = Math.exp(-9 * (t - (chart.beats.findLast(b => b <= t) ?? -10)));
     const sample = chart.effects.findLast(e => e.time <= t);
     const trigger = sample ? sample.intensity * Math.exp(-(t - sample.time) * (sample.kind === 'boost' ? 1.5 : 6)) : 0;
     const age = t - (waves.findLast(at => at <= t) ?? -10);
     const drop = 1 - smooth(age, 0.12, 1.8);
-    const charge = Math.min(1, game.thrust + 0.14 + drop * 0.85 + trigger * 0.36);
+    const hit = game.effects.findLast(q => q.t <= t);
+    const charge = Math.min(
+      1,
+      game.thrust +
+        0.14 +
+        drop * 0.85 +
+        trigger * 0.36 +
+        (hit?.pass ? (hit.gate.move === 'glide' ? 0.25 * game.feedback.fluidity : 0.62 * Math.exp(-(t - hit.t) * 4)) : 0)
+    );
     district(t, beat * 0.38 + trigger * 0.7 + level('drums') * 0.55, -path.z, waves);
     structures(t);
     rails?.(t);
@@ -229,21 +256,21 @@ export function flightWorld(surface, chart, color, data, settings) {
     const flight = flightAttitude(game, t, path, ahead, age);
     hero.rotation.set(game.pitch + 0.075, -game.bank * 0.27, flight.wings, 'YXZ');
     hero.userData.animate(t, beat, charge);
-    const hit = game.effects.findLast(q => q.t <= t);
+
     const dt = t - (hit?.t ?? -10);
     const glow = Math.exp(-dt * 7) * (hit?.gate.intensity ?? 1);
     pulse.position.copy(origin);
     pulse.position.y += 1;
     pulse.color.setHex(hit?.perfect ? 0xffdb7a : hit?.pass ? 0x78edff : 0xff2244);
     pulse.intensity = 55 * glow + drop * 40;
-    const turn = Math.atan2(ahead.x - path.x, 9.8);
-    path.pitch = Math.atan2(ahead.y - path.y, 9.8);
+    const turn = Math.atan2(ahead.x - path.x, path.z - ahead.z);
+    path.pitch = Math.atan2(ahead.y - path.y, path.z - ahead.z);
     path.roll = flight.roll;
     const chase = !game.cockpit;
-    const body = chase ? point(t - 0.32, game.vx, game.vy) : origin;
+    const body = chase ? place(flightTime(chart.distance, -origin.z - 4.48), game.vx, game.vy) : origin;
     camera.position.copy(body);
     camera.position.y += chase ? 1.12 : 0;
-    if (!hit?.pass) camera.position.y += game.motion * glow * 0.095 * Math.sin(dt * 65);
+    if (hit && !hit.safe) camera.position.y += game.motion * glow * 0.095 * Math.sin(dt * 65);
     camera.rotation.set(
       path.pitch * 0.84 - (chase ? 0.09 : 0.055) + flight.pitch,
       -turn * 0.83 + flight.yaw,
@@ -255,20 +282,28 @@ export function flightWorld(surface, chart, color, data, settings) {
     sun.position.copy(origin).add(new T.Vector3(10, 21, 7));
     sun.target.position.copy(origin);
     laser.visible = false;
-    for (const { e, g, ticks, edge, update } of segments) {
+    const nextCue = chart.gates.findIndex(e => e.time >= t);
+    for (const { e, g, ticks, edge, update, arrow, ink } of segments) {
       const left = e.time - t;
-      g.visible = left < chart.lookahead + 0.42 && left > -0.85;
+      g.visible = g.position.z > path.z - 165 && g.position.z < path.z + 12;
       if (!g.visible) continue;
       const done = game.effects.findLast(q => q.gate === e && q.t <= t);
       edge.color.setHex(done ? (done.pass ? 0xffe6aa : 0xff345a) : left < 0.76 ? 0xffe89e : 0x69fffa);
       // Dissolve the painted guidance after crossing. Solid frames stay in
       // the scene until the pursuit camera also clears them.
-      edge.opacity = smooth(left, -0.18, 0.02);
+      edge.opacity = smooth(left, -0.18, 0.02) * (1 - smooth(left, chart.lookahead - 0.4, chart.lookahead));
       ticks.scale.setScalar(e.r * scale);
+      const near = e === chart.gates[nextCue];
+      arrow.visible = left > 0.07 && left < 1.6 && near;
+      ink.color.setHex(left < e.span ? 0xffde74 : 0xabffff);
+      ink.opacity = smooth(left, 0.07, 0.17);
+      arrow.rotation.z = -Math.atan2(e.dy, e.dx) + path.roll;
+      if (e.kind === 'bridge' || e.kind === 'pillar' || e.kind === 'barrier') ticks.visible = false;
+      arrow.scale.setScalar(Math.max(0.23, (camera.position.z - g.position.z) * 0.118));
       update(left, done?.pass);
     }
     if (hit && dt < 0.44) {
-      const a = point(t + 0.34, hit.gate.x, hit.gate.y);
+      const a = place(t + 0.25, hit.gate.x, hit.gate.y);
       if (hit.gate.kind === 'drone') a.x += 1.46 + hit.gate.r * scale;
       const muzzle = origin.clone();
       muzzle.y -= 0.53;

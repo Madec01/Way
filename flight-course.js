@@ -1,29 +1,12 @@
+import { flightDistance } from './flight-physics.js';
 import * as T from './three.js';
 
 const ramp = T.MathUtils.smoothstep;
 export const scale = 3;
-// Urban backbone, in master seconds. Actual flight and openings use the
-// very same local offsets relative to this swept cross section.
-export function route(t) {
-  const lift = (a, b) => ramp(t, a, b);
-  const y =
-    1 +
-    6 * lift(0, 7.7322) +
-    22 * lift(11.4126, 22.49) -
-    24 * lift(28, 37.2304) +
-    15 * lift(40.92, 50.15) -
-    11 * lift(53.842, 59.382) +
-    26 * lift(66.766, 81.5253) -
-    31 * lift(88.92, 101.8659) +
-    29 * lift(111.072, 122.15) -
-    23 * lift(125.838, 133.224) +
-    32 * lift(136.916, 144.7184);
-
-  const x = 4.1 * Math.sin(0.51 * t) + 1.4 * Math.sin(0.87 * t);
-  return { x, y, z: -14 * t };
-}
-export function point(t, x = 0, y = 0) {
-  const p = route(t);
+import { route } from './flight-physics.js';
+export { route };
+export function point(t, x = 0, y = 0, table) {
+  const p = route(t, table);
   return new T.Vector3(p.x + scale * x, p.y - scale * y, p.z);
 }
 export function tunnels(scenes) {
@@ -38,8 +21,10 @@ export function architecture(scene, chart, lite) {
       lanterns = [];
     const count = Math.ceil((b - a) * 4);
     for (let i = 0; i < count; i++) {
-      const p = point(a + ((b - a) * (i + 0.5)) / count);
-      const span = ((b - a) * 14) / count;
+      const t = a + ((b - a) * i) / count,
+        dt = (b - a) / count;
+      const p = point(t + dt * 0.5, 0, 0, chart.distance);
+      const span = flightDistance(chart.distance, t + dt) - flightDistance(chart.distance, t);
       for (let j = 0; j < 8; j++) {
         const angle = (j * Math.PI) / 4;
         const place = (set, r, w, d, tint, height) => {
@@ -90,7 +75,7 @@ export function architecture(scene, chart, lite) {
     76
   );
   for (let i = 0; i < 76; i++) {
-    const p = point(50 + i * 0.24),
+    const p = point(50 + i * 0.24, 0, 0, chart.distance),
       height = 14 + 23 * Math.sin(i * 3.47) ** 2;
     const m = new T.Matrix4().makeRotationY(i).scale(new T.Vector3(5, height, 7));
     m.setPosition(p.x + (i % 2 ? 1 : -1) * 13, -2, p.z);
@@ -131,11 +116,13 @@ export function guidance(scene, chart, sample) {
   mesh.frustumCulled = false;
   scene.add(mesh);
   return t => {
+    const next = chart.gates.find(g => g.time >= t);
+    const glide = next?.move === 'glide';
     for (let i = 0; i <= count; i++) {
       const u = i * dt,
         at = t + u;
       const q = sample(chart.path, Math.max(0, Math.min(chart.duration, at)));
-      const p = route(at),
+      const p = route(at, chart.distance),
         w = 0.026 + 0.028 * u;
       const fade =
         ramp(u, 0.08, 0.54) * (1 - ramp(i / count, 0.67, 1)) * (1 - ramp(at, chart.duration - 0.1, chart.duration));
@@ -148,7 +135,7 @@ export function guidance(scene, chart, sample) {
           p.y - scale * (q.y + chart.radius * 0.44) + (j % 2 ? 1 : -1) * w * (j < 2 ? -1 : 1),
           p.z
         );
-        colors.setXYZW(k, 0.21, 0.97, 1, pulse * fade);
+        colors.setXYZW(k, 0.21, 0.97, 1, pulse * fade * (glide ? 1 : 0.42));
       }
     }
     vertices.needsUpdate = colors.needsUpdate = true;
@@ -157,7 +144,7 @@ export function guidance(scene, chart, sample) {
 
 // Both cameras see the same burst in world coordinates. Leave the centre
 // clear as soon as the impulse has fired, especially on close arrivals.
-export function wake(scene, camera, lite) {
+export function wake(scene, camera, lite, table) {
   const wave = new T.Mesh(
     new T.TorusGeometry(1, 0.024, 6, 64),
     new T.MeshBasicMaterial({ color: 0xffe6a2, transparent: true })
@@ -204,7 +191,7 @@ export function wake(scene, camera, lite) {
   function animate(t, age, drop, power, motion, aspect, hit, dt, aim) {
     wave.visible = age < 1.25 && motion > 0;
     if (wave.visible) {
-      wave.position.copy(point(t + 0.89 + age * 2));
+      wave.position.copy(point(t + 0.89 + age * 2, 0, 0, table));
       wave.scale.setScalar(0.7 + age * 45);
       wave.material.opacity = drop;
     }
@@ -215,14 +202,15 @@ export function wake(scene, camera, lite) {
       warp.material.opacity = power * 0.83 * motion;
       for (let i = 0; i < warp.count; i++) {
         const a = i * 2.39996;
-        const z = 3 + ((i * 3.13 - ((t * 36) % 11) + 11) % 11);
+        const z = 3 + ((i * 3.13 - ((flightDistance(table, t) * 1.6) % 11) + 11) % 11);
         matrix.makeScale(0.017, 0.017, 2.35 * power).setPosition(Math.cos(a) * 4.1 * aspect, Math.sin(a) * 4.1, -z);
         warp.setMatrixAt(i, matrix);
       }
       warp.instanceMatrix.needsUpdate = true;
     }
 
-    shield.visible = !!hit && dt < 0.33 && (!hit.pass || (hit.perfect && hit.combo % 8 === 0));
+    shield.visible =
+      !!hit && dt < 0.33 && (!hit.safe || (hit.perfect && (hit.gate.move === 'thread' || hit.combo % 8 === 0)));
     if (shield.visible) {
       shield.position.z = -1;
       const extent = Math.tan((camera.fov * Math.PI) / 360) * (0.79 + dt * 1.65);
@@ -234,7 +222,17 @@ export function wake(scene, camera, lite) {
     flare.visible = rays.visible = !!hit && dt < duration;
     if (!rays.visible) return;
     const k = dt / duration;
-    const tint = hit.perfect ? 0xffda84 : hit.pass ? 0x80f6ff : 0xff354a;
+    const tint = hit.perfect
+      ? ({
+          slalom: hit.gate.dx > 0 ? 0xff94d8 : 0x5dfcff,
+          dive: 0x978aff,
+          glide: 0x74ffce,
+          dash: 0xffbb42,
+          thread: 0xffffff,
+        }[hit.gate.move] ?? 0xffda84)
+      : hit.pass
+        ? 0x80f6ff
+        : 0xff354a;
     rays.material.color.setHex(tint);
     rays.material.opacity = (1 - k) ** 1.25;
     rays.position.copy(aim);
@@ -251,7 +249,12 @@ export function wake(scene, camera, lite) {
       matrix.elements[1] *= 0.36 * (1 - k);
       matrix.elements[4] *= 0.027;
       matrix.elements[5] *= 0.027;
-      matrix.setPosition(r * Math.cos(a), r * Math.sin(a), 0);
+      const trail = hit.gate.move === 'slalom' || hit.gate.move === 'dash';
+      matrix.setPosition(
+        r * Math.cos(a) - (trail ? hit.gate.dx * k * 4 : 0),
+        r * Math.sin(a) + (hit.gate.move === 'dive' ? hit.gate.dy * k * 4 : 0),
+        0
+      );
       rays.setMatrixAt(i, matrix);
     }
     rays.instanceMatrix.needsUpdate = true;

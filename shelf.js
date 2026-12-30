@@ -156,7 +156,9 @@ function profile(launch) {
         }
     if (id === 'boss1') for (const mode of ['accessible','normal','expert','rift']) {
       try {
-        const flight = JSON.parse(localStorage.getItem('stage.flight.boss1.v1.' + mode));
+        const past=JSON.parse(localStorage.getItem('stage.flight.boss1.v1.'+mode));
+        if(past) records.push(['Archive · Flight V56 · '+names[mode],past.score,past.grade]);
+        const flight = JSON.parse(localStorage.getItem('stage.flight.boss1.v2.' + mode));
         if (flight) records.push(['Rhythm Flight · ' + names[mode], flight.score, flight.grade]);
       } catch { /* Leave other records available. */ }
       for (const edition of ['dual54','deck52solo','deck52',3,2,1]) for (const suffix of ['', '.assist']) {

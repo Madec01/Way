@@ -25,8 +25,8 @@ for (const [i, c] of Object.values(book.charts).entries()) {
     assert.ok(c.gates.filter(g => Math.hypot(g.x, g.y) > g.r).length > c.gates.length * 0.2);
     for (let j = 1; j < c.path.length; j++) {
       const { speed, acceleration } = motionBounds(c.path, j - 1);
-      assert.ok(speed <= [0.84, 1.31, 1.72, 2.1][i]);
-      assert.ok(acceleration <= [4, 6, 8, 9.4][i]);
+      assert.ok(speed <= [2.1, 2.9, 3.25, 3.6][i]);
+      assert.ok(acceleration <= [20, 34, 42, 51][i]);
     }
     for (const g of c.gates) {
       for (const hz of [30, 60, 120]) {

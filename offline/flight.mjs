@@ -17,7 +17,7 @@ const events = (s, type) => data[s].filter(e => e.type === type);
 const closest = (rows, time) => rows.reduce((a, b) => (Math.abs(a.time - time) < Math.abs(b.time - time) ? a : b));
 const byTime = (a, b) => a.time - b.time;
 const resonance = master.sections.filter(s => s.kind === 'drop').map(s => s.time);
-const flight = { version: 1, track: 'boss1', duration, sha256, resonance, charts: {}, mix: {} };
+const flight = { version: 2, track: 'boss1', duration, sha256, resonance, charts: {}, mix: {} };
 for (const name of ['drums', 'bass', 'synth', 'strings', 'brass']) {
   const attacks = events('mp3-' + name, 'onset'),
     notes = events(name, 'note');
@@ -94,54 +94,6 @@ function contour(p, t, width) {
   }
   return Math.tanh((sum / w - mean / p.contour.length) / 6);
 }
-function fly(rank) {
-  const amp = [0.81, 0.86, 0.96, 1][rank],
-    contourWidth = [0.84, 0.64, 0.48, 0.36][rank];
-  const path = [{ time: 0, x: 0, y: 0, instrument: 'master', sourceId: 'master:section:0' }];
-  for (const [i, b] of bars.entries()) {
-    if (b.time < 1 || b.time > duration - 1) continue;
-    const [start, , , height, figure] = district(b.time);
-    const bar = i - bars.findIndex(s => s.time === start);
-    const mid = master.beats.filter(t => t > b.time + 0.2 && t < b.end - 0.2)[1];
-    const times = rank > 0 && mid && b.end - mid > 0.64 && mid - b.time > 0.64 ? [b.time, mid] : [b.time];
-    for (const [j, time] of times.entries()) {
-      const p = phraseAt(time);
-      const note = events(p.sourceId, 'note').find(n => n.time <= time + 0.06 && n.end > time && n.end - n.time >= 1.8);
-      // Sustained chords glide at a fixed altitude until the harmony changes.
-      const bend = contour(p, note?.time ?? time, contourWidth);
-      const anchor = figure[bar % 4],
-        next = figure[(bar + 1) % 4];
-      const pressure = clamp(b.intensity * 1.6);
-      const roll = j ? (anchor + next) * 0.5 + (rank >= 2 ? 0.28 : 0.12) * bend : anchor;
-      const x = amp * (0.57 + 0.26 * pressure) * roll;
-      const y = amp * (height - (0.45 + 0.06 * rank) * bend);
-      path.push({
-        time,
-        x: round(clamp(x, -0.86, 0.86)),
-        y: round(clamp(y, -0.84, 0.84)),
-        instrument: p.sourceId,
-        sourceId: p.id,
-        ...(note ? { sustain: note.id } : {}),
-      });
-    }
-  }
-  path.push({ time: duration, x: 0, y: -0.43, instrument: 'master', sourceId: 'master:section:' + (bars.length - 1) });
-  // Local low-pass only on turns exceeding the difficulty's speed budget.
-  for (let pass = 0; pass < 15; pass++) {
-    const prev = path.map(p => ({ ...p }));
-    for (let i = 1; i < path.length - 1; i++) {
-      const a = motionBounds(prev, i - 1),
-        b = motionBounds(prev, i);
-      if (
-        Math.max(a.speed, b.speed) > [0.84, 1.31, 1.72, 2.1][rank] ||
-        Math.max(a.acceleration, b.acceleration) > [4, 6, 8, 9.4][rank]
-      ) {
-        for (const k of ['x', 'y']) path[i][k] = round(0.68 * prev[i][k] + 0.16 * (prev[i - 1][k] + prev[i + 1][k]));
-      }
-    }
-  }
-  return path;
-}
 const attacks = ['drums', 'percussion', 'brass', 'strings', 'keyboard', 'synth', 'bass']
   .flatMap(s => events('mp3-' + s, 'onset'))
   .filter(e => e.time > 2 && e.time < duration - 0.8 && e.importance > 0.14);
@@ -163,66 +115,186 @@ for (const [i, b] of bars.entries())
       sourceId: 'master:section:' + i,
     });
 effects.sort(byTime);
-const drums = events('drums', 'note');
-function obstacle(e, rank) {
-  const scene = district(e.time)[1];
-  const drum = e.sourceId === 'mp3-drums' ? closest(drums, e.time) : null;
-  if (scene === 'bridges' && (!drum || drum.pitch === 36)) return 'bridge';
-  if (scene === 'tunnel') return drum && rank ? 'barrier' : 'door';
-  if (drum && [38, 40].includes(drum.pitch)) return rank > 1 ? 'drone' : 'ring';
-  if (scene === 'canyon' || (scene === 'spires' && !drum)) return 'pillar';
-  return 'ring';
+import { speedMap } from '../flight-physics.js';
+const clips = [
+  [15, 35],
+  [115, 135],
+];
+// Each cell is an intention. Its actual edge is picked on an instrument,
+// in a neighbourhood of a tracked beat, before computing the spatial spline.
+// L/R short banks, U/D climb/dive, < > weave, T iris, G sung line.
+const solos = [
+  ['G...G...', 'L.D.U.R.', 'P.<>.<>.', 'D.U.T.T.', '<>.<>.G.', 'R.L.D.U.'],
+  ['G.D.G.U.', 'T.T.L.R.', 'P.D.U.<>', '.<>.T.T.', 'R.L.<>.G', 'D.U.T.T.'],
+];
+const alternate = [
+  ['G.D.U.G.', 'T.T.T.T.', 'P.D.U.R.', '<>.<>.G.', 'T.T.<>.G', 'R.L.D.U.'],
+  ['G...G...', '<>.<>.T.', 'P.<>.<>.', 'T.T.D.U.', '<>.<>.G.', 'D.U.T.T.'],
+];
+const attacksByTime = attacks.sort(byTime);
+function accent(t, code, rank) {
+  const perc = 'LR<>'.includes(code);
+  const candidates = attacksByTime.filter(e => Math.abs(e.time - t) < 0.15);
+  const score = e =>
+    e.importance +
+    0.33 * Number(perc && ['mp3-drums', 'mp3-percussion'].includes(e.sourceId)) +
+    0.22 * Number(!perc && e.sourceId === 'mp3-' + district(t)[2]) -
+    Math.abs(e.time - t) * (4 - rank * 0.58);
+  const best = candidates.sort((a, b) => score(b) - score(a))[0];
+  return best && mark(best, 'pulse');
 }
-for (const [rank, difficulty] of ['accessible', 'normal', 'expert', 'rift'].entries()) {
-  const path = fly(rank);
-  const radius = [0.5, 0.45, 0.36, 0.3][rank];
-  const gates = [];
-  const add = (e, kind) => {
-    const { x, y } = samplePath(path, e.time);
+const beatIndex = t =>
+  master.beats.indexOf(
+    closest(
+      master.beats.map(time => ({ time })),
+      t
+    ).time
+  );
+const hits = resonance.map(beatIndex);
+const names = ['accessible', 'normal', 'expert', 'rift'];
+// Outside the A/B excerpts, assign a movement phrase to each pair of
+// measures. The figure reserves space before its attacks are selected.
+const movement = [
+  [0, 'G...G...', 'G...G...', 'G...G...'],
+  [9.5666, 'G...T.T.', 'G.T.T.U.', 'G.T.U.LR'],
+  [35, 'G.D...U.', 'L.D.U.R.', 'LRD.U.R.'],
+  [37.2304, 'D...U.T.', 'D.U.T.T.', 'D.U.TT<>'],
+  [44.615, 'L.R.G...', '<>.<>.G.', '<><>G.R.'],
+  [51.998, 'D...G.U.', 'D.G.U.<>', 'D.G.U.<>'],
+  [59.382, 'G.L.R...', '<>.D.U.G', '<><>D.U.'],
+  [66.766, 'T.T.U...', 'T.T.D.U.', 'T.TTDU<>'],
+  [70.46, 'L.R.G.T.', '<>.<>.T.', '<><>T.LR'],
+  [77.84, 'D.U.L.R.', 'D.U.L.R.', 'D.U.LR<>'],
+  [83.3805, 'G...G...', 'G...G...', 'G...G...'],
+  [88.92, 'G...T.T.', 'G.U.T.T.', 'G.U.TT<>'],
+  [96.4092, 'D.U.G...', 'D.U.G.<>', 'D.UG<><>'],
+  [101.94, 'G...G...', 'G...D.U.', 'G.D.U.T.'],
+  [111.072, 'T.T.G...', 'T.T.<>.G', 'TT<>.G.U'],
+  [135, 'G...T.U.', 'U.T.<>.G', 'U.TT<>.G'],
+  [138.762, 'L.R.U...', '<>.<>.U.', '<><>D.U.'],
+].map(([time, ...motifs]) => ({ time, index: beatIndex(time), motifs }));
+function outside(i, t, rank) {
+  const row = movement.findLast(r => r.time <= t);
+  const motif = row.motifs[Math.min(rank, 2)];
+  return motif[(i - row.index + 8) % 8];
+}
+function arrange(rank, variant, trial) {
+  const difficulty = names[rank],
+    radius = [0.49, 0.39, 0.33, 0.29][rank];
+  const plan = [];
+  const spacing = [0.76, 0.413, 0.386, 0.34][rank];
+  for (const [i, t] of master.beats.entries()) {
+    if (t < 2 || t > 144) continue;
+    const section = clips.findIndex(([a, b]) => t >= a && t < b);
+    if (section < 0 && trial) continue;
+    let code;
+    if (section >= 0) {
+      const j = i - hits[section] + 16;
+      const motif = ((trial ? variant : section === 1) ? alternate : solos)[section].join('');
+      code = motif[j] ?? '.';
+      if (rank >= 2 && code === '.' && j >= 16 && motif[j - 1] !== 'P' && 'LR<>'.includes(motif[j - 1]))
+        code = '<L'.includes(motif[j - 1]) ? '>' : '<';
+    } else code = outside(i, t, rank);
+    if (!code || code === '.' || code === 'P') continue;
+    const e = accent(t, code, rank);
+    if (!e || resonance.some(r => Math.abs(r - e.time) < spacing) || e.time - (plan.at(-1)?.time ?? 0) < spacing) continue;
+    plan.push({ ...e, code });
+  }
+  for (const e of effects.filter(e => e.kind === 'wave')) plan.push({ ...e, code: 'P' });
+  if (!trial) plan.push({ ...mark(closest(attacks, 144.7184), 'portal'), code: 'P' });
+  // RIFT adds detached syncopated responses in open spaces.
+  if (rank === 3) {
+    for (const hit of [...attacks].sort((a, b) => b.importance - a.importance)) {
+      if (hit.importance < 0.41 || hit.time < 12 || hit.time > 143 || district(hit.time)[1] === 'skyline') continue;
+      if (plan.some(g => Math.abs(g.time - hit.time) < 0.36)) continue;
+      if (Math.abs(master.beats[beatIndex(hit.time)] - hit.time) < 0.065) continue;
+      plan.push({ ...mark(hit, 'pulse'), code: hit.sourceId === 'mp3-drums' ? 'R' : 'T' });
+    }
+  }
+  plan.sort(byTime);
+  const path = [{ time: 0, x: 0, y: 0, instrument: 'master', sourceId: 'master:section:0' }],
+    gates = [];
+  let run = 0;
+  for (const [i, e] of plan.entries()) {
+    const { code, ...a } = e,
+      p = phraseAt(e.time);
+    const bend = contour(p, e.time, 0.34);
+    const prev = path.at(-1),
+      dt = e.time - prev.time;
+    let x = prev.x,
+      y = prev.y,
+      kind = 'ring',
+      move = 'glide';
+    const strong = ['<', '>', 'L', 'R'].includes(code);
+    if (strong) {
+      const slalom =
+        '<>'.includes(code) &&
+        [plan[i - 1], plan[i + 1]].some(q => q && '<>'.includes(q.code) && Math.abs(q.time - e.time) < 1.12);
+      move = slalom ? 'slalom' : 'dash';
+      let s = '<L'.includes(code) ? -1 : 1;
+      if (s * x > 0.09) s = -s;
+      x = s * (0.25 + 0.038 * rank);
+      y = clamp(-bend * 0.23, -0.24, 0.24);
+      kind = slalom ? 'pillar' : ['percussion', 'drums'].includes(e.instrument) ? 'drone' : 'pillar';
+    } else if (code === 'U' || code === 'D') {
+      move = 'dive';
+      y = (code === 'D' ? 1 : -1) * (rank === 0 ? 0.52 : 0.36 + 0.055 * rank);
+      if (Math.abs(y - prev.y) < 0.22) y *= -1;
+      x = 0.52 * prev.x + 0.15 * bend;
+      kind = y > 0 ? 'bridge' : 'barrier';
+    } else if (code === 'P' || code === 'T') {
+      move = 'thread';
+      kind = code === 'P' ? 'portal' : 'door';
+      x = code === 'P' ? 0 : prev.x > 0 ? -0.19 : 0.19;
+      y = code === 'P' ? -0.28 : -0.3 * bend;
+    } else {
+      const [, , , altitude, figure] = district(e.time);
+      x = figure[bars.findLastIndex(b => b.time <= e.time) % 4] * 0.54;
+      y = altitude * 0.6 - 0.45 * bend;
+    }
+    if (move === 'slalom' && run >= 6) {
+      move = 'dash';
+      kind = 'drone';
+    }
+    run = move === 'slalom' ? run + 1 : 0;
+    // Short, late cut into the accent. Retain the prior lane for the wind-up.
+    const span = strong ? [0.43, 0.34, 0.31, 0.285][rank] : move === 'glide' ? dt : move === 'dive' ? 0.54 : 0.48;
+    const travel = dt - span >= 0.21 ? span : dt;
+    if (travel < dt) path.push({ ...prev, time: round(e.time - travel) });
+    const length = Math.hypot(x - prev.x, y - prev.y);
+    const gain = Math.min(1, ([1.34, 1.88, 2.1, 2.34][rank] * travel) / Math.max(0.001, length));
+    x = round(prev.x + (x - prev.x) * gain);
+    y = round(prev.y + (y - prev.y) * gain);
+    const dx = round(x - prev.x),
+      dy = round(y - prev.y);
+    path.push({ time: e.time, x, y, instrument: p.sourceId, sourceId: p.id });
     gates.push({
-      ...e,
+      ...a,
       id: kind + ':' + e.sourceId,
       kind,
-      x: round(x),
-      y: round(y),
-      r: round(radius * (kind === 'portal' ? 1.15 : kind === 'ring' ? 1 : 1.09)),
+      move,
+      x,
+      y,
+      dx,
+      dy,
+      span: round(travel),
+      phrase: p.id,
+      r: round(radius * (code === 'P' ? 1.16 : 1)),
     });
-  };
-  for (const e of effects.filter(e => e.kind === 'wave')) add(e, 'portal');
-  const finish = closest(attacks, 144.7184);
-  add(mark(finish, 'portal'), 'portal');
-  // Preserve the most audible downbeats; expose offbeat fills at higher ranks.
-  const pool = attacks
-    .map(e => {
-      const beat = Math.abs(
-        closest(
-          master.beats.map(time => ({ time })),
-          e.time
-        ).time - e.time
-      );
-      const bar = bars.findLast(b => b.time <= e.time);
-      const primary = e.sourceId === 'mp3-' + district(e.time)[2];
-      const percussion = e.sourceId === 'mp3-drums';
-      const weight =
-        e.importance +
-        (0.18 - 0.045 * rank) * Number(beat < 0.06) +
-        0.32 * Number(e.time - bar.time < 0.08) +
-        0.15 * Number(primary) +
-        0.22 * Number(percussion);
-      return { e, weight, bar };
-    })
-    .sort((a, b) => b.weight - a.weight);
-  for (const { e, weight, bar } of pool) {
-    const gap = [1.81, 1.13, 0.81, 0.56][rank] * (['intro', 'calm', 'outro'].includes(bar.kind) ? 1.35 : 1);
-    if (weight < [0.52, 0.46, 0.39, 0.33][rank] || gates.some(g => Math.abs(g.time - e.time) < gap) || e.time > finish.time)
-      continue;
-    const kind = obstacle(e, rank);
-    add(mark(e, kind), kind);
   }
-  gates.sort(byTime);
+  path.push({ time: duration, x: 0, y: -0.43, instrument: 'master', sourceId: 'master:section:' + (bars.length - 1) });
+  // Scattered singles use the short dash cue. Alternations are reserved for series.
+  for (let i = 0; i < gates.length; i++) {
+    const g = gates[i];
+    if (g.move === 'slalom' && ![gates[i - 1], gates[i + 1]].some(q => q?.move === 'slalom')) g.move = 'dash';
+  }
   const chart = { difficulty, path, gates, effects, radius, lookahead: [3, 2.85, 2.7, 2.55][rank] };
   assert.equal(validateFlight(chart, duration), '');
-  flight.charts[difficulty] = chart;
-  console.log(difficulty, path.length, gates.length, [...new Set(gates.map(g => g.kind))], gates.at(-1));
+  return chart;
 }
+flight.trials = [arrange(1, false, true), arrange(1, true, true)];
+for (const [i, n] of names.entries()) flight.charts[n] = arrange(i, false, false);
+flight.distance = speedMap(flight);
+for (const c of [...Object.values(flight.charts), ...flight.trials])
+  assert.equal(validateFlight(c, duration, flight.distance), '');
 fs.writeFileSync(root + 'flight.json', JSON.stringify(flight) + '\n');

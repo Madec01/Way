@@ -1,3 +1,4 @@
+import { flightDistance } from './flight-physics.js';
 import { samplePath, validateFlight } from './flight-path.js';
 
 const lanes = { path: 'Courbe', gates: 'Passages', effects: 'Effets' };
@@ -82,7 +83,7 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
  <button id="flt-export">Exporter les 4 vols</button></div>
  <div><label>Début <input id="flt-from" type="number" step=".1"></label>
  <label>Fin <input id="flt-to" type="number" step=".1"></label>
- <button id="flt-lock"></button><button id="flt-test">▶ Boucle 3D</button>
+ <select id="flt-demo" aria-label="Comparer les figures en Normal"><option value="">Ma partition</option><option value="10">Drop 1 · A</option><option value="11">Drop 1 · B</option><option value="20">Drop 2 · A</option><option value="21">Drop 2 · B</option></select><button id="flt-lock"></button><button id="flt-test">▶ Boucle 3D</button>
  <button id="flt-undo">Annuler</button></div>
  <article><canvas id="flt-score" width="830" height="300"></canvas><canvas id="flt-road" width="450" height="300"></canvas></article>
  <small>Stems en bleu · Registre MIDI en or · Sélectionne une piste puis un événement. La vue en perspective montre les 3 secondes suivantes.</small>
@@ -93,7 +94,7 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
  <label>X <input id="flt-x" type="number" step=".01"></label>
  <label>Y ↓ <input id="flt-y" type="number" step=".01"></label>
  <label>Trajet (s) <input id="flt-span" type="number" step=".01"></label>
- <select id="flt-kind" aria-label="Type"></select>
+ <select id="flt-move" aria-label="Figure">${options({ glide: 'Glide', dash: 'Dash', slalom: 'Slalom', dive: 'Dive', thread: 'Thread' })}</select><select id="flt-kind" aria-label="Type"></select>
  <label>Rayon <input id="flt-r" type="number" step=".01"></label>
  <label>Intensité <input id="flt-strength" type="number" step=".05" min="0" max="1"></label>
  <select id="flt-instrument" aria-label="Instrument"></select>
@@ -120,6 +121,7 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
     refresh();
   }
   function persist(next, n) {
+    if ($('demo').value) return message('Extrait de comparaison. Choisis Ma partition pour modifier le vol.');
     try {
       localStorage.setItem(key(difficulty), JSON.stringify(next));
     } catch {
@@ -130,6 +132,7 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
     refresh(n);
   }
   function commit(chart, n) {
+    if ($('demo').value) return message('Extrait de comparaison. Choisis Ma partition pour modifier le vol.');
     if (lane() === 'path') {
       if (chart.path.length < 2) return message('Deux points au minimum.');
       for (const g of chart.gates) {
@@ -138,7 +141,22 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
         if (!near(pos.x, old.x) || !near(pos.y, old.y)) Object.assign(g, pos);
       }
     }
-    const error = checkLocks(state.chart, chart, state.locks) || validateFlight(chart, book.duration);
+    for (const g of chart.gates) {
+      const span = g.span ?? 0.34;
+      const p = samplePath(chart.path, g.time - span);
+      const old = state.chart.gates.find(x => x.id === g.id);
+      if (
+        !old ||
+        old.x !== g.x ||
+        old.y !== g.y ||
+        old.time !== g.time ||
+        old.move !== g.move ||
+        !equal(samplePath(state.chart.path, g.time - span), p)
+      ) {
+        Object.assign(g, { span, dx: g.x - p.x, dy: g.y - p.y });
+      }
+    }
+    const error = checkLocks(state.chart, chart, state.locks) || validateFlight(chart, book.duration, book.distance);
     if (error) return message(error);
     persist({ ...state, chart }, n);
   }
@@ -160,6 +178,8 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
     $('r').parentElement.hidden = !gate;
     $('strength').value = n?.intensity ?? 0.8;
     $('strength').parentElement.hidden = path;
+    $('move').hidden = !gate;
+    $('move').value = n?.move ?? 'glide';
     $('kind').hidden = path;
     $('kind').innerHTML = options(kinds());
     if (n?.kind) $('kind').value = n.kind;
@@ -189,6 +209,8 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
     $('undo').disabled = !undo;
     $('test').disabled = $('lock').disabled = $('apply').disabled = $('midi').disabled = $('remove').disabled = !valid;
     choose(shown.includes(prefer) ? prefer : shown[0]);
+    if ($('demo').value) for (const id of ['apply', 'add', 'remove', 'midi', 'lock', 'export']) $(id).disabled = true;
+    else $('add').disabled = $('export').disabled = false;
     if (!valid) message('Sélection de 0,5 s minimum dans les limites du morceau.');
   }
   function draw() {
@@ -238,7 +260,8 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
     const road = $('road').getContext('2d'),
       points = state.chart.path.map(n => (n === selected ? { ...n, x: +$('x').value, y: +$('y').value } : n));
     road.clearRect(0, 0, 450, 300);
-    const project = (n, dt) => [225 + (n.x * 210) / (1 + dt), 150 + (n.y * 140) / (1 + dt)];
+    const depth = dt => 1 + (flightDistance(book.distance, time + dt) - flightDistance(book.distance, time)) / 18;
+    const project = (n, dt) => [225 + (n.x * 210) / depth(dt), 150 + (n.y * 140) / depth(dt)];
 
     road.strokeStyle = '#234161';
     road.lineWidth = 1.5;
@@ -269,7 +292,7 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
       const dt = g.time - time;
       if (dt < 0 || dt > 3) continue;
       road.beginPath();
-      road.ellipse(...project(g, dt), (210 * g.r) / (1 + dt), (140 * g.r) / (1 + dt), 0, 0, Math.PI * 2);
+      road.ellipse(...project(g, dt), (210 * g.r) / depth(dt), (140 * g.r) / depth(dt), 0, 0, Math.PI * 2);
       road.strokeStyle = g === selected ? '#fff' : '#3aa6bd';
       road.lineWidth = 3;
       road.stroke();
@@ -311,6 +334,18 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
   };
   for (const k of ['x', 'y', 'time']) $(k).oninput = draw;
   $('level').onchange = load;
+  $('demo').onchange = () => {
+    const choice = $('demo').value;
+    $('level').disabled = !!choice;
+    if (!choice) return load();
+    $('from').value = choice[0] === '1' ? 15 : 115;
+    $('to').value = +$('from').value + 20;
+    difficulty = $('level').value = 'normal';
+    state = { chart: book.trials[Number(choice[1])], locks: [] };
+    undo = null;
+    refresh();
+    message('Comparaison en Normal · Boucle 3D pour essayer. Ta partition reste intacte.');
+  };
   $('lane').onchange = $('from').oninput = $('to').oninput = () => refresh();
   $('items').onchange = () => choose(list()[+$('items').value]);
   $('lock').onclick = () => {
@@ -358,6 +393,7 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
       if (n.intensity < 0 || n.intensity > 1) return message('Intensité invalide.');
       if (k === 'gates')
         Object.assign(n, samplePath(state.chart.path, time), {
+          move: $('move').value,
           r: +$('r').value,
           id: selected?.id ?? 'manual-' + Date.now(),
         });
@@ -372,7 +408,7 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
       const chart = structuredClone(state.chart);
       if (!followMelody(chart.path, bands, instrument, range(), amount))
         return message('Pas assez de notes MIDI pour cette section.');
-      if (!validateFlight(chart, book.duration)) return commit(chart);
+      if (!validateFlight(chart, book.duration, book.distance)) return commit(chart);
     }
     message('Cette mélodie rend le virage trop brusque. Essaie un passage plus long.');
   };
@@ -395,7 +431,7 @@ export async function flightEditor({ audio, start, end, difficulty, studio, play
     const charts = {};
     for (const k of Object.keys(book.charts)) {
       const { chart, locks } = read(k);
-      const error = validateFlight(chart, book.duration);
+      const error = validateFlight(chart, book.duration, book.distance);
       if (error) return message(error);
       charts[k] = { ...chart, locks };
     }

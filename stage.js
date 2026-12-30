@@ -15,7 +15,7 @@ const text = (id, value) => {
   if (node.textContent !== value) node.textContent = value;
 };
 const grade = q => (q >= 0.975 ? 'S+' : q >= 0.9 ? 'S' : q >= 0.8 ? 'A' : q >= 0.65 ? 'B' : 'C');
-const recordKey = difficulty => 'flight.boss1.v1.' + difficulty;
+const recordKey = difficulty => 'flight.boss1.v2.' + difficulty;
 function best(difficulty) {
   try {
     return JSON.parse(get(recordKey(difficulty), 'null'));
@@ -72,7 +72,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         'Rhythm Flight',
         `
       <div class="flightArt"><canvas id="shipDemo" width="520" height="196"></canvas><div><b>Boss 1</b><small>${edit ? 'Boucle Atelier' : '02:27 · MaDeC'}</small></div></div>
-      <p>Glisse un doigt pour traverser les ouvertures lumineuses. Lève-le pour stabiliser le vol.</p>
+      <p>Glisse sans lever le doigt. Quand la flèche devient dorée, donne une impulsion dans son sens. Passe entre les portes sur le temps.</p>
       <div class="stageModes" ${edit ? 'hidden' : ''}>${Object.entries(modes)
         .map(([v, n]) => `<button data-flight="${v}">${n}</button>`)
         .join('')}</div>
@@ -99,7 +99,9 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       $('guide').checked = get('guide', '1') === '1';
       $('invert').checked = get('invert', '0') === '1';
       $('flightAssist').checked = get('smooth', '1') === '1';
-      $('motion50').value = matchMedia('(prefers-reduced-motion: reduce)').matches ? '0' : get('flightMotion56', get('flightMotion') === '0' ? '0' : '1');
+      $('motion50').value = matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? '0'
+        : get('flightMotion56', get('flightMotion') === '0' ? '0' : '1');
       function refresh() {
         settings.sensitivity = +$('flightSpeed').value / 100;
         settings.assist = $('flightAssist').checked;
@@ -392,7 +394,12 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         settings.zen ? fmt(position) : '×' + stats.combo + '  ·  ' + Math.round(100 * (stats.accuracy || 0)) + ' %'
       );
       text('stageScore', settings.zen ? '' : stats.score.toLocaleString('fr-FR'));
-      text('stageToast', t < 0 ? 'Glisse pour piloter · ' + Math.ceil(-t) : '');
+      const latest = game.effects.at(-1);
+      const missedBeat = latest?.safe && !latest.pass && t - latest.t < 0.48;
+      text(
+        'stageToast',
+        t < 0 ? 'Glisse pour piloter · ' + Math.ceil(-t) : missedBeat && !settings.zen ? 'Bouge sur l’accent' : ''
+      );
     } else {
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.clearRect(0, 0, w, h);

@@ -98,7 +98,7 @@ const { chromium } = require('playwright');
     if (
       errors.length ||
       !(await p.evaluate(
-        () => g.hits > 0.94 * g.chart.gates.length && !!localStorage['stage.flight.boss1.v1.' + g.chart.difficulty]
+        () => g.hits > 0.94 * g.chart.gates.length && !!localStorage['stage.flight.boss1.v2.' + g.chart.difficulty]
       ))
     )
       throw Error('Contrôle de vol');

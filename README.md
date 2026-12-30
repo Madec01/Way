@@ -2,7 +2,18 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-### V56 • Rhythm Flight
+### V57 • Rhythm Flight
+
+Garder le doigt posé. Suivre la courbe pendant un Glide. Quand la flèche passe du bleu à l’or, donner une impulsion dans son sens. Un Dash se joue en une poussée, le Slalom en plusieurs changements de côté. Le Dive alterne ponts et remontées. En Thread, viser la fente des portes mobiles sur le temps.
+
+**Essayer les drops.** Dans l’Atelier de Boss 1, choisir Rhythm Flight, puis l’une des quatre boucles dans « Ma partition » et lancer Boucle 3D. Ces extraits comparatifs de 20 secondes en Normal restent indépendants des modifications locales.
+
+| Extrait retenu | Geste simulé sur la courbe | 280 ms en avance | Immobile |
+|---|---:|---:|---:|
+| 15–35 s, A | 19/19 | 6/19 | 4/19 |
+| 115–135 s, B | 20/20 | 6/20 | 2/20 |
+
+Le test rejoue les coordonnées du doigt à 60 Hz. Il mesure la discrimination du jugement, sans évaluer le confort humain. Le vol complet conserve les raccords aux phrases précédentes et suivantes.
 
 Le réglage Dynamique engage les ailes dans le virage puis incline la caméra. Le champ de vision s’ouvre sur les accélérations et les deux drops. Les horizons Stable et Souple restent disponibles dans Réglages de vol.
 
@@ -18,14 +29,14 @@ Sélectionner **FLIGHT** sur l’accueil. Glisser un doigt dans n’importe quel
 
 | Difficulté | Passages | Anticipation du guide |
 |---|---:|---:|
-| Accessible | 66 | 3 s |
-| Normal | 80 | 2,85 s |
-| Expert | 125 | 2,7 s |
-| RIFT | 147 | 2,55 s |
+| Accessible | 111 | 3 s |
+| Normal | 143 | 2,85 s |
+| Expert | 181 | 2,7 s |
+| RIFT | 202 | 2,55 s |
 
 **Construction.** Exécuter `node offline/flight.mjs /chemin/prive/Boss1-stems-midi.analysis.json` depuis la racine avec Node 24 pour reproduire [flight.json](tracks/boss1/flight.json) et les registres MIDI agrégés de l’Atelier. Le générateur utilise l’analyse du master et les phrases instrumentales, leurs hauteurs, tenues et attaques. Les figures et les changements de quartier sont composés pour Boss 1. Le vol charge uniquement le master et les données de parcours. Les sources de travail restent privées.
 
-**Pilotage.** Les coordonnées locales vont de −1 à 1, Y positif vers le bas. [La même courbe](flight-path.js) sert à l’affichage, au jugement et à l’édition. Le moteur intercale les franchissements aux instants exacts du master parmi les échantillons de suivi à 120 Hz. Le rayon est la tolérance du centre du vaisseau. Les volumes, la courbe et le dégagement des ailes sont testés séparément. Un Perfect demande un écart inférieur ou égal à 41 % du rayon. Le bilan pondère les passages à 75 % et le suivi à 25 %. Les séries augmentent le score. Les anciens records restent archivés.
+**Pilotage.** Les coordonnées locales vont de −1 à 1, Y positif vers le bas. [La même courbe](flight-path.js) sert à l’affichage, au jugement et à l’édition. Le moteur intercale les franchissements aux instants exacts du master parmi les échantillons de suivi à 120 Hz. Le rayon est la tolérance du centre du vaisseau. Les volumes, la courbe et le dégagement des ailes sont testés séparément. Le centre doit passer à moins de 41 % du rayon pour un Perfect. Dash, Slalom et Dive demandent aussi un déplacement orienté dans les dernières 295, 245, 215 ou 175 ms selon la difficulté. Le Glide tient compte du suivi entre les passages. Les collisions utilisent une enveloppe de 0,54 unité autour du vaisseau et des volumes simplifiés propres à chaque structure. La progression longitudinale est intégrée à 50 Hz à partir des basses, attaques et drops, puis interpolée en fonction du temps du master. Le bilan pondère les passages à 75 % et le suivi à 25 %. Les séries augmentent le score. Les anciens records restent archivés.
 
 **Création.** Avec Boss 1 sélectionné, ouvrir Atelier → Rhythm Flight. Choisir la difficulté et la plage de travail. Modifier une courbe, un passage ou un effet puis appliquer. « Suivre ce MIDI » ajuste les points existants à partir du registre choisi. Les verrous protègent aussi les raccords des courbes. Boucle 3D joue les modifications locales sans établir de record. Exporter les quatre vols ensemble pour partager le JSON. Les modifications restent dans ce navigateur et n’affectent pas le niveau officiel.
 
