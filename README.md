@@ -2,7 +2,16 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-### V61 • Rhythm Flight
+### V62 • Chronofall
+
+[Les toits du temps](https://madec01.github.io/Way/#chrono) propose les trente premières secondes du master de Boss 1, avec 23 gestes et un record indépendant. En paysage, toucher à gauche pour sauter, maintenir sur la longue arche, toucher à droite pour frapper, balayer vers le bas pour glisser ou vers la droite pour traverser une barrière. Au drop de 22,49 s, toucher les deux côtés ensemble. Au clavier, utiliser Espace, J, ↓, → et K.
+
+Le héros, les ennemis et le rendu par instances de [Chronofall](https://github.com/Madec01/run/tree/3e12135/src) sont adaptés de la V0.1.0 de MaDeC. La course utilise le temps de sortie audio, les calibrations RIFT et une partition dédiée dans `chrono/run.js`. Les obstacles matérialisent les gestes jugés au rythme. Les erreurs cassent le combo et la course continue. Commandes de vérification disponibles avec `npm test` et `node chrono-check.cjs http://localhost:4211/` dans un environnement doté de Chromium et Playwright.
+
+![Saut dans la cité](docs/chrono-jump.jpg)
+![Double frappe](docs/chrono-drop.jpg)
+
+### [Rhythm Flight](https://madec01.github.io/Way/#flight) • Archive V61
 
 Choisir **Arcade** pour diriger le vol avec un joystick invisible. Le point de contact sert de neutre. Un écart de 50 pixels donne la vitesse maximale. Maintenir le décalage pour continuer le virage et revenir au neutre ou lever le pouce pour freiner. **Assisté** ajoute une correction légère vers la courbe pendant le mouvement. **Direct** conserve le déplacement relatif de la V59.
 

@@ -759,7 +759,7 @@ const openExperience = experiences({
   }
 });
 $('free').onclick = () => openExperience('live');
-$('pilot').onclick = () => openExperience('pilot');
+$('pilot').onclick = () => openExperience('chrono');
 function stopMix() {
   mix?.bus?.close();
   mix = null;
@@ -1216,11 +1216,11 @@ try {
     ? localStorage.riftMode
     : 'normal';
   try {
-    const direct = ['#boss1', '#voyage', '#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
+    const direct = ['#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
     if (direct && location.hash !== '#voyage') select.value = 'normal';
     else if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
     await choose(direct ? 'boss1' : localStorage.riftSong || 'boss1');
-    if (direct && !['#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if (direct && !['#chrono','#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   } catch {
     if (select.value === 'voyage') select.value = 'normal';
     await choose('boss1');
@@ -1305,7 +1305,7 @@ try {
   function route() {
     if (state !== 'home') return;
     if ($('profile').open) $('profile').close();
-    if (['#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) {
+    if (['#chrono','#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) {
       const mode = location.hash.slice(1);
       history.replaceState(null, '', location.pathname + location.search);
       openExperience(mode);

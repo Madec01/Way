@@ -56,7 +56,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     transport;
   let frameTime, visualDelay, inputDelay;
   const songTime = stamp => outputTime(audio, stamp) - origin;
-  const caption = () => (kind === 'pilot' ? 'FLIGHT' : 'LIVE');
+  const caption = () => (kind === 'chrono' ? 'CHRONOFALL' : kind === 'pilot' ? 'FLIGHT' : 'LIVE');
   function dialog(head, body, buttons) {
     card.dataset.mode = kind;
     card.innerHTML =
@@ -104,7 +104,19 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
   function options(edit) {
     status = 'setup';
     ({ level, music } = current());
-    if (kind === 'pilot') {
+    if (kind === 'chrono') {
+      settings = {};
+      dialog(
+        'Chronofall · ' + release,
+        `
+        <div class="chronoBanner"><b>Les toits du temps</b><span>BOSS 1　 /　 30 S</span></div>
+        <p>Joue en paysage. Quand le symbole arrive au-dessus du héros, touche le côté qui s’allume.</p>
+        <div class="chronoHands"><div>↑　Gauche<small>Saut · Maintiens pour planer</small><small>↓ Glisse vers le bas</small></div><div>✦　Droite<small>Frappe à l’épée</small><small>» Balaie vers la droite</small></div></div>
+        <p>◆　Au drop, frappe les deux côtés ensemble.</p>
+        <small>Clavier · Espace, ↓, J, → et K</small>`,
+        '<button id="stageClose">Retour</button><button class="go" id="stageGo">Courir</button>'
+      );
+    } else if (kind === 'pilot') {
       dialog(
         'Rhythm Flight · ' + release,
         `
@@ -225,7 +237,18 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       if (kind === 'live') settings = LiveShow.settings();
       for (const el of card.querySelectorAll('button:not(#stageClose),input,select')) el.disabled = true;
       await audio.resume();
-      if (kind === 'pilot') {
+      if (kind === 'chrono') {
+        await boss();
+        if (token.signal.aborted) return;
+        ({ level, music } = current());
+        if (level.audio.sha256 !== '22f5de98d67af840e6a48e45cb414f5eda066918774b485cbd56726b73ab44aa')
+          throw Error('Master Boss 1 incompatible');
+        const [{ Run }, { chronoWorld }] = await Promise.all([import('./chrono/run.js'), import('./chrono/city.js')]);
+        if (token.signal.aborted) return;
+        settings.Run = Run;
+        duration = 30;
+        world = chronoWorld(canvas, ctx, level.beats);
+      } else if (kind === 'pilot') {
         settings.profile = $('flightProfile').value;
         settings.lab = $('flightLab')?.value;
         if (!settings.lab) put('profile60', settings.profile);
@@ -291,7 +314,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       enter();
       stage.hidden = false;
       stage.dataset.mode = kind;
-      $('flightDeck').hidden = !world;
+      $('flightDeck').hidden = kind !== 'pilot';
       if (world) text('switchView', settings.cockpit ? 'Poursuite' : 'Cockpit');
       stage.classList.toggle('cockpit', !!world && settings.cockpit);
       $('stageTools').hidden = !show;
@@ -309,7 +332,10 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     }
   }
   function restart() {
-    if (kind === 'pilot') {
+    if (kind === 'chrono') {
+      game = new settings.Run(pulse);
+      stats = game.frame(-2.4);
+    } else if (kind === 'pilot') {
       game = new RhythmFlight(chart, { ...settings, vibrate: pulse });
       stats = { score: 0, combo: 0, power: 0, accuracy: 0 };
     } else show.restart($('stageTools'), { pause, seek, now: () => Math.max(0, songTime()) });
@@ -342,7 +368,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     }
     status = 'running';
     frameTime = 0;
-    text('stageBrand', (game ? profiles[settings.profile] : caption()) + (game && settings.zen ? ' · ZEN' : ''));
+    text('stageBrand', (kind === 'pilot' ? profiles[settings.profile] : caption()) + (game && settings.zen ? ' · ZEN' : ''));
     if (document.hidden || audio.state !== 'running') pause();
     else frame();
   }
@@ -390,7 +416,29 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     halt();
     let block = '',
       title = end ? 'Fin du morceau' : 'Pause';
-    if (game) {
+    if (kind === 'chrono') {
+      if (end) title = 'Faille traversée';
+      const best = Math.max(+get('chrono62', 0), end ? game.points : 0);
+      if (end) put('chrono62', best);
+      block =
+        '<p>Boss 1 · ' +
+        fmt(end ? duration : Math.max(0, offset)) +
+        '</p><div class="stageResult"><strong>' +
+        grade(stats.accuracy) +
+        '</strong><div>' +
+        game.points +
+        ' pts<br>Gestes · ' +
+        game.hits +
+        ' / ' +
+        game.notes.filter(n => n.result).length +
+        '<br>Parfaits · ' +
+        game.perfect +
+        ' · Combo ×' +
+        game.peak +
+        '</div></div><p>Record · ' +
+        best +
+        ' pts</p>';
+    } else if (game) {
       if (end) title = settings.zen ? 'Vol terminé' : 'Arrivée';
       const q = stats.accuracy || 0;
       let high = best(settings.difficulty);
@@ -459,7 +507,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       '<button id="stageExit">Accueil</button><button id="stageAgain">Rejouer</button>' +
         (end ? '' : '<button id="stageResume" class="go">Reprendre</button>')
     );
-    if (game && !end) bindSteering();
+    if (kind === 'pilot' && !end) bindSteering();
     if (settings.edit) text('stageExit', 'Atelier');
     if (show) show.bindSummary();
     if (game && settings.lab && end) {
@@ -507,7 +555,13 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     $('stageProgress').firstElementChild.style.transform =
       'scaleX(' + (position - (settings.labStart ?? 0)) / (duration - (settings.labStart ?? 0)) + ')';
     let energy;
-    if (game) {
+    if (kind === 'chrono') {
+      stats = game.frame(t - inputDelay);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      text('stageInfo', '×' + game.combo);
+      text('stageScore', game.points.toLocaleString('fr-FR'));
+      text('stageToast', '');
+    } else if (game) {
       stats = game.frame(t - inputDelay);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       drawFigure(ctx, game, v, w, h);
@@ -567,6 +621,13 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         return;
       }
       if (game) {
+        if (kind === 'chrono') {
+          if (['Space', 'KeyJ', 'KeyK', 'ArrowDown', 'ArrowRight'].includes(e.code)) {
+            e.preventDefault();
+            if (!e.repeat) game.key(e.code, key === 'keydown', songTime(e.timeStamp) - inputDelay);
+          }
+          return;
+        }
         if (e.code === 'Space' && settings.figures) {
           e.preventDefault();
           if (key === 'keydown' && !e.repeat) game.perform(songTime(e.timeStamp) - inputDelay);
@@ -592,7 +653,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
   return (mode, edit) => {
     if (status !== 'closed') return;
     stop();
-    kind = mode === 'live' ? 'live' : 'pilot';
+    kind = mode === 'chrono' ? 'chrono' : mode === 'live' ? 'live' : 'pilot';
     options(edit);
   };
 }

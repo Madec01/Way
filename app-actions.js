@@ -87,10 +87,10 @@ function upToDate(title) {
   if (stale) return reloadGame();
   show(title, 'RIFT est à jour. Version ' + release + ' · Vos morceaux et vos records sont conservés.');
   if (label) {
-    const flight = document.createElement('button');
-    flight.textContent = 'Ouvrir Flight';
-    flight.onclick = () => location.assign('./#flight');
-    dialog.querySelector('p').after(flight);
+    const launch = document.createElement('button');
+    launch.textContent = 'Ouvrir Chronofall';
+    launch.onclick = () => location.assign('./#chrono');
+    dialog.querySelector('p').after(launch);
   }
 }
 const percent = data => Math.floor((data.done * 100) / data.total);

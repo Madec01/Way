@@ -341,3 +341,11 @@
 #stageCard .steering input{width:100%;margin:0;accent-color:var(--tone);height:34px}
 #stageCard .steering output{color:var(--tone);text-align:right;font-variant-numeric:tabular-nums}
 #stageCard .steering small{display:block;color:#c1cbea;line-height:1.35}
+#home .launch button#pilot{font-size:clamp(10px,2.7vw,16px);letter-spacing:-.03em}
+.chronoBanner{display:grid;gap:6px;padding:20px;border-radius:12px;background:linear-gradient(90deg,#140927ee,#29083222),url(tracks/boss1/scenes/3.webp) center 52% / cover;color:#ffe1a0;font:bold italic 14px Barlow,sans-serif;letter-spacing:.13em}
+.chronoBanner b{font-size:1.75em;color:white;text-transform:uppercase}
+.chronoHands{display:flex;gap:8px;font:bold 17px Barlow,sans-serif;color:#72faff}
+.chronoHands div{flex:1;background:#080e27bd;padding:10px;border-radius:10px;border-top:2px solid}
+.chronoHands div+div{color:#ffbc83}
+.chronoHands small{display:block;color:white;margin-top:4px}
+@media(max-height:460px){.chronoBanner{padding:9px 16px;display:flex;justify-content:space-between;align-items:center}.chronoHands div{padding:6px}}
