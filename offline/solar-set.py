@@ -1,0 +1,160 @@
+"""Reopen the production library, check every local pivot sample and assemble
+three view studies of the in-game route using the same JS placement module.
+blender -b -t 3 --python-exit-code 1 -P offline/solar-set.py -- "$PWD"
+"""
+import bpy,json,math,sys,subprocess
+from mathutils import Matrix,Vector
+from pathlib import Path
+from math import pi
+root=Path(sys.argv[-1]).resolve()
+bpy.ops.wm.open_mainfile(filepath=str(root/'art/solar.blend'))
+models=json.loads((root/'tracks/finalbattle/solar.json').read_text())
+err=0
+count=0
+for i in range(25):
+    bpy.context.scene.frame_set(1+i*2)
+    for name,m in models.items():
+        if 'source' in m:
+            assert m['length']<models[m['source']]['length']*.6
+            continue
+        assert name in bpy.data.collections and len(m['rigs'])<=48
+        for j,r in enumerate(m['rigs']):
+            node=bpy.data.objects[r['name']]
+            assert node['control']==r['channel']
+            assert node['index']==j
+            if r['parent']>=0:assert node.parent['index']==r['parent']<j
+            actual=[x for row in list(node.matrix_basis)[:3] for x in row]
+            expected=r['frames'][i if len(r['frames'])>1 else 0]
+            count+=1
+            err=max(err,*[abs(a-b) for a,b in zip(actual,expected)])
+print('Solar inspection',count,'matrices, max local absolute difference',err,flush=True)
+assert err<.000006
+# Append full original shapes with their editable curves. No dependency on an
+# external file is required after saving, and no mesh per instance is copied.
+bpy.ops.wm.read_factory_settings(use_empty=True)
+library={}
+def append(stem,names):
+    with bpy.data.libraries.load(str(root/('art/'+stem+'.blend')),link=False) as (src,dst):
+        dst.collections=names[:]
+    for name,col in zip(names,dst.collections):
+        library[name]=col
+        for obj in col.objects:
+            if obj.parent and obj.parent.name.endswith('study'):obj.parent=None
+        col.name='Prototype • '+name
+
+append('solar',[k for k,m in models.items() if not 'source' in m])
+append('sanctuary',['throne','titan','orbits'])
+program="""import {overview} from './solar.js';
+console.log(JSON.stringify(overview()))"""
+layout=json.loads(subprocess.check_output(['node','--input-type=module','-e',program],cwd=root))
+M=Matrix.Rotation(pi/2,4,'X')
+sc=bpy.context.scene
+sc.name='V81 • Allée · Amphithéâtre · Sanctuaire'
+sc.frame_end=49
+sc.render.resolution_x=1440
+sc.render.resolution_y=810
+sc.render.resolution_percentage=100
+sc.world=bpy.data.worlds.new('Nightfall')
+sc.world.color=(.008,.005,.024)
+sc.render.engine='BLENDER_WORKBENCH'
+sc.display.shading.color_type='MATERIAL'
+sc.display.shading.light='STUDIO'
+sc.display.shading.show_cavity=True
+sc.display.shading.cavity_type='WORLD'
+def collection(name,parent=sc.collection):
+    c=bpy.data.collections.new(name)
+    parent.children.link(c)
+    return c
+def instance(m,col):
+    name=m['name']
+    obj=bpy.data.objects.new(name+' • '+m.get('source','reel'),None)
+    col.objects.link(obj)
+    obj.instance_type='COLLECTION'
+    obj.instance_collection=library[name]
+    obj.empty_display_size=.22
+    a=m.get('scale',1)
+    obj.matrix_world=M @ Matrix.Translation((m['x'],m['y'],-m['z'])) @ Matrix.Diagonal((a*m.get('mirror',1),a,a,1)) @ Matrix.Rotation(-m.get('yaw',0),4,'Y')
+    for key in ['row','source','gaze','role','stance','foot','mirror','yaw','scale','z']:
+        if key in m:obj[key]=m[key]
+def camera(label,at,look,aspect=16/9,ortho=0):
+    data=bpy.data.cameras.new(label)
+    cam=bpy.data.objects.new(label,data)
+    cameras.objects.link(cam)
+    cam.location=at
+    cam.rotation_euler=(Vector(look)-cam.location).to_track_quat('-Z','Y').to_euler()
+    data.clip_end=116 if not ortho else 1000
+    data.clip_start=.2
+    data.sensor_fit='VERTICAL'
+    data.sensor_height=24
+    data.lens=17.76
+    data.shift_y=-.134
+    if ortho:
+        data.type='ORTHO';data.ortho_scale=ortho;data.shift_y=0
+    return cam
+cameras=collection('Views • 16:9')
+for idx,title in enumerate(['A • Portique des anciens','B • Théâtre du chœur','C • Cour solaire']):
+    col=collection(title)
+    groups=[collection(role,col) for role in ['Chantres','Porteurs','Tribunes','Frontons','Trône + ailes','Dallages']]
+    z=idx*144
+    for m in layout:
+        if m['section']==idx:instance(m,groups[4 if m['role']=='dais' else m['row']])
+    for n in range(5):instance(dict(name='causeway',x=0,y=0,z=z+11+n*22),groups[5])
+    if idx==2:
+        t=232
+        u=(t-223)/23
+        depth=56-14*u*u*(3-2*u)
+        for name in ['throne','titan','orbits']:
+            instance(dict(name=name,x=0,y=depth*.105,z=z+depth,scale=depth*.144),groups[4])
+    view=camera(title,(0,z,0),(0,z+1,0))
+    if idx==2:sc.camera=view
+    camera('Plan • '+title,(0,z+48,115),(0,z+48,0),ortho=118)
+    camera('Coupe sur axe • '+title,(0,z+48,3),(50,z+48,3),ortho=72)
+# Separate witness scene, same animated library and route coordinates. Use the
+# portrait placement adjustments generated by solar.js, not a crop of the wide view.
+portrait=bpy.data.scenes.new('V81 • 9:16 mobile')
+portrait.world=sc.world
+portrait.render.engine='BLENDER_WORKBENCH'
+portrait.render.resolution_x=810
+portrait.render.resolution_y=1440
+portrait.render.resolution_percentage=100
+portrait.frame_end=49
+portrait.display.shading.color_type='MATERIAL'
+cameras=collection('Views • 9:16',portrait.collection)
+program="""import {eachSinger} from './solar.js';
+import {flight,worlds} from './worlds.js';
+const fx=[63.658,104.904,183.658,194.248,223.808].map(time=>({type:'drop',time}));
+const list=[];
+for(const [section,t] of [184,205,232].entries()){
+ const d=flight(t,[],fx,worlds.finalbattle).distance;
+ eachSinger({fx,steady:false,reveal:1},t,d,9/16,(m,z)=>{
+  if(z<0||z>96)return;
+  const {portrait,...o}={...m,z:z+section*144,section};
+  list.push(o);
+  if(m.foot)list.push({...o,name:'tier',y:m.y-m.foot*m.scale,yaw:0});
+ });
+}
+console.log(JSON.stringify(list))"""
+phone=json.loads(subprocess.check_output(['node','--input-type=module','-e',program],cwd=root))
+for idx,title in enumerate(['A • Allée','B • Chœur','C • Soleil']):
+    col=collection(title,portrait.collection)
+    z=idx*144
+    for m in phone:
+        if m['section']==idx:instance(m,col)
+    for n in range(5):instance(dict(name='causeway',x=0,y=0,z=z+11+n*22),col)
+    if idx==2:
+        for name in ['throne','titan','orbits']:
+            instance(dict(name=name,x=0,y=depth*.105,z=z+depth,scale=depth*(.055+.066*9/16)),col)
+    cam=camera('Mobile • '+title,(0,z,0),(0,z+1,0))
+    if idx==2:portrait.camera=cam
+for scene in [sc,portrait]:
+    scene.frame_set(18)
+for screen in bpy.data.screens:
+    for area in screen.areas:
+        if area.type=='VIEW_3D':
+            v=area.spaces.active
+            v.region_3d.view_perspective='CAMERA'
+            v.overlay.show_overlays=False
+            v.shading.color_type='MATERIAL'
+            v.shading.show_cavity=True
+print('Assembly',len(layout),'wide,',len(phone),'phone',flush=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'art/solar-set.blend'),compress=True)
