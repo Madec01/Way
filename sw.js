@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-67';
+const version = 'way-run-68';
 const files = [
   'chrono/city.js','chrono/run.js','chrono/hero.js','chrono/sculpt.js','chrono/enemies.js',
   'flight-tricks.js','flight-editor.js','tracks/boss1/deck-bands.json','flight-physics.js','flight-path.js','rhythm-flight.js','flight-course.js','tracks/boss1/flight.json',
@@ -34,7 +34,7 @@ const files = [
   'sky-boss1.webp',
 
   'shelf.css',
-  'shelf.js',
+  'shelf.js','ident.js',
   'rift.js','lesson.js',
   'resonance.js',
   'atelier.js',

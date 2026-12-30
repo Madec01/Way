@@ -1010,39 +1010,15 @@ body.trance #power span {
   width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;
   color:white;display:grid;place-items:center;
   background:radial-gradient(ellipse at 50% 50%,#162550 0%,#080d25 49%,#010513 85%);
-  animation:identExit .34s 2.4s both;
 }
 #studioIdent::backdrop {background:transparent}
 #studioIdent button {
   position:absolute;bottom:max(4vh,env(safe-area-inset-bottom));right:5vw;
   padding:12px;border:0;background:none;color:#b1c6e4;font:14px Barlow;letter-spacing:.13em;
 }
-.riftGate,.riftGate i,.studioMark,.gameMark {position:absolute}
-.riftGate {width:118vmax;aspect-ratio:1;transform:rotate(-12deg)}
-.riftGate i {
-  inset:0;background:linear-gradient(115deg,#49e4ff,#9261ff 49%,#ff9769);
-  clip-path:polygon(25% 7%,75% 7%,100% 50%,75% 93%,25% 93%,0 50%,25% 7%,25.18% 7.3%,.36% 50%,25.18% 92.7%,74.82% 92.7%,99.64% 50%,74.82% 7.3%,25.18% 7.3%);
-  animation:gateFly 2.6s cubic-bezier(.36,.14,.7,.25) both;
-}
-.riftGate i:nth-child(2){animation-delay:-.45s}
-.riftGate i:nth-child(3){animation-delay:-.9s}
-.riftGate i:nth-child(4){animation-delay:-1.35s}
-.riftGate i:nth-child(5){animation-delay:-1.8s}
-.studioMark {
-  display:grid;justify-items:center;gap:.15em;
-  font:italic 1000 min(13vw,14vh,108px)/1 Arial,sans-serif;
-  animation:studioIn 1.7s both;
-}
-.studioMark svg {width:1.75em;filter:drop-shadow(0 0 19px #48bcff77)}
-.studioMark strong {text-transform:none;letter-spacing:-.07em}
-.studioMark small {font:600 .25em Barlow;letter-spacing:.75em;padding-left:.75em;color:#9beaff}
-.gameMark {font:italic 1000 min(28vw,33vh)/1 Arial,sans-serif;letter-spacing:-.09em;animation:riftIn .92s 1.5s both}
-.gameMark span {color:#81efff;text-shadow:0 0 44px #7ceeff}
-@keyframes gateFly {0%{opacity:0;transform:scale(.13) rotate(-23deg)}55%{opacity:.68}100%{opacity:0;transform:scale(1.35)}}
-@keyframes studioIn {0%{opacity:0;transform:scale(.8)}25%,81%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.13)}}
-@keyframes riftIn {from{opacity:0;transform:scale(.55)}40%,80%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.65)}}
-@keyframes identExit {to{opacity:0}}
+#identArt {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #studioIdent button {width:auto;border-radius:20px;outline-color:#a1eeff}
+#studioIdent button:focus:not(:focus-visible) {outline:none}
 .signature i {font:700 .65em/1.18 Barlow;letter-spacing:.18em;text-transform:uppercase}
 .sleeve {
   width:100%;height:100%;position:absolute;border-radius:5%;cursor:pointer;

@@ -21,29 +21,10 @@
   </head>
   <body>
     <dialog id="studioIdent" aria-label="MaDeC Games présente RIFT">
-      <div class="riftGate" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="studioMark">
-        <svg viewBox="0 0 160 86" aria-hidden="true">
-          <defs><linearGradient id="alloy" x2="0.85" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#93faff"/><stop offset=".47" stop-color="#61c9f8"/><stop offset="1" stop-color="#a490ff"/></linearGradient></defs>
-          <path fill="url(#alloy)" d="M2 80 46 7h20l12 32L112 7h23l-19 73H94l11-40-35 33-15-40-29 47Z"/>
-          <path fill="#ffb773" d="M124 80 139 24l17 12-12 44Z"/>
-        </svg>
-        <strong>MaDeC</strong><small>GAMES</small>
-      </div>
-      <div class="gameMark">R<span>I</span>FT</div>
+      <canvas id="identArt" aria-hidden="true"></canvas>
       <button type="button">Passer ⟫</button>
     </dialog>
-    <script>
-      (() => {
-        const intro = document.getElementById('studioIdent');
-        if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.riftIdent) return;
-        sessionStorage.riftIdent = '1';
-        intro.showModal();
-        intro.onanimationend = event => { if (event.animationName === "identExit") intro.close(); };
-        intro.onclick = () => intro.close();
-        setTimeout(() => intro.close(), 4200);
-      })();
-    </script>
+    <script src="ident.js"></script>
     <canvas id="voyage" aria-hidden="true"></canvas>
     <canvas id="field" aria-label="Orbes rythmiques"></canvas>
     <header>
