@@ -1,0 +1,1300 @@
+{
+  "sha256": "534f0413bb523e3d3b63fc6d070c16793d99698a545afee877d75c81dbf5b75c",
+  "verified": [
+    "drums",
+    "bass",
+    "percussion",
+    "synth",
+    "other"
+  ],
+  "channels": [
+    "drums",
+    "bass",
+    "percussion",
+    "synth",
+    "other"
+  ],
+  "matches": {
+    "kick": {
+      "fx": 53,
+      "audio": 53,
+      "midi": 52,
+      "midiTotal": 241,
+      "midiWithAudioOutsideFx": 188,
+      "percussion": 0
+    },
+    "snare": {
+      "fx": 55,
+      "audio": 45,
+      "midi": 36,
+      "midiTotal": 131,
+      "midiWithAudioOutsideFx": 92,
+      "percussion": 4
+    },
+    "percussionMidi": 11
+  },
+  "all": [
+    {
+      "id": "drums",
+      "attacks": 527,
+      "rows": [
+        {
+          "before": 19.9,
+          "after": 130.42,
+          "rise": 110.51,
+          "zeroSamples": 1401,
+          "mean": 44.96
+        },
+        {
+          "before": 117.52,
+          "after": 90.66,
+          "rise": -26.87,
+          "zeroSamples": 1725,
+          "mean": 79.53
+        },
+        {
+          "before": 0,
+          "after": 2.45,
+          "rise": 2.45,
+          "zeroSamples": 3281,
+          "mean": 0.94
+        },
+        {
+          "before": 70.67,
+          "after": 76.58,
+          "rise": 5.91,
+          "zeroSamples": 10,
+          "mean": 100.4
+        },
+        {
+          "before": 8.26,
+          "after": 7.21,
+          "rise": -1.06,
+          "zeroSamples": 2763,
+          "mean": 14.21
+        }
+      ]
+    },
+    {
+      "id": "bass",
+      "attacks": 354,
+      "rows": [
+        {
+          "before": 39.63,
+          "after": 20.71,
+          "rise": -18.92,
+          "zeroSamples": 1401,
+          "mean": 44.96
+        },
+        {
+          "before": 76.12,
+          "after": 210.22,
+          "rise": 134.11,
+          "zeroSamples": 1725,
+          "mean": 79.53
+        },
+        {
+          "before": 0.01,
+          "after": 0.77,
+          "rise": 0.76,
+          "zeroSamples": 3281,
+          "mean": 0.94
+        },
+        {
+          "before": 95.37,
+          "after": 107.91,
+          "rise": 12.54,
+          "zeroSamples": 10,
+          "mean": 100.4
+        },
+        {
+          "before": 10.4,
+          "after": 12.16,
+          "rise": 1.76,
+          "zeroSamples": 2763,
+          "mean": 14.21
+        }
+      ]
+    },
+    {
+      "id": "percussion",
+      "attacks": 11,
+      "rows": [
+        {
+          "before": 0,
+          "after": 55.73,
+          "rise": 55.73,
+          "zeroSamples": 1401,
+          "mean": 44.96
+        },
+        {
+          "before": 66.18,
+          "after": 23.27,
+          "rise": -42.91,
+          "zeroSamples": 1725,
+          "mean": 79.53
+        },
+        {
+          "before": 0,
+          "after": 117.27,
+          "rise": 117.27,
+          "zeroSamples": 3281,
+          "mean": 0.94
+        },
+        {
+          "before": 182.55,
+          "after": 102.64,
+          "rise": -79.91,
+          "zeroSamples": 10,
+          "mean": 100.4
+        },
+        {
+          "before": 27.64,
+          "after": 52.82,
+          "rise": 25.18,
+          "zeroSamples": 2763,
+          "mean": 14.21
+        }
+      ]
+    },
+    {
+      "id": "synth",
+      "attacks": 632,
+      "rows": [
+        {
+          "before": 39.74,
+          "after": 20.63,
+          "rise": -19.11,
+          "zeroSamples": 1401,
+          "mean": 44.96
+        },
+        {
+          "before": 46.53,
+          "after": 81.57,
+          "rise": 35.04,
+          "zeroSamples": 1725,
+          "mean": 79.53
+        },
+        {
+          "before": 1.29,
+          "after": 1.1,
+          "rise": -0.19,
+          "zeroSamples": 3281,
+          "mean": 0.94
+        },
+        {
+          "before": 78.21,
+          "after": 169,
+          "rise": 90.79,
+          "zeroSamples": 10,
+          "mean": 100.4
+        },
+        {
+          "before": 11.81,
+          "after": 13.56,
+          "rise": 1.75,
+          "zeroSamples": 2763,
+          "mean": 14.21
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "attacks": 85,
+      "rows": [
+        {
+          "before": 17.28,
+          "after": 11.8,
+          "rise": -5.48,
+          "zeroSamples": 1401,
+          "mean": 44.96
+        },
+        {
+          "before": 73.4,
+          "after": 64.99,
+          "rise": -8.41,
+          "zeroSamples": 1725,
+          "mean": 79.53
+        },
+        {
+          "before": 1.21,
+          "after": 7.73,
+          "rise": 6.52,
+          "zeroSamples": 3281,
+          "mean": 0.94
+        },
+        {
+          "before": 113,
+          "after": 131.61,
+          "rise": 18.61,
+          "zeroSamples": 10,
+          "mean": 100.4
+        },
+        {
+          "before": 96.91,
+          "after": 124.75,
+          "rise": 27.85,
+          "zeroSamples": 2763,
+          "mean": 14.21
+        }
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "start": 0,
+      "end": 28.9342,
+      "sources": [
+        {
+          "id": "drums",
+          "attacks": 107,
+          "rows": [
+            {
+              "before": 10.69,
+              "after": 113.39,
+              "rise": 102.7,
+              "zeroSamples": 127,
+              "mean": 51.12
+            },
+            {
+              "before": 51.22,
+              "after": 21.64,
+              "rise": -29.58,
+              "zeroSamples": 374,
+              "mean": 52.11
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 579,
+              "mean": 0
+            },
+            {
+              "before": 45.1,
+              "after": 57.15,
+              "rise": 12.05,
+              "zeroSamples": 0,
+              "mean": 57.46
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 579,
+              "mean": 0
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "attacks": 45,
+          "rows": [
+            {
+              "before": 45.71,
+              "after": 26.82,
+              "rise": -18.89,
+              "zeroSamples": 127,
+              "mean": 51.12
+            },
+            {
+              "before": 49.96,
+              "after": 184.07,
+              "rise": 134.11,
+              "zeroSamples": 374,
+              "mean": 52.11
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 579,
+              "mean": 0
+            },
+            {
+              "before": 58.49,
+              "after": 76.42,
+              "rise": 17.93,
+              "zeroSamples": 0,
+              "mean": 57.46
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 579,
+              "mean": 0
+            }
+          ]
+        },
+        {
+          "id": "percussion",
+          "attacks": 0,
+          "rows": [
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 127,
+              "mean": 51.12
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 374,
+              "mean": 52.11
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 579,
+              "mean": 0
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 0,
+              "mean": 57.46
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 579,
+              "mean": 0
+            }
+          ]
+        },
+        {
+          "id": "synth",
+          "attacks": 112,
+          "rows": [
+            {
+              "before": 29.73,
+              "after": 56.94,
+              "rise": 27.21,
+              "zeroSamples": 127,
+              "mean": 51.12
+            },
+            {
+              "before": 38.09,
+              "after": 54.66,
+              "rise": 16.57,
+              "zeroSamples": 374,
+              "mean": 52.11
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 579,
+              "mean": 0
+            },
+            {
+              "before": 27.65,
+              "after": 99.8,
+              "rise": 72.15,
+              "zeroSamples": 0,
+              "mean": 57.46
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 579,
+              "mean": 0
+            }
+          ]
+        },
+        {
+          "id": "other",
+          "attacks": 0,
+          "rows": [
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 127,
+              "mean": 51.12
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 374,
+              "mean": 52.11
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 579,
+              "mean": 0
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 0,
+              "mean": 57.46
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 579,
+              "mean": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 28.9342,
+      "end": 56.076,
+      "sources": [
+        {
+          "id": "drums",
+          "attacks": 53,
+          "rows": [
+            {
+              "before": 23.3,
+              "after": 141.42,
+              "rise": 118.11,
+              "zeroSamples": 336,
+              "mean": 29.94
+            },
+            {
+              "before": 128.13,
+              "after": 92.85,
+              "rise": -35.28,
+              "zeroSamples": 309,
+              "mean": 65.81
+            },
+            {
+              "before": 0,
+              "after": 17.98,
+              "rise": 17.98,
+              "zeroSamples": 525,
+              "mean": 4.15
+            },
+            {
+              "before": 56.6,
+              "after": 63.28,
+              "rise": 6.68,
+              "zeroSamples": 0,
+              "mean": 113.45
+            },
+            {
+              "before": 3.45,
+              "after": 8.91,
+              "rise": 5.45,
+              "zeroSamples": 477,
+              "mean": 8.25
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "attacks": 57,
+          "rows": [
+            {
+              "before": 26.42,
+              "after": 11.58,
+              "rise": -14.84,
+              "zeroSamples": 336,
+              "mean": 29.94
+            },
+            {
+              "before": 83.12,
+              "after": 204.95,
+              "rise": 121.82,
+              "zeroSamples": 309,
+              "mean": 65.81
+            },
+            {
+              "before": 0.04,
+              "after": 4.77,
+              "rise": 4.74,
+              "zeroSamples": 525,
+              "mean": 4.15
+            },
+            {
+              "before": 78.74,
+              "after": 87.75,
+              "rise": 9.02,
+              "zeroSamples": 0,
+              "mean": 113.45
+            },
+            {
+              "before": 12.77,
+              "after": 16.3,
+              "rise": 3.53,
+              "zeroSamples": 477,
+              "mean": 8.25
+            }
+          ]
+        },
+        {
+          "id": "percussion",
+          "attacks": 4,
+          "rows": [
+            {
+              "before": 0,
+              "after": 42,
+              "rise": 42,
+              "zeroSamples": 336,
+              "mean": 29.94
+            },
+            {
+              "before": 182,
+              "after": 64,
+              "rise": -118,
+              "zeroSamples": 309,
+              "mean": 65.81
+            },
+            {
+              "before": 0,
+              "after": 238.25,
+              "rise": 238.25,
+              "zeroSamples": 525,
+              "mean": 4.15
+            },
+            {
+              "before": 91.75,
+              "after": 78.5,
+              "rise": -13.25,
+              "zeroSamples": 0,
+              "mean": 113.45
+            },
+            {
+              "before": 45.75,
+              "after": 118,
+              "rise": 72.25,
+              "zeroSamples": 477,
+              "mean": 8.25
+            }
+          ]
+        },
+        {
+          "id": "synth",
+          "attacks": 107,
+          "rows": [
+            {
+              "before": 28.15,
+              "after": 14.72,
+              "rise": -13.43,
+              "zeroSamples": 336,
+              "mean": 29.94
+            },
+            {
+              "before": 49.26,
+              "after": 69.12,
+              "rise": 19.86,
+              "zeroSamples": 309,
+              "mean": 65.81
+            },
+            {
+              "before": 5.87,
+              "after": 6.46,
+              "rise": 0.59,
+              "zeroSamples": 525,
+              "mean": 4.15
+            },
+            {
+              "before": 98.81,
+              "after": 170.51,
+              "rise": 71.7,
+              "zeroSamples": 0,
+              "mean": 113.45
+            },
+            {
+              "before": 9.59,
+              "after": 11.54,
+              "rise": 1.95,
+              "zeroSamples": 477,
+              "mean": 8.25
+            }
+          ]
+        },
+        {
+          "id": "other",
+          "attacks": 10,
+          "rows": [
+            {
+              "before": 0.9,
+              "after": 11.4,
+              "rise": 10.5,
+              "zeroSamples": 336,
+              "mean": 29.94
+            },
+            {
+              "before": 168.7,
+              "after": 102.8,
+              "rise": -65.9,
+              "zeroSamples": 309,
+              "mean": 65.81
+            },
+            {
+              "before": 6.5,
+              "after": 65.4,
+              "rise": 58.9,
+              "zeroSamples": 525,
+              "mean": 4.15
+            },
+            {
+              "before": 92.5,
+              "after": 99,
+              "rise": 6.5,
+              "zeroSamples": 0,
+              "mean": 113.45
+            },
+            {
+              "before": 60.9,
+              "after": 102,
+              "rise": 41.1,
+              "zeroSamples": 477,
+              "mean": 8.25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 56.076,
+      "end": 103.864,
+      "sources": [
+        {
+          "id": "drums",
+          "attacks": 146,
+          "rows": [
+            {
+              "before": 21.27,
+              "after": 127.1,
+              "rise": 105.82,
+              "zeroSamples": 482,
+              "mean": 40.21
+            },
+            {
+              "before": 121.56,
+              "after": 103.18,
+              "rise": -18.38,
+              "zeroSamples": 508,
+              "mean": 76.3
+            },
+            {
+              "before": 0,
+              "after": 2.31,
+              "rise": 2.31,
+              "zeroSamples": 929,
+              "mean": 0.91
+            },
+            {
+              "before": 67.56,
+              "after": 73.22,
+              "rise": 5.66,
+              "zeroSamples": 1,
+              "mean": 104.17
+            },
+            {
+              "before": 4.92,
+              "after": 4.35,
+              "rise": -0.58,
+              "zeroSamples": 761,
+              "mean": 20.98
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "attacks": 102,
+          "rows": [
+            {
+              "before": 39.34,
+              "after": 22.68,
+              "rise": -16.67,
+              "zeroSamples": 482,
+              "mean": 40.21
+            },
+            {
+              "before": 78.64,
+              "after": 202.44,
+              "rise": 123.8,
+              "zeroSamples": 508,
+              "mean": 76.3
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 929,
+              "mean": 0.91
+            },
+            {
+              "before": 86.56,
+              "after": 93.09,
+              "rise": 6.53,
+              "zeroSamples": 1,
+              "mean": 104.17
+            },
+            {
+              "before": 16.11,
+              "after": 18.68,
+              "rise": 2.57,
+              "zeroSamples": 761,
+              "mean": 20.98
+            }
+          ]
+        },
+        {
+          "id": "percussion",
+          "attacks": 7,
+          "rows": [
+            {
+              "before": 0,
+              "after": 63.57,
+              "rise": 63.57,
+              "zeroSamples": 482,
+              "mean": 40.21
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 508,
+              "mean": 76.3
+            },
+            {
+              "before": 0,
+              "after": 48.14,
+              "rise": 48.14,
+              "zeroSamples": 929,
+              "mean": 0.91
+            },
+            {
+              "before": 234.43,
+              "after": 116.43,
+              "rise": -118,
+              "zeroSamples": 1,
+              "mean": 104.17
+            },
+            {
+              "before": 17.29,
+              "after": 15.57,
+              "rise": -1.71,
+              "zeroSamples": 761,
+              "mean": 20.98
+            }
+          ]
+        },
+        {
+          "id": "synth",
+          "attacks": 188,
+          "rows": [
+            {
+              "before": 28.22,
+              "after": 8.03,
+              "rise": -20.19,
+              "zeroSamples": 482,
+              "mean": 40.21
+            },
+            {
+              "before": 36.8,
+              "after": 71.05,
+              "rise": 34.24,
+              "zeroSamples": 508,
+              "mean": 76.3
+            },
+            {
+              "before": 0.99,
+              "after": 0.02,
+              "rise": -0.98,
+              "zeroSamples": 929,
+              "mean": 0.91
+            },
+            {
+              "before": 93.31,
+              "after": 179.71,
+              "rise": 86.39,
+              "zeroSamples": 1,
+              "mean": 104.17
+            },
+            {
+              "before": 14.82,
+              "after": 16.3,
+              "rise": 1.47,
+              "zeroSamples": 761,
+              "mean": 20.98
+            }
+          ]
+        },
+        {
+          "id": "other",
+          "attacks": 38,
+          "rows": [
+            {
+              "before": 4.34,
+              "after": 9,
+              "rise": 4.66,
+              "zeroSamples": 482,
+              "mean": 40.21
+            },
+            {
+              "before": 77.32,
+              "after": 69.74,
+              "rise": -7.58,
+              "zeroSamples": 508,
+              "mean": 76.3
+            },
+            {
+              "before": 1,
+              "after": 0.08,
+              "rise": -0.92,
+              "zeroSamples": 929,
+              "mean": 0.91
+            },
+            {
+              "before": 102.84,
+              "after": 107.92,
+              "rise": 5.08,
+              "zeroSamples": 1,
+              "mean": 104.17
+            },
+            {
+              "before": 106.37,
+              "after": 131.37,
+              "rise": 25,
+              "zeroSamples": 761,
+              "mean": 20.98
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 103.864,
+      "end": 147.968,
+      "sources": [
+        {
+          "id": "drums",
+          "attacks": 161,
+          "rows": [
+            {
+              "before": 21.68,
+              "after": 135.29,
+              "rise": 113.6,
+              "zeroSamples": 310,
+              "mean": 53.35
+            },
+            {
+              "before": 138.81,
+              "after": 122.13,
+              "rise": -16.68,
+              "zeroSamples": 401,
+              "mean": 95.62
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 882,
+              "mean": 0
+            },
+            {
+              "before": 89.36,
+              "after": 96.3,
+              "rise": 6.94,
+              "zeroSamples": 0,
+              "mean": 119.18
+            },
+            {
+              "before": 13.9,
+              "after": 10.73,
+              "rise": -3.17,
+              "zeroSamples": 669,
+              "mean": 17.67
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "attacks": 95,
+          "rows": [
+            {
+              "before": 48.33,
+              "after": 26.49,
+              "rise": -21.83,
+              "zeroSamples": 310,
+              "mean": 53.35
+            },
+            {
+              "before": 82.82,
+              "after": 227.68,
+              "rise": 144.86,
+              "zeroSamples": 401,
+              "mean": 95.62
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 882,
+              "mean": 0
+            },
+            {
+              "before": 104.87,
+              "after": 135.58,
+              "rise": 30.71,
+              "zeroSamples": 0,
+              "mean": 119.18
+            },
+            {
+              "before": 8.98,
+              "after": 9.82,
+              "rise": 0.84,
+              "zeroSamples": 669,
+              "mean": 17.67
+            }
+          ]
+        },
+        {
+          "id": "percussion",
+          "attacks": 0,
+          "rows": [
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 310,
+              "mean": 53.35
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 401,
+              "mean": 95.62
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 882,
+              "mean": 0
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 0,
+              "mean": 119.18
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 669,
+              "mean": 17.67
+            }
+          ]
+        },
+        {
+          "id": "synth",
+          "attacks": 164,
+          "rows": [
+            {
+              "before": 49.76,
+              "after": 12.55,
+              "rise": -37.21,
+              "zeroSamples": 310,
+              "mean": 53.35
+            },
+            {
+              "before": 50.76,
+              "after": 106.32,
+              "rise": 55.57,
+              "zeroSamples": 401,
+              "mean": 95.62
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 882,
+              "mean": 0
+            },
+            {
+              "before": 89.9,
+              "after": 202.22,
+              "rise": 112.32,
+              "zeroSamples": 0,
+              "mean": 119.18
+            },
+            {
+              "before": 16.09,
+              "after": 18.18,
+              "rise": 2.09,
+              "zeroSamples": 669,
+              "mean": 17.67
+            }
+          ]
+        },
+        {
+          "id": "other",
+          "attacks": 26,
+          "rows": [
+            {
+              "before": 37.54,
+              "after": 12.92,
+              "rise": -24.62,
+              "zeroSamples": 310,
+              "mean": 53.35
+            },
+            {
+              "before": 33.12,
+              "after": 45.19,
+              "rise": 12.08,
+              "zeroSamples": 401,
+              "mean": 95.62
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 882,
+              "mean": 0
+            },
+            {
+              "before": 136.5,
+              "after": 166.42,
+              "rise": 29.92,
+              "zeroSamples": 0,
+              "mean": 119.18
+            },
+            {
+              "before": 90.42,
+              "after": 116.35,
+              "rise": 25.92,
+              "zeroSamples": 669,
+              "mean": 17.67
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 147.968,
+      "end": 166.25351473922902,
+      "sources": [
+        {
+          "id": "drums",
+          "attacks": 60,
+          "rows": [
+            {
+              "before": 25.08,
+              "after": 145.8,
+              "rise": 120.72,
+              "zeroSamples": 146,
+              "mean": 49.73
+            },
+            {
+              "before": 158.33,
+              "after": 95.73,
+              "rise": -62.6,
+              "zeroSamples": 133,
+              "mean": 112.91
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 366,
+              "mean": 0
+            },
+            {
+              "before": 85.68,
+              "after": 77.93,
+              "rise": -7.75,
+              "zeroSamples": 9,
+              "mean": 93.87
+            },
+            {
+              "before": 20.1,
+              "after": 15.93,
+              "rise": -4.17,
+              "zeroSamples": 277,
+              "mean": 19.47
+            }
+          ]
+        },
+        {
+          "id": "bass",
+          "attacks": 55,
+          "rows": [
+            {
+              "before": 33.85,
+              "after": 11.56,
+              "rise": -22.29,
+              "zeroSamples": 146,
+              "mean": 49.73
+            },
+            {
+              "before": 74,
+              "after": 221.36,
+              "rise": 147.36,
+              "zeroSamples": 133,
+              "mean": 112.91
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 366,
+              "mean": 0
+            },
+            {
+              "before": 142.69,
+              "after": 134.24,
+              "rise": -8.45,
+              "zeroSamples": 9,
+              "mean": 93.87
+            },
+            {
+              "before": 8.35,
+              "after": 9.8,
+              "rise": 1.45,
+              "zeroSamples": 277,
+              "mean": 19.47
+            }
+          ]
+        },
+        {
+          "id": "percussion",
+          "attacks": 0,
+          "rows": [
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 146,
+              "mean": 49.73
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 133,
+              "mean": 112.91
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 366,
+              "mean": 0
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 9,
+              "mean": 93.87
+            },
+            {
+              "before": null,
+              "after": null,
+              "rise": null,
+              "zeroSamples": 277,
+              "mean": 19.47
+            }
+          ]
+        },
+        {
+          "id": "synth",
+          "attacks": 61,
+          "rows": [
+            {
+              "before": 86.85,
+              "after": 25.44,
+              "rise": -61.41,
+              "zeroSamples": 146,
+              "mean": 49.73
+            },
+            {
+              "before": 75.7,
+              "after": 118.28,
+              "rise": 42.57,
+              "zeroSamples": 133,
+              "mean": 112.91
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 366,
+              "mean": 0
+            },
+            {
+              "before": 56.1,
+              "after": 169.95,
+              "rise": 113.85,
+              "zeroSamples": 9,
+              "mean": 93.87
+            },
+            {
+              "before": 16.41,
+              "after": 20.92,
+              "rise": 4.51,
+              "zeroSamples": 277,
+              "mean": 19.47
+            }
+          ]
+        },
+        {
+          "id": "other",
+          "attacks": 11,
+          "rows": [
+            {
+              "before": 29,
+              "after": 19.18,
+              "rise": -9.82,
+              "zeroSamples": 146,
+              "mean": 49.73
+            },
+            {
+              "before": 68.45,
+              "after": 61,
+              "rise": -7.45,
+              "zeroSamples": 133,
+              "mean": 112.91
+            },
+            {
+              "before": 0,
+              "after": 0,
+              "rise": 0,
+              "zeroSamples": 366,
+              "mean": 0
+            },
+            {
+              "before": 111.18,
+              "after": 160.82,
+              "rise": 49.64,
+              "zeroSamples": 9,
+              "mean": 93.87
+            },
+            {
+              "before": 112.27,
+              "after": 142.45,
+              "rise": 30.18,
+              "zeroSamples": 277,
+              "mean": 19.47
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

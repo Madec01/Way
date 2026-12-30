@@ -1,0 +1,860 @@
+{
+  "play82wide.json": {
+    "meta": [
+      19081.80000000447,
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "soft",
+      "auto"
+    ],
+    "errors": [],
+    "skipped": 5,
+    "score": [
+      561700,
+      77,
+      265
+    ],
+    "assets": [
+      [
+        "http://127.0.0.1:4582/tracks/attraction2/music.mp3",
+        174.69999999552965,
+        3692913
+      ]
+    ],
+    "changes": [
+      [
+        -1.0131078284324389,
+        568,
+        320,
+        false,
+        false,
+        680000,
+        false
+      ],
+      [
+        21.47475017157204,
+        568,
+        320,
+        false,
+        false,
+        680000,
+        true
+      ],
+      [
+        26.75169317157203,
+        568,
+        320,
+        false,
+        false,
+        374000,
+        true
+      ],
+      [
+        42.94166517157055,
+        568,
+        320,
+        false,
+        false,
+        205700,
+        true
+      ],
+      [
+        53.692039171569064,
+        448,
+        252,
+        false,
+        false,
+        113135,
+        true
+      ]
+    ],
+    "peakCompile": 0.10000000149011612,
+    "played": 1102,
+    "last": 166.28249717156905,
+    "wallDuration": 226.5318999999985,
+    "masterDuration": 167.6913329999985
+  },
+  "play83wide.json": {
+    "meta": [
+      12890.69999999553,
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "soft",
+      "auto"
+    ],
+    "errors": [],
+    "skipped": 0,
+    "score": [
+      564550,
+      77,
+      265
+    ],
+    "assets": [
+      [
+        "http://127.0.0.1:4583/cosmos.js",
+        64.39999999850988,
+        9257
+      ],
+      [
+        "http://127.0.0.1:4583/cosmos-motion.js",
+        256.70000000298023,
+        4706
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/music.mp3",
+        101.19999999552965,
+        3692913
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/tides.json",
+        79.79999999701977,
+        96521
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/iris83.json",
+        136.10000000149012,
+        403746
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/iris83.bin",
+        142.29999999701977,
+        1044372
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/partners83.bin",
+        121.70000000298023,
+        482496
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/reefs83.bin",
+        161.5,
+        1774458
+      ]
+    ],
+    "changes": [
+      [
+        -1.2550842570053575,
+        568,
+        320,
+        false,
+        false,
+        680000,
+        false
+      ],
+      [
+        2.4089297429976213,
+        568,
+        320,
+        false,
+        false,
+        680000,
+        true
+      ],
+      [
+        7.511254743002091,
+        568,
+        320,
+        false,
+        false,
+        374000,
+        true
+      ],
+      [
+        9.285154743000604,
+        568,
+        320,
+        false,
+        false,
+        205700,
+        true
+      ],
+      [
+        10.7796347430006,
+        448,
+        252,
+        false,
+        false,
+        113135,
+        true
+      ]
+    ],
+    "peakCompile": 0.19999999552965164,
+    "played": 1102,
+    "last": 166.49431174299613,
+    "wallDuration": 198.915799999997,
+    "masterDuration": 167.9027310000015
+  },
+  "garden83wide.json": {
+    "meta": [
+      14558.79999999702,
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "soft",
+      "auto"
+    ],
+    "errors": [],
+    "skipped": 0,
+    "score": [
+      385250,
+      77,
+      265
+    ],
+    "assets": [
+      [
+        "http://127.0.0.1:4583/cosmos.js",
+        152.69999999552965,
+        9295
+      ],
+      [
+        "http://127.0.0.1:4583/cosmos-motion.js",
+        283,
+        4706
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/music.mp3",
+        82.69999999552965,
+        3692913
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/tides.json",
+        29.700000002980232,
+        96521
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/iris83.json",
+        51.399999998509884,
+        403746
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/iris83.bin",
+        136.19999999552965,
+        1044372
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/partners83.bin",
+        111.39999999850988,
+        482496
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/reefs83.bin",
+        171.19999999552965,
+        1774458
+      ]
+    ],
+    "changes": [
+      [
+        145.12397483219956,
+        568,
+        320,
+        false,
+        false,
+        680000,
+        false
+      ],
+      [
+        154.16374283219656,
+        568,
+        320,
+        false,
+        false,
+        680000,
+        true
+      ],
+      [
+        155.81354783219956,
+        568,
+        320,
+        false,
+        false,
+        374000,
+        true
+      ],
+      [
+        157.60416483220254,
+        568,
+        320,
+        false,
+        false,
+        205700,
+        true
+      ],
+      [
+        159.42195383219956,
+        448,
+        252,
+        false,
+        false,
+        113135,
+        true
+      ]
+    ],
+    "peakCompile": 0.19999999552965164,
+    "played": 1102,
+    "last": 166.51164583220253,
+    "wallDuration": 23.00589999999851,
+    "masterDuration": 21.549498
+  },
+  "play82light.json": {
+    "meta": [
+      38207.30000000447,
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "soft",
+      "auto"
+    ],
+    "errors": [],
+    "skipped": 5,
+    "score": [
+      536775,
+      77,
+      265
+    ],
+    "assets": [
+      [
+        "http://127.0.0.1:4582/tracks/attraction2/music.mp3",
+        594.6000000014901,
+        3692913
+      ]
+    ],
+    "changes": [
+      [
+        -1.2876108284249916,
+        300,
+        150,
+        false,
+        true,
+        null,
+        false
+      ],
+      [
+        33.33163917156309,
+        300,
+        150,
+        false,
+        true,
+        null,
+        true
+      ]
+    ],
+    "peakCompile": 0,
+    "played": 1102,
+    "last": 166.336894171575,
+    "wallDuration": 226.23540000000597,
+    "masterDuration": 167.70678800000448
+  },
+  "play83light.json": {
+    "meta": [
+      10059.20000000298,
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "soft",
+      "auto"
+    ],
+    "errors": [],
+    "skipped": 0,
+    "score": [
+      567050,
+      77,
+      265
+    ],
+    "assets": [
+      [
+        "http://127.0.0.1:4583/cosmos.js",
+        26.799999997019768,
+        9257
+      ],
+      [
+        "http://127.0.0.1:4583/cosmos-motion.js",
+        188.5,
+        4706
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/music.mp3",
+        44.899999998509884,
+        3692913
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/tides.json",
+        29,
+        96521
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/iris83.json",
+        150.79999999701977,
+        403746
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/iris83.bin",
+        173.20000000298023,
+        1044372
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/partners83.bin",
+        150.70000000298023,
+        482496
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/reefs83.bin",
+        183.70000000298023,
+        1774458
+      ]
+    ],
+    "changes": [
+      [
+        -1.3047937694680725,
+        251,
+        446,
+        true,
+        true,
+        680000,
+        false
+      ],
+      [
+        4.024955230527457,
+        251,
+        446,
+        true,
+        true,
+        680000,
+        true
+      ],
+      [
+        8.483116230522988,
+        251,
+        446,
+        true,
+        true,
+        374000,
+        true
+      ],
+      [
+        10.577918230527459,
+        251,
+        446,
+        true,
+        true,
+        205700,
+        true
+      ],
+      [
+        11.756143230522987,
+        251,
+        446,
+        true,
+        true,
+        113135,
+        true
+      ]
+    ],
+    "peakCompile": 0.10000000149011612,
+    "played": 1102,
+    "last": 166.3302122305319,
+    "wallDuration": 196.28280000000447,
+    "masterDuration": 167.7446120000089
+  },
+  "garden83light.json": {
+    "meta": [
+      5452,
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "soft",
+      "auto"
+    ],
+    "errors": [],
+    "skipped": 0,
+    "score": [
+      385125,
+      77,
+      265
+    ],
+    "assets": [
+      [
+        "http://127.0.0.1:4583/cosmos.js",
+        68.30000000447035,
+        9295
+      ],
+      [
+        "http://127.0.0.1:4583/cosmos-motion.js",
+        88.19999999552965,
+        4706
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/music.mp3",
+        61.29999999701977,
+        3692913
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/tides.json",
+        20.600000001490116,
+        96521
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/iris83.json",
+        42.29999999701977,
+        403746
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/iris83.bin",
+        48,
+        1044372
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/partners83.bin",
+        42.5,
+        482496
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/reefs83.bin",
+        52,
+        1774458
+      ]
+    ],
+    "changes": [
+      [
+        145.09713477778226,
+        251,
+        446,
+        true,
+        true,
+        680000,
+        false
+      ],
+      [
+        150.99321277778375,
+        251,
+        446,
+        true,
+        true,
+        680000,
+        true
+      ],
+      [
+        151.72043777777182,
+        251,
+        446,
+        true,
+        true,
+        374000,
+        true
+      ],
+      [
+        152.47883777777778,
+        251,
+        446,
+        true,
+        true,
+        205700,
+        true
+      ],
+      [
+        153.32451777778076,
+        251,
+        446,
+        true,
+        true,
+        113135,
+        true
+      ]
+    ],
+    "peakCompile": 0.10000000149011612,
+    "played": 1102,
+    "last": 166.2586057777748,
+    "wallDuration": 21.8605,
+    "masterDuration": 21.28851899999404
+  },
+  "play82adaptive.json": {
+    "meta": [
+      37371.5,
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "soft",
+      "auto"
+    ],
+    "errors": [],
+    "skipped": 10,
+    "score": [
+      567225,
+      77,
+      265
+    ],
+    "assets": [
+      [
+        "http://127.0.0.1:4582/tracks/attraction2/music.mp3",
+        402.69999999552965,
+        3692913
+      ]
+    ],
+    "changes": [
+      [
+        -1.0607768511051958,
+        320,
+        568,
+        false,
+        false,
+        680000,
+        false
+      ],
+      [
+        4.531284148894802,
+        320,
+        568,
+        false,
+        true,
+        680000,
+        false
+      ],
+      [
+        14.122928148897792,
+        320,
+        568,
+        false,
+        true,
+        680000,
+        true
+      ]
+    ],
+    "peakCompile": 0.10000000149011612,
+    "played": 1102,
+    "last": 166.43527614888882,
+    "wallDuration": 225.69519999999554,
+    "masterDuration": 167.82447299999998
+  },
+  "play83adaptive.json": {
+    "meta": [
+      11829.09999999404,
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "soft",
+      "auto"
+    ],
+    "errors": [],
+    "skipped": 0,
+    "score": [
+      567575,
+      77,
+      265
+    ],
+    "assets": [
+      [
+        "http://127.0.0.1:4583/cosmos.js",
+        65.89999999850988,
+        9257
+      ],
+      [
+        "http://127.0.0.1:4583/cosmos-motion.js",
+        104.70000000298023,
+        4706
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/music.mp3",
+        162.10000000149012,
+        3692913
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/tides.json",
+        44.5,
+        96521
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/iris83.json",
+        42.899999998509884,
+        403746
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/iris83.bin",
+        66.10000000149012,
+        1044372
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/partners83.bin",
+        104.39999999850988,
+        482496
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/reefs83.bin",
+        140.89999999850988,
+        1774458
+      ]
+    ],
+    "changes": [
+      [
+        -1.3227895540515497,
+        320,
+        568,
+        false,
+        false,
+        680000,
+        false
+      ],
+      [
+        2.08682244594994,
+        251,
+        446,
+        true,
+        true,
+        680000,
+        false
+      ],
+      [
+        4.925516445945469,
+        251,
+        446,
+        true,
+        true,
+        680000,
+        true
+      ],
+      [
+        8.971126445945464,
+        251,
+        446,
+        true,
+        true,
+        374000,
+        true
+      ],
+      [
+        11.087414445942487,
+        251,
+        446,
+        true,
+        true,
+        205700,
+        true
+      ],
+      [
+        12.623916445951428,
+        251,
+        446,
+        true,
+        true,
+        113135,
+        true
+      ]
+    ],
+    "peakCompile": 0.10000000149011612,
+    "played": 1102,
+    "last": 166.35589844595142,
+    "wallDuration": 199.301,
+    "masterDuration": 167.77189100000595
+  },
+  "garden83adaptive.json": {
+    "meta": [
+      7784.39999999851,
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "soft",
+      "auto"
+    ],
+    "errors": [],
+    "skipped": 0,
+    "score": [
+      382125,
+      77,
+      265
+    ],
+    "assets": [
+      [
+        "http://127.0.0.1:4583/cosmos.js",
+        48.100000001490116,
+        9295
+      ],
+      [
+        "http://127.0.0.1:4583/cosmos-motion.js",
+        73.90000000596046,
+        4706
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/music.mp3",
+        44.19999999552965,
+        3692913
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/tides.json",
+        19.799999997019768,
+        96521
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/iris83.json",
+        97.70000000298023,
+        403746
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/iris83.bin",
+        114.79999999701977,
+        1044372
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/partners83.bin",
+        95.80000000447035,
+        482496
+      ],
+      [
+        "http://127.0.0.1:4583/tracks/attraction2/reefs83.bin",
+        145.10000000149012,
+        1774458
+      ]
+    ],
+    "changes": [
+      [
+        145.22766521088585,
+        320,
+        568,
+        false,
+        false,
+        680000,
+        false
+      ],
+      [
+        150.74960221088435,
+        251,
+        446,
+        true,
+        true,
+        680000,
+        false
+      ],
+      [
+        151.58926321088734,
+        251,
+        446,
+        true,
+        true,
+        680000,
+        true
+      ],
+      [
+        152.29426621088732,
+        251,
+        446,
+        true,
+        true,
+        374000,
+        true
+      ],
+      [
+        153.92118921088584,
+        251,
+        446,
+        true,
+        true,
+        205700,
+        true
+      ],
+      [
+        155.20308621088435,
+        251,
+        446,
+        true,
+        true,
+        113135,
+        true
+      ]
+    ],
+    "peakCompile": 0.10000000149011612,
+    "played": 1102,
+    "last": 166.25944621088286,
+    "wallDuration": 21.53559999999404,
+    "masterDuration": 21.292281000004465
+  }
+}

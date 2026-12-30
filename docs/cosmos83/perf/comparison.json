@@ -1,0 +1,43 @@
+{
+  "addedVisual": [
+    "tracks/attraction2/iris83.bin",
+    "tracks/attraction2/iris83.json",
+    "tracks/attraction2/partners83.bin",
+    "tracks/attraction2/partners83.json",
+    "tracks/attraction2/reefs83.bin",
+    "tracks/attraction2/reefs83.json",
+    "tracks/attraction2/tides.json"
+  ],
+  "changed": [
+    "rift.js"
+  ],
+  "removed": [],
+  "sequencesIdentical": 15,
+  "sessionsIdentical": 270,
+  "recordsIdentical": 90,
+  "sha256": {
+    "garden83adaptive.json": "230b052dd84e83ef4c9af168c09d0900215ae0793fab9257f93b34e50d06ae29",
+    "garden83light.json": "1e8e9c8ca8473cb6bbe8bb1e744fb17f08630379d9e4ac3dd7e8e5b4d2fff23f",
+    "garden83wide.json": "ea619332a5363a77769656f5be9b667570335e8ad7b7946f22409e409692ef6d",
+    "isolated83.json": "f9d811b92114fe46f426bbb9efebdaf296a8572841179f2920605f20452769ad",
+    "lectures.json": "3d22a99b45203f1a8a445dd941d429ecd8ff66a6611c6d7355bff75825d6a9ca",
+    "modes.json": "0676b420f5889598cb5fbaa6c7679b4d15d8e5ac47ebd4d2b2f6fda701e4b832",
+    "pages.json": "59e1c455f8b31c6ed7e25eb1df6c3a2b11bc1391e1e34c9b0f2970f6b5d2cc5a",
+    "play82adaptive.json": "70aafcbeef3edfc7c644e0408b223affe53a1d36b839a408f07946c89c68d2f7",
+    "play82light.json": "3795cf55d86b9649026f931c019e24cf35f637d7152bd665c31978964e0cf28c",
+    "play82wide.json": "f0d31f2f3d2830c416eb6b72eb96102ca8f769234429c4862f872f6c16bdd60e",
+    "play83adaptive.json": "d647b3bf5c444eaeefeb8b52c782cce18fbb99dbc561e8e66c4f19e85ae12716",
+    "play83light.json": "bd3c11603af5d67f4ba39debbc7c15267b27cbc7a68cf6da89c1dd2f560397fe",
+    "play83wide.json": "79c2a3a197db3c4d2f7972f1f5eaab5d8532ffba176826593f69f64eb297d9dd",
+    "pwa.json": "e93ba6aa4641787d8c9011f1d7d78fe314dfa7e1f2aa0c9b50b397782fbe9c6d",
+    "r82.json": "d411465f1e30c13c8eab9e928ef8adbeb302ff3255a41d7df4585748580c4d2b",
+    "r83-initial.json": "20fcb783f54df7f9f2cb6f43acb1f3b4c2b0831e8af2920307c726de04b463b4",
+    "r83.json": "59a4c02489f3ca75609f5ae4b16859d5db011a437de657f889955c13f3761ca2",
+    "sessions82.json": "ab68e65c10ec5eaba133e9430760d29e0904ab0ae2df7abd511f972ead5ba639",
+    "sessions83.json": "ab68e65c10ec5eaba133e9430760d29e0904ab0ae2df7abd511f972ead5ba639",
+    "v82.json": "8565f4a85daafe4be2de5e92668aada6adba5f8c9c1d02323d5a82b82d07d9a0",
+    "v83.json": "858c5b66e318563085446b13f66556e7eebd5b0549ac97c2b70545496bb091f2",
+    "windows82.json": "027e720ef8e1fd81553d4b6fcf660a99ce1705e0c51f90b468dc4844bfbe1ede",
+    "windows83.json": "5d1cb61241959b3702be656e901857d61cab1e4ab24a3d174ffe0820e199e46c"
+  }
+}

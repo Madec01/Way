@@ -1,0 +1,406 @@
+{
+  "geometry": {
+    "rosette": {
+      "triangles": 9184,
+      "radius": 7.284245728907743,
+      "minZ": -1.81068564,
+      "maxZ": 1.408,
+      "clearance": 3.7786096599024916
+    },
+    "breach": {
+      "triangles": 4932,
+      "radius": 7.525752831244026,
+      "minZ": -1.79014571,
+      "maxZ": 1.9040671299999998,
+      "clearance": 3.832899388811887
+    },
+    "calyx": {
+      "triangles": 8022,
+      "radius": 7.129173685770987,
+      "minZ": -1.74162271,
+      "maxZ": 1.623,
+      "clearance": 3.751035452570569
+    },
+    "reef": {
+      "triangles": 2240,
+      "radius": 3.046636140827641,
+      "minZ": -0.928,
+      "maxZ": 0.927,
+      "clearance": null
+    },
+    "moon": {
+      "triangles": 4032,
+      "radius": 3.3040792127307963,
+      "minZ": -3.2014780800000002,
+      "maxZ": 3.21142168,
+      "clearance": null
+    },
+    "pearl": {
+      "triangles": 1456,
+      "radius": 1.036484357014615,
+      "minZ": -1.015,
+      "maxZ": 1.015,
+      "clearance": null
+    },
+    "garden": {
+      "triangles": 1568,
+      "radius": 1.4953773475614776,
+      "minZ": -0.07149080000000001,
+      "maxZ": 1.20147874,
+      "clearance": null
+    },
+    "shoal": {
+      "triangles": 1344,
+      "radius": 2.2264661992364325,
+      "minZ": -0.42326808000000005,
+      "maxZ": 0.88427024,
+      "clearance": null
+    },
+    "rosetteLow": {
+      "triangles": 2585,
+      "radius": 6.479402869968895,
+      "minZ": -1.7771620099999998,
+      "maxZ": 1.391,
+      "clearance": 3.784
+    },
+    "breachLow": {
+      "triangles": 2466,
+      "radius": 7.511850367039519,
+      "minZ": -1.80692601,
+      "maxZ": 1.8941769300000002,
+      "clearance": 3.832899388811887
+    },
+    "calyxLow": {
+      "triangles": 3472,
+      "radius": 7.1311630486897855,
+      "minZ": -1.74153013,
+      "maxZ": 1.623,
+      "clearance": 3.751035452570569
+    },
+    "reefLow": {
+      "triangles": 1140,
+      "radius": 3.0435076682336537,
+      "minZ": -0.928,
+      "maxZ": 0.925,
+      "clearance": null
+    },
+    "moonLow": {
+      "triangles": 936,
+      "radius": 3.1712919541864037,
+      "minZ": -2.9169834599999995,
+      "maxZ": 3.0330883,
+      "clearance": null
+    },
+    "pearlLow": {
+      "triangles": 480,
+      "radius": 1.0834529952406795,
+      "minZ": -1.015,
+      "maxZ": 1.015,
+      "clearance": null
+    },
+    "gardenLow": {
+      "triangles": 882,
+      "radius": 1.48057995393697,
+      "minZ": -0.07149080000000001,
+      "maxZ": 1.1837315099999999,
+      "clearance": null
+    },
+    "shoalLow": {
+      "triangles": 558,
+      "radius": 2.1976436181901207,
+      "minZ": -0.38483253,
+      "maxZ": 0.87165542,
+      "clearance": null
+    }
+  },
+  "crossings": [
+    {
+      "name": "rosette",
+      "stable": false,
+      "aspect": 0.46208530805687204,
+      "entry": 63.55301587301587,
+      "centre": 64,
+      "exit": 64.57482083809523,
+      "guard": 3.478609659902492
+    },
+    {
+      "name": "rosette",
+      "stable": false,
+      "aspect": 0.46208530805687204,
+      "entry": 67.52619682539682,
+      "centre": 68,
+      "exit": 68.60931008838095,
+      "guard": 3.479094430609458
+    },
+    {
+      "name": "breach",
+      "stable": false,
+      "aspect": 0.46208530805687204,
+      "entry": 111.39553424444445,
+      "centre": 112,
+      "exit": 112.5736273047619,
+      "guard": 3.532899388811887
+    },
+    {
+      "name": "breach",
+      "stable": false,
+      "aspect": 0.46208530805687204,
+      "entry": 115.35926629911111,
+      "centre": 116,
+      "exit": 116.60804494304762,
+      "guard": 3.536641543253417
+    },
+    {
+      "name": "breach",
+      "stable": false,
+      "aspect": 0.46208530805687204,
+      "entry": 119.32299835377778,
+      "centre": 120,
+      "exit": 120.64246258133333,
+      "guard": 3.815859601729511
+    },
+    {
+      "name": "calyx",
+      "stable": false,
+      "aspect": 0.46208530805687204,
+      "entry": 153.9847619047619,
+      "centre": 154.5,
+      "exit": 155.0528960984127,
+      "guard": 3.451035452570569
+    },
+    {
+      "name": "calyx",
+      "stable": false,
+      "aspect": 0.46208530805687204,
+      "entry": 155.45384761904762,
+      "centre": 156,
+      "exit": 156.58606986431747,
+      "guard": 3.4498657708376204
+    },
+    {
+      "name": "calyx",
+      "stable": false,
+      "aspect": 0.46208530805687204,
+      "entry": 157.42293333333333,
+      "centre": 158,
+      "exit": 158.61924363022223,
+      "guard": 3.724171993139235
+    },
+    {
+      "name": "rosette",
+      "stable": false,
+      "aspect": 2.164102564102564,
+      "entry": 63.55301587301587,
+      "centre": 64,
+      "exit": 64.57482083809523,
+      "guard": 3.478609659902492
+    },
+    {
+      "name": "rosette",
+      "stable": false,
+      "aspect": 2.164102564102564,
+      "entry": 67.52619682539682,
+      "centre": 68,
+      "exit": 68.60931008838095,
+      "guard": 3.479094430609458
+    },
+    {
+      "name": "breach",
+      "stable": false,
+      "aspect": 2.164102564102564,
+      "entry": 111.39553424444445,
+      "centre": 112,
+      "exit": 112.5736273047619,
+      "guard": 3.532899388811887
+    },
+    {
+      "name": "breach",
+      "stable": false,
+      "aspect": 2.164102564102564,
+      "entry": 115.35926629911111,
+      "centre": 116,
+      "exit": 116.60804494304762,
+      "guard": 3.536641543253417
+    },
+    {
+      "name": "breach",
+      "stable": false,
+      "aspect": 2.164102564102564,
+      "entry": 119.32299835377778,
+      "centre": 120,
+      "exit": 120.64246258133333,
+      "guard": 3.815859601729511
+    },
+    {
+      "name": "calyx",
+      "stable": false,
+      "aspect": 2.164102564102564,
+      "entry": 153.9847619047619,
+      "centre": 154.5,
+      "exit": 155.0528960984127,
+      "guard": 3.451035452570569
+    },
+    {
+      "name": "calyx",
+      "stable": false,
+      "aspect": 2.164102564102564,
+      "entry": 155.45384761904762,
+      "centre": 156,
+      "exit": 156.58606986431747,
+      "guard": 3.4498657708376204
+    },
+    {
+      "name": "calyx",
+      "stable": false,
+      "aspect": 2.164102564102564,
+      "entry": 157.42293333333333,
+      "centre": 158,
+      "exit": 158.61924363022223,
+      "guard": 3.724171993139235
+    },
+    {
+      "name": "rosette",
+      "stable": true,
+      "aspect": 0.46208530805687204,
+      "entry": 63.42530612244898,
+      "centre": 64,
+      "exit": 64.73905536326531,
+      "guard": 3.478609659902492
+    },
+    {
+      "name": "rosette",
+      "stable": true,
+      "aspect": 0.46208530805687204,
+      "entry": 67.39082448979592,
+      "centre": 68,
+      "exit": 68.78339868506123,
+      "guard": 3.479094430609458
+    },
+    {
+      "name": "breach",
+      "stable": true,
+      "aspect": 0.46208530805687204,
+      "entry": 111.22282974285714,
+      "centre": 112,
+      "exit": 112.73752082040816,
+      "guard": 3.532899388811887
+    },
+    {
+      "name": "breach",
+      "stable": true,
+      "aspect": 0.46208530805687204,
+      "entry": 115.17619952742857,
+      "centre": 116,
+      "exit": 116.78177206963265,
+      "guard": 3.536641543253417
+    },
+    {
+      "name": "breach",
+      "stable": true,
+      "aspect": 0.46208530805687204,
+      "entry": 119.129569312,
+      "centre": 120,
+      "exit": 120.82602331885714,
+      "guard": 3.815859601729511
+    },
+    {
+      "name": "calyx",
+      "stable": true,
+      "aspect": 0.46208530805687204,
+      "entry": 153.83755102040817,
+      "centre": 154.5,
+      "exit": 155.2108664122449,
+      "guard": 3.451035452570569
+    },
+    {
+      "name": "calyx",
+      "stable": true,
+      "aspect": 0.46208530805687204,
+      "entry": 155.29780408163265,
+      "centre": 156,
+      "exit": 156.7535183969796,
+      "guard": 3.4498657708376204
+    },
+    {
+      "name": "calyx",
+      "stable": true,
+      "aspect": 0.46208530805687204,
+      "entry": 157.25805714285715,
+      "centre": 158,
+      "exit": 158.7961703817143,
+      "guard": 3.724171993139235
+    },
+    {
+      "name": "rosette",
+      "stable": true,
+      "aspect": 2.164102564102564,
+      "entry": 63.42530612244898,
+      "centre": 64,
+      "exit": 64.73905536326531,
+      "guard": 3.478609659902492
+    },
+    {
+      "name": "rosette",
+      "stable": true,
+      "aspect": 2.164102564102564,
+      "entry": 67.39082448979592,
+      "centre": 68,
+      "exit": 68.78339868506123,
+      "guard": 3.479094430609458
+    },
+    {
+      "name": "breach",
+      "stable": true,
+      "aspect": 2.164102564102564,
+      "entry": 111.22282974285714,
+      "centre": 112,
+      "exit": 112.73752082040816,
+      "guard": 3.532899388811887
+    },
+    {
+      "name": "breach",
+      "stable": true,
+      "aspect": 2.164102564102564,
+      "entry": 115.17619952742857,
+      "centre": 116,
+      "exit": 116.78177206963265,
+      "guard": 3.536641543253417
+    },
+    {
+      "name": "breach",
+      "stable": true,
+      "aspect": 2.164102564102564,
+      "entry": 119.129569312,
+      "centre": 120,
+      "exit": 120.82602331885714,
+      "guard": 3.815859601729511
+    },
+    {
+      "name": "calyx",
+      "stable": true,
+      "aspect": 2.164102564102564,
+      "entry": 153.83755102040817,
+      "centre": 154.5,
+      "exit": 155.2108664122449,
+      "guard": 3.451035452570569
+    },
+    {
+      "name": "calyx",
+      "stable": true,
+      "aspect": 2.164102564102564,
+      "entry": 155.29780408163265,
+      "centre": 156,
+      "exit": 156.7535183969796,
+      "guard": 3.4498657708376204
+    },
+    {
+      "name": "calyx",
+      "stable": true,
+      "aspect": 2.164102564102564,
+      "entry": 157.25805714285715,
+      "centre": 158,
+      "exit": 158.7961703817143,
+      "guard": 3.724171993139235
+    }
+  ]
+}

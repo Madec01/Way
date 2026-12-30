@@ -1,0 +1,5 @@
+reefs83 78 pivots × 25 · max component error 4.999502375722074e-06
+Blender 4.3.2
+Read blend: "/workspace/way/art/reefs83.blend"
+
+Blender quit

@@ -1,0 +1,16 @@
+✔ Final Battle Drop • animated score stays bound to master and every instrument is present (40.113467ms)
+✔ Final Battle Drop • rotation preserves instrument rests, seeks and frame independence (130.92075ms)
+✔ Sanctuary • completed meshes, valid local joints and GPU budgets (152.270493ms)
+✔ Sanctuary • musical reveals and independent instruments (18.542429ms)
+✔ Sanctuary • repeatable articulated motion after scrub, frame skips and pause (898.759953ms)
+✔ Final Battle Drop • independent lead, choir and drum envelopes on master time (11.859058ms)
+✔ Atlas • packed indices reference valid vertices and all nine articulation groups are present (8.764453ms)
+✔ Atlas • gates open on the five musical drops in both camera profiles (12.671542ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1337.343161

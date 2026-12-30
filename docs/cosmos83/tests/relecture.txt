@@ -1,0 +1,5 @@
+pilot { frames: 199, dropped: 0, duration: 12.4375, rate: 1 }
+conjunction { frames: 348, dropped: 1, duration: 29, rate: 1 }
+rupture { frames: 420, dropped: 0, duration: 35, rate: 1 }
+bloom { frames: 387, dropped: 3, duration: 32.253, rate: 1 }
+full { frames: 1995, dropped: 1, duration: 166.253, rate: 1 }

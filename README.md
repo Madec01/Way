@@ -2,6 +2,12 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V83 • Attraction 2, l’Éveil de l’Œil cosmique
+
+[Classique](https://madec01.github.io/Way/#attraction2) · [Voyage](https://madec01.github.io/Way/#attraction2-voyage) · [Films et comparaison V82/V83](https://madec01.github.io/Way/docs/cosmos83/) · [Sources Blender, reconstruction, tests et limites](docs/cosmos83/README.md)
+
+Le réglage **Éclat · Attraction 2** dose le décor animé. La réduction des animations, le décor fixe et le mode léger restent disponibles. Les gestes et les clés de record sont inchangés.
+
 ### V82 • Flow à deux pouces et traversée rapide de Boss 1
 
 Pendant un Flow, la caméra garde le mouvement du pouce qui trace. Le Tap de l’autre main conserve son score et son effet local sans impulsion supplémentaire. Suivre la traîne jusqu’à son terme suffit, sauf si une coupe finale est indiquée. Un léger écart en fin de geste ou une sortie anticipée peuvent rapporter une partie des points. Un simple maintien immobile ne suffit plus sur une courbe mobile.

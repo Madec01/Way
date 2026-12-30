@@ -1,0 +1,15 @@
+iris83 178 pivots × 25 · max component error 4.999999999810711e-06
+partners83 78 pivots × 25 · max component error 4.994926452672743e-06
+Vérification 4256 points monde · écart maximum par famille {'core': 0.0005244169594569859, 'blades': 0.002082457890562076, 'crown': 0.0012599911223775235, 'lids': 0.004453880624016776, 'orbits': 0.002987479781507774, 'coreLow': 0.0005214219187031894, 'bladesLow': 0.0018868410236306248, 'crownLow': 0.000725415865195686, 'lidsLow': 0.004453880624016776, 'orbitsLow': 0.002987479781507774, 'amethyst': 0.002786956064059409, 'aureole': 0.001693219676368423, 'amethystLow': 0.002786956064059409, 'aureoleLow': 0.001693219676368423}
+✔ Iris and petals respond on exported geometry  (161.98732ms)
+✔ Partner extension and follow-through  (32.20193ms)
+✔ Iris and petals respond on exported geometry Low (20.6644ms)
+✔ Partner extension and follow-through Low (11.198956ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 420.349668

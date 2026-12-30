@@ -1,0 +1,95 @@
+pilot [
+  {
+    "master": 97.86262,
+    "delta_ms": 0.0,
+    "correlation": 0.99885
+  },
+  {
+    "master": 103.864,
+    "delta_ms": 0.0,
+    "correlation": 0.99773
+  },
+  {
+    "master": 108.452,
+    "delta_ms": 0.0,
+    "correlation": 0.99973
+  }
+]
+full [
+  {
+    "master": 1,
+    "delta_ms": 0.0,
+    "correlation": 0.999
+  },
+  {
+    "master": 56.076,
+    "delta_ms": 0.0,
+    "correlation": 0.99833
+  },
+  {
+    "master": 103.864,
+    "delta_ms": 0.0,
+    "correlation": 0.99815
+  },
+  {
+    "master": 147.968,
+    "delta_ms": 0.0,
+    "correlation": 0.99829
+  },
+  {
+    "master": 164.282,
+    "delta_ms": 0.0,
+    "correlation": 0.9985
+  }
+]
+conjunction [
+  {
+    "master": 48.5,
+    "delta_ms": 0.0,
+    "correlation": 0.99997
+  },
+  {
+    "master": 56.076,
+    "delta_ms": 0.0,
+    "correlation": 0.99755
+  },
+  {
+    "master": 72,
+    "delta_ms": 0.0,
+    "correlation": 0.99958
+  }
+]
+rupture [
+  {
+    "master": 90,
+    "delta_ms": 0.0,
+    "correlation": 0.99958
+  },
+  {
+    "master": 103.864,
+    "delta_ms": 0.0,
+    "correlation": 0.99825
+  },
+  {
+    "master": 120,
+    "delta_ms": 0.0,
+    "correlation": 0.9998
+  }
+]
+bloom [
+  {
+    "master": 137,
+    "delta_ms": 0.0,
+    "correlation": 0.99991
+  },
+  {
+    "master": 147.968,
+    "delta_ms": 0.0,
+    "correlation": 0.99849
+  },
+  {
+    "master": 164.282,
+    "delta_ms": 0.0,
+    "correlation": 0.99837
+  }
+]

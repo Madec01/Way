@@ -1,0 +1,14 @@
+PlaywrightError [TypeError]: Failed to execute 'createRadialGradient' on 'CanvasRenderingContext2D': The provided double value is non-finite.
+    at glow (http://127.0.0.1:4582/tunnel.js:151:13)
+    at portal (http://127.0.0.1:4582/tunnel.js:562:5)
+    at render (http://127.0.0.1:4582/tunnel.js:1619:3)
+    at frame (http://127.0.0.1:4582/rift.js:1268:30) {
+  log: []
+}
+PlaywrightError [TypeError]: Failed to execute 'createRadialGradient' on 'CanvasRenderingContext2D': The provided double value is non-finite.
+    at glow (http://127.0.0.1:4582/tunnel.js:151:13)
+    at portal (http://127.0.0.1:4582/tunnel.js:439:18)
+    at render (http://127.0.0.1:4582/tunnel.js:1619:3)
+    at frame (http://127.0.0.1:4582/rift.js:1268:30) {
+  log: []
+}

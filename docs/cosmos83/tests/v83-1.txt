@@ -1,0 +1,17 @@
+✔ Attraction 2 • five audio envelopes and ten analysis lanes (5.255897ms)
+✔ Attraction 2 • accessible duo (5.045885ms)
+✔ Attraction 2 • accessible solo (2.577791ms)
+✔ Attraction 2 • normal duo (4.085284ms)
+✔ Attraction 2 • normal solo (9.871851ms)
+✔ Attraction 2 • expert duo (3.096377ms)
+✔ Attraction 2 • expert solo (3.757447ms)
+✔ Attraction 2 • rift duo (2.230376ms)
+✔ Attraction 2 • rift solo (3.17883ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 372.278573

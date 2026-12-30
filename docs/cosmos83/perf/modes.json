@@ -1,0 +1,160 @@
+{
+ "log": [
+  {
+   "label": "menu",
+   "id": "attraction2",
+   "state": "home",
+   "elapsed": "",
+   "indexed": 0,
+   "requests": []
+  },
+  {
+   "label": "zen",
+   "id": "attraction2",
+   "state": "play",
+   "elapsed": "1.64053%",
+   "indexed": 0,
+   "requests": []
+  },
+  {
+   "label": "live",
+   "id": "attraction2",
+   "state": "stage",
+   "elapsed": "1.64053%",
+   "indexed": 0,
+   "requests": []
+  },
+  {
+   "t": 156,
+   "hash": "a396f3846f3d62363f792c7c109d7a541efc745b0b4d5440d964cdc90b865531",
+   "w": 818,
+   "h": 113,
+   "calls": 28
+  },
+  {
+   "t": 56.076,
+   "hash": "f6da13a511b1b8fef9379b4ea994d3f2dd34d0927b7a34cb01745e6446589c0f",
+   "w": 818,
+   "h": 113,
+   "calls": 24
+  },
+  {
+   "t": 147.968,
+   "hash": "029759df58f6597ce44df57a4577f11c9c206a9f19199f5b051784ec712d37ef",
+   "w": 818,
+   "h": 113,
+   "calls": 28
+  },
+  {
+   "t": 103.864,
+   "hash": "b1237a8c1d46d1ac6a67193ab43700776ca0d21ac2affdbf1c27e65d60dea684",
+   "w": 818,
+   "h": 113,
+   "calls": 28
+  },
+  {
+   "t": 56.076,
+   "hash": "f6da13a511b1b8fef9379b4ea994d3f2dd34d0927b7a34cb01745e6446589c0f",
+   "w": 818,
+   "h": 113,
+   "calls": 24
+  },
+  {
+   "label": "atelier",
+   "id": "attraction2",
+   "state": "home",
+   "elapsed": "1.64053%",
+   "indexed": 238,
+   "requests": [
+    "/tracks/attraction2/tides.json",
+    "/tracks/attraction2/iris83.json",
+    "/tracks/attraction2/iris83.bin",
+    "/tracks/attraction2/partners83.json",
+    "/tracks/attraction2/partners83.bin",
+    "/tracks/attraction2/reefs83.json",
+    "/tracks/attraction2/reefs83.bin"
+   ]
+  },
+  {
+   "label": "pause",
+   "id": "attraction2",
+   "state": "pause",
+   "elapsed": "0%",
+   "indexed": 271,
+   "requests": [
+    "/tracks/attraction2/tides.json",
+    "/tracks/attraction2/iris83.json",
+    "/tracks/attraction2/iris83.bin",
+    "/tracks/attraction2/partners83.json",
+    "/tracks/attraction2/partners83.bin",
+    "/tracks/attraction2/reefs83.json",
+    "/tracks/attraction2/reefs83.bin"
+   ]
+  },
+  {
+   "label": "reprise",
+   "id": "attraction2",
+   "state": "play",
+   "elapsed": "0.008974%",
+   "indexed": 403,
+   "requests": [
+    "/tracks/attraction2/tides.json",
+    "/tracks/attraction2/iris83.json",
+    "/tracks/attraction2/iris83.bin",
+    "/tracks/attraction2/partners83.json",
+    "/tracks/attraction2/partners83.bin",
+    "/tracks/attraction2/reefs83.json",
+    "/tracks/attraction2/reefs83.bin"
+   ]
+  },
+  {
+   "label": "chrono",
+   "id": "boss1",
+   "state": "stage",
+   "elapsed": "0.0596412%",
+   "indexed": 414,
+   "requests": [
+    "/tracks/attraction2/tides.json",
+    "/tracks/attraction2/iris83.json",
+    "/tracks/attraction2/iris83.bin",
+    "/tracks/attraction2/partners83.json",
+    "/tracks/attraction2/partners83.bin",
+    "/tracks/attraction2/reefs83.json",
+    "/tracks/attraction2/reefs83.bin"
+   ]
+  },
+  {
+   "label": "pilot",
+   "id": "boss1",
+   "state": "stage",
+   "elapsed": "0.0596412%",
+   "indexed": 414,
+   "requests": [
+    "/tracks/attraction2/tides.json",
+    "/tracks/attraction2/iris83.json",
+    "/tracks/attraction2/iris83.bin",
+    "/tracks/attraction2/partners83.json",
+    "/tracks/attraction2/partners83.bin",
+    "/tracks/attraction2/reefs83.json",
+    "/tracks/attraction2/reefs83.bin"
+   ]
+  },
+  {
+   "label": "retour",
+   "id": "boss1",
+   "state": "home",
+   "elapsed": "0.0596412%",
+   "indexed": 414,
+   "requests": [
+    "/tracks/attraction2/tides.json",
+    "/tracks/attraction2/iris83.json",
+    "/tracks/attraction2/iris83.bin",
+    "/tracks/attraction2/partners83.json",
+    "/tracks/attraction2/partners83.bin",
+    "/tracks/attraction2/reefs83.json",
+    "/tracks/attraction2/reefs83.bin"
+   ]
+  }
+ ],
+ "errors": []
+}

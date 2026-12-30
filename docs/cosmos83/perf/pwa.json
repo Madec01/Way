@@ -1,0 +1,259 @@
+[
+  {
+    "update": false,
+    "assets": [
+      [
+        "tracks/attraction2/tides.json",
+        "3b680c853f4a7fdd19ea8a46df3d1d4cd0b08baee0ac667e197744d1752db3dd"
+      ],
+      [
+        "tracks/attraction2/partners83.json",
+        "bb1583cc0f46fa94a705441f991b84d63bc7c0d5a725ad6f03492be2f3b9b7fb"
+      ],
+      [
+        "tracks/attraction2/iris83.json",
+        "94c380415586e92d32698f5aa176629a42021bab46808b690d449bbad5583be8"
+      ],
+      [
+        "tracks/attraction2/iris83.bin",
+        "84f6f6bc2e23ee624089c83da1119dfcf2b6995774ae51f66f8a7587b15ab879"
+      ],
+      [
+        "tracks/attraction2/reefs83.json",
+        "8c96883950ac840dbe53b66b20b1f6bc0230f11e7602d6c495d8b127e8c42821"
+      ],
+      [
+        "tracks/attraction2/partners83.bin",
+        "6300540efcf2ba81509778882ed4d767bf9fee0b7f03239227de91dbab4456ff"
+      ],
+      [
+        "tracks/attraction2/reefs83.bin",
+        "f9a4472e4de6897907edba14452e1f6d66eb26ec787d781740a2b5cf2f9e1900"
+      ],
+      [
+        "tracks/attraction2/cover.webp",
+        "234dc1fc75da2706d377c424b60f9cc258e5efd6f46e8c87096d38b9885eb1f0"
+      ],
+      [
+        "tracks/attraction2/music.mp3",
+        "534f0413bb523e3d3b63fc6d070c16793d99698a545afee877d75c81dbf5b75c"
+      ],
+      [
+        "tracks/attraction2/voyage.rift.json",
+        "da2563c5de6da8dd6a1b785c1f99798568f47bd5863fd62d2438ea4838548a14"
+      ],
+      [
+        "tracks/attraction2/voices.json",
+        "5ca278299345f16b1a0567a79c46644c1bc5ba2c98dbdb2d108555e196d8db2c"
+      ],
+      [
+        "tracks/attraction2/scenes/0.webp",
+        "f2101ac70368e3c26e9d0abbfd530381acb92e4aadc2e9d8677be43aae60444f"
+      ],
+      [
+        "tracks/attraction2/scenes/1.webp",
+        "321dc17f9cceb43c74a7d230b459cfbc265ecd817f5a989224e4e6335897735c"
+      ],
+      [
+        "tracks/attraction2/scenes/2.webp",
+        "1bcb391225020ecb405c86b5d3a25d697afec17ce713dad9929227229ad46057"
+      ],
+      [
+        "tracks/attraction2/scenes/3.webp",
+        "32676046f6d604a40c4babf2a9adb7bef5b21e838a3976dead7e82c07597e8cb"
+      ],
+      [
+        "tracks/attraction2/scenes/4.webp",
+        "30854c9ed0a11b00acaff1197a30b02380431dce1c486a6ff712b1d99be984fc"
+      ]
+    ],
+    "initial": [
+      "way-run-83"
+    ],
+    "current": [
+      "way-run-83"
+    ],
+    "scripts": [
+      [
+        "cosmos.js",
+        "804f78aadd593ae6d31795c0c7e0c00033c3e5c83860152584d9a1a1590ac633"
+      ],
+      [
+        "cosmos-motion.js",
+        "29ae0b2d1f62a56b6a5bb1d8dd2cdf216f7f1a457b60b33f8a16fe7bd6cdde6f"
+      ],
+      [
+        "index.html",
+        "a312d0b17139b726adf0483b0b66d3701d0b1e81aa53a4379dd20c6f5f0b963b"
+      ],
+      [
+        "index.html",
+        "a312d0b17139b726adf0483b0b66d3701d0b1e81aa53a4379dd20c6f5f0b963b"
+      ],
+      [
+        "release.js",
+        "b56b48fef6337c102c67457a2883fc51f0127c72c858eb2c09e787a77ef2d7e0"
+      ],
+      [
+        "rift.js",
+        "250c7de931d3b07c0ce4298f374841d5f63e76aaac59c3b428791b346efbc9a9"
+      ],
+      [
+        "tunnel.js",
+        "80fad846a2bf95b062ce78e04495e9d3fc5016333243780bd7174e3f97be428c"
+      ],
+      [
+        "voyage.js",
+        "ec085e4320a0e7ab98d23a803f91f4a28afa9d2285bd4e03e179a97716353bd3"
+      ]
+    ],
+    "filesChecked": 144,
+    "online": {
+      "version": "V83",
+      "attraction": "60",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "offline": {
+      "version": "V83",
+      "attraction": "60",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "playing": "0.528119%",
+    "errors": []
+  },
+  {
+    "update": true,
+    "assets": [
+      [
+        "tracks/attraction2/tides.json",
+        "3b680c853f4a7fdd19ea8a46df3d1d4cd0b08baee0ac667e197744d1752db3dd"
+      ],
+      [
+        "tracks/attraction2/iris83.json",
+        "94c380415586e92d32698f5aa176629a42021bab46808b690d449bbad5583be8"
+      ],
+      [
+        "tracks/attraction2/partners83.json",
+        "bb1583cc0f46fa94a705441f991b84d63bc7c0d5a725ad6f03492be2f3b9b7fb"
+      ],
+      [
+        "tracks/attraction2/iris83.bin",
+        "84f6f6bc2e23ee624089c83da1119dfcf2b6995774ae51f66f8a7587b15ab879"
+      ],
+      [
+        "tracks/attraction2/reefs83.json",
+        "8c96883950ac840dbe53b66b20b1f6bc0230f11e7602d6c495d8b127e8c42821"
+      ],
+      [
+        "tracks/attraction2/partners83.bin",
+        "6300540efcf2ba81509778882ed4d767bf9fee0b7f03239227de91dbab4456ff"
+      ],
+      [
+        "tracks/attraction2/reefs83.bin",
+        "f9a4472e4de6897907edba14452e1f6d66eb26ec787d781740a2b5cf2f9e1900"
+      ],
+      [
+        "tracks/attraction2/cover.webp",
+        "234dc1fc75da2706d377c424b60f9cc258e5efd6f46e8c87096d38b9885eb1f0"
+      ],
+      [
+        "tracks/attraction2/music.mp3",
+        "534f0413bb523e3d3b63fc6d070c16793d99698a545afee877d75c81dbf5b75c"
+      ],
+      [
+        "tracks/attraction2/voyage.rift.json",
+        "da2563c5de6da8dd6a1b785c1f99798568f47bd5863fd62d2438ea4838548a14"
+      ],
+      [
+        "tracks/attraction2/voices.json",
+        "5ca278299345f16b1a0567a79c46644c1bc5ba2c98dbdb2d108555e196d8db2c"
+      ],
+      [
+        "tracks/attraction2/scenes/0.webp",
+        "f2101ac70368e3c26e9d0abbfd530381acb92e4aadc2e9d8677be43aae60444f"
+      ],
+      [
+        "tracks/attraction2/scenes/1.webp",
+        "321dc17f9cceb43c74a7d230b459cfbc265ecd817f5a989224e4e6335897735c"
+      ],
+      [
+        "tracks/attraction2/scenes/3.webp",
+        "32676046f6d604a40c4babf2a9adb7bef5b21e838a3976dead7e82c07597e8cb"
+      ],
+      [
+        "tracks/attraction2/scenes/2.webp",
+        "1bcb391225020ecb405c86b5d3a25d697afec17ce713dad9929227229ad46057"
+      ],
+      [
+        "tracks/attraction2/scenes/4.webp",
+        "30854c9ed0a11b00acaff1197a30b02380431dce1c486a6ff712b1d99be984fc"
+      ]
+    ],
+    "activeDuringGame": "way-run-82",
+    "initial": [
+      "way-run-82"
+    ],
+    "waiting": [
+      "way-run-82",
+      "way-run-83"
+    ],
+    "current": [
+      "way-run-83"
+    ],
+    "scripts": [
+      [
+        "cosmos.js",
+        "804f78aadd593ae6d31795c0c7e0c00033c3e5c83860152584d9a1a1590ac633"
+      ],
+      [
+        "cosmos-motion.js",
+        "29ae0b2d1f62a56b6a5bb1d8dd2cdf216f7f1a457b60b33f8a16fe7bd6cdde6f"
+      ],
+      [
+        "index.html",
+        "a312d0b17139b726adf0483b0b66d3701d0b1e81aa53a4379dd20c6f5f0b963b"
+      ],
+      [
+        "index.html",
+        "a312d0b17139b726adf0483b0b66d3701d0b1e81aa53a4379dd20c6f5f0b963b"
+      ],
+      [
+        "release.js",
+        "b56b48fef6337c102c67457a2883fc51f0127c72c858eb2c09e787a77ef2d7e0"
+      ],
+      [
+        "rift.js",
+        "250c7de931d3b07c0ce4298f374841d5f63e76aaac59c3b428791b346efbc9a9"
+      ],
+      [
+        "tunnel.js",
+        "80fad846a2bf95b062ce78e04495e9d3fc5016333243780bd7174e3f97be428c"
+      ],
+      [
+        "voyage.js",
+        "ec085e4320a0e7ab98d23a803f91f4a28afa9d2285bd4e03e179a97716353bd3"
+      ]
+    ],
+    "filesChecked": 144,
+    "online": {
+      "version": "V83",
+      "attraction": "60",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "offline": {
+      "version": "V83",
+      "attraction": "60",
+      "score": "123456",
+      "light": "40",
+      "cam": "stable"
+    },
+    "playing": "1.11862%",
+    "errors": []
+  }
+]

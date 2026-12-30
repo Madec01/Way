@@ -1,0 +1,41 @@
+✔ Accents • aucun déclenchement précoce ou répété, y compris au retour en arrière (37.222873ms)
+✔ Recherche, pause, entrées et images sautées • pose unique aux horodatages du master (28.260728ms)
+✔ Orbite • continuité des racines et des prises, partenaires de profondeurs distinctes aux croisements (603.648688ms)
+✔ Attraction • reefs, continuous clearance through every clip and both LODs (985.848389ms)
+✔ Attraction • core indices, rigid weights and animated extent (148.079967ms)
+✔ Attraction • blades indices, rigid weights and animated extent (64.540752ms)
+✔ Attraction • crown indices, rigid weights and animated extent (94.776404ms)
+✔ Attraction • lids indices, rigid weights and animated extent (123.807503ms)
+✔ Attraction • orbits indices, rigid weights and animated extent (65.805636ms)
+✔ Attraction • coreLow indices, rigid weights and animated extent (80.916976ms)
+✔ Attraction • bladesLow indices, rigid weights and animated extent (21.813687ms)
+✔ Attraction • crownLow indices, rigid weights and animated extent (6.953592ms)
+✔ Attraction • lidsLow indices, rigid weights and animated extent (40.011426ms)
+✔ Attraction • orbitsLow indices, rigid weights and animated extent (32.717565ms)
+✔ iris83 • complete binary coverage (0.514499ms)
+✔ Attraction • amethyst indices, rigid weights and animated extent (43.707598ms)
+✔ Attraction • aureole indices, rigid weights and animated extent (44.184977ms)
+✔ Attraction • amethystLow indices, rigid weights and animated extent (34.787682ms)
+✔ Attraction • aureoleLow indices, rigid weights and animated extent (23.831101ms)
+✔ partners83 • complete binary coverage (0.325653ms)
+✔ Attraction • isolated controls reach exported vertices  (69.854447ms)
+✔ Attraction • membrane, wing and tail deformation  (10.364333ms)
+✔ Attraction • isolated controls reach exported vertices Low (22.099544ms)
+✔ Attraction • membrane, wing and tail deformation Low (7.638183ms)
+✔ Attraction • suppress one visual source at a time in the real timing evaluator (7.881238ms)
+✔ Attraction • master, released analyses and full visual export (44.963215ms)
+✔ Attraction • ten sources and alignment of every onset and release (9.863992ms)
+✔ Attraction • exact route, kicks and two separate runs of peripheral onsets (0.982499ms)
+✔ Attraction • all five voices pages in original Duo and Solo order (8.934122ms)
+✔ Iris and petals respond on exported geometry  (88.594471ms)
+✔ Partner extension and follow-through  (30.88106ms)
+✔ Iris and petals respond on exported geometry Low (25.157561ms)
+✔ Partner extension and follow-through Low (12.764583ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1521.427722

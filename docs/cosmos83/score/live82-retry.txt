@@ -1,0 +1,29 @@
+accessible 131 BPM　 /　 2:46
+expert 131 BPM　 /　 2:46
+rift 131 BPM　 /　 2:46
+normal 131 BPM　 /　 2:46
+sources SOURCES LOCALES
+Fermer
+
+Master · 166.253 s · 48000 Hz · 534f0413bb52
+
+Stems, MIDI ou stems.analysis.json
+
+Les stems restent sur cet appareil. « Écouter » isole les sources cochées à la lecture des pistes. Décalage positif = source retardée. Après rechargement, rattache les fichiers pour les entendre.
+
+Batterie
+Kick
+Caisse claire
+Charleston
+Basse
+Mélodie principale
+Mélodie secondaire
+Accords
+Nappes
+Effets et accents
+Décalage (ms)
+Exclure de l’analyse
+Retirer
+
+1a2dee9afe · 527
+OK

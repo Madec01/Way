@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attraction 2 · Carnet de l’Œil — RIFT</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090919;color:#faf0e3;font:16px/1.6 system-ui}main,nav{max-width:1180px;padding:1rem clamp(1rem,4vw,4rem);margin:auto}nav,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{justify-content:space-between}a{color:#ffd9ac;text-underline-offset:5px}header{background:linear-gradient(0deg,#090919,transparent 58%),url(finale.jpg) center 40%/cover;display:flex;align-items:flex-end;min-height:clamp(370px,54vw,76vh)}header main{width:100%;margin:0 auto}h1{font:500 clamp(2.4rem,7vw,5.6rem)/1 Georgia;margin:.4rem 0}h2{font:400 2.25rem/1.15 Georgia;margin-top:3rem}sup,b{color:#e2c8ff;font-size:.8rem;letter-spacing:.18em}p,small,figcaption{color:#c8bfdc}p{max-width:72ch}button,select{cursor:pointer;border:none;background:#242037;border-radius:12px;color:inherit;font:inherit;padding:.75rem}button:focus-visible,select:focus-visible{outline:2px solid #fff}button[aria-pressed=true]{color:#150c19;background:#ffdaaf}video,img{width:100%;display:block;border-radius:10px}video{margin:14px auto;background:#050413;max-height:70vh}figure{margin:0}figcaption{padding:8px 0 16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.pair img{max-height:67vh;object-fit:contain;background:#060615}#moment{flex:1;min-width:9rem}summary{cursor:pointer;padding:1em 0;color:#ffdaaf}details{border-top:1px solid #35314c}#cuts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}footer{margin:3rem 0}#compare{scroll-margin:20px}@media(max-width:640px){.pair:not(.tall){grid-template-columns:1fr}#cuts{grid-template-columns:1fr}button,select{font-size:.92rem;padding:.68rem}header{background-size:140% auto;background-repeat:no-repeat;background-position:center top}}
+</style>
+<nav><b>RIFT　 /　 V83</b><a href="../../#attraction2">Jouer à Attraction 2 ↗</a></nav>
+<header><main><b>MADEC　 /　 ATTRACTION 2</b><h1>L’Éveil de l’Œil cosmique</h1></main></header>
+<main><p>Une pulsation resserre la pupille. Sept percussions libèrent la couronne. Puis les paupières se retournent et deviennent les premiers pétales. Les mêmes articulations traversent les cinq tableaux.</p>
+<h2>Le ballet</h2><div class="bar" id="clips"></div>
+<video controls playsinline preload="none" poster="finale.jpg"></video>
+<p id="info"></p><small>Rendus du moteur calculés image par image avec la page Normal, Quad et le master original. La cadence des vidéos ne mesure pas celle du jeu.</small>
+<h2 id="compare">De la V82 à la V83</h2>
+<div id="chapters" class="bar"></div>
+<p id="story"></p>
+<div class="bar"><select id="format" aria-label="Orientation"><option value="wide">Paysage</option><option value="portrait">Portrait</option></select><button id="prev" aria-label="Reculer">←</button><select id="moment" aria-label="Instant"></select><button id="next" aria-label="Avancer">→</button></div>
+<div class="pair" id="pair"><figure><img id="ref" alt="Avant"><figcaption>V82 · Référence</figcaption></figure><figure><img id="jeu" alt="Après"><figcaption>V83 · Classique</figcaption></figure></div>
+<small>Pour capturer la V82, le banc a remplacé une abscisse non finie du halo de percussion. Les notes et les horodatages sont inchangés.</small>
+<details><summary>Densité maximale · RIFT</summary><div id="dense"></div></details>
+<details><summary>Les trois accents · avant, impact, après</summary><p>De gauche à droite en paysage, de haut en bas sur mobile. Une milliseconde avant, au repère puis 120 ms après.</p><div id="cuts"></div></details>
+<details><summary>Contrôles du premier essai · lumière neutralisée</summary><p>À gauche la commande active, à droite la même sans le signal étudié. De haut en bas, kick, basse, percussion, regard puis gyroscope.</p><img loading="lazy" src="iso.jpg" alt="Cinq paires d’études de l’Œil"></details>
+<details><summary>Trajectoires et volumes libres</summary><img src="plan.svg" loading="lazy" alt="Plan et coupe des trois trajectoires"><img src="reefs/sections.png" loading="lazy" alt="Ouvertures des huit rangées"></details>
+<footer class="bar"><a href="finale.jpg">Dernière image</a><a href="https://github.com/Madec01/Way/tree/main/docs/cosmos83">Dossier de validation</a><a href="../../#attraction2-voyage">Voyage ↗</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const clips=[['Traversée','full','0 – 166,254 s'],['Conjonction','conjunction','48 – 77 s'],['Rupture','rupture','88 – 123 s'],['Floraison','bloom','134 s – fin'],['Premier essai','pilot','96,9585 – 109,372 s · masses provisoires']];
+function buttons(id,items,choose){
+ return items.map(([name],i)=>{const b=document.createElement('button');b.textContent=name;$(id).append(b);b.onclick=()=>choose(i);return b});
+}
+const mark=(list,i)=>list.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+const controls=buttons('clips',clips,play);
+function play(i){mark(controls,i);const [name,src,range]=clips[i];document.querySelector('video').src=src+'.mp4';$('info').innerHTML=range+' · <a href="'+src+'.mp4">Ouvrir la vidéo</a>'}
+play(0);
+const times=[0,5,14.0324,25.97949,29.20349,37.23844,42.723,48.032,55.8,56.076,56.2,58.82946,64,69,76,89,93,97,103.38175,103.864,104.1,108.4555,114,124.5615,136,144.06,147.968,148.4,149.802,151.64,153.478,156,159,162,164.5,165.2,166.2535];
+const chapters=[['I · Matière',2,'La ligne des paupières frémit sur le retour de la basse.'],['II · Satellites',5,'Les deux partenaires se rapprochent. Quatre impacts se relaient sur la couronne.'],['III · Conjonction',9,'À 56,076 s, le regard se découvre. La rosace passe autour de la caméra à 64 et 68 s.'],['IV · Rupture',19,'À 103,864 s, les lames s’écartent. Les trois seuils de la faille passent à 112, 116 et 120 s.'],['V · Floraison',26,'À 147,968 s, les paupières deviennent pétales. La caméra traverse la corolle à 154,5, 156 et 158 s.']];
+const tabs=buttons('chapters',chapters,i=>show(chapters[i][1]));
+times.forEach(t=>$('moment').add(new Option(t.toLocaleString('fr',{maximumFractionDigits:5})+' s')));
+function show(i){
+ i=(i+times.length)%times.length;
+ $('moment').selectedIndex=i;
+ const chapter=[4,9,19,26,37].findIndex(x=>i<x);
+ mark(tabs,chapter);$('story').textContent=chapters[chapter][2];
+ $('pair').classList.toggle('tall',$('format').value==='portrait');
+ for(const id of ['ref','jeu'])$(id).src='shots/'+id+$('format').value+i+'.jpg';
+}
+$('moment').onchange=$('format').onchange=()=>show($('moment').selectedIndex);
+$('prev').onclick=()=>show($('moment').selectedIndex-1);$('next').onclick=()=>show($('moment').selectedIndex+1);
+const start=Number(location.hash.slice(1));show(chapters[start-1]?.[1]??9);
+if(start)$('compare').scrollIntoView();
+for(const i of [1,2,4,6,7,9,11,12,14])$('cuts').innerHTML+='<img loading="lazy" alt="Impact" src="shots/bedgewide'+i+'.jpg">';
+chapters.forEach(([name],i)=>$('dense').innerHTML+='<p>'+name+'</p><div class="pair tall"><img loading="lazy" alt="Paysage" src="shots/bdensewide'+i+'.jpg"><img loading="lazy" alt="Portrait" src="shots/bdenseportrait'+i+'.jpg"></div>');
+</script></html>
