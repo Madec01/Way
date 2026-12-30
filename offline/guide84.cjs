@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert');
 (async()=>{let b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--autoplay-policy=no-user-gesture-required','--enable-unsafe-swiftshader']});try{
 for(const [width,height] of [[390,844],[568,320],[320,568]]){
-const p=await b.newPage({viewport:{width,height},hasTouch:true,serviceWorkers:'block'});p.on('pageerror',console.error);
+const p=await b.newPage({viewport:{width,height},hasTouch:true,serviceWorkers:'block'});const errors=[];p.on('pageerror',e=>errors.push(String(e)));
 await p.goto(process.env.BASE||'http://localhost:4684/',{waitUntil:'domcontentloaded'});
 if(width!==390)await p.tap('#introSkip');
 await p.waitForSelector('#welcome[open]');
@@ -29,6 +29,6 @@ await p.tap('#leaveGuide');
 await p.waitForFunction(()=>localStorage.riftWelcome84==='1');
 assert.equal(await p.evaluate(()=>localStorage.testRecord),'9876');
 assert.equal(await p.inputValue('#autoMotion'),'stable');
-await p.close();
+assert.deepEqual(errors,[]);await p.close();
 }
 }finally{await b.close()}})()
