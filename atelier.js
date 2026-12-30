@@ -12,7 +12,7 @@ const locked = (n, locks) => locks.some(l => overlaps(n, l.time, l.end));
 const inRange = (n, a, b) => n.time >= a && n.time < b && n.end <= b;
 const isLong = n => ['flow', 'hold'].includes(n.kind);
 const sideColor = side => (side < 0 ? '#67ede8' : '#c094ff');
-const interval = (n, difficulty, bpm) => {
+export const interval = (n, difficulty, bpm) => {
   // A hold occupies the thumb until release. Leave extra travel after a ribbon
   // or a slash, and more recovery beats on the introductory chart.
   const beats = { accessible: 0.82, normal: 0.66, expert: 0.48, rift: 0.42 }[difficulty] ?? 0.66;

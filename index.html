@@ -55,6 +55,7 @@
             <button id="prev" aria-label="Morceau précédent">‹</button>
             <div id="cover" class="art"><div id="wavelet"></div></div>
             <button id="next" aria-label="Morceau suivant">›</button>
+            <button id="createTake" disabled>Créer</button>
           </div>
           <div id="covers"></div>
         </div>
@@ -92,6 +93,19 @@
       </div>
     </main>
     <div id="countdown" hidden></div>
+    <dialog id="recorder" aria-labelledby="takeTitle">
+      <h2 id="takeTitle">Créer en direct</h2>
+      <p id="takeInfo"></p>
+      <p id="takeHelp">Joue librement à deux pouces dans le tunnel. Touche pour une bille, balaie pour une coupe, maintiens pour un Hold ou dessine un Flow. Mets en pause pour télécharger.</p>
+      <button id="takeResume" class="primary" hidden>Reprendre</button>
+      <button id="takeStart" class="primary">● Enregistrer</button>
+      <div id="takeTools" hidden>
+        <button id="takeSave">↓ Télécharger la prise</button>
+        <button id="takePlay">▶ Tester</button>
+      </div>
+      <p id="takeStatus" role="status"></p>
+      <button id="takeClose">Retour</button>
+    </dialog>
     <dialog id="mixer" aria-labelledby="setTitle">
       <div class="atlasTitle"><h2 id="setTitle">RIFT <em>Mix</em></h2><button id="closeMix" aria-label="Fermer">×</button></div>
       <div id="mixTabs"><button data-set="voyage">Voyage</button><button data-set="fusion">Fusion</button></div>

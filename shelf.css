@@ -956,3 +956,21 @@ body.trance #power span {
  #mixer {padding:16px}
  #mixer p {margin:16px 0}
 }
+#home .record #createTake {
+  top:auto;bottom:5%;transform:none;width:auto;aspect-ratio:auto;
+  display:flex;gap:.55em;padding:.6em 1em;min-height:36px;
+  background:#080e25ed;border:1px solid #ff8ca8aa;border-radius:22px;
+  font:600 clamp(13px,2.4vh,18px) Barlow;letter-spacing:.07em;
+}
+#createTake::before {content:'';width:.7em;height:.7em;border-radius:50%;background:#ff4569;box-shadow:0 0 11px #ff355e}
+#takeTitle,#takePlay {color:#81f8ff}
+#takeInfo {color:#eee2ff;font-weight:600}
+#takeStart.primary,#takeSave {background:linear-gradient(110deg,#ff547c,#ff9a94);color:#16061a;border:0}
+#takeTools {display:flex;gap:8px}
+#takeSave {flex:2}
+#takePlay {flex:1}
+#recorder {width:min(94vw,440px);max-height:94dvh;overflow:auto}
+#recorder p {font-size:clamp(13px,3.8vh,16px)}
+#takeStatus {margin-top:.5em;color:#bbd4ed}
+#recorder button {padding:10px 6px;font-size:14px;min-height:40px}
+@media(max-height:460px){#recorder{padding:10px}}

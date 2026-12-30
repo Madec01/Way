@@ -2,6 +2,14 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V38 • Créer en direct
+
+Sur la pochette du morceau, touche **Créer** puis **Enregistrer**. Joue dans le tunnel avec un ou deux doigts. La moitié de départ définit la main. Touche brièvement pour un Tap, balaie pour une coupe, maintiens au moins 250 ms pour un Hold ou trace un mouvement pendant au moins 450 ms pour un Flow.
+
+**Pause** permet de reprendre, de tester la partition ou de télécharger le fichier `*-live-*.rift.json`. Le jeu conserve la dernière prise de chaque morceau sur cet appareil à la pause et à la fin, dans la limite du stockage disponible. Télécharge les prises à garder avant de recommencer. Aucun son ni geste n’est envoyé automatiquement.
+
+Pour retravailler une prise, sélectionne le même morceau puis **Atelier → Ouvrir JSON**. La liste `notes` respecte le temps de récupération de chaque main. Pour retrouver les coups rapprochés, utilise `take.strokes` dans le fichier original. Chaque `sourceId` de forme `live-i` désigne le geste d’indice i. Les points sont normalisés sur l’écran, avec le temps en secondes sur le morceau, compensation tactile déjà appliquée. Les gestes interrompus portent le marqueur `interrupted`. L’empreinte audio identifie le mix.
+
 ### V37.1 • Flow vivant, mondes, profil et Mix
 
 **Flow** — Attrape la bille violette et garde le doigt sur le cœur lumineux de la traîne. Elle dévoile jusqu’à 1,12 seconde de mélodie. Le chevron décalé indique la direction si le pouce masque la courbe. Il ne faut pas le toucher. Les changements de direction marqués déclenchent une courte vibration sur les appareils compatibles. Le tracé, les vibrations et le jugement partagent les mêmes positions musicales.

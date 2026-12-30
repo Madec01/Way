@@ -1,3 +1,4 @@
+import { Take, classify, paintTake } from './take.js';
 import { cosmetics } from './progression.js';
 import { Ghost } from './ghost.js';
 let ghost;
@@ -126,7 +127,8 @@ async function loadTrack(id, signal) {
 }
 async function choose(id) {
   if (![...song.options].some(o => o.value === id)) throw Error('Morceau inconnu');
-  $('openMix').disabled =
+  $('createTake').disabled =
+    $('openMix').disabled =
     $('travel').disabled =
     song.disabled =
     select.disabled =
@@ -164,7 +166,8 @@ async function choose(id) {
     throw e;
   } finally {
     song.disabled = select.disabled = false;
-    $('openMix').disabled =
+    $('createTake').disabled =
+      $('openMix').disabled =
       $('travel').disabled =
       $('start').disabled =
       $('zen').disabled =
@@ -211,6 +214,10 @@ const labels = { tap: 'Toucher', cut: 'Trancher', hold: 'Maintenir', flow: 'Trac
 const board = $('field');
 window.addEventListener('resize', () => {
   mix?.reset();
+  if (take) {
+    if (take.active.size) panel();
+    return;
+  }
   if (freeMode) return;
   if (
     state === 'play' &&
@@ -399,6 +406,135 @@ function locationTitle(level, t) {
   node.style.opacity = Math.min(1, age * 2.5, (3.4 - age) * 1.5);
 }
 
+let take,
+  savedTake,
+  unsaved = false;
+const takeKey = () => 'rift.take.' + current.audio.sha256;
+function takeMenu(paused = false) {
+  const count = savedTake?.take.strokes.length ?? 0;
+  $('takeTitle').textContent = paused ? 'Prise en pause' : take ? 'Fin de la prise' : 'Créer en direct';
+  $('takeInfo').textContent =
+    current.name + ' · ' + (count ? count + ' gestes · ' + savedTake.notes.length + ' jouables' : current.difficulty);
+  $('takeHelp').hidden = !!take;
+  $('takePlay').disabled = !savedTake?.notes.length;
+  $('takeResume').hidden = !paused;
+  $('takeStart').textContent = count ? '● Nouvelle prise' : '● Enregistrer';
+  $('takeStart').classList.toggle('primary', !paused);
+  $('takeTools').hidden = !count;
+  $('takeStatus').textContent = count
+    ? (unsaved ? 'Stockage plein. Télécharge avant de quitter.' : 'Dernière prise conservée sur cet appareil.') +
+      ' Le fichier contient tous les gestes, sans audio.'
+    : '';
+  $('takeClose').textContent = take ? 'Accueil' : 'Retour';
+  $('recorder').showModal();
+}
+$('createTake').onclick = () => {
+  shelf.stop();
+  if (savedTake?.audio.sha256 !== current.audio.sha256) {
+    savedTake = null;
+    unsaved = false;
+    try {
+      savedTake = JSON.parse(localStorage.getItem(takeKey()));
+    } catch {}
+  }
+  takeMenu();
+};
+async function beginTake(resume) {
+  if (
+    !resume &&
+    savedTake &&
+    !confirm('La nouvelle prise remplacera la précédente dès la première pause avec des gestes. Continuer ?')
+  )
+    return;
+  await audio.resume();
+  if (!resume) {
+    take = new Take(current, Number($('delay').value));
+    frozen = -1.5;
+  }
+  $('recorder').close();
+  $('home').hidden = $('apps').hidden = $('power').hidden = $('ghost').hidden = true;
+  $('live').hidden = $('hud').hidden = false;
+  $('hint').textContent = 'Prise en direct';
+  $('combo').textContent = $('verdict').textContent = '';
+  prepareGame(resume);
+  state = 'play';
+  cancelAnimationFrame(frameId);
+  clock.play(buffer, frozen);
+  frameId = requestAnimationFrame(frame);
+}
+$('takeStart').onclick = () => beginTake(false);
+$('takeResume').onclick = () => beginTake(true);
+function pauseTake(end) {
+  state = end ? 'end' : 'pause';
+  take.stop(frozen - take.delayMs / 1000);
+  if (take.strokes.length) {
+    savedTake = take.chart();
+    try {
+      localStorage.setItem(takeKey(), JSON.stringify(savedTake));
+      unsaved = false;
+    } catch {
+      unsaved = true;
+    }
+  }
+  takeMenu(!end);
+}
+function closeTake() {
+  $('recorder').close();
+  if (take) {
+    take = null;
+    home();
+  }
+}
+$('takeClose').onclick = closeTake;
+$('recorder').oncancel = e => {
+  e.preventDefault();
+  closeTake();
+};
+$('takeSave').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(savedTake)], { type: 'application/json' }));
+  a.download = current.track + '-live-' + Date.now() + '.rift.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+};
+$('takePlay').onclick = () => {
+  const pausedTake = take && state === 'pause' ? { take, frozen } : null;
+  closeTake();
+  const notes = savedTake.notes;
+  draft = {
+    ...current,
+    ...savedTake,
+    notes,
+    music: buffer,
+    previewTake: true,
+    pausedTake,
+    start: Math.max(0, notes[0].time - 0.5),
+    end: Math.min(buffer.duration, Math.max(...notes.map(n => n.end)) + 1),
+  };
+  start();
+};
+function recordTouch(type, e) {
+  if (state !== 'play') return;
+  const stroke = take.input(type, e.pointerId, heard(e.timeStamp), e.clientX, e.clientY, innerWidth, innerHeight);
+  if (!stroke) return;
+  if (type === 'down') pulse(10);
+  else {
+    const kind = classify(stroke).kind;
+    $('verdict').textContent = { tap: 'Tap', hold: 'Hold', cut: 'Slice', flow: 'Flow' }[kind];
+    $('verdict').style.color = { tap: '#4df5ff', cut: '#ff4866', hold: '#ffc547', flow: '#cd85ff' }[kind];
+    hintUntil = songTime() + 0.34;
+  }
+}
+function drawTake(t) {
+  if (t >= buffer.duration) return panel(true);
+  $('score').textContent = '● ' + take.strokes.length;
+  $('hint').textContent = t < 0 ? 'Prépare-toi · ' + Math.min(3, Math.ceil(-t * 2)) : 'REC · ' + clockLabel(t);
+  if (t >= hintUntil) $('verdict').textContent = '';
+  $('fill').style.width = Math.max(0, (t / buffer.duration) * 100) + '%';
+  render(t, [], [], false, current.beats, current.fx, current.spectrum, current.track);
+  paintTake(board.getContext('2d'), t - take.delayMs / 1000, take, innerWidth, innerHeight);
+}
+
 $('zen').onclick = () => {
   zen = true;
   start();
@@ -500,9 +636,17 @@ function home() {
   showBest();
   if (draft) {
     if (draft.clips) preloadScenes(current.track);
-    const sample = draft.sample;
+    const sample = draft.sample,
+      preview = draft.previewTake;
+    const paused = draft.pausedTake;
     draft = null;
-    if (!sample) openStudio();
+    if (paused) {
+      take = paused.take;
+      frozen = paused.frozen;
+      state = 'pause';
+      takeMenu(true);
+    } else if (preview) takeMenu();
+    else if (!sample) openStudio();
   }
 }
 function report() {
@@ -570,6 +714,7 @@ function panel(end = false) {
   frozen = songTime();
   clock.pause();
   stopMix();
+  if (take) return pauseTake(end);
   $('guideRow').hidden = freeMode;
   $('mixControls').hidden = (!freeMode && !fusion) || end;
   $('tuning').hidden = end || freeMode;
@@ -581,7 +726,7 @@ function panel(end = false) {
   state = end ? 'end' : 'pause';
   $('resume').hidden = end;
   $('again').className = end ? 'primary' : '';
-  $('exit').textContent = draft && !draft.sample ? 'Atelier' : 'Accueil';
+  $('exit').textContent = draft?.previewTake ? 'Ma prise' : draft && !draft.sample ? 'Atelier' : 'Accueil';
   $('title').textContent = end ? (excerpt ? 'Entraînement' : (draft?.name ?? current.name) + ' · Résultat') : 'Pause';
   $('details').textContent = 'Reprise avec une seconde d’élan';
   if (fusion && !end) {
@@ -644,6 +789,7 @@ board.oncontextmenu = e => e.preventDefault();
 board.onpointerdown = e => {
   if (state !== 'play' || e.button !== 0) return;
   if (e.isTrusted) board.setPointerCapture(e.pointerId);
+  if (take) return recordTouch('down', e);
   if (freeMode) return mix?.input('down', e);
   const side = session.hand || (e.clientX < innerWidth / 2 ? -1 : 1);
   const { r } = geometry(innerWidth, innerHeight, side);
@@ -681,6 +827,7 @@ board.onpointerdown = e => {
   }
 };
 function move(e) {
+  if (take) return recordTouch('move', e);
   mix?.input('move', e);
   if (freeMode) return;
   const trail = trails.get(e.pointerId);
@@ -703,6 +850,7 @@ function move(e) {
 }
 board.onpointermove = move;
 board.onpointerup = e => {
+  if (take) return recordTouch('up', e);
   if (freeMode) return mix?.input('up', e);
   move(e);
   mix?.input('up', e);
@@ -714,7 +862,7 @@ board.onpointercancel = () => panel();
 window.addEventListener('keydown', e => {
   if (e.repeat || $('app-dialog').open) return;
   if (state === 'play' && e.code === 'KeyP') panel();
-  if (freeMode || state !== 'play' || !['KeyF', 'KeyJ', 'KeyD', 'KeyK'].includes(e.code)) return;
+  if (take || freeMode || state !== 'play' || !['KeyF', 'KeyJ', 'KeyD', 'KeyK'].includes(e.code)) return;
   const side = ['KeyF', 'KeyD'].includes(e.code) ? -1 : 1,
     t = heard(e.timeStamp);
   const n = session.press(side, t, e.code, 0, 0);
@@ -722,7 +870,7 @@ window.addEventListener('keydown', e => {
     session.move(e.code, t, Math.cos(directionAngle(n.direction)) * 40, Math.sin(directionAngle(n.direction)) * 40, 16);
 });
 window.addEventListener('keyup', e => {
-  if (!freeMode && state === 'play') session.release(e.code, heard(e.timeStamp));
+  if (!take && !freeMode && state === 'play') session.release(e.code, heard(e.timeStamp));
 });
 function hideCountdown() {
   countdown = 0;
@@ -740,6 +888,7 @@ function frame() {
   const t = state === 'play' ? songTime() : frozen;
   paceFrame(t);
   locationTitle(draft ?? current, t);
+  if (take) return drawTake(t);
   if (freeMode) {
     if (!mix) return;
     $('fill').style.width = Math.max(0, (t / buffer.duration) * 100) + '%';
