@@ -610,3 +610,9 @@ header { pointer-events: none; }
   #panel.result {padding:8px 12px}
   #timeline {height:28px;margin-top:8px}
 }
+#hud {position:relative}
+#ghost {
+ position:absolute;right:clamp(34px,6vw,78px);top:100%;font:italic 600 clamp(11px,2.7vmin,16px) Barlow;
+ letter-spacing:.04em;white-space:nowrap;pointer-events:none;text-shadow:0 1px 5px #000;
+}
+#reward {font:bold 14px Barlow;letter-spacing:.05em;color:#93ffdf;margin:.3rem 0}

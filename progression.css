@@ -1,0 +1,245 @@
+#covers .art[data-rank],
+#modes [data-rank] {
+  position: relative;
+}
+#covers .art[data-rank]::after,
+#cover[data-rank]::before,
+#modes [data-rank]::after {
+  content: attr(data-rank);
+  position: absolute;
+  z-index: 1;
+  color: #321709;
+  background: linear-gradient(135deg, #fffbdc, #ffd25b 52%, #e59134);
+  font:
+    bold 12px/1 Barlow,
+    sans-serif;
+  width: 1.6em;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #fff6 inset,
+    0 2px 5px #0008;
+  pointer-events: none;
+  right: -0.28em;
+  top: -0.55em;
+}
+#home [data-rank='C'] {
+  --metal: linear-gradient(135deg, #ffcc98, #c27a51);
+}
+#home [data-rank='B'] {
+  --metal: linear-gradient(135deg, #fff, #92b0d7);
+}
+#home [data-rank^='S'] {
+  --metal: linear-gradient(135deg, #fff, #72faff 50%, #aa9aff);
+}
+#home #cover[data-rank]::before,
+#home #covers [data-rank]::after,
+#home #modes [data-rank]::after {
+  background: var(--metal, linear-gradient(135deg, #fffbdc, #ffd25b 52%, #e59134));
+}
+#home #cover[data-rank]::before {
+  font-size: clamp(17px, 3vmin, 34px);
+  right: 0.45em;
+  top: 0.45em;
+}
+#home #modes [data-rank]::after {
+  font-size: 10px;
+  right: -0.1em;
+}
+#profile {
+  font-family: Barlow, sans-serif;
+}
+#profile h2 {
+  margin-bottom: 0.6em;
+}
+#profile #closeProfile {
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 0 20px #060e21;
+}
+#career {
+  text-align: left;
+  font-size: 16px;
+}
+#career .xp,
+#career h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 1.15em 0 0.55em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#career .xp span {
+  font-size: 0.8em;
+  color: #92f3ff;
+}
+#career progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-bottom: 1.2em;
+  appearance: none;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #fff2;
+}
+#career progress::-webkit-progress-bar {
+  background: #fff1;
+}
+#career progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #835eff, #64edff);
+}
+#career small,
+#daily span span {
+  display: block;
+  font: 12px/1.3 system-ui;
+  color: #abbfdc;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#career #daily {
+  background: linear-gradient(110deg, #221f4f, #364578);
+  border: 1px solid #9aafff80;
+  border-radius: 12px;
+  padding: 9px;
+  display: grid;
+  grid-template-columns: 3.3em 1fr auto;
+  align-items: center;
+  gap: 0.7em;
+  text-align: left;
+  margin: 0 0 0.45em;
+  font-size: 1em;
+  letter-spacing: 0.01em;
+  color: white;
+}
+#daily .art {
+  aspect-ratio: 1;
+  border-radius: 7px;
+}
+#daily small {
+  font: bold 0.76em Barlow;
+  color: #ffe29b;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+#daily strong {
+  color: #81f8ff;
+  font-size: 0.86em;
+}
+#daily b {
+  display: block;
+  margin: 0.12em 0;
+}
+.trophies {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 0.5em;
+}
+.trophies article {
+  background: #6277ae17;
+  padding: 0.6em;
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  border-radius: 8px;
+  color: #9daec8;
+}
+.trophies svg {
+  width: 34px;
+  flex: none;
+}
+.trophies .earned {
+  background: #ffbb4714;
+  color: #ffda8e;
+}
+.cosmetics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+#profile .cosmetics button {
+  margin: 0;
+  padding: 0.7em 0;
+  border-radius: 10px;
+  font: 15px Barlow;
+  letter-spacing: 0;
+  color: white;
+  text-transform: none;
+  background: #ffffff08;
+  border: 1px solid #ffffff24;
+}
+#profile .cosmetics button[aria-pressed='true'] {
+  border-color: var(--color);
+  background: color-mix(in srgb, var(--color) 12%, transparent);
+}
+#profile .cosmetics button:disabled {
+  opacity: 0.62;
+}
+#profile .cosmetics button[aria-pressed='true'] small {
+  font-size: 0;
+}
+#profile .cosmetics button[aria-pressed='true'] small::before {
+  content: 'Équipé ✓';
+  font-size: 12px;
+  color: var(--color);
+}
+#profile .cosmetics i {
+  display: block;
+  margin: 0 auto 10px;
+  color: var(--color);
+  filter: drop-shadow(0 0 6px var(--color));
+}
+.cosmetics .skin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, white, transparent 24%), radial-gradient(circle at 65% 65%, #080925 10%, var(--color) 80%);
+  border: 1px solid;
+}
+.cosmetics [data-style='prism'] .skin {
+  clip-path: polygon(50% 0, 100% 35%, 75% 100%, 25% 100%, 0 35%);
+}
+.cosmetics [data-style='nova'] .skin {
+  box-shadow:
+    0 0 0 2px #112,
+    0 0 0 3px currentColor;
+}
+.cosmetics .trail {
+  width: 38px;
+  height: 28px;
+  background: linear-gradient(90deg, transparent, currentColor);
+  clip-path: polygon(0 45%, 95% 20%, 100% 35%, 93% 50%, 0 75%);
+  transform: rotate(-20deg);
+}
+.cosmetics [data-style='aurora'] .trail {
+  background: linear-gradient(90deg, #96f0f400, #b891fe, currentColor);
+}
+.cosmetics [data-style='plasma'] .trail {
+  clip-path: polygon(0 40%, 65% 5%, 50% 40%, 100% 25%, 41% 96%, 50% 60%);
+}
+@media (max-width: 480px) {
+  #profile {
+    padding: 14px;
+  }
+  #career {
+    font-size: 14px;
+  }
+  #career small,
+  #daily span span {
+    font-size: 11px;
+  }
+  .trophies article {
+    padding: 6px;
+    gap: 5px;
+  }
+  .trophies svg {
+    width: 24px;
+  }
+  #profile .cosmetics button {
+    font-size: 13px;
+  }
+}

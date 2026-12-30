@@ -1,3 +1,4 @@
+import { ribbon } from './ribbon.js';
 import { chapterAt, itinerary, hues } from './itinerary.js';
 import { choreography, worlds } from './worlds.js';
 import { prepareWorld, voyage } from './voyage.js';
@@ -21,6 +22,53 @@ const mirror = reflection.getContext('2d');
 let reflectedAt = -Infinity,
   reflective = false;
 let prepared = false;
+let appearance = { skin: 'classic', trail: 'classic' };
+export function equip(style) {
+  appearance = style;
+}
+function trailInk(kind) {
+  return (
+    { comet: '#ffbd65', aurora: '#69ffe3', plasma: '#ff77ec' }[appearance.trail] ??
+    (kind === 'flow' ? '#65ffed' : colors[kind])
+  );
+}
+function ornament(x, y, r, t) {
+  if (appearance.skin === 'classic') return;
+  c.save();
+  c.translate(x, y);
+  const solar = appearance.skin === 'solar',
+    nova = appearance.skin === 'nova';
+  const ink = solar ? '#ffcd76' : nova ? '#ff91ef' : '#8cfff6';
+  c.rotate(reduced ? 0 : t * 0.42);
+  if (solar) {
+    for (let i = 0; i < 12; i++) {
+      c.rotate(tau / 12);
+      line(0.74 * r, 0, 0.91 * r, 0, ink, 0.047 * r);
+    }
+    ring(0, 0, r * 0.64, ink, r * 0.04);
+  } else if (nova) {
+    for (let i = 0; i < 3; i++) {
+      c.rotate(tau / 3);
+      c.beginPath();
+      c.ellipse(0, 0, 0.89 * r, 0.35 * r, 0, 0, tau);
+      c.strokeStyle = ink;
+      c.lineWidth = 0.037 * r;
+      c.stroke();
+    }
+  } else {
+    for (let i = 0; i < 6; i++) {
+      c.rotate(tau / 6);
+      c.beginPath();
+      c.moveTo(0.86 * r, 0);
+      c.lineTo(0.42 * r, 0.24 * r);
+      c.lineTo(0.42 * r, -0.24 * r);
+      c.fillStyle = i % 2 ? '#e4faffaa' : '#ae80ffbd';
+      c.fill();
+    }
+  }
+  c.restore();
+}
+
 let lastSongFrame,
   slowFrames = 0,
   panoramaOnly = false;
@@ -544,67 +592,104 @@ function sustain(n, t, p, u, v, R) {
   }
 }
 
-// Preview and progress use the same fixed screen path as the touch judge.
+// The violet orb opens into a moving window on the melody. The bright core
+// stays on the judged path. Only the two filaments around it flutter.
 function flow(n, t, power) {
-  const active = n.id != null;
-  const now = Math.max(n.time, Math.min(t, n.end));
-  const at = time => target(W, H, n, time);
-  const { x, y, r } = at(now);
-  const end = at(n.end);
-  const points = (n.path ?? Array.from({ length: 41 }, (_, i) => ({ time: n.time + ((n.end - n.time) * i) / 40 }))).map(
-    ({ time }) => ({ ...at(time), time })
-  );
-  const lost = n.outside != null;
+  const active = n.id != null,
+    lost = n.outside != null;
+  const { head, future, past, cue, look } = ribbon(W, H, n, t);
+  const { x, y, r } = head;
+  const age = active ? Math.max(0, t - n.down) : 0;
+  const ink = lost ? '#ff9654' : trailInk('flow');
   const release = n.end - t <= (n.releaseWindow ?? 0.1);
-  const ink = lost ? '#ff9654' : '#63ffeb';
-  c.save();
-  c.lineCap = c.lineJoin = 'round';
-  c.globalAlpha = active ? 1 : 0.76 * clamp(((n.approach ?? 1.65) - (n.time - t)) * 4);
-  function strip(a, b, width, color) {
-    const start = at(a),
-      finish = at(b);
-    c.beginPath();
-    c.moveTo(start.x, start.y);
-    for (const q of points) if (q.time > a && q.time < b) c.lineTo(q.x, q.y);
-    c.lineTo(finish.x, finish.y);
+  const path = (points, edge = 0) => {
+    const line = new Path2D();
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i],
+        b = points[Math.min(i + 1, points.length - 1)],
+        d = points[Math.max(0, i - 1)];
+      const theta = Math.atan2(b.y - d.y, b.x - d.x);
+      const width = r * edge * (0.31 + (reduced ? 0 : 0.074 * Math.sin(i * 0.47 - 5 * age)));
+      line.lineTo(a.x - width * Math.sin(theta), a.y + width * Math.cos(theta));
+    }
+    return line;
+  };
+  const paint = (curve, width, color) => {
     c.lineWidth = r * width;
     c.strokeStyle = color;
-    c.stroke();
-  }
-  strip(n.time, n.end, 0.7, '#120932ca');
-  strip(n.time, n.end, 0.55, '#ce96ff');
-  strip(n.time, n.end, 0.48, '#7138da');
-  strip(n.time, n.end, 0.13, '#e3ceff');
-  if (active) {
-    const progress = n.time + (n.progress ?? 0) * (n.end - n.time);
-    strip(n.time, progress, 0.48, ink);
-    strip(n.time, progress, 0.13, 'white');
-    const a = Math.max(n.time, now - 0.16),
-      b = Math.min(n.end, now + 0.17);
-    strip(a, b, 0.88 + power * 0.1, lost ? '#ff924a70' : '#9affff66');
-    strip(a, b, 0.34, lost ? ink : 'white');
-  }
-  const before = at(n.end - 0.12),
-    angle = Math.atan2(end.y - before.y, end.x - before.x);
+    c.stroke(curve);
+  };
   c.save();
-  c.translate(end.x, end.y);
-  c.rotate(angle);
-  line(0, -0.4 * r, 0, 0.4 * r, '#fff', 0.11 * r);
-  c.restore();
+  c.lineCap = c.lineJoin = 'round';
+  c.globalAlpha = active ? 1 : 0.5 * clamp((t - n.time + 0.92) * 3);
+  const body = path(future);
+  paint(body, 0.79, '#160633ac');
+  paint(body, 0.63, '#863affb2');
+  paint(body, 0.39, '#b960ff');
+  paint(body, 0.17, '#f3d9ff');
+  if (!active) {
+    if (n.time - t < 0.55) label(x, y, r, 'POSE', '#f3dfff', false, future);
+    c.restore();
+    return;
+  }
+  for (const s of [-1, 1]) paint(path(future, s), 0.046, '#f3c7ff');
+  if (!lost) {
+    for (let i = 1; i < past.length; i++) {
+      c.globalAlpha = (1 - i / past.length) * clamp(age * 5);
+      const a = past[i - 1],
+        b = past[i];
+      line(a.x, a.y, b.x, b.y, ink, r * 0.48);
+      line(a.x, a.y, b.x, b.y, 'white', r * 0.12);
+      if (!reduced) {
+        const phase = i / 12;
+        for (let j = 0; j < 2; j++) {
+          const angle = i * 2.39 + age * 2 + j * Math.PI;
+          const dx = Math.cos(angle) * r * phase,
+            dy = Math.sin(angle) * r * phase;
+          line(b.x + dx, b.y + dy, b.x + dx * 1.16, b.y + dy * 1.16, j ? '#fadcff' : ink, r * 0.065);
+        }
+      }
+    }
+    c.globalAlpha = 1;
+  }
+  // Light travels down the same segment toward the thumb.
+  if (!reduced && look > 0.12) {
+    const i = 18 - Math.floor(((age * 1.4) % 1) * 18);
+    paint(path(future.slice(i, i + 6)), 0.27, '#ffffffcd');
+  }
+  glow(x, y, r * (1.15 + 0.22 * power), ink, 0.73);
+  paint(path(future.slice(0, 6)), 0.48, ink);
+  paint(path(future.slice(0, 6)), 0.16, 'white');
+  // A short liquid bridge joins the finger to the trace inside the tolerance area.
+  if (!lost && Number.isFinite(n.px) && Math.hypot(n.px - x, n.py - y) < 1.55 * r) {
+    line(n.px, n.py, x, y, ink, 0.38 * r);
+    line(n.px, n.py, x, y, 'white', 0.11 * r);
+  }
+  if (cue && !release) {
+    c.save();
+    c.translate(cue.x, cue.y);
+    c.rotate(cue.angle);
+    const glyph = new Path2D();
+    glyph.moveTo(-0.15 * r, -0.23 * r);
+    glyph.lineTo(0.12 * r, 0);
+    glyph.lineTo(-0.15 * r, 0.23 * r);
+    paint(glyph, 0.26, '#16062ec9');
+    paint(glyph, 0.15, ink);
+    paint(glyph, 0.068, 'white');
+    c.restore();
+  }
+  const end = future.at(-1);
   if (n.finishDirection && n.end - t < 0.55) arrow(end.x, end.y, r, n.finishDirection, n.side);
-  const prompt = !active
-    ? 'POSE'
-    : lost
-      ? 'REVIENS'
-      : release
-        ? n.solo
-          ? 'FIN'
-          : n.finishDirection
-            ? 'TRANCHE'
-            : 'RELÂCHE'
-        : (n.end - now).toFixed(1).replace('.', ',') + ' s';
-  if (active || (n.time - t < 0.74 && t < n.time + 0.5))
-    label(x, y, r, prompt, active ? ink : '#e9cbff', lost || release, points);
+  const prompt = lost
+    ? 'REVIENS'
+    : release
+      ? n.solo
+        ? 'FIN'
+        : n.finishDirection
+          ? 'TRANCHE'
+          : 'RELÂCHE'
+      : (n.end - Math.max(n.time, t)).toFixed(1).replace('.', ',') + ' s';
+  label(x, y, r, prompt, ink, lost || release, cue ? [...future, cue] : future);
   c.restore();
 }
 // Keep the beat reference in screen space, independent of orb growth and camera roll.
@@ -707,7 +792,13 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
       c.translate(u, v);
       c.rotate(Math.atan2(dy, dx));
       c.scale(1, 0.38);
-      glow(reach * 0.46, 0, reach * 0.78, color, 0.52 * clamp((1 - p) * 5));
+      glow(
+        reach * 0.46,
+        0,
+        reach * 0.78,
+        appearance.trail === 'classic' ? color : trailInk(n.kind),
+        0.52 * clamp((1 - p) * 5)
+      );
       c.restore();
     }
   }
@@ -738,20 +829,6 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     c.fill();
     ring(0, 0, 0.84 * R, gold, 0.32 * R);
     ring(0, 0, 0.68 * R, '#fff9b2', 0.04 * R);
-  } else if (n.kind === 'flow') {
-    c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(-R * 0.86, R * 0.32);
-    c.bezierCurveTo(-R * 0.22, -R * 1.52, R * 0.22, R * 1.52, R * 0.86, -R * 0.32);
-    for (const [width, col] of [
-      [0.62, '#ebbaff'],
-      [0.54, '#8131ff'],
-      [0.13, 'white'],
-    ]) {
-      c.lineWidth = R * width;
-      c.strokeStyle = col;
-      c.stroke();
-    }
   } else {
     c.rotate(reduced ? 0 : t * n.side * 0.58);
     c.beginPath();
@@ -792,6 +869,7 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     ring(u, v, R * 1.04, iridescent, R * 0.115);
     c.restore();
   }
+  if (n.kind === 'tap' || n.kind === 'flow') ornament(u, v, R, t);
   if (n.kind === 'tap' || n.kind === 'hold') ring(u, v, R, '#ffffffcc', Math.max(1, R * 0.022));
   if (n.kind === 'cut' && n.id != null) {
     ring(u, v, R * 1.13, '#ffbbd6', R * 0.11);
@@ -806,6 +884,14 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     c.fill();
   }
 
+  if (n.kind === 'flow') {
+    c.beginPath();
+    c.moveTo(u - 0.62 * R, v + 0.2 * R);
+    c.bezierCurveTo(u - 0.25 * R, v - 1.1 * R, u + 0.25 * R, v + 1.1 * R, u + 0.62 * R, v - 0.2 * R);
+    c.strokeStyle = 'white';
+    c.lineWidth = 0.14 * R;
+    c.stroke();
+  }
   if (n.kind === 'cut') arrow(u, v, Math.max(R * 1.21, 12), n.direction, n.side);
   if (n.kind === 'hold') sustain(n, t, p, u, v, R);
   c.restore();
@@ -826,9 +912,9 @@ function ribbons(trails, power) {
       const speed = Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, b.t - a.t);
       const width = V * (0.011 + 0.014 * clamp(speed)) * life * (1 + power * 0.6);
       c.globalAlpha = life * 0.43;
-      line(a.x, a.y, b.x, b.y, colors[trail.kind], width * 2.7);
+      line(a.x, a.y, b.x, b.y, trailInk(trail.kind), width * 2.7);
       c.globalAlpha = life * 0.82;
-      line(a.x, a.y, b.x, b.y, colors[trail.kind], width);
+      line(a.x, a.y, b.x, b.y, trailInk(trail.kind), width);
       line(a.x, a.y, b.x, b.y, 'white', width * 0.29);
       if (power > 0.3 && i % 2 === 0) {
         const d = V * 0.07 * (1 - life);
@@ -1160,7 +1246,7 @@ let lastPaint = 0,
   limited = false;
 
 // A window into the actual incoming district opens behind the playable layer.
-function gateway({ gate, age }, still) {
+function gateway({ gate, age, hybrid }, still) {
   const progress = clamp(1 + age / 1.6);
   const alpha = clamp((age + 1.6) * 3) * clamp(1 - age / 0.65);
   const image = gate.view;
@@ -1168,6 +1254,21 @@ function gateway({ gate, age }, still) {
   const radius = still ? size : V * 0.1 + size * progress ** 3;
   c.save();
   c.translate(X, H * 0.43);
+  // The destination seeps through the outgoing landscape before the cut.
+  if (hybrid && image?.naturalWidth && age < 0) {
+    const scale = Math.max(W / image.naturalWidth, H / image.naturalHeight);
+    c.save();
+    c.globalAlpha = alpha * 0.48 * Math.sin(progress * Math.PI);
+    c.globalCompositeOperation = 'screen';
+    c.drawImage(
+      image,
+      (-image.naturalWidth * scale) / 2,
+      -image.naturalHeight * scale * 0.43,
+      image.naturalWidth * scale,
+      image.naturalHeight * scale
+    );
+    c.restore();
+  }
   c.globalAlpha = alpha;
   c.save();
   c.beginPath();
@@ -1188,6 +1289,23 @@ function gateway({ gate, age }, still) {
     const rim = c.createConicGradient(progress * 2, 0, 0);
     ['#7dfcff', '#375cff', '#ff7cf6', '#fff6ae', '#7dfcff'].forEach((col, i) => rim.addColorStop(i / 4, col));
     c.globalCompositeOperation = 'lighter';
+    if (age < 0) {
+      c.save();
+      for (let i = 0; i < 32; i++) {
+        const f = (i * 0.618 - progress * 1.25 + 2) % 1;
+        const far = radius + size * f * f;
+        const len = size * 0.14 * f * (1 - f);
+        c.rotate(2.4);
+        c.beginPath();
+        c.moveTo(far, 0);
+        c.quadraticCurveTo(far + len, len * 0.31, far + len * 2, len * 1.9);
+        c.lineWidth = V * 0.005 * (1 - f);
+        c.strokeStyle = i % 2 ? '#92edff' : '#fe96ff';
+        c.globalAlpha = alpha * (1 - f) * 0.63;
+        c.stroke();
+      }
+      c.restore();
+    }
     for (const [w, a] of [
       [0.13, 0.09],
       [0.064, 0.24],
@@ -1267,6 +1385,9 @@ export function render(
       if (b.note.value === 1) impact = Math.max(impact, clamp(1 - age / 0.28) ** 2);
     }
     energy = { ...energy, impact, resonance };
+  }
+  if (energy.scene?.gate && energy.scene.age < 0 && !reduced && !energy.steady) {
+    energy.pull = clamp(1 + energy.scene.age / 1.6) ** 2;
   }
   portal(local, beats, fx, preview, spectrum, track, energy);
   if (energy.scene?.gate) gateway(energy.scene, energy.fixed || reduced);

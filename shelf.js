@@ -1,3 +1,4 @@
+import { achievements, daily, styles, summary, readProgress, equip, cosmetics, award, medal } from './progression.js';
 import { Session } from './orbs.js';
 import { band } from './spectrum.js';
 const $ = id => document.getElementById(id);
@@ -17,16 +18,95 @@ const stats = () => JSON.parse(localStorage.getItem(statKey) || '{}');
 const names = { accessible: 'Accessible', normal: 'Normal', expert: 'Expert', rift: 'RIFT' };
 export function saveRun(key, grade, combo, notes) {
   const all = stats(),
+    before = summary(all, readProgress()),
     entry = (all[key] ??= { runs: 0, combo: 0, hits: 0, grade: 'D' });
   entry.runs++;
   entry.hits += notes.filter(n => n.value > 0).length;
   entry.combo = Math.max(entry.combo, combo);
-  if (['D', 'C', 'B', 'A', 'S', 'S+'].indexOf(grade) > ['D', 'C', 'B', 'A', 'S', 'S+'].indexOf(entry.grade))
-    entry.grade = grade;
+  if (['D', 'C', 'B', 'A', 'S', 'S+'].indexOf(grade) > ['D', 'C', 'B', 'A', 'S', 'S+'].indexOf(entry.grade)) entry.grade = grade;
   localStorage.setItem(statKey, JSON.stringify(all));
+  medals(all);
+  return award(before, all, { key, combo }, daily(tracks));
 }
 
-function profile() {
+function medals(all) {
+  const mode = $('difficulty').value;
+  for (const [i, button] of [...$('covers').children].entries()) {
+    const rank = medal(all, tracks[i], mode);
+    const label = $('song').options[i].text;
+    button.setAttribute('aria-label', label + (rank ? ' · ' + names[mode] + ' · ' + rank : ''));
+    if (rank) button.dataset.rank = rank;
+    else delete button.dataset.rank;
+  }
+  const rank = medal(all, $('song').value, mode);
+  if (rank) $('cover').dataset.rank = rank;
+  else delete $('cover').dataset.rank;
+  for (const button of $('modes').children) {
+    const rank = medal(all, $('song').value, button.dataset.mode);
+    if (rank) button.dataset.rank = rank;
+    else delete button.dataset.rank;
+  }
+}
+
+function career(all, launch) {
+  const state = summary(all, readProgress());
+  const challenge = daily(tracks);
+  const complete = state.lastDay === challenge.day;
+  const i = tracks.indexOf(challenge.track);
+  $('career')?.remove();
+  const section = document.createElement('div');
+  section.id = 'career';
+  $('history').before(section);
+  section.innerHTML = `
+    <div class="xp"><b>Niveau ${state.level}</b><span>${state.xp.toLocaleString('fr-FR')} / ${state.next.toLocaleString('fr-FR')} XP</span></div>
+    <progress aria-label="Progression du niveau" max="${state.next - state.base}" value="${state.xp - state.base}"></progress>
+    <button id="daily"><span class="art"></span><span><small>Défi du jour · ${complete ? 'Réussi ✓' : '+100 XP'}</small>
+      <b>${$('song').options[i].text}</b><span>${names[challenge.mode]} · Combo ×${challenge.target}</span></span>
+      <strong>${complete ? 'Rejouer' : 'Jouer'} ▸</strong></button>
+    <small>Renouvelé à minuit UTC · 1 XP par geste réussi</small>
+    <h3>Succès · ${state.unlocked.filter(Boolean).length} / ${achievements.length}</h3>
+    <div class="trophies">${achievements
+      .map(
+        ([name, goal, path], i) => `
+      <article class="${state.unlocked[i] ? 'earned' : ''}">
+        <svg aria-hidden="true" viewBox="0 0 36 40"><path d="M18 1 35 10V30L18 39 1 30V10Z" fill="currentColor" fill-opacity=".13"/>
+        <path d="${path}" transform="translate(6,8)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <span><b>${name} ${state.unlocked[i] ? '✓' : ''}</b><small>${goal}</small></span></article>`
+      )
+      .join('')}</div>
+    <small>+40 XP par succès obtenu</small>
+    <div id="wardrobe"></div><h3>Records</h3>`;
+  setArt($('daily').firstElementChild, i);
+  $('daily').disabled = !launch || $('song').disabled;
+  $('daily').onclick = () => {
+    $('profile').close();
+    const today = daily(tracks);
+    launch(today.track, today.mode);
+  };
+  for (const [kind, options] of Object.entries(styles)) {
+    const label = document.createElement('h3');
+    label.textContent = kind === 'skin' ? 'Billes' : 'Traînées';
+    const grid = document.createElement('div');
+    grid.className = 'cosmetics';
+    $('wardrobe').append(label, grid);
+    for (const [id, title, level, color] of options) {
+      const b = document.createElement('button');
+      b.style.setProperty('--color', color);
+      b.dataset.style = id;
+      b.disabled = level > state.level;
+      b.setAttribute('aria-pressed', cosmetics()[kind] === id);
+      b.innerHTML = `<i class="${kind}"></i>${title}<small>${b.disabled ? 'Niv. ' + level : 'Disponible'}</small>`;
+      b.onclick = () => {
+        if (equip(kind, id, state)) {
+          for (const child of grid.children) child.setAttribute('aria-pressed', child === b);
+        }
+      };
+      grid.append(b);
+    }
+  }
+}
+
+function profile(launch) {
   const all = stats();
   const values = Object.values(all);
   $('totals').replaceChildren(
@@ -57,8 +137,7 @@ function profile() {
             records.push([
               (edition === 'v2'
                 ? 'V29 · '
-                : edition === 'v30' &&
-                    (suffix.includes('solo') || suffix.includes('hand') || mode === 'expert' || mode === 'rift')
+                : edition === 'v30' && (suffix.includes('solo') || suffix.includes('hand') || mode === 'expert' || mode === 'rift')
                   ? 'V30 · '
                   : '') +
                 names[mode] +
@@ -81,9 +160,11 @@ function profile() {
       $('history').append(row);
     }
   });
+  career(all, launch);
   $('profile').showModal();
+  $('profile').scrollTop = 0;
 }
-export function library(audio, clock) {
+export function library(audio, clock, onDaily) {
   let index = -1,
     level,
     buffer,
@@ -158,9 +239,9 @@ export function library(audio, clock) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
-  for (const id of ['openStudio', 'openProfile', 'options', 'sample', 'start', 'zen', 'free'])
-    $(id).addEventListener('click', stop);
-  $('openProfile').onclick = profile;
+  for (const id of ['openStudio', 'openProfile', 'options', 'sample', 'start', 'zen', 'free']) $(id).addEventListener('click', stop);
+  $('openProfile').onclick = () => profile(onDaily);
+  $('openProfile').title = 'Progression, défi quotidien et apparence';
   $('closeProfile').onclick = () => $('profile').close();
   function pick(i) {
     if (song.disabled || index < 0) return;
@@ -215,14 +296,14 @@ export function library(audio, clock) {
     index = tracks.indexOf(chart.track);
     if (changed) $('home').style.setProperty('--sky', index >= 4 ? artwork(index) : 'url(sky-' + tracks[index] + '.webp)');
     $('home').style.setProperty('--accent', themes[index]);
-    $('trackIndex').textContent =
-      'Piste ' + String(index + 1).padStart(2, '0') + ' / ' + String(tracks.length).padStart(2, '0');
+    $('trackIndex').textContent = 'Piste ' + String(index + 1).padStart(2, '0') + ' / ' + String(tracks.length).padStart(2, '0');
     $('trackTitle').textContent = chart.name;
     $('trackTitle').classList.toggle('long', chart.name.length >= 12);
     const high = Number(localStorage.getItem(key)),
       grade = stats()[key]?.grade;
     $('best').textContent = high ? 'Record · ' + high.toLocaleString('fr-FR') + (grade ? ' · ' + grade : '') : '';
     setArt(cover, index);
+    medals(stats());
     cover.setAttribute('aria-label', chart.name + ' · Balayer pour changer de morceau');
     if (changed && !reduce.matches)
       cover.animate(
@@ -256,8 +337,7 @@ export function library(audio, clock) {
         ['flow', '∿', 'Flow', '#da9bff'],
       ].map(([kind, icon, label, color]) => {
         const el = document.createElement('span');
-        el.innerHTML =
-          '<i style="color:' + color + '">' + icon + '</i>' + label + ' ' + notes.filter(n => n.kind === kind).length;
+        el.innerHTML = '<i style="color:' + color + '">' + icon + '</i>' + label + ' ' + notes.filter(n => n.kind === kind).length;
         return el;
       })
     );

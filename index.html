@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="rift.css" />
     <link rel="stylesheet" href="atelier.css" />
     <link rel="stylesheet" href="shelf.css" />
+    <link rel="stylesheet" href="progression.css" />
+    <link rel="stylesheet" href="mix.css" />
   </head>
   <body>
     <canvas id="voyage" aria-hidden="true"></canvas>
@@ -27,8 +29,8 @@
       </div>
       <div id="hud" hidden><span id="district" hidden></span>
         <div id="bar"><div id="fill"></div><div id="power"><i></i><span></span></div></div>
-        <b id="score">000 000</b
-        ><button id="pause" aria-label="Pause">
+        <b id="score">000 000</b><small id="ghost" hidden></small>
+        <button id="pause" aria-label="Pause">
           <svg width="16" height="18" viewBox="0 0 16 18"><path stroke="white" stroke-width="4" d="M4 1v16M12 1v16" /></svg>
         </button>
       </div>
@@ -112,7 +114,7 @@
     <section id="live" hidden><strong id="verdict"></strong><b id="combo"></b><small id="hint"></small></section>
     <dialog id="panel">
       <h1 id="title"></h1>
-      <p id="details"></p>
+      <p id="details"></p><div id="reward" hidden></div>
       <div id="report" hidden>
         <div id="breakdown" aria-label="Gestes réussis par type"></div>
         <div id="timeline" aria-label="Précision au fil du morceau"></div>
@@ -141,6 +143,7 @@
     <dialog id="settings">
       <h2>Réglages</h2>
       <div class="row"><button id="install">Installer</button><button id="update">Mettre à jour</button></div>
+      <label>Écart avec mon fantôme<input id="showGhost" type="checkbox" checked></label>
       <label>Graphismes <select id="quality"><option value="auto">3D adaptative</option><option value="lite">Décor léger</option></select></label>
       <label>Caméra <select id="autoMotion"><option value="stable">Horizon stable</option><option value="immersive" selected>Immersifs · 360°</option><option value="soft">Doux</option><option value="off">Décor fixe</option></select></label>
       <label>Aide visuelle <select id="guidance"><option value="numbers">Chiffres et cercles</option><option value="rings">Cercles seuls</option><option value="pulse">Billes seules</option></select></label>

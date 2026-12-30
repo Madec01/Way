@@ -1,3 +1,6 @@
+import { cosmetics } from './progression.js';
+import { Ghost } from './ghost.js';
+let ghost;
 import { setupMixer } from './mixer.js';
 import { sceneAt } from './setlist.js';
 import { lesson, instruction } from './lesson.js';
@@ -20,7 +23,7 @@ import { outputTime, settings, suggestDelay } from './sync.js';
 let draft, openStudio;
 import { Clock } from './audio.js';
 import { Session, geometry, directionAngle } from './orbs.js';
-import { ready, render, prepareGame, paceFrame, preloadScenes } from './tunnel.js';
+import { ready, equip, render, prepareGame, paceFrame, preloadScenes } from './tunnel.js';
 const $ = id => document.getElementById(id);
 const audio = new AudioContext(),
   clock = new Clock(audio);
@@ -31,7 +34,22 @@ let state = 'home',
   frozen = 0;
 let current,
   countdown = 0;
-const shelf = library(audio, clock);
+const shelf = library(audio, clock, async (id, mode) => {
+  if (state !== 'home' || song.disabled) return;
+  shelf.stop();
+  try {
+    await audio.resume();
+    select.value = mode;
+    await choose(id);
+    await start();
+  } catch (e) {
+    console.warn(e);
+    if (state !== 'home') home();
+    $('best').textContent = 'Défi indisponible · vérifie la connexion';
+  }
+});
+$('showGhost').checked = localStorage.riftGhost !== 'off';
+$('showGhost').onchange = () => (localStorage.riftGhost = $('showGhost').checked ? 'on' : 'off');
 const guide = $('guidance'),
   pauseGuide = $('pauseGuide');
 pauseGuide.replaceChildren(...Array.from(guide.options, o => o.cloneNode(true)));
@@ -227,6 +245,13 @@ function showBest() {
   shelf.update(current, buffer, record());
 }
 function feedback(note, time, value) {
+  const delta = ghost?.compare(note, session.points);
+  if (delta != null && $('showGhost').checked) {
+    const badge = $('ghost');
+    badge.hidden = false;
+    badge.textContent = 'Fantôme  ' + (delta > 0 ? '+' : '') + delta.toLocaleString('fr-FR');
+    badge.style.color = delta < 0 ? '#ffbf95' : '#83ffef';
+  }
   const hit = value > 0;
   // The contact effect is immediate even with separate visual and input offsets.
   const now = songTime();
@@ -389,6 +414,11 @@ function stopMix() {
 }
 async function start(resume = false) {
   await audio.resume();
+  if (!resume) {
+    equip(cosmetics());
+    ghost = null;
+    $('ghost').hidden = true;
+  }
   prepareGame(resume);
   fusion = !freeMode && (!draft || draft.sample);
   document.body.classList.toggle('zen', zen);
@@ -422,6 +452,7 @@ async function start(resume = false) {
     if (!draft || draft.sample) markResonance(session.notes, level.fx);
     session.zen = zen;
     if (excerpt) session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
+    if (!excerpt && !zen && (!draft || draft.recordKey)) ghost = new Ghost(session.notes, draft?.recordKey ?? record());
     wasActive = false;
     lastDraw = undefined;
     hintUntil = 0;
@@ -480,7 +511,11 @@ function report() {
   const high = Number(localStorage.getItem(key));
   const best = !excerpt && (!draft || draft.recordKey) && session.points > high;
   if (best) localStorage.setItem(key, session.points);
-  if (!excerpt && !draft) saveRun(record(), stats.grade, session.best, session.notes);
+  ghost?.finish();
+  if (!excerpt && (!draft || draft.recordKey)) {
+    $('reward').textContent = saveRun(key, stats.grade, session.best, session.notes);
+    $('reward').hidden = false;
+  }
   const grade = document.createElement('b');
   grade.textContent = stats.grade;
   $('details').replaceChildren(
@@ -540,6 +575,7 @@ function panel(end = false) {
   $('tuning').hidden = end || freeMode;
   $('audioEffects').hidden = $('freeGuide').hidden = !freeMode;
   $('panel').classList.toggle('result', end);
+  $('reward').hidden = true;
   $('report').hidden = !end || freeMode;
   $('again').textContent = excerpt ? 'Rejouer le passage' : 'Rejouer';
   state = end ? 'end' : 'pause';
@@ -639,7 +675,7 @@ board.onpointerdown = e => {
   }
   if (n && n.kind !== 'tap') {
     pulse(9);
-    $('verdict').textContent = n.kind === 'flow' ? 'Suis le ruban' : labels[n.kind];
+    $('verdict').textContent = n.kind === 'flow' ? 'Suis la traîne' : labels[n.kind];
     $('verdict').style.color = '#a4ffef';
     hintUntil = songTime() + 0.25;
   }
@@ -737,10 +773,10 @@ function frame() {
             : 'Vise les cercles'
         : next.path
           ? next.id == null
-            ? 'Pose au début du ruban'
+            ? 'Attrape la violette'
             : session.hand
               ? 'Glisse sur le rail'
-              : 'Suis le ruban'
+              : 'Suis la traîne'
           : next.resonant
             ? 'Résonance · Maintiens'
             : labels[next.kind]
@@ -784,7 +820,7 @@ function frame() {
   (stage ?? power).fixedStage = excerpt?.stage ?? 0;
   const scene = level.clips ? sceneAt(level.clips, lastDraw) : null;
   const world = scene?.clip.level ?? level;
-  if (scene) (stage ?? power).scene = scene;
+  if (scene) (stage ?? power).scene = { ...scene, hybrid: level.mode === 'fusion' };
   render(lastDraw, session.notes, bursts, false, world.beats, world.fx, world.spectrum, world.track, stage ?? power, trails);
 }
 try {
@@ -798,6 +834,7 @@ try {
     await choose('boss1');
   }
   setupMixer({
+    audio,
     stop: () => shelf.stop(),
     settings: () => [current.difficulty, hand.value, solo.checked].join('.'),
     load: async (id, signal) => {

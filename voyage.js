@@ -15,11 +15,13 @@ float echoLight(float d){
  float wave=response.y<0.?0.:exp(-abs(d-160.*response.y)*.21)*(1.-smoothstep(.26,.44,response.y));
  return wave*.75+response.x*.21*exp(-abs(d)*.045);
 }
-uniform float torsion, chapter, streak;
+uniform float torsion, chapter, streak, pull;
 float storm(){return smoothstep(0.,1.,chapter)-smoothstep(1.,2.,chapter);}
 float ruins(){return smoothstep(1.,2.,chapter)-smoothstep(2.,3.,chapter);}
 float climax(){return smoothstep(2.,3.,chapter)-smoothstep(3.,4.,chapter);}
 float finale(){return smoothstep(3.,4.,chapter);}
+// The waterline travels through the frame before the horizon disappears.
+float immersion(){return smoothstep(.03,1.53,chapter)*(1.-smoothstep(2.55,3.98,chapter));}
 mat2 roll(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 vec2 viewPlane(vec2 p){return roll(-camera.x)*(p-vec2(0.,camera.y*.13));}
 `;
@@ -144,10 +146,24 @@ void main(){
     if(world==7)col+=climax()*stars*accent;
   }
   if(world==2){
-    float sub=storm()*.66+ruins()+.57*climax();
+    float level=mix(-.58,.64,immersion())+.04*sin(p.x*12.+time)+.055*neb;
+    float sub=1.-smoothstep(level-.031,level+.015,p.y);
     vec2 sea=p-vec2(0.,.38);
     float ray=pow(max(0.,sin(26.*atan(sea.y,sea.x)+time*.35)),5.);
     col=mix(col,vec3(.003,.026,.13)+accent*(.08+.27*ray+.22*neb)*exp(-length(sea)*2.1)+stars*.34,sub);
+    // Caustic shafts fan out from the moving surface, with ascending air.
+    if(sub>0.){
+      vec2 water=p-vec2(.18*sin(.3*time),.79);
+      float cone=water.x/(.8-water.y);
+      float shafts=noise2(vec2(cone*31.+neb*2.,time*.17));
+      vec3 deep=vec3(.005,.029,.104);
+      vec3 light=vec3(.14,.74,.81)*(.21+.43*pow(shafts,3.));
+      col=mix(col,deep+.32*col+light*exp(1.7*(p.y-.26)),sub*.81);
+      vec2 air=vec2(p.x*48.+.73*sin(time+p.y*8.),p.y*27.-time*1.45);
+      float bubble=length((fract(air)-.5)*vec2(1.,1.78));
+      col+=sub*step(.957,hash(floor(air)))*exp(-abs(bubble-.148)*32.)*.51*vec3(.28,.96,1.);
+    }
+    col+=vec3(.43,.79,.87)*.003/(.008+abs(p.y-level));
     col+=dawn*vec3(.62,.27,.11)*exp(-abs(p.y)*3.);
   }
   if(world==3||world==5){
@@ -168,6 +184,21 @@ void main(){
   if(world==4||world==7||world==0){
     float mistBand=exp(-abs(p.y-.047-.05*neb)*15.);
     col+=mistBand*mix(mainColor,accent,neb)*.26*neb;
+  }
+  if(world==4 && storm()>0.){
+    // A rolling wall of ochre dust overtakes the sun. Wind moves the veils
+    // across the route rather than dragging them with the camera.
+    float wind=time*.27+1.4*storm();
+    vec2 gust=vec2(3.7*p.x-wind,8.*p.y+1.7*sin(p.x*5.-wind));
+    float curl=mist(gust+vec2(3.*neb,wind*.4));
+    float wall=.13+.17*sin(p.x*4.-wind)+.19*(curl-.26);
+    float dust=storm()*(1.-smoothstep(wall-.034,wall+.05,p.y));
+    vec3 sand=mix(vec3(.29,.055,.016),vec3(1.,.55,.18),curl);
+    col=mix(col,sand,dust*.93);
+    col+=storm()*vec3(.81,.35,.1)*exp(-abs(p.y-wall)*31.)*(.25+bands.x*.32);
+    vec2 ash=vec2(p.x*11.-time*6.,(p.y+p.x*.11)*301.);
+    float grains=step(.93,hash(floor(ash)))*(1.-smoothstep(.02,.4,abs(fract(ash.y)-.5)));
+    col+=vec3(1.,.74,.32)*grains*storm()*.38;
   }
   col+=smoothstep(.8,1.,streak)*mainColor*neb*.38;
   color=vec4(col,1.);
@@ -197,7 +228,37 @@ void main(){
     gl_Position=vec4(2.,2.,2.,1.);
     return;
   }
-  if(side>=4. && side<=6.){
+  if(side==7.){
+    // A single continuous swimming skeleton. The flukes receive the strongest
+    // deflection and the head leads the turn. Its depth is independent of the
+    // wrapped road so the animal can stay in view for a whole phrase.
+    float shift=time*.43+float(world)*2.;
+    float phase=point.x*.37+time*1.65;
+    float tail=1.-smoothstep(-8.,3.,point.x);
+    float surf=world==2?immersion():1.;
+    float sizeFactor=world==7?.67:1.;
+    p.y+=tail*(1.32*sin(phase)+.42*point.z*cos(phase));
+    p.y+=.22*abs(point.z)*sin(time*1.36+1.42)+.24*bands.y;
+    p=roll(.14*sin(shift*.87))*p*sizeFactor;
+    p.x+=7.6*sin(shift*.53);
+    p.y+=4.45+1.2*sin(shift+.8)+17.*(1.-surf);
+    z=22.+4.*cos(.54*shift)+point.z+tail*sin(phase);
+    local=point;
+  }else if(side>=8. && side<9.){
+    // Towers rise block by block, peel back from the road, then lock
+    // together from the base up as the opening ends.
+    float level=16.*(side-8.);
+    float progress=clamp((69.-z)/48.,0.,1.);
+    float built=smoothstep(.0,.46,progress-.052*level);
+    float pulse=clamp(opening+.33*burst+.16*response.x,0.,1.);
+    float fan=pulse*movement*smoothstep(0.,7.,level);
+    p.y-=(1.-built)*(3.+level*2.4);
+    p.x+=sign(point.x)*((1.-built)*4.+fan*(2.+level));
+    p.y+=fan*level*.43;
+    p.x+=sign(point.x)*finale()*9.;
+    p.y-=finale()*16.;
+    light*=.64+.37*built+.39*(1.-abs(2.*built-1.))+.27*fan;
+  }else if(side>=4. && side<=6.){
     float breeze=time*(world==7?.54:1.04)+data.x*.4;
     float height=clamp((point.y+2.35)*.24,0.,1.);
     float sway=world==2?.59:world==4?.12:.29;
@@ -223,7 +284,19 @@ void main(){
     if(world==2 && phase==2.)p.y+=.55*sin(time+data.x);
     if(world==7 && phase==3.)p.y+=.22*sin(time+data.x);
     if(world==0 && phase==1. && kind==2) p.y+=.16*sin(time*1.6+data.x);
-    if(world==4 && phase==1.)p.y+=.17*sin(local.z*2.+time*4.);
+    if(world==4 && phase==1.) {
+      float loose=smoothstep(-1.,4.,point.y);
+      p.y+=.23*sin(local.z*2.+time*4.)*loose;
+      p.x+=loose*(.68+.34*sin(time*3.+point.y*1.3))*(1.+bands.x);
+    }
+    // Paired buildings open as the camera approaches. A smooth near limit
+    // keeps all motion clear of the foreground touch targets.
+    if(world==0 || world==6 || (world==2 && phase==3.)){
+      float gate=(1.-smoothstep(4.,26.,z))*movement;
+      float lift=smoothstep(-2.,5.,point.y);
+      p.x*=1.+gate*(.19+.48*opening)*lift;
+      p.y+=gate*(1.23+opening*1.4)*lift;
+    }
     if(world==6 && phase==3.)light*=.82+.45*bands.y;
     if(world==0 && phase==1. && kind==2)light*=.8+.45*beat;
   }else if(side!=3. && world!=4){
@@ -287,6 +360,12 @@ void main(){
   float bend=.015*sin(time*.45+.03*z)*max(z,0.);
   p.x+=bend;
   depth=z;
+  // Only the scenery converges into the gate. The HUD and hit plane stay fixed.
+  if(pull>0.){
+    float tunnel=pull*(.46+.54*smoothstep(0.,38.,z));
+    p=roll(.12*tunnel)*p*(1.-.78*tunnel);
+    p.y-=.088*z*tunnel;
+  }
   p=roll(camera.x)*p;
   float focal=1.48;
   p.y+=camera.y*.26*z/focal;
@@ -346,7 +425,14 @@ void main(){
     col+=mix(accent,mainColor,crest)*(sheen+.068*ripple+.13*pow(crest,5.));
     col*=smoothstep(1.9,5.,abs(local.x))*.68+.32;
   }
-  if(kind>=7){
+  if(kind==10 || kind==11){
+    vec3 ocean=world==2?vec3(.13,.96,.92):mix(accent,vec3(1.,.61,.91),.49);
+    float shimmer=.5+.5*sin(local.x*2.1+local.y*6.-time*2.1);
+    vec3 skin=mix(vec3(.015,.027,.108),ocean,.09+.2*shimmer+.12*local.y);
+    float pulse=pow(max(0.,sin(local.x*.78-time*1.53)),5.);
+    float pores=step(.88,hash(floor(local.xy*9.)));
+    col=kind==10?skin*light+pores*ocean*(.14+.43*pulse):mix(ocean,vec3(1.),.48)*light*(.86+.58*pulse+.48*bands.y);
+  }else if(kind>=7){
     float veins=sin(local.x*7.+local.y*5.+local.z*1.7);
     vec3 tissue=mix(mainColor,accent,.46+.35*sin(local.y*.9+local.z*.54+time*.43));
     if(world==7)tissue=mix(vec3(.12,.77,.56),vec3(1.,.51,.76),.2+.67*finale());
@@ -363,7 +449,8 @@ void main(){
     float facet=.5+.5*cos(dot(local,vec3(.98,1.52,.38))+time*.55);
     col+=mix(mainColor,accent,facet)*prism*(.055+.42*pow(facet,12.))*(.6+bands.z);
   }
-  if(world==4)col=mix(col,vec3(.76,.38,.11),storm()*.82*smoothstep(2.,40.,depth));
+  if(world==4)col=mix(col,vec3(.63,.23,.08),storm()*.93*smoothstep(2.,33.,depth));
+  if(world==2 && kind<10)col=mix(col,vec3(.014,.134,.24),immersion()*.65*smoothstep(3.,36.,depth));
   col+=echoLight(depth)*(accent+col)*.6;
   float fog=smoothstep(12.,132.,depth);
   col=mix(col,mainColor*.32+accent*.18+vec3(.09,.06,.12),fog);
@@ -443,11 +530,23 @@ void main(){
     float drift=sin(x*.49+y*.08+time*.23)+.4*sin(y*.26);
     float ridge=.5+.5*cos(y*5.+drift*7.+x*2.);
     col*=.72+.35*smoothstep(.15,.83,drift)+.24*ridge;
+    if(storm()>0.){
+      float haze=mist(vec2(x*.19-time*1.9,y*.82+x*.26));
+      col=mix(col,vec3(.65,.215,.032)+accent*haze*.34,storm()*(.32+.61*clamp(haze,0.,1.)));
+    }
   }
   if(world==2||world==7){
     vec2 uv=pos*.77+vec2(time*.31,-time*.26);
     float caustic=abs(sin(uv.x+sin(uv.y))+sin(uv.y*1.46+sin(uv.x+time*.32)));
     col+=accent*.18*exp(-caustic*10.)*exp(-z*.045);
+  }
+  if(world==2) {
+    float sandbank=noise2(vec2(x*.14,y*.27+time*.28));
+    vec2 ripple=vec2(x*.92,y*.56);
+    float crest=sin(ripple.x+sin(ripple.y+time))+cos(ripple.y*1.33+sin(ripple.x*.52+time));
+    vec3 reef=vec3(.003,.046,.115)+vec3(.019,.18,.24)*sandbank+.14*col;
+    reef+=vec3(.2,.73,.71)*.012/(abs(crest)+.041)*sandbank;
+    col=mix(col,reef,immersion());
   }
   float pathLight=abs(abs(x)-2.4-.55*sin(.3*y));
   col+=smoothstep(.8,1.,streak)*mix(mainColor,accent,h)*.07/(pathLight+.08);
@@ -498,6 +597,7 @@ function create(canvas) {
     const names = [
       'camera',
       'response',
+      'pull',
       'torsion',
       'chapter',
       'streak',
@@ -610,6 +710,7 @@ function create(canvas) {
       gl.useProgram(u.p);
       gl.uniform2f(u.size, width, height);
       gl.uniform2f(u.response, m.energy.impact ?? 0, m.energy.resonance ?? -1);
+      gl.uniform1f(u.pull, m.energy.pull ?? 0);
       gl.uniform1i(u.world, world.id);
       gl.uniform2f(u.camera, (m.energy.roll ?? 0) + (m.energy.spin ?? 0), m.energy.dive ?? 0);
       gl.uniform1f(u.chapter, chapter);

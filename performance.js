@@ -1,3 +1,4 @@
+import { turning } from './ribbon.js';
 // Pulses and score bonuses use absolute song seconds, never frame deltas.
 export class Euphoria {
   constructor({ beats = [], fx = [] } = {}, clock) {
@@ -113,6 +114,17 @@ export class Haptics {
     const held = notes.find(
       n => n.id != null && !n.done && !n.detached && n.time <= t && n.end > t && (n.kind === 'hold' || n.kind === 'flow')
     );
+    if (
+      held?.kind === 'flow' &&
+      held.w &&
+      held.h &&
+      held.quality > 0.4 &&
+      t - (this.lastTurn ?? -Infinity) > 0.35 &&
+      turning(held.w, held.h, held, t)
+    ) {
+      this.lastTurn = t;
+      return [9, 16, 6];
+    }
     if (!held || !this.beats.some(b => b > from && b <= t)) return;
     if (held.kind === 'hold') return 9;
     if (held.quality > 0.4) return Math.round(5 + (11 * (t - held.time)) / (held.end - held.time));

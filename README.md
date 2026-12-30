@@ -2,6 +2,20 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V37 • Flow vivant, mondes, profil et Mix
+
+**Flow** — Attrape la bille violette et garde le doigt sur le cœur lumineux de la traîne. Elle dévoile jusqu’à 1,12 seconde de mélodie. Le chevron décalé indique la direction si le pouce masque la courbe. Il ne faut pas le toucher. Les changements de direction marqués déclenchent une courte vibration sur les appareils compatibles. Le tracé, les vibrations et le jugement partagent les mêmes positions musicales.
+
+**Mondes** — La cité de Boss 1 se construit au passage du joueur, Mywork plonge sous la surface et le vent de Desert 3 soulève le sable. Des créatures lumineuses traversent plusieurs mondes. Le décor converge vers les portails et les deux environnements se superposent dans Fusion. Le mode léger utilise des panoramas issus du rendu 3D. Les mouvements réduits restent disponibles.
+
+**Profil** — Les parties complètes avec score, Mix compris, donnent 1 XP par geste réussi. Les anciens résultats du profil comptent aussi. Les six succès rapportent chacun 40 XP. Les déblocages modifient seulement l’apparence. Le défi quotidien se renouvelle à minuit UTC et vaut 100 XP une fois par jour. Pour l’essayer, ouvre **Profil** puis le défi. Les médailles des pochettes indiquent le meilleur grade à partir de C pour la difficulté sélectionnée.
+
+**Fantôme** — Les nouvelles parties complètes enregistrent localement le détail du meilleur score par configuration. Au prochain essai, le compteur indique la différence sur les gestes déjà jugés, même si les deux doigts sont arrivés dans l’ordre inverse. Les anciens scores globaux restent conservés séparément. Le compteur se masque dans **Réglages**.
+
+**Mes Mix** — Sélectionne trois titres et un mode dans **∞ Mix**, saisis un nom puis touche **Enregistrer**. Le menu **Mes Mix** restaure le mode et les morceaux dans leur ordre. Le niveau et les commandes restent ceux de l’accueil. Les Mix et leurs fichiers optionnels utilisent IndexedDB sur cet appareil. Effacer les données du site les supprime.
+
+**Fusion** — Le moteur privilégie les débuts et fins des phrases détectées. Il ajuste la longueur des extraits de quatre temps au maximum autour de la cible. Régénère les repères après une analyse avec `node offline/mix-phrases.cjs`. En option, dans **Entrées instrumentales**, ajoute une piste isolée par morceau. Exporte-la avec les mêmes silences, le même début et la même durée que le MP3. Le jeu vérifie la durée à 80 ms près, mais ne peut pas détecter une erreur de placement interne. L’instrument cède la place au mix complet en quatre temps. Aucune piste n’est envoyée au serveur.
+
 ### V33 • Mix et mondes vivants
 
 Choisis la difficulté, les zones et l’aide Flow solo sur l’accueil. Touche **∞ Mix** puis sélectionne trois morceaux différents. Le premier trio proposé depuis Boss 1 réunit Boss 1, Mywork et EVI 6, autour de 130 BPM.
