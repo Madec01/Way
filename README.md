@@ -2,6 +2,12 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V47 • PILOT, Ciel de braise
+
+[Décoller sur Boss 1](https://madec01.github.io/Way/#pilot). En paysage, garder un doigt sur l’écran pour piloter. Suivre les éclats dorés, contourner les pylônes par la gauche ou la droite, passer sous les ponts et rester entre les rails turquoise. Une fois le drone aligné, taper avec le deuxième doigt au signal **TIR**. Au clavier, utiliser les flèches et la barre d’espace. En Accessible et en Zen le tir est automatique après alignement.
+
+La minute de Boss 1 est le seul parcours de cette édition. La [scène Three.js](flight-world.js) charge les [maillages Blender](assets/pilot/Boss1.blend) exportés en JSON. Le mode léger allège les géométries et les ombres. Sur navigateur sans WebGL 2, le parcours classique V46 reste disponible avec ses records distincts. [Parcours et fabrication](PILOT.md).
+
 ### V44 • PILOT et LIVE
 
 [Vol inaugural](https://madec01.github.io/Way/#pilot) · [Scène libre](https://madec01.github.io/Way/#live) · [Installer ou mettre à jour](https://madec01.github.io/Way/install.html)

@@ -9,6 +9,9 @@ const { chromium } = require('playwright'),
       errors.push(e.message);
       console.log(e.stack);
     });
+    p.on('console', m => {
+      if (m.type() === 'error') console.log(m.text().slice(0, 500));
+    });
     p.on('request', r => {
       if (r.url().includes('/live/')) errors.push(r.url());
     });
@@ -39,6 +42,7 @@ const { chromium } = require('playwright'),
             w,
             h
           );
+          if (e.action === 'shot' && Math.abs(t - e.time) < 0.13) this.input('down', 2, 620, 300, t, w, h);
           this.input('up', 1, this.pointer.x, this.pointer.y, t, w, h);
         }
         return frame.call(this, c, w, h, t, v);
@@ -49,8 +53,12 @@ const { chromium } = require('playwright'),
     for (const [time, name] of [
       [3.5, 'flight'],
       [9, 'flow'],
-      [21.75, 'portal'],
+      [20.85, 'portal'],
+      [23.06, 'drone'],
+      [26.8, 'sky'],
       [40, 'city'],
+      [44.35, 'boss'],
+      [58.4, 'final'],
     ]) {
       await p.waitForFunction(t => window.position >= t, time, { timeout: 35000 });
       if (process.env.CAPTURE) await p.screenshot({ path: process.env.CAPTURE + '/' + name + '.jpg', quality: 94 });
@@ -58,7 +66,7 @@ const { chromium } = require('playwright'),
     await p.waitForSelector('.stageResult', { timeout: 35000 });
     const result = await p.evaluate(() => ({
       frames: window.framesSeen,
-      record: JSON.parse(localStorage['stage.pilot.boss1.1.normal']),
+      record: JSON.parse(localStorage['stage.pilot.boss1.2.normal']),
       summary: document.querySelector('.stageResult').innerText,
     }));
     console.log(result);

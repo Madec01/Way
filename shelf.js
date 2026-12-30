@@ -154,12 +154,12 @@ function profile(launch) {
             ]);
         }
     if (id === 'boss1') for (const mode of ['accessible','normal','expert','rift']) {
-      for (const suffix of ['', '.assist']) {
-        const saved = localStorage.getItem('stage.pilot.boss1.1.' + mode + suffix);
+      for (const edition of [2,1]) for (const suffix of ['', '.assist']) {
+        const saved = localStorage.getItem('stage.pilot.boss1.'+edition+'.' + mode + suffix);
         if (!saved) continue;
         try {
           const {score,grade} = JSON.parse(saved);
-          records.push(['PILOT · ' + names[mode] + (suffix ? ' · Aide' : ''), score, grade]);
+          records.push([(edition===1?'PILOT V46 · ':'PILOT · ') + names[mode] + (suffix ? ' · Aide' : ''), score, grade]);
         } catch { /* An unreadable flight should not hide the RIFT profile. */ }
       }
     }

@@ -1,4 +1,4 @@
-# RIFT PILOT • Boss 1, Altitude
+# RIFT PILOT • Boss 1, Ciel de braise
 
 Le premier parcours couvre les 60 premières secondes du master de Boss 1. Les quatre difficultés partagent la même composition. Les portails, la musique et les grandes phrases gardent leurs dates. Le vaisseau fait des écarts plus prononcés, les ouvertures se resserrent et de nouveaux contretemps apparaissent à mesure que la difficulté augmente.
 
@@ -13,11 +13,11 @@ Chaque couloir compte pour un seul événement. Le temps de lecture supplémenta
 
 ## Repères musicaux
 
-- **2,23 à 8,12 s** — Le premier passage entre les ailes lumineuses apparaît dans l’axe, puis le passage aux cuivres invite à virer. Le trait de cordes fait remonter le vaisseau.
+- **2,23 à 8,12 s** — Le premier viaduc apparaît dans l’axe, puis le passage aux cuivres invite à virer. Le trait de cordes fait remonter le vaisseau.
 - **9,53 à 13,22 s** — Le premier couloir passe d’un accord de cordes à l’autre. La ligne supérieure descend de six demi-tons. Le déplacement latéral est composé à la main.
 - **22,49 s** — Le premier portail s’ouvre sur le drop du master. L’altitude des balises qui suivent provient des notes MIDI du synthétiseur.
 - **27,27 à 30,50 s** — La courbe traverse les arpèges de cordes. Quatre notes délimitent les inflexions, les autres laissent le temps de manœuvrer.
-- **37,69 à 45,08 s** — Un motif de portes calé sur les kicks revient en miroir. Les vagues et murs des éditions avancées suivent les accents intercalés de la batterie.
+- **37,69 à 45,08 s** — Un motif de portes calé sur les kicks alterne avec des drones et le gardien. Les vagues et murs des éditions avancées suivent les accents intercalés de la batterie.
 - **46,46 à 51,99 s** — Le dernier couloir rejoint la montée du clavier et se stabilise sur un accord du synthétiseur. Le portail final coïncide avec l’accent de batterie à 59,38 s.
 
 ## Reproduction locale
@@ -44,3 +44,13 @@ Le script résout chaque repère d’écriture sur une attaque, un départ de no
 Les tests vérifient qu’une trajectoire reliant les centres reste sous 3 unités par seconde et 14 unités par seconde carrée, avec une réserve de 100 ms entre deux actions indépendantes. Cette preuve de faisabilité géométrique ne garantit pas le confort sur un téléphone donné.
 
 Le document est prêt pour une édition distincte des niveaux RIFT. Les outils de dessin, d’enregistrement de trajectoire et de verrouillage dans l’Atelier PILOT ne font pas partie de cette première minute. Régénérer le fichier remplace les retouches apportées directement au JSON.
+
+## Production V47
+
+Le fichier modifiable [Boss1.blend](assets/pilot/Boss1.blend) contient les collections Lock, Viaduct et Pylon. Génération depuis la racine avec Blender 4.3.2 et la commande `blender -b -t 2 -P offline/pilot-blender.py`. Cette commande reconstruit le fichier et les deux exports. Sauvegarder séparément toute retouche manuelle avant régénération. La version allégée désactive les chanfreins. Le fichier Blender ne fait pas partie du cache de jeu.
+
+Le vaisseau, les drones et les quartiers sont des maillages générés en JavaScript dans la même scène Three.js que les structures. La distance longitudinale est calculée directement à partir de la seconde musicale. Le moteur juge le passage dans le plan transversal de chaque obstacle et échantillonne les couloirs à 60 Hz. Les finitions du maillage ne sont pas des collisions supplémentaires. Les ombres portées directionnelles sont limitées à la zone proche sur les appareils capables de les afficher.
+
+La propriété dérivée `action` interprète les anciens repères musicaux. Sur les six tirs en Normal, les deux premiers arrivent à 23,3955 et 24,7758 s. Le gardien entre sur le dernier accent à 45,075 s. Les fenêtres manuelles sont de ±190, ±145 et ±115 ms en Normal, Expert et RIFT. Seul le premier contact de tir dans la fenêtre est retenu. Les tirs sont silencieux et utilisent la vibration configurée. Aucun stem n'est chargé.
+
+Exécuter `node --test pilot*.test.js` pour la simulation, `node pilot-check.cjs` pour le vol complet et `node flight-view-check.cjs` pour inspecter les plans, le redimensionnement et la libération du contexte graphique. Ces deux scripts Chromium acceptent l’URL du jeu en argument et un dossier existant dans la variable CAPTURE.

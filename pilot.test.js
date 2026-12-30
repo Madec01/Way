@@ -16,7 +16,7 @@ test('PILOT • full Boss 1 flights score equally at 30, 60 and 120 fps', () => 
         const t = e.time + i / 120;
         commands.push({ t, ...pilotTarget(e, t) });
       }
-      commands.push({ t: e.end, ...pilotTarget(e, e.end) });
+      commands.push({ t: e.end, ...pilotTarget(e, e.end), fire: e.action === 'shot' });
     }
     const scores = [];
     for (const hz of [30, 60, 120]) {
@@ -27,6 +27,7 @@ test('PILOT • full Boss 1 flights score equally at 30, 60 and 120 fps', () => 
         while (j < commands.length && commands[j].t <= t + 1e-7) {
           const q = commands[j++];
           game.move(q.x - game.x, q.y - game.y, q.t);
+          if (q.fire) game.fire(q.t);
         }
         game.frame(null, 0, 0, t, t + 0.067);
       }
@@ -89,4 +90,57 @@ test('PILOT • sustained corridor requires continuous tracking, ZEN keeps no re
   assert.equal(zen.feedback.score, 0);
   assert.equal(zen.feedback.combo, 0);
   assert.equal(zen.feedback.message, '');
+});
+
+test('PILOT • shot requires a distinct contact, alignment and one musical window', () => {
+  const shot = { ...ring(1, 0.5), action: 'shot' };
+  const course = { difficulty: 'normal', events: [shot] };
+  const game = new Pilot(course);
+  game.input('down', 1, 20, 20, 0.7, 844, 390);
+  game.input('down', 2, 90, 90, 0.75, 844, 390);
+  assert.equal(game.shots.size, 0);
+  game.move(0.5, 0, 0.91);
+  game.input('down', 2, 90, 90, 1, 844, 390);
+  assert.equal(game.shots.size, 1);
+  assert.equal(game.pointer.id, 1);
+  assert.equal(game.fire(1.02), false);
+  game.advance(1.3);
+  assert.equal(game.hits, 1);
+  assert.equal(game.feedback.accuracy, 1);
+  const miss = new Pilot(course);
+  miss.fire(1);
+  miss.advance(1.1);
+  assert.equal(miss.hits, 0);
+  const late = new Pilot(course);
+  late.advance(1.05);
+  late.move(0.5, 0, 1.08);
+  late.fire(1.1);
+  late.advance(1.35);
+  assert.equal(late.hits, 1);
+  assert.ok(late.feedback.accuracy < 1);
+  const noFire = new Pilot(course);
+  noFire.move(0.5, 0, 0.78);
+  noFire.advance(1.3);
+  assert.equal(noFire.feedback.accuracy, 0);
+  const auto = new Pilot({ ...course, difficulty: 'accessible' });
+  auto.move(0.5, 0, 0.78);
+  auto.advance(1.3);
+  assert.equal(auto.hits, 1);
+});
+
+test('PILOT • either flank clears a pylon, fences only permit the open side, bridges allow lower flight', () => {
+  const game = new Pilot({ events: [] });
+  const base = ring(1, 0.5);
+  game.move(-0.4, 0.75, 0.9);
+  for (const [action, pass] of [
+    ['pylon', true],
+    ['fence', false],
+    ['bridge', true],
+    ['lock', false],
+    ['portal', false],
+  ]) {
+    assert.equal(game.precision({ ...base, action }, 1) >= 0.36, pass, action);
+  }
+  game.move(0.5, -0.75, 0.95);
+  assert.equal(game.precision({ ...base, action: 'pylon' }, 1), 0);
 });

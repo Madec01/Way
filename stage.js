@@ -16,10 +16,11 @@ const text = (id, value) => {
   if (node.textContent !== value) node.textContent = value;
 };
 const grade = q => (q >= 0.975 ? 'S+' : q >= 0.9 ? 'S' : q >= 0.8 ? 'A' : q >= 0.65 ? 'B' : 'C');
-const recordKey = (difficulty, assist) => 'pilot.boss1.1.' + difficulty + (assist ? '.assist' : '');
-function best(difficulty, assist) {
+const recordKey = (difficulty, assist, edition = 2) =>
+  'pilot.boss1.' + edition + '.' + difficulty + (assist ? '.assist' : '');
+function best(difficulty, assist, edition) {
   try {
-    return JSON.parse(get(recordKey(difficulty, assist), 'null'));
+    return JSON.parse(get(recordKey(difficulty, assist, edition), 'null'));
   } catch {
     return null;
   }
@@ -40,6 +41,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     raf,
     abort,
     game,
+    world,
     show,
     stats,
     settings,
@@ -66,8 +68,8 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
   function flightOptions() {
     const initial = modes[level.difficulty] ? level.difficulty : 'normal';
     return (
-      '<div class="flightArt"><canvas id="shipDemo" width="520" height="196"></canvas><div><b>Boss 1</b><small>01:00 · Altitude</small></div></div>' +
-      '<p>Glisse n’importe où pour piloter. Passe entre les deux ailes lumineuses et suis le ruban. Évite les parois rouges.</p>' +
+      '<div class="flightArt"><canvas id="shipDemo" width="520" height="196"></canvas><div><b>Boss 1</b><small>01:00 · Ciel de braise</small></div></div>' +
+      '<p>Glisse n’importe où pour piloter. Suis les éclats dorés et évite le rouge. Sur un drone, aligne-toi et touche avec un second doigt au signal TIR (ou Espace). Tir automatique en Accessible et Zen.</p>' +
       '<div class="stageModes">' +
       Object.entries(modes)
         .map(([v, n]) => '<button data-flight="' + v + '" aria-pressed="' + (initial === v) + '">' + n + '</button>')
@@ -100,7 +102,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     ({ level, music } = current());
     if (kind === 'pilot') {
       dialog(
-        'Vol inaugural',
+        'Ciel de braise',
         flightOptions(),
         '<button id="stageClose">Retour</button><button id="pilotZen">Vol Zen</button><button class="go" id="stageGo">Décoller</button>'
       );
@@ -170,6 +172,18 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         chart = buildCourse(await res.json(), settings.difficulty);
         if (chart.audio.sha256 !== level.audio.sha256) throw Error('Master incompatible');
         duration = chart.duration;
+        progress('Construction de la cité…');
+        const [{ flightWorld }, structures] = await Promise.all([
+          import('./flight-world.js'),
+          fetch('assets/pilot/structures' + ($('quality').value === 'lite' ? '-lite' : '') + '.json', {
+            signal: token.signal,
+          }).then(r => r.json()),
+        ]);
+        if (token.signal.aborted) return;
+        world = flightWorld(canvas, chart, settings.color, structures);
+        settings.edition = world ? 2 : 1;
+        canvas.style.opacity = world ? '0' : '';
+        if (!world) for (const e of chart.events) delete e.action;
       } else {
         const { loadLive } = await import('./live-audio.js');
         if (token.signal.aborted) return;
@@ -196,6 +210,10 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     } catch (e) {
       if (token.signal.aborted) return;
       if (!stage.hidden) close();
+      else if (world) {
+        world.dispose();
+        world = null;
+      }
       options();
       text('stageStatus', e.message || 'Chargement impossible');
     }
@@ -234,7 +252,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     }
     status = 'running';
     frameTime = 0;
-    text('stageBrand', caption() + (game && settings.zen ? ' · ZEN' : ''));
+    text('stageBrand', caption() + (game && !world ? ' · V46' : '') + (game && settings.zen ? ' · ZEN' : ''));
     if (document.hidden || audio.state !== 'running') pause();
     else frame();
   }
@@ -256,6 +274,9 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     card.close();
     if (!stage.hidden) {
       halt();
+      world?.dispose();
+      world = null;
+      canvas.style.opacity = '';
       show?.dispose();
       show = game = null;
       $('stageTools').replaceChildren();
@@ -281,10 +302,10 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     if (game) {
       if (end) title = settings.zen ? 'Vol terminé' : 'Arrivée';
       const q = stats.accuracy || 0;
-      let high = best(settings.difficulty, settings.assist);
+      let high = best(settings.difficulty, settings.assist, settings.edition);
       if (end && !settings.zen && (!high || stats.score > high.score)) {
         high = { score: stats.score, grade: grade(q), accuracy: q };
-        put(recordKey(settings.difficulty, settings.assist), JSON.stringify(high));
+        put(recordKey(settings.difficulty, settings.assist, settings.edition), JSON.stringify(high));
       }
       block = '<p>Boss 1 · ' + modes[settings.difficulty] + ' · ' + fmt(end ? duration : Math.max(offset, 0)) + '</p>';
       if (!settings.zen)
@@ -297,6 +318,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
           Math.round(q * 100) +
           ' % · Combo ×' +
           (game.peak ?? stats.combo) +
+          (world ? '<br>Drones · ' + game.hits + ' / ' + chart.events.filter(e => e.action === 'shot').length : '') +
           '</div></div><p>Record de vol · ' +
           (high?.score ?? 0).toLocaleString('fr-FR') +
           '</p>';
@@ -341,7 +363,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     let energy;
     ctx.save();
     if (game) {
-      stats = game.frame(ctx, w, h, t - inputDelay, v);
+      stats = game.frame(world ? null : ctx, w, h, t - inputDelay, v);
       if (stats.combo > lastCombo) euphoria.score(t, 1);
       if (stats.combo === 0 && lastCombo) euphoria.score(t, 0);
       lastCombo = stats.combo;
@@ -358,9 +380,25 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         settings.zen ? fmt(position) : '×' + stats.combo + '  ·  ' + Math.round(100 * (stats.accuracy || 0)) + ' %'
       );
       text('stageScore', settings.zen ? '' : stats.score.toLocaleString('fr-FR'));
+      const next = chart.events[game.index];
+      const armed = next?.action === 'shot' && next.time - v < 1.12 && !game.shots.has(next);
+      const aligned = armed && game.precision(next, t - inputDelay) >= 0.36;
+      const prompt = armed
+        ? !aligned
+          ? 'Vise le noyau lumineux'
+          : game.auto
+            ? 'Tir automatique'
+            : Math.abs(next.time - v) <= game.window
+              ? 'TIR'
+              : 'Verrouillé · Prépare le tir'
+        : '';
       text(
         'stageToast',
-        t < 0 ? 'Glisse pour piloter  ·  ' + Math.ceil(-t) : stats.message || (boost.active ? 'Euphorie' : '')
+        armed
+          ? prompt
+          : t < 0
+            ? (world ? 'Glisse pour piloter  ·  ' : 'Mode classique sans WebGL 2 · ') + Math.ceil(-t)
+            : stats.message || (boost.active ? 'Euphorie' : '')
       );
     } else {
       energy = show.frame(ctx, w, h, position, elapsed);
@@ -369,7 +407,8 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       text('stageToast', show.message);
     }
     ctx.restore();
-    render(Math.max(0, v), [], [], false, level.beats, level.fx, level.spectrum, level.track, energy);
+    if (world) world.draw(game, v, w, h, energy);
+    else render(Math.max(0, v), [], [], false, level.beats, level.fx, level.spectrum, level.track, energy);
     if (t >= duration + (game ? Math.max(0, inputDelay) : 0)) pause(true);
     else raf = requestAnimationFrame(frame);
   }
@@ -391,6 +430,11 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         return;
       }
       if (game) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (!e.repeat && key === 'keydown') game.fire(songTime(e.timeStamp) - inputDelay);
+          return;
+        }
         if (e.code.startsWith('Arrow')) e.preventDefault();
         game.key(e.code, key === 'keydown');
       }

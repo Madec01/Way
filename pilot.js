@@ -19,6 +19,10 @@ export class Pilot {
   constructor(chart, { zen = false, sensitivity = 1, assist = false, color = '#50f7ff', vibrate = () => {} } = {}) {
     this.chart = chart;
     this.zen = zen;
+    this.auto = zen || chart.difficulty === 'accessible';
+    this.window = { rift: 0.115, expert: 0.145, normal: 0.19 }[chart.difficulty] ?? 0.2;
+    this.hits = 0;
+    this.shots = new Map();
     this.sensitivity = clamp(Number(sensitivity) || 1, 0.4, 3);
     this.assist = assist;
     this.color = /^#[0-9a-f]{6}$/i.test(color) ? color : '#50f7ff';
@@ -47,6 +51,7 @@ export class Pilot {
   }
   input(type, id, x, y, t, w, h) {
     if (!w || !h || !Number.isFinite(t + x + y)) return;
+    if (type === 'down' && this.pointer && this.pointer.id !== id) return this.fire(t);
     if (type === 'down' && this.pointer == null) {
       this.pointer = { id, x, y };
     } else if (this.pointer?.id === id) {
@@ -92,10 +97,33 @@ export class Pilot {
     }
     return this.pos;
   }
+  fire(t) {
+    const e = this.chart.events[this.index];
+    if (!e || this.auto || e.action !== 'shot' || Math.abs(t - e.time) > this.window || this.shots.has(e)) return false;
+    const aim = this.precision(e, t);
+    const rhythm = clamp(1.25 - (0.84 * Math.abs(t - e.time)) / this.window, 0, 1);
+    this.shots.set(e, { t, quality: Math.min(aim, rhythm) });
+    return true;
+  }
   precision(e, t) {
     const p = this.at(t, e),
       q = pilotTarget(e, t, this.target);
-    const d = Math.hypot(p.x - q.x, p.y - q.y) / e.r;
+    const dx = p.x - q.x,
+      dy = p.y - q.y;
+    const side = e.x < 0 ? -1 : 1;
+    // The safe side of an obstruction is open. A centre-line pass still
+    // earns the strongest precision bonus, but either flank can work.
+    let d = Math.hypot(dx, dy) / e.r;
+    if (e.action === 'fence' || e.action === 'pylon') {
+      const along = side * dx;
+      const clear = along >= -e.r || (e.action === 'pylon' && along <= -e.r - 0.52);
+      if (clear) return Math.max(0.68, 1 - Math.abs(dx) * 0.38);
+      return 0;
+    }
+    if (e.action === 'bridge') return dy >= -e.r ? Math.max(0.68, 1 - Math.abs(dy) * 0.38) : 0;
+    if (e.action === 'lock') d = Math.abs(dx) / e.r;
+    if (e.action === 'portal') d = Math.max(Math.abs(dx), Math.abs(dy)) / e.r;
+    if (e.action === 'shot') d *= 0.78;
     return d <= 0.25 ? 1 : d <= 1 ? 1 - (d - 0.25) * 0.74 : 0;
   }
   judge(e, precision, t) {
@@ -108,6 +136,7 @@ export class Pilot {
     const close = !pass && Math.hypot(p.x - centre.x, p.y - centre.y) < e.r * 1.3;
     if (!this.zen || pass) this.effects.push({ x: p.x, y: p.y, t, pass, perfect, portal: e.kind === 'portal' });
     this.power = clamp(this.power + (pass ? (perfect ? 0.14 : 0.067) * mult : -0.16), 0, 1);
+    if (e.action === 'shot' && pass) this.hits++;
     if (this.zen) return;
     const earned = pass ? precision : 0;
     this.total += earned;
@@ -117,6 +146,7 @@ export class Pilot {
     f.score += Math.round(1000 * mult * earned * (1 + Math.min(f.combo, 20) * 0.024));
     this.hintEnd = t + 0.46;
     f.message = perfect ? 'Parfait' : pass ? (precision > 0.72 ? 'Excellent' : 'Franchi') : close ? 'Frôlé' : 'Contact';
+    if (e.action === 'shot') f.message = pass ? (perfect ? 'Tir parfait' : 'Drone touché') : 'Tir manqué';
     if (pass && (perfect || e.importance > 0.7 || e.kind === 'portal'))
       this.vibrate(e.kind === 'portal' ? 26 : perfect ? 12 : 6);
   }
@@ -135,7 +165,12 @@ export class Pilot {
     while (this.index < a.length) {
       const e = a[this.index];
       if (t < e.time - 1e-7) break;
-      if (e.kind === 'flow') {
+      if (e.action === 'shot') {
+        if (this.auto && !this.shots.has(e)) this.shots.set(e, { t: e.time, quality: this.precision(e, e.time) });
+        const shot = this.shots.get(e);
+        if (!shot && t < e.time + this.window) break;
+        this.judge(e, shot?.quality ?? 0, Math.max(e.time, shot?.t ?? e.time + this.window));
+      } else if (e.kind === 'flow') {
         // Fixed musical samples, independent of RAF and rendering quality.
         while (e.time + this.flowStep / 60 <= Math.min(e.end, t) + 1e-7) {
           this.flowSum += this.precision(e, e.time + this.flowStep / 60);

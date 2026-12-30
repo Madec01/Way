@@ -96,6 +96,19 @@ export function validateCourse(chart) {
   return issues;
 }
 
+// Named musical crossings, in seconds of the Boss 1 master. Keep the
+// source chart intact so timing and reach validation stay independent.
+const volleys = new Set([23.3955, 24.7758, 33.553, 39.537, 43.229, 45.075]);
+function mission(e, rank) {
+  if (volleys.has(e.time) || (rank === 0 && e.time === 24.0835) || (rank >= 2 && e.time === 55.6874)) return 'shot';
+  if (e.kind === 'portal') return 'portal';
+  if (e.kind === 'flow') return 'flow';
+  if (e.kind === 'wall' || e.kind === 'wave') return 'fence';
+  if ([2.2299, 16.9061, 31.735, 40.461, 44.153, 53.381].includes(e.time)) return 'bridge';
+  if (e.kind === 'gate') return 'lock';
+  return 'pylon';
+}
+
 export function buildCourse(data, difficulty = 'normal') {
   if (data.version !== 1 || data.type !== 'rift-pilot' || !Object.hasOwn(pilotModes, difficulty))
     throw Error('Édition PILOT incompatible');
@@ -109,6 +122,7 @@ export function buildCourse(data, difficulty = 'normal') {
     const e = {
       ...raw,
       ...node,
+      action: mission(raw, mode.rank),
       r: round(clamp(mode.r * raw.opening, 0.2, 0.42)),
       approach: round(mode.approach + raw.preview),
     };
