@@ -2,6 +2,14 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V73 • La nef des voix
+
+[Final Battle Drop](https://madec01.github.io/Way/#finalbattle) · [Extrait du décor avec le master, de 3 min 21,85 s à 3 min 27,85 s](docs/atlas.mp4)
+
+En graphismes 3D adaptative, deux rangées de statues de profil bordent la nef. Les kicks font basculer les têtes. L’ouverture des mâchoires suit l’enveloppe du chant principal à gauche et des chœurs à droite. Les phonèmes ne sont pas transcrits. L’extrait montre le décor seul en caméra douce. Le décor léger et la réduction des animations conservent les panoramas de secours.
+
+Le fichier [atlas.blend](art/atlas.blend) contient une travée et ses instances. Pour reconstruire le modèle depuis la racine du dépôt, exécuter `blender -b -P offline/sentinels-blender.py -- "$PWD"` avec Blender 4.3.2. Cette commande remplace le fichier Blender et le maillage compact. Le moteur anime les pivots au temps du master. Pour recalculer les courbes avec NumPy, SciPy et FFmpeg, exécuter `python offline/choir.py /chemin/prive` sur les trois exports Drums, Vocals et Backing Vocals alignés sur le master. Aucun de ces stems n’est distribué.
+
 ### V72 • Signature MaDeC Games
 
 L’intro dure quatre mesures (7,68 s). Le logo RIFT arrive sur la reprise des basses à 3,84 s. Si la lecture automatique est bloquée, choisir **Avec le son**. Le bouton **Passer** reste accessible dès le début.

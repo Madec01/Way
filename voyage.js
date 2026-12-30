@@ -1,3 +1,4 @@
+import {statueVertex,statueFragment,statueMesh} from './sentinels.js';
 import { garden } from './biomes.js';
 import { itinerary, hues } from './itinerary.js';
 import { district } from './landmarks.js';
@@ -29,6 +30,23 @@ float finale(){return smoothstep(3.,4.,chapter);}
 // The waterline travels through the frame before the horizon disappears.
 float immersion(){return smoothstep(.03,1.53,chapter)*(1.-smoothstep(2.55,3.98,chapter));}
 mat2 roll(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+float aisle(){return 6.8*max(.92,size.x/size.y);}
+vec4 projectWorld(vec2 p,float z){
+  float bend=.015*sin(time*.45+.03*z)*max(z,0.);
+  p.x+=bend;
+
+  // Only the scenery converges into the gate. The HUD and hit plane stay fixed.
+  if(pull>0.){
+    float tunnel=pull*(.46+.54*smoothstep(0.,38.,z));
+    p=roll(.12*tunnel)*p*(1.-.78*tunnel);
+    p.y-=.088*z*tunnel;
+  }
+
+  p=roll(camera.x)*p;
+  float focal=1.48;
+  p.y+=camera.y*.26*z/focal;
+  return vec4(p.x*focal*size.y/size.x,p.y*focal+.268*z,.994*z-.4,z);
+}
 vec2 viewPlane(vec2 p){return roll(-camera.x)*(p-vec2(0.,camera.y*.13));}
 `;
 const noise = `
@@ -406,20 +424,9 @@ void main(){
     if(world==2) p.y+=abs(torsion)*max(0.,abs(p.x)-2.)*.48;
     if(world==1) p.y+=abs(torsion)*depthMix*5.;
   }
-  float bend=.015*sin(time*.45+.03*z)*max(z,0.);
-  p.x+=bend;
-  depth=z;
-  // Only the scenery converges into the gate. The HUD and hit plane stay fixed.
-  if(pull>0.){
-    float tunnel=pull*(.46+.54*smoothstep(0.,38.,z));
-    p=roll(.12*tunnel)*p*(1.-.78*tunnel);
-    p.y-=.088*z*tunnel;
-  }
   if(abs(side)==1.) p.x+=sign(p.x)*cityPulse.w*2.7;
-  p=roll(camera.x)*p;
-  float focal=1.48;
-  p.y+=camera.y*.26*z/focal;
-  gl_Position=vec4(p.x*focal*size.y/size.x,p.y*focal+.268*z,.994*z-.4,z);
+  depth=z;
+  gl_Position=projectWorld(p,z);
 }`;
 const fragment =
   `#version 300 es
@@ -573,7 +580,14 @@ void main(){
   if(world==1)col=mix(col,mainColor*(.18+.36*n)+accent*reflection*.45,ruins()+finale());
   if(battle>.5){
     float river=abs(x+sin(y*.19)*.72+.35*n);
-    col=col*.49+(.21+bands.x*.22+burst*.32)*accent*exp(-river*.82)*(.6+h);
+    float nave=abs(x)/aisle();
+    float base=abs(fract((y+6.)/12.)-.5);
+    float seam=abs(fract(nave*4.)-.5);
+    col=mix(vec3(.024,.012,.048),mainColor,.09+.09*h);
+    col+=.055*accent*(step(.49,base)+step(.48,seam));
+    col+=accent*exp(-abs(nave-.51)*100.)*(.25+bands.x*.45);
+    col+=mix(mainColor,accent,h)*pow(n,3.)*exp(-base*6.)*smoothstep(.23,.72,nave);
+    col+=(.1+bands.x*.14+burst*.28)*accent*exp(-river*.82)*(.6+h);
   }
   col+=cityWave(abs(y))*(mainColor+accent)*.41;
   col+=echoLight(abs(y))*(mainColor+col);
@@ -651,7 +665,7 @@ function create(canvas) {
       );
     }
     const names = [
-      'camera',
+      'pose', 'camera',
       'response',
       'cityPulse', 'battle',
       'pull',
@@ -689,17 +703,35 @@ function create(canvas) {
     gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(i, i ? 4 : 3, gl.FLOAT, false, 28, i ? 12 : 0);
   }
-  let active,
+  let statues, sculpt, active,
     count,
     sections,
     plants,
+    previousTrack,
     last = -10,
     budget = 680000,
     slow = 0;
   return (track, t, w, h, beats, fx, m, mid, high) => {
     if (gl.isContextLost()) return false;
     const world = worlds[track] ?? worlds.boss1;
-    if (active !== world) {
+    const choir = track === 'finalbattle';
+    if (choir && statues === undefined) {
+      try {
+        statues = statueMesh(gl);
+        if (statues) {
+          const common = '#version 300 es\n' + uniforms;
+          sculpt = program(common + statueVertex, common + statueFragment);
+          gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        }
+      } catch (e) {
+        statues = null;
+        gl.bindVertexArray(null);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        console.warn('RIFT • décor de secours', e);
+      }
+    }
+    const nave = choir && statues;
+    if (!nave && active !== world) {
       const vertices = meshFor(world.id);
       const districts = itinerary(track).map(([, , type], i) => district(type, i));
       districts.push(garden(world.id));
@@ -718,6 +750,8 @@ function create(canvas) {
       active = world;
       last = -10;
     }
+    if (track !== previousTrack) last = -10;
+    previousTrack = track;
     const dt = t - last;
     if (dt >= 0 && dt < 0.014 && canvas.width > 0) return true;
     if (!m.menu && dt > 0.038 && dt < 0.5) slow++;
@@ -726,10 +760,10 @@ function create(canvas) {
       budget = Math.floor(budget * 0.55);
       slow = 0;
     }
-    const scale = Math.min(devicePixelRatio, 1.35, Math.sqrt((m.menu ? 155000 : budget) / (w * h)));
+    const scale = Math.min(devicePixelRatio, 1.35, Math.sqrt((m.compact ? 112000 : m.menu ? 155000 : budget) / (w * h)));
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
-    const bloom = budget > 275000;
+    const bloom = !m.compact && budget > 275000;
     gl.bindFramebuffer(gl.FRAMEBUFFER, bloom ? target : null);
     if (canvas.width !== width || canvas.height !== height || last === -10) {
       canvas.width = width;
@@ -766,7 +800,7 @@ function create(canvas) {
     const fracture = city?.waves.findLast(w => w.kind === 'cut' && w.collision);
     const split = fracture && !fixed && !steady ? city.strength *
       Math.sin(Math.PI * Math.min(1, Math.max(0, (city.t - fracture.time) / .54))) ** 2 : 0;
-    for (const u of [sky, ground, geometry]) {
+    for (const u of [sky, ground, nave ? sculpt : geometry]) {
       if (u === ground) {
         gl.enable(gl.DEPTH_TEST);
         if (world.id === 3) continue;
@@ -798,6 +832,10 @@ function create(canvas) {
       gl.uniform3fv(u.mainColor, neon[0]);
       gl.uniform3fv(u.accent, neon[1]);
       gl.uniform3f(u.bands, m.bass, mid, high);
+      if (u === sculpt) {
+        statues(u.pose, fixed ? 0 : t, m.energy.live, m.compact);
+        continue;
+      }
       if (u !== geometry) gl.drawArrays(gl.TRIANGLES, 0, 3);
       else if (chapter >= 1 && (world.id === 2 || world.id === 5 || world.id === 6)) {
         gl.drawArrays(gl.TRIANGLES, count - particleVertices, particleVertices);
