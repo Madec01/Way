@@ -170,3 +170,32 @@ test('Steering • independent travel and damping on the same 20px input', () =>
   assert.ok(high[0] < direct[0] * 0.65);
   assert.ok(high[1] > 0.14 && high[1] < 0.16);
 });
+
+for (const difficulty of Object.keys(book.charts)) {
+  test('Figures • independent thumbs and drop loops • ' + difficulty, () => {
+    const game = new RhythmFlight({ ...book, ...book.charts[difficulty] }, { figures: true });
+    const first = game.figures[0];
+    assert.ok(game.figures.length > 10);
+    for (const time of book.resonance) assert.ok(game.figures.some(q => q.time === time && q.loop));
+    const tap = t => {
+      game.input('down', 2, 100, 300, t, 800, 400);
+      game.input('up', 2, 100, 300, t + 0.02, 800, 400);
+    };
+    tap(first.time - 0.4);
+    assert.equal(game.pointer, null);
+    assert.equal(game.tricks, 0);
+    game.input('down', 1, 620, 300, first.time - 0.3, 800, 400);
+    game.input('move', 1, 645, 300, first.time - 0.1, 800, 400);
+    const target = game.x;
+    tap(first.time);
+    tap(first.time + 0.12);
+    assert.equal(game.x, target);
+    assert.equal(game.tricks, 1);
+    assert.equal(game.trick.perfect, true);
+    assert.equal(game.pointer, 1);
+    game.input('move', 1, 510, 260, first.time + 0.2, 800, 400);
+    assert.ok(game.x < target);
+    game.resetInputs();
+    assert.equal(game.pointer, null);
+  });
+}

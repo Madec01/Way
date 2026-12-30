@@ -1,3 +1,4 @@
+import { drawFigure } from './flight-tricks.js';
 import { RhythmFlight } from './rhythm-flight.js';
 import { validateFlight } from './flight-path.js';
 import { outputTime } from './sync.js';
@@ -101,12 +102,12 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         'Rhythm Flight',
         `
       <div class="flightArt"><canvas id="shipDemo" width="520" height="196"></canvas><div><b>Boss 1</b><small>${edit ? 'Boucle Atelier' : '02:27 · MaDeC'}</small></div></div>
-      <p>Glisse sans lever le doigt. Quand la flèche devient dorée, donne une impulsion dans son sens. Passe entre les portes sur le temps.</p>
+      <p>Glisse à droite pour piloter. À gauche, touche quand la bille rejoint le cercle. Bleue pour un tonneau, dorée pour un looping.</p>
       <div class="stageModes" ${edit ? 'hidden' : ''}>${Object.entries(modes)
         .map(([v, n]) => `<button data-flight="${v}">${n}</button>`)
         .join('')}</div>
       <div class="flightSettings rig">
-      <label>Vue <select id="view50"><option value="in">Cockpit</option><option value="out">Poursuite</option></select></label>
+      <label><input id="figures" type="checkbox"> Figures</label><label>Vue <select id="view50"><option value="in">Cockpit</option><option value="out">Poursuite</option></select></label>
       <label><input id="guide" type="checkbox"> Trajectoire</label>
       </div>
       <details><summary>Réglages de vol</summary>
@@ -126,6 +127,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         color: colors.includes(paint) ? paint : colors[0],
       };
       $('view50').value = get('view50', 'in');
+      $('figures').checked = get('figures', '1') === '1';
       $('guide').checked = get('guide', '1') === '1';
       $('invert').checked = get('invert', '0') === '1';
       $('motion50').value = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -186,6 +188,8 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       await audio.resume();
       if (kind === 'pilot') {
         settings.zen = zen;
+        settings.figures = $('figures').checked;
+        put('figures', +settings.figures);
         settings.cockpit = $('view50').value === 'in';
         settings.motion = +$('motion50').value;
         settings.guide = $('guide').checked;
@@ -216,7 +220,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         duration = Math.min(settings.edit?.end ?? chart.duration, music.duration);
         world = flightWorld(canvas, chart, settings.color, structures, settings);
         if (!world) throw Error('Le vol nécessite WebGL 2.');
-        canvas.style.opacity = '0';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
       } else {
         const { loadLive } = await import('./live-audio.js');
         if (token.signal.aborted) return;
@@ -374,6 +378,13 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
           '</div></div><p>Record de vol · ' +
           (high?.score ?? 0).toLocaleString('fr-FR') +
           '</p>';
+      if (settings.figures)
+        block +=
+          '<p>Figures · ' +
+          game.tricks +
+          ' / ' +
+          game.figures.filter(g => g.time <= (end ? duration : offset) || g.played).length +
+          '</p>';
       if (!end) block += steeringControls();
     } else block = show.summary(end);
     dialog(
@@ -416,6 +427,8 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     let energy;
     if (game) {
       stats = game.frame(t - inputDelay);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      drawFigure(ctx, game, v, w, h);
       text(
         'stageInfo',
         settings.zen ? fmt(position) : '×' + stats.combo + '  ·  ' + Math.round(100 * (stats.accuracy || 0)) + ' %'
@@ -472,6 +485,10 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         return;
       }
       if (game) {
+        if (e.code === 'Space' && settings.figures) {
+          e.preventDefault();
+          if (key === 'keydown' && !e.repeat) game.perform(songTime(e.timeStamp) - inputDelay);
+        }
         if (e.code.startsWith('Arrow')) {
           e.preventDefault();
           game.key(e.code, key === 'keydown', songTime(e.timeStamp) - inputDelay);

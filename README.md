@@ -2,7 +2,9 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-### V58 • Rhythm Flight
+### V59 • Rhythm Flight
+
+Pouce droit pour piloter, pouce gauche pour les figures facultatives. Toucher la zone gauche (40 % de l’écran) quand la bille rejoint son socle, ou appuyer sur Espace. Bleu pour un tonneau, or pour un looping. Les figures chargent la résonance et sont comptées séparément. Désactiver Figures pour piloter sur tout l’écran.
 
 Dans Réglages de vol ou en pause, la sensibilité règle la distance parcourue et l’inertie amortit les petits mouvements. Les valeurs initiales sont de 70 % et 65 %. Les sensibilités plus basses de la V57 sont conservées.
 

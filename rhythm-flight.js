@@ -1,3 +1,4 @@
+import { figures } from './flight-tricks.js';
 import { clears, stroke, flightDistance, clearSection, depth } from './flight-physics.js';
 import { samplePath } from './flight-path.js';
 
@@ -12,6 +13,8 @@ export class RhythmFlight {
     this.motion = settings.motion ?? 1;
     this.start = settings.edit?.start ?? 0;
     this.end = settings.edit?.end ?? chart.duration;
+    this.figures = settings.figures ? figures(chart, this.start, this.end) : [];
+    this.tricks = 0;
     this.tick = Math.ceil(this.start * rate);
     this.index = chart.gates.findIndex(g => g.time >= this.start);
     if (this.index < 0) this.index = chart.gates.length;
@@ -35,10 +38,25 @@ export class RhythmFlight {
   resetInputs() {
     this.keys.clear();
     this.pointer = null;
+    this.speedX = this.speedY = 0;
     this.x = this.vx;
     this.y = this.vy;
   }
+  perform(t) {
+    const cue = this.figures.find(g => !g.played && Math.abs(g.time - t) <= 0.24);
+    if (!cue) return;
+    cue.played = true;
+    const perfect = Math.abs(t - cue.time) <= 0.095;
+    this.trick = { ...cue, start: t, perfect };
+    this.tricks++;
+    this.feedback.power = Math.min(1, this.feedback.power + (perfect ? 0.25 : 0.12));
+    if (!this.settings.zen) this.settings.vibrate?.(cue.loop ? [10, 35, 16] : 12);
+  }
   input(op, id, x, y, t, w, h) {
+    if (op === 'down' && this.settings.figures && x < w * 0.4) {
+      this.perform(t);
+      return;
+    }
     if (op === 'down' && this.pointer == null) {
       this.pointer = id;
       this.lastX = x;
@@ -127,10 +145,16 @@ export class RhythmFlight {
       const inertia = this.settings.inertia ?? (this.settings.assist ? 0.65 : 0);
       const errorToStick = Math.hypot(this.x - this.vx, this.y - this.vy);
       const quick = Math.min(1, errorToStick / 0.12);
-      const tau = 0.012 + inertia * (0.114 - 0.09 * quick);
-      const smooth = 1 - Math.exp(-1 / (rate * tau));
-      const dx = (this.x - this.vx) * smooth,
-        dy = (this.y - this.vy) * smooth;
+      // A damped spring carries lateral momentum through a reversal.
+      // Integrate in fixed audio ticks. No lingering drift after release.
+      const tau = 0.01 + inertia * (0.046 - 0.026 * quick);
+      const k = 1 / (rate * tau);
+      const drag = Math.exp(-1.75 * k);
+      const pull = ((1 - drag) * k) / 1.75;
+      this.speedX = drag * this.speedX + pull * (this.x - this.vx);
+      this.speedY = drag * this.speedY + pull * (this.y - this.vy);
+      const dx = bound(this.vx + this.speedX) - this.vx,
+        dy = bound(this.vy + this.speedY) - this.vy;
       this.vx += dx;
       this.vy += dy;
       // Wings lead the lens. Build bank quickly, then ease out of a turn.

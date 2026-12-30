@@ -54,7 +54,7 @@ const { chromium } = require('playwright');
           const k = (0.206 * Math.min(innerWidth, innerHeight)) / g.settings.sensitivity;
           document.querySelector('#surface').dispatchEvent(
             new PointerEvent('pointer' + type, {
-              clientX: innerWidth * 0.45 + k * (pos.x - start.x),
+              clientX: innerWidth * 0.69 + k * (pos.x - start.x),
               clientY: innerHeight * 0.72 + k * (pos.y - start.y),
               pointerId: 5,
               pointerType: 'touch',
@@ -66,13 +66,30 @@ const { chromium } = require('playwright');
         while (step < to) {
           window.step = Math.min(to, step + 1 / 60);
           fire('move');
+          if (g.figures.some(q => !q.played && step >= q.time && step - q.time < 0.02)) {
+            for (const type of ['down', 'up'])
+              document
+                .querySelector('#surface')
+                .dispatchEvent(
+                  new PointerEvent('pointer' + type, {
+                    clientX: 75,
+                    clientY: innerHeight * 0.72,
+                    pointerId: 6,
+                    pointerType: 'touch',
+                    bubbles: true,
+                  })
+                );
+            if (g.pointer !== 5) throw Error('Pilotage interrompu');
+          }
         }
       };
     });
     for (const [t, name] of [
+      [3.5, 'cue'],
+      [4.34, 'roll'],
       [5, 'start'],
       [16, 'tunnel'],
-      [22.62, 'drop'],
+      [22.85, 'drop'],
       [30, 'spires'],
       [59, 'canyon'],
       [117, 'portrait'],
@@ -96,7 +113,11 @@ const { chromium } = require('playwright');
     if (
       errors.length ||
       !(await p.evaluate(
-        () => g.hits > 0.94 * g.chart.gates.length && !!localStorage['stage.flight.boss1.v2.' + g.chart.difficulty]
+        () =>
+          g.tricks === g.figures.length &&
+          g.tricks > 0 &&
+          g.hits > 0.94 * g.chart.gates.length &&
+          !!localStorage['stage.flight.boss1.v2.' + g.chart.difficulty]
       ))
     )
       throw Error('Contrôle de vol');

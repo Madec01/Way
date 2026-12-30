@@ -250,29 +250,49 @@ export function flightWorld(surface, chart, color, data, settings) {
     structures(t);
     rails?.(t);
     enemy.userData.animate(t, beat, charge);
-    hero.visible = !game.cockpit;
+    // Pull back during an earned figure. The roll belongs to the hull,
+    // keeping the horizon and the right thumb in the same frame.
+    const trick = game.trick;
+    const u = trick ? (t - trick.start) / trick.duration : -1;
+    const reveal = smooth(u, 0, 0.15) * (1 - smooth(u, 0.85, 1));
+    const chase = game.cockpit ? reveal : 1;
+    const angle = Math.PI * 2 * smooth(u, 0.045, 0.955);
+    const loop = trick?.loop;
+    hero.visible = chase > 0.02;
     hero.position.copy(origin);
-    hero.scale.setScalar(0.62);
+    hero.scale.setScalar(0.62 * chase);
     const flight = flightAttitude(game, t, path, ahead, age);
     hero.rotation.set(game.pitch + 0.075, -game.bank * 0.27, flight.wings, 'YXZ');
-    hero.userData.animate(t, beat, charge);
+    if (reveal > 0) {
+      const arc = 1 - Math.cos(angle);
+      if (loop) {
+        hero.rotateX(angle);
+        hero.position.y += arc * 0.57;
+        hero.position.z -= Math.sin(angle) * 0.64;
+      } else {
+        hero.rotateZ(angle * trick.sign);
+        hero.position.x -= trick.sign * Math.sin(angle) * 0.36;
+        hero.position.y += arc * 0.17;
+      }
+    }
+    hero.userData.animate(t, beat, charge + reveal * 0.52);
 
     const dt = t - (hit?.t ?? -10);
     const glow = Math.exp(-dt * 7) * (hit?.gate.intensity ?? 1);
     pulse.position.copy(origin);
     pulse.position.y += 1;
     pulse.color.setHex(hit?.perfect ? 0xffdb7a : hit?.pass ? 0x78edff : 0xff2244);
-    pulse.intensity = 55 * glow + drop * 40;
+    pulse.intensity = 55 * glow + drop * 40 + reveal * 48;
     const turn = Math.atan2(ahead.x - path.x, path.z - ahead.z);
     path.pitch = Math.atan2(ahead.y - path.y, path.z - ahead.z);
     path.roll = flight.roll;
-    const chase = !game.cockpit;
+
     const body = chase ? place(flightTime(chart.distance, -origin.z - 4.48), game.vx, game.vy) : origin;
-    camera.position.copy(body);
-    camera.position.y += chase ? 1.12 : 0;
+    camera.position.copy(origin).lerp(body, chase);
+    camera.position.y += 1.12 * chase;
     if (hit && !hit.safe) camera.position.y += game.motion * glow * 0.095 * Math.sin(dt * 65);
     camera.rotation.set(
-      path.pitch * 0.84 - (chase ? 0.09 : 0.055) + flight.pitch,
+      path.pitch * 0.84 - (0.055 + 0.035 * chase) + flight.pitch,
       -turn * 0.83 + flight.yaw,
       path.roll,
       'YXZ'
@@ -315,7 +335,7 @@ export function flightWorld(surface, chart, color, data, settings) {
       afterburn.animate(t, age, drop, charge, game.motion, w / h, hit, dt, a);
     } else afterburn.animate(t, age, drop, charge, game.motion, w / h);
     renderer.render(scene, camera);
-    cockpit.draw(renderer, game, t, w / h, path, pulse);
+    if (!chase) cockpit.draw(renderer, game, t, w / h, path, pulse);
   }
   return {
     draw,
