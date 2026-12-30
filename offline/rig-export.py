@@ -95,11 +95,12 @@ scene.frame_set(49)
 deps=bpy.context.evaluated_depsgraph_get()
 # Batch decimation before extraction to reuse one evaluated dependency graph.
 proxies={}
-if stem=='sanctuary':
-    for source in ['wheel','bird','titan','keystone','door','dome','court','belvedere','ruin','choirLoft','crypt','suspension']:
+if stem=='sanctuary' or globals().get('simplify'):
+    for source in globals().get('simplify') or ['wheel','bird','titan','keystone','door','dome','court','belvedere','ruin','choirLoft','crypt','suspension']:
         col,_,items=models[source]
         for o,m,g in items:
-            if len(o.data.polygons)<=7:continue
+            if globals().get("simplify") and o.parent["control"]=="bloom":continue
+            if len(o.data.polygons)<=(16 if globals().get('simplify') else 7):continue
             tmp=bpy.data.objects.new('Simplify',o.data)
             col.objects.link(tmp)
             tmp.modifiers.new('Light','DECIMATE').ratio=.33
@@ -117,7 +118,7 @@ with (out/(stem+'.bin')).open('wb') as stream:
         for o,m,g in objects:
             if low and o.name.startswith(("Bolt","Stud")):continue
             data=o.data if low else o.evaluated_get(deps).data
-            if low and stem=="sanctuary":
+            if low and (stem=="sanctuary" or globals().get('simplify')):
                 if o.name.startswith(('Cabochon','Stud','Bolt','Rivet')):continue
                 if source in ('court','belvedere','dome') and o.name.startswith('Crescent') and m==1:continue
                 if o in proxies:data=proxies[o].evaluated_get(deps).data
@@ -125,6 +126,8 @@ with (out/(stem+'.bin')).open('wb') as stream:
             for tri in data.loop_triangles:
                 for i in tri.vertices:
                     xyz=data.vertices[i].co
+                    if low and o in proxies and globals().get('simplify'):
+                        xyz=Vector([max(o.bound_box[0][j],min(o.bound_box[6][j],xyz[j])) for j in range(3)])
                     # Bake mineral variation and recesses into the last byte.
                     grain=mineral.noise(xyz*7.2,noise_basis='PERLIN_NEW')
                     patina=round(128+118*min(1,max(-1,grain)))
