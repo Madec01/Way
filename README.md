@@ -2,6 +2,28 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V77 • Boss 1, la Cité symphonique
+
+[Jouer à Boss 1](https://madec01.github.io/Way/#boss1) · [Voir le pont et les deux drops](docs/city.mp4) · [Ouvrir les modules Blender](art/city.blend)
+
+Choisir **Classique** et **3D adaptative**. La vidéo monte trois extraits du master avec les notes Normal en prévisualisation, à 20 images/s. La caméra fixe conserve le premier tableau. Le mouvement réduit raccourcit les distances entre quartiers tout en conservant les deux rendez-vous du master.
+
+| Master | Quartier | Repère visuel |
+|---|---|---|
+| 0 s | Ville endormie | Les membranes s’enfoncent dans les façades. Les pavillons de cuivre se répondent. |
+| 22,49 s | Avenue des résonances | Les deux immeubles coulissants dégagent la voie sur le premier drop. |
+| 51 s | Pont symphonique | Les balanciers frappent les peaux. Les haubans se déploient au-dessus de la chaussée. |
+| 88,89 s | Cœur mécanique | Les turbines encadrent la tour du chef. Ses bras préparent le rappel des façades. |
+| 122,15 s | Renaissance de la cité | Les battants libèrent la vue sur le chef. Sa tour se soulève au passage de la caméra avant la traversée des hélices sur les toits. |
+
+#### Reconstruire le décor
+
+Depuis la racine, avec Blender 4.3.2 et la bibliothèque V75 `art/orchestra.blend`, lancer `blender -b -t 3 -P offline/city-blender.py -- "$PWD"`. Le script regroupe les pièces dans `art/city.blend`, échantillonne les transformations locales et produit `tracks/boss1/city.bin` et `city.json`. Les modules sont séparés dans la scène de travail. Le plan d’implantation en travées de 16 mètres, les variantes miroir, les éclairages et le niveau de détail sont dans `city.js`.
+
+Le jeu lit les 127 attaques graves, les percussions et les commandes des cuivres de `orchestra.json`. Les signaux complémentaires à 25 Hz sont déjà fournis dans `city-motion.json`. Leur reconstruction facultative nécessite les sources privées de Boss 1, FFmpeg, NumPy et SciPy. Lancer `python offline/city-score.py DOSSIER_STEMS Boss1-stems-midi.analysis.json`. Aucun fichier audio individuel supplémentaire à télécharger en jeu.
+
+`node --test city*.test.js` vérifie les contrôles instrumentaux, les rendez-vous musicaux et les enveloppes des principaux assemblages sur neuf poses. Ce contrôle par échantillonnage ne couvre pas toutes les combinaisons possibles d’articulations.
+
 ### V76 • Final Battle Drop, la Cour solaire
 
 [Jouer](https://madec01.github.io/Way/#finalbattle) · [Voir la révélation avec les gestes et le master](docs/solar-court.mp4) · [Ouvrir les sculptures Blender](art/sanctuary.blend)

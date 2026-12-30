@@ -1,5 +1,5 @@
 import {loadSanctuary,sacredVertex,sacredFragment,sanctuaryMesh} from './sanctuary.js';
-import {orchestraVertex,orchestraFragment,orchestraMesh} from './orchestra.js';
+import {cityVertex,cityFragment,cityMesh,loadCity} from './city.js';
 import {statueVertex,statueFragment,statueMesh,gateAt} from './sentinels.js';
 import { garden } from './biomes.js';
 import { itinerary, hues } from './itinerary.js';
@@ -14,7 +14,10 @@ uniform vec3 mainColor, accent, bands;
 uniform float time, travel, opening, burst, beat, movement;
 uniform int world;
 uniform vec2 camera,response;
-uniform vec4 cityPulse,sacred;
+uniform vec4 cityPulse,sacred,electric;
+float gridPulse(float distance){
+  return electric.y*exp(-abs(distance-32.*electric.x)*.83);
+}
 float cityWave(float d){
  if(cityPulse.y<=0.) return 0.;
  return cityPulse.y*exp(-abs(d-cityPulse.x*118.)*.145);
@@ -243,6 +246,11 @@ void main(){
     vec3 stone=vec3(.039,.012,.082)+mainColor*.19*(.6-face)+accent*(.36*glint+windows*(.33+.63*bands.z));
     col=mix(col*.72,stone,silhouette);
     col+=accent*.25*exp(-abs(p.y-.01)*19.)*(.44+beat);
+  }
+  if(orchestraSpan>0.) {
+    vec3 day=mix(vec3(.91,.34,.45),vec3(1.,.77,.41),exp(-3.8*abs(p.y-.05)));
+    col=mix(col,day,.52*electric.w);
+    col+=accent*electric.z*.24*exp(-abs(p.y)*6.);
   }
   if(world==0 && chapter<2.){
     vec2 rain=vec2(p.x*270.+p.y*43.,p.y*8.+time*3.1);
@@ -557,6 +565,23 @@ void main(){
   float reflection=exp(-abs(x)*.32)*(n*.8+.28);
   vec3 col=vec3(.01,.021,.065);
   if(world==0){
+    if(orchestraSpan>0.){
+      // Laminate the roadway over the waveguides at the foot of the piers.
+      float lane=abs(x)/orchestraSpan;
+      float joint=abs(mod(y+8.,16.)-8.);
+      float conduit=abs(lane-2.7+.61*smoothstep(1.,1.61,joint));
+      float bus=exp(-conduit*22.)+.18*exp(-abs(conduit-.18)*36.);
+      float ripple=gridPulse(lane+.12*joint);
+      float strip=exp(-abs(lane-3.18)*26.);
+      float rippleMask=pow(.5+.5*cos(lane*13.),5.);
+      vec3 wet=mix(mainColor,accent,clamp(.24+.54*h,0.,1.));
+      col=vec3(.012,.017,.041)+wet*(.21*reflection+.12*h*n);
+      col+=wet*(.52*bus+.42*strip+.07*rippleMask)*(.6+bands.x);
+      col+=mix(vec3(.54,.87,1.),accent,.42)*ripple*(.11+1.12*bus+.78*strip);
+      col+=.24*accent*electric.z*(bus+strip)+.18*vec3(1.,.43,.2)*electric.w*reflection;
+      col*=1.-.84*smoothstep(3.35,3.8,lane);
+      if(lane>3.76)discard;
+    }else{
     vec2 grid=abs(fract(pos/vec2(1.6,4.))-.5);
     col+=mainColor*.075*step(min(grid.x,grid.y),.016);
     float rail=abs(abs(x)-4.5);
@@ -567,6 +592,7 @@ void main(){
     float bars=pow(.5+.5*cos(.94*y),4.);
     col+=mainColor*(.09+.34*bars)*exp(-abs(abs(x)-4.5)*.8)*(.7+beat);
     col+=accent*bars*.13*exp(-abs(x)*.24);
+    }
   }else if(world==4){
     float ripple=.5+.5*cos(y*3.1+sin(x*1.9+3.*n)*3.);
     col+=mainColor*(.16+.42*h+.11*ripple)+accent*reflection*.45;
@@ -698,7 +724,7 @@ function create(canvas) {
       'joints','angles','mount','carving','metal','voices','sacred',
       'pose', 'orchestraSpan', 'pipes', 'gate', 'camera',
       'response',
-      'cityPulse', 'battle',
+      'cityPulse', 'battle','electric',
       'pull',
       'torsion',
       'chapter',
@@ -780,10 +806,11 @@ function create(canvas) {
     const nave = choir && statues;
     if(track==='boss1' && band===undefined){
       try{
-        band=orchestraMesh(gl);
+        loadCity();
+        band=cityMesh(gl);
         if(band){
           const common='#version 300 es\n'+uniforms;
-          instruments=program(common+orchestraVertex,common+orchestraFragment);
+          instruments=program(common+cityVertex,common+cityFragment);
         }
       }catch(error){
         band=null;
@@ -846,6 +873,7 @@ function create(canvas) {
     const trance = m.energy.trance ?? 0;
     const chapter = m.chapter;
     const hall=choir && temple && !m.menu && !fixed;
+    const urban=orchestra && band.at(fixed?0:t,steady,m.energy.live);
     const act=hall && temple.at(t,fx,steady,m.energy.live);
     const strength=hall?Number(document.getElementById('sacredLight')?.value??85)*.01:1;
     const colors = hues(track, chapter);
@@ -866,7 +894,7 @@ function create(canvas) {
     const fracture = city?.waves.findLast(w => w.kind === 'cut' && w.collision);
     const split = fracture && !fixed && !steady ? city.strength *
       Math.sin(Math.PI * Math.min(1, Math.max(0, (city.t - fracture.time) / .54))) ** 2 : 0;
-    for (const u of hall ? [sky, ground, artwork] : orchestra ? [sky, ground, geometry, instruments] : nave ? [sky, ground, geometry, sculpt] : [sky, ground, geometry]) {
+    for (const u of hall ? [sky, ground, artwork] : orchestra ? [sky, ground, instruments] : nave ? [sky, ground, geometry, sculpt] : [sky, ground, geometry]) {
       if (u === ground) {
         gl.enable(gl.DEPTH_TEST);
         if (world.id === 3) continue;
@@ -879,13 +907,14 @@ function create(canvas) {
       gl.uniform1f(u.pull, m.energy.pull ?? 0);
       gl.uniform1i(u.world, world.id);
       gl.uniform1f(u.battle, track === 'finalbattle' ? 1 : 0);
-      gl.uniform1f(u.orchestraSpan, orchestra ? Math.max(0, 4.3*width/height - 3.8) : 0);
+      gl.uniform1f(u.orchestraSpan, orchestra ? Math.min(1.38,Math.max(.69,width/height*.74)) : 0);
+      gl.uniform4f(u.electric,urban?.age??-1,urban?.force??0,urban?.charge??0,urban?.sunrise??0);
       gl.uniform2f(u.camera, (m.energy.roll ?? 0) + (m.energy.spin ?? 0), m.energy.dive ?? 0);
       gl.uniform1f(u.chapter, chapter);
       gl.uniform1f(u.streak, trance);
       gl.uniform1f(u.torsion, m.energy.twist ?? 0);
       gl.uniform1f(u.time, fixed ? 0 : steady ? t * 0.28 : t);
-      gl.uniform1f(u.travel, fixed ? 0 : steady ? t * world.speed * 0.36 : distance + m.energy.extra);
+      gl.uniform1f(u.travel, orchestra ? urban.distance : fixed ? 0 : steady ? t * world.speed * 0.36 : distance + m.energy.extra);
       gl.uniform1f(
         u.opening,
         fixed
@@ -905,7 +934,7 @@ function create(canvas) {
         continue;
       }
       if (u === instruments) {
-        band(u, fixed ? 0 : t, m.energy.live, m.compact, fixed ? null : gateAt(t,fx,steady));
+        band.render(u,urban,fixed?0:t,m.compact);
         continue;
       }
       if (u === sculpt) {

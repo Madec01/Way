@@ -2,11 +2,11 @@
 // otherwise use the closest beat. Each row describes a different stretch of road.
 const atlas = {
   boss1: [
-    [0, 'Néon bas', 'city', '1adfff', 'ff3458'],
-    [22.5, 'Marché des lanternes', 'lantern', 'ff334e', 'ffb95d'],
-    [51, 'Pont suspendu', 'bridge', '308bff', 'c4fcff'],
-    [89, 'Sanctuaire électrique', 'torii', 'd32d5c', 'ffda83'],
-    [122.2, 'Au-dessus des toits', 'pagoda', 'ff7556', 'ffe9a7'],
+    [0, 'Ville endormie', 'city', '1adfff', 'ff3458'],
+    [22.5, 'Avenue des résonances', 'lantern', 'ff334e', 'ffb95d'],
+    [51, 'Pont symphonique', 'bridge', '308bff', 'c4fcff'],
+    [89, 'Cœur mécanique', 'torii', 'd32d5c', 'ffda83'],
+    [122.2, 'Renaissance de la cité', 'pagoda', 'ff7556', 'ffe9a7'],
   ],
   boss3: [
     [0, 'Rivière de lave', 'lava', 'fd431d', 'ffae43'],
