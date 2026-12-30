@@ -2,9 +2,13 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-### V70 • Signature MaDeC Games
+### V72 • Signature MaDeC Games
 
-Toucher le logo RIFT pour rejouer l’intro bass house. Si la lecture automatique est bloquée, choisir **Avec le son**. Sur la pochette centrale, maintenir 320 ms pour écouter, relâcher pour arrêter. Le bouton Préécoute permet toujours de lancer les 15 secondes en mains libres. Si le navigateur débloque le son seulement au relâchement, toucher la pochette pour arrêter cet extrait.
+L’intro dure quatre mesures (7,68 s). Le logo RIFT arrive sur la reprise des basses à 3,84 s. Si la lecture automatique est bloquée, choisir **Avec le son**. Le bouton **Passer** reste accessible dès le début.
+
+Musique de l’intro — [Liquid Flame](https://opengameart.org/content/liquid-flame) par Of Far Different Nature, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Extrait du MP3 original de 149,760 à 157,440 s, niveau réduit de 2 dB et fondus d’entrée et de sortie. La licence concerne cet extrait musical uniquement.
+
+Sur la pochette centrale, maintenir 320 ms pour écouter, relâcher pour arrêter. Le bouton Préécoute permet toujours de lancer les 15 secondes en mains libres. Si le navigateur débloque le son seulement au relâchement, toucher la pochette pour arrêter cet extrait.
 
 ### V69 • Interprétation musicale
 

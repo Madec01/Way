@@ -23,7 +23,10 @@ const { chromium } = require('playwright'),
     await p.waitForSelector('#introSound:visible', { timeout: 6000 });
     await p.tap('#introSound');
     await p.waitForFunction(() => window.clip?.currentTime > 0.08 && !window.clip.paused);
-    console.log('Audio enabled');
+    const duration = await p.evaluate(()=>clip.duration);
+    assert.ok(Math.abs(duration-7.68)<.06);
+    await p.waitForFunction(()=>clip.currentTime>7.05 && document.querySelector('#studioIdent').open);
+    console.log('Audio enabled',duration);
     await p.waitForSelector('#studioIdent', { state: 'hidden' });
     await p.waitForSelector('#start:enabled');
     assert.equal(await p.locator('#replayIdent').count(),0);

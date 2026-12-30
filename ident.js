@@ -6,8 +6,10 @@
   const sound = document.getElementById('introSound');
   const music = new Audio();
   music.preload = 'none';
-  music.src = 'madec-games.mp3';
-  const peaks = [450, 925, 1400, 1870, 2260];
+  music.src = 'liquid-flame.mp3';
+  // Liquid Flame • 149.760–157.440 s, four bars at 125 BPM.
+  const beat = 480, drop = 8 * beat, end = 16 * beat;
+  const peaks = [drop, ...Array.from({length:7}, (_,i) => drop + (i+1)*beat)];
 
   const canvas = document.getElementById('identArt');
   const ctx = canvas.getContext('2d', { alpha: false });
@@ -44,12 +46,12 @@
 
   function draw(ms) {
     const pulse = reduced.matches ? 0 : peaks.reduce((v,t) =>
-      ms < t ? v : Math.max(v, Math.exp((t-ms)/115)), 0);
+      ms < t ? v : Math.max(v, Math.exp((t-ms)/185)), 0);
     ctx.fillStyle = bg;
     ctx.fillRect(-w/unit,-h/unit,2*w/unit,2*h/unit);
     ctx.strokeStyle = rim;
     for (let i=0;i<6;i++) {
-      const t = (i/6+(reduced.matches ? .07 : ms/3100))%1;
+      const t = (i/6+(reduced.matches ? .07 : ms/6900))%1;
       const radius = 128+490*t*t+12*pulse;
       ctx.save();
       ctx.rotate(.36*t-.17);
@@ -61,8 +63,8 @@
     }
 
     // Keep the full studio signature legible from the very first painted frame.
-    const transition = smooth((ms-1720)/260);
-    const scale = reduced.matches ? 1 : .94+.06*smooth(ms/900)+.12*transition+.045*pulse;
+    const transition = smooth((ms-drop+beat)/(1.5*beat));
+    const scale = reduced.matches ? 1 : .94+.06*smooth(ms/2700)+.12*transition+.018*pulse;
     ctx.save();
     ctx.globalAlpha = 1-transition;
     ctx.scale(scale,scale);
@@ -86,7 +88,7 @@
     if (transition>0) {
       ctx.save();
       ctx.globalAlpha = transition;
-      const zoom = reduced.matches ? 1 : .78+.22*smooth((ms-1720)/310)+.065*pulse;
+      const zoom = reduced.matches ? 1 : .78+.22*smooth((ms-drop+beat)/(1.6*beat))+.02*pulse;
       ctx.scale(zoom,zoom);
       ctx.transform(1,0,-.19,1,0,0);
       ctx.font = '900 106px Arial, sans-serif';
@@ -107,10 +109,9 @@
     if (!music.paused && music.readyState >= 2) elapsed = music.currentTime * 1000;
     else if (previous !== undefined) elapsed += Math.min(66,now-previous);
     previous=now;
-    const end = sound.hidden ? 4200 : 3200;
     if (elapsed>=end) return panel.close();
     draw(elapsed);
-    panel.style.opacity=String(1-smooth((elapsed-end+350)/350));
+    panel.style.opacity=String(1-smooth((elapsed-end+2*beat)/(2*beat)));
     frame=requestAnimationFrame(step);
   }
   function reflow() { resize(); draw(elapsed); }
@@ -121,7 +122,7 @@
     panel.style.opacity='1';
     sound.hidden=true;
     clearTimeout(fallback);
-    fallback=setTimeout(()=>panel.close(),6500);
+    fallback=setTimeout(()=>panel.close(),end+3000);
     music.currentTime=0;
     music.play().catch(error=>{
       if (token!==attempt || !panel.open) return;

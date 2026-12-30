@@ -448,7 +448,7 @@ export function library(audio, clock, onDaily) {
   function frame() {
     if (player) {
       const t = player.offset + audio.currentTime - player.t;
-      if (!reduce.matches && previewWorld(level,t)) $("home").classList.add("audible");
+      if (t - player.offset > .65 && !reduce.matches && previewWorld(level,t)) $("home").classList.add("audible");
       // RMS of the last 768 ms of the decoded preview, newest samples on the right.
       const pcm = buffer.getChannelData(0);
       const width = Math.round(buffer.sampleRate * .016);
