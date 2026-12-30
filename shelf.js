@@ -198,7 +198,12 @@ export function library(audio, clock, onDaily) {
     mode = $('difficulty'),
     cover = $('cover'),
     sound = $('sound');
-  function silence(seconds = 0.26) {
+  function hint(on) {
+    cover.classList.toggle('audition',on);
+    $('pressHint').textContent=on?'♫ En écoute':'♫ Maintenir pour écouter';
+  }
+  function silence(seconds = 0.12) {
+    hint(false);
     if (!player) return;
     const { gain, source } = player;
     clearInterval(player.timer);
@@ -226,10 +231,11 @@ export function library(audio, clock, onDaily) {
     source.buffer = buffer;
     source.connect(gain).connect(clock.music);
     gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(0.8, t + 0.52);
+    gain.gain.linearRampToValueAtTime(0.8, t + (pointer?.listening ? 0.10 : 0.52));
     gain.gain.setValueAtTime(0.8, t + 14.2);
     gain.gain.linearRampToValueAtTime(0, t + 15);
     source.start(t, offset, 15);
+    hint(true);
     player = { source, gain, t, offset, timer: setInterval(frame, 65) };
     $('wavelet').replaceChildren(...Array.from({ length: 48 }, () => document.createElement('i')));
     source.onended = () => {
@@ -238,6 +244,7 @@ export function library(audio, clock, onDaily) {
       if (player?.source === source) {
         clearInterval(player.timer);
         player = null;
+        hint(false);
         $('wavelet').replaceChildren();
         sound.querySelector('span').textContent = 'Réécouter';
       }
@@ -245,20 +252,23 @@ export function library(audio, clock, onDaily) {
     sound.querySelector('span').textContent = 'Couper';
   }
   function stop() {
+    cancelPress();
     enabled = false;
     silence();
     sound.setAttribute('aria-pressed', 'false');
     sound.querySelector('span').textContent = 'Préécoute';
     $('muteMark').setAttribute('d', 'm16 10 5 5m0-5-5 5');
   }
-  sound.onclick = async () => {
-    if (player) return stop();
-    await audio.resume();
+  function preview() {
+    if (sound.disabled || document.hidden || $('home').hidden) return;
+    audio.resume().catch(()=>stop());
     enabled = true;
     sound.setAttribute('aria-pressed', 'true');
     $('muteMark').setAttribute('d', 'M16 8q4 4 0 8m3-11q7 7 0 14');
     listen();
-  };
+  }
+  sound.onclick = () => player ? stop() : preview();
+  $('replayIdent').addEventListener('click',stop);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
@@ -288,6 +298,7 @@ export function library(audio, clock, onDaily) {
     }
   }
   function pending(id){
+    cancelPress();
     present(tracks.indexOf(id));
     silence(.15);
     sound.disabled=true;
@@ -312,26 +323,64 @@ export function library(audio, clock, onDaily) {
   cover.tabIndex = 0;
   cover.setAttribute('role', 'group');
   const deck = document.querySelector('.deck');
+  function cancelPress() {
+    if (!pointer) return;
+    clearTimeout(pointer.timer);
+    pointer=null;
+    cover.style.transform='';
+  }
+  cover.oncontextmenu=e=>e.preventDefault();
+  cover.onkeydown=e=>{
+    if(!e.repeat && ['Enter',' '].includes(e.key)){
+      e.preventDefault();
+      sound.click();
+    }
+  };
   deck.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
     pointer={x:e.clientX,y:e.clientY,id:e.pointerId,time:e.timeStamp,target:e.target};
     deck.setPointerCapture(e.pointerId);
+    if(!cover.contains(e.target)||sound.disabled)return;
+    const press=pointer;
+    audio.resume().catch(()=>{});
+    press.timer=setTimeout(()=>{
+      if(pointer!==press||sound.disabled)return;
+      press.listening=true;
+      cover.style.transform='';
+      preview();
+    },320);
   };
   deck.onpointermove=e=>{
-    if(pointer?.id!==e.pointerId||reduce.matches)return;
+    if(pointer?.id!==e.pointerId||pointer.listening)return;
+    if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>12)clearTimeout(pointer.timer);
+    if(reduce.matches)return;
     const dx=Math.max(-85,Math.min(85,e.clientX-pointer.x));
     cover.style.transform='translateX('+dx*.65+'px) rotateY('+dx*.15+'deg)';
   };
   deck.onpointerup=e=>{
     if(pointer?.id!==e.pointerId)return;
     const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+    clearTimeout(pointer.timer);
+    if(pointer.listening){
+      // Some mobile browsers grant audio activation only on the first touchend.
+      if(audio.state==='suspended' && player){
+        cancelPress();
+        audio.resume().catch(stop);
+      }else stop();
+      return;
+    }
     const fast=e.timeStamp-pointer.time<230;
     cover.style.transform='';
     if(Math.abs(dx)>(fast?16:30)&&Math.abs(dx)>Math.abs(dy))pick(selected+(dx>0?-1:1));
     else if(Math.hypot(dx,dy)<10&&pointer.target.classList.contains('sleeve'))pick(selected+(pointer.target===left?-1:1));
+    else if(Math.hypot(dx,dy)<10&&player)stop();
     pointer=null;
   };
-  deck.onpointercancel=()=>{pointer=null;cover.style.transform='';};
+  deck.onpointercancel=deck.onlostpointercapture=e=>{
+    if(pointer?.id!==e.pointerId)return;
+    if(pointer.listening)stop();
+    else cancelPress();
+  };
   window.addEventListener('keydown', e => {
     if ($('home').hidden || document.querySelector('dialog[open]') || e.target.tagName === 'SELECT') return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') pick(selected + (e.key === 'ArrowRight' ? 1 : -1));
@@ -362,7 +411,7 @@ export function library(audio, clock, onDaily) {
     $('best').textContent = high ? 'Record · ' + high.toLocaleString('fr-FR') + (grade ? ' · ' + grade : '') : '';
     setArt(cover, index);
     medals(stats());
-    cover.setAttribute('aria-label', chart.name + ' · Balayer pour changer de morceau');
+    cover.setAttribute('aria-label', chart.name + ' · Balayer pour changer de morceau, maintenir ou appuyer sur Entrée pour écouter');
     for (const b of $('modes').children) b.setAttribute('aria-pressed', mode.value === b.dataset.mode);
     const { notes } = new Session(
       $('solo').checked ? chart.soloNotes : chart.notes,

@@ -1,11 +1,13 @@
 // One bounded surface for the entire ident. No custom font or WebGL dependency.
 (() => {
   const panel = document.getElementById('studioIdent');
-  if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.showModal) return;
-  try {
-    if (sessionStorage.riftIdent) return;
-    sessionStorage.riftIdent = '1';
-  } catch { /* Storage may be disabled. */ }
+  if (!panel.showModal) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const sound = document.getElementById('introSound');
+  const music = new Audio();
+  music.preload = 'none';
+  music.src = 'madec-games.mp3';
+  const peaks = [450, 925, 1400, 1870, 2260];
 
   const canvas = document.getElementById('identArt');
   const ctx = canvas.getContext('2d', { alpha: false });
@@ -41,24 +43,26 @@
   }
 
   function draw(ms) {
+    const pulse = reduced.matches ? 0 : peaks.reduce((v,t) =>
+      ms < t ? v : Math.max(v, Math.exp((t-ms)/115)), 0);
     ctx.fillStyle = bg;
     ctx.fillRect(-w/unit,-h/unit,2*w/unit,2*h/unit);
     ctx.strokeStyle = rim;
     for (let i=0;i<6;i++) {
-      const t = (i/6+ms/3100)%1;
-      const radius = 128+490*t*t;
+      const t = (i/6+(reduced.matches ? .07 : ms/3100))%1;
+      const radius = 128+490*t*t+12*pulse;
       ctx.save();
       ctx.rotate(.36*t-.17);
       ctx.scale(radius,radius);
       ctx.lineWidth = (1.15+t)/radius;
-      ctx.globalAlpha = .68*Math.sin(Math.PI*t);
+      ctx.globalAlpha = (.58+.37*pulse)*Math.sin(Math.PI*t);
       ctx.stroke(gate);
       ctx.restore();
     }
 
     // Keep the full studio signature legible from the very first painted frame.
-    const transition = smooth((ms-1370)/240);
-    const scale = .94+.06*smooth(ms/900)+.12*transition;
+    const transition = smooth((ms-1720)/260);
+    const scale = reduced.matches ? 1 : .94+.06*smooth(ms/900)+.12*transition+.045*pulse;
     ctx.save();
     ctx.globalAlpha = 1-transition;
     ctx.scale(scale,scale);
@@ -82,7 +86,7 @@
     if (transition>0) {
       ctx.save();
       ctx.globalAlpha = transition;
-      const zoom = .78+.22*smooth((ms-1370)/410);
+      const zoom = reduced.matches ? 1 : .78+.22*smooth((ms-1720)/310)+.065*pulse;
       ctx.scale(zoom,zoom);
       ctx.transform(1,0,-.19,1,0,0);
       ctx.font = '900 106px Arial, sans-serif';
@@ -97,28 +101,66 @@
     }
   }
 
-  let previous, elapsed=0, frame;
+  let previous, elapsed, frame, fallback, attempt = 0;
   function step(now) {
     if (!panel.open) return;
-    // A long startup task must not skip the studio card.
-    if (previous !== undefined) elapsed += Math.min(66,now-previous);
+    if (!music.paused && music.readyState >= 2) elapsed = music.currentTime * 1000;
+    else if (previous !== undefined) elapsed += Math.min(66,now-previous);
     previous=now;
-    if (elapsed>=2590) return panel.close();
+    const end = sound.hidden ? 4200 : 3200;
+    if (elapsed>=end) return panel.close();
     draw(elapsed);
-    if (elapsed>2340) panel.style.opacity=String(1-smooth((elapsed-2340)/250));
+    panel.style.opacity=String(1-smooth((elapsed-end+350)/350));
     frame=requestAnimationFrame(step);
   }
   function reflow() { resize(); draw(elapsed); }
-  panel.onclick=()=>panel.close();
-  panel.showModal();
-  const fallback=setTimeout(()=>panel.close(),5000);
+  function play() {
+    const token = ++attempt;
+    previous=undefined;
+    elapsed=0;
+    panel.style.opacity='1';
+    sound.hidden=true;
+    clearTimeout(fallback);
+    fallback=setTimeout(()=>panel.close(),6500);
+    music.currentTime=0;
+    music.play().catch(error=>{
+      if (token!==attempt || !panel.open) return;
+      if (error.name==='NotAllowedError') sound.hidden=false;
+    });
+  }
+  function open() {
+    if(panel.open)return;
+    let volume=85;
+    try { volume=Number(localStorage.riftVolume ?? 85); } catch { /* private browsing */ }
+    music.volume=Number.isFinite(volume)?Math.max(0,Math.min(1,volume/100))*.72:.6;
+    panel.showModal();
+    play();
+    reflow();
+    window.addEventListener('resize',reflow);
+    frame=requestAnimationFrame(step);
+  }
+  panel.onclick=e=>{
+    if (e.target===sound || (!sound.hidden && e.target!==document.getElementById('introSkip'))) play();
+    else panel.close();
+  };
   panel.onclose=()=>{
+    attempt++;
+    music.pause();
     clearTimeout(fallback);
     cancelAnimationFrame(frame);
     window.removeEventListener('resize',reflow);
     canvas.width=canvas.height=1;
   };
-  window.addEventListener('resize',reflow);
-  reflow();
-  frame=requestAnimationFrame(step);
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden && panel.open) panel.close();
+  });
+  document.addEventListener('DOMContentLoaded',()=>{
+    document.getElementById('replayIdent').onclick=open;
+  });
+  if (location.hash || reduced.matches) return;
+  try {
+    if (sessionStorage.riftIdent) return;
+    sessionStorage.riftIdent = '1';
+  } catch { /* Storage may be disabled. */ }
+  open();
 })();

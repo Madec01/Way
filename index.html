@@ -22,7 +22,8 @@
   <body>
     <dialog id="studioIdent" aria-label="MaDeC Games présente RIFT">
       <canvas id="identArt" aria-hidden="true"></canvas>
-      <button type="button">Passer ⟫</button>
+      <button id="introSound" type="button" hidden>▶ Avec le son</button>
+      <button id="introSkip" type="button">Passer ⟫</button>
     </dialog>
     <script src="ident.js"></script>
     <canvas id="voyage" aria-hidden="true"></canvas>
@@ -46,7 +47,7 @@
     </header>
     <main id="home">
       <div class="topline">
-        <div class="signature"><b>R<span>I</span>FT</b><i>MaDeC<br>GAMES</i></div>
+        <button class="signature" id="replayIdent" aria-label="Rejouer l’intro MaDeC Games avec le son" title="Rejouer l’intro MaDeC Games"><b>R<span>I</span>FT</b><i>MaDeC<br>GAMES</i></button>
         <nav>
           <button id="library" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 5v14M8 3v18m5-18v18m4-17 4 15"/></svg>Jouer</button>
           <button id="openStudio" disabled><svg viewBox="0 0 24 24"><path d="M3 9h6m4 0h8M3 16h10m4 0h4M9 6v6m8 1v6"/></svg>Atelier</button>
@@ -64,7 +65,7 @@
             <div class="art sleeve left" aria-hidden="true"></div>
             <div class="art sleeve right" aria-hidden="true"></div>
             <button id="prev" aria-label="Morceau précédent">‹</button>
-            <div id="cover" class="art"><div id="wavelet"></div></div>
+            <div id="cover" class="art" aria-describedby="pressHint"><span id="pressHint">♫ Maintenir pour écouter</span><div id="wavelet"></div></div>
             <button id="next" aria-label="Morceau suivant">›</button>
             <button id="createTake" disabled>Créer</button>
           </div>

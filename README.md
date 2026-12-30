@@ -2,6 +2,10 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V70 • Signature MaDeC Games
+
+Toucher le logo RIFT pour rejouer l’intro bass house. Si la lecture automatique est bloquée, choisir **Avec le son**. Sur la pochette centrale, maintenir 320 ms pour écouter, relâcher pour arrêter. Le bouton Préécoute permet toujours de lancer les 15 secondes en mains libres. Si le navigateur débloque le son seulement au relâchement, toucher la pochette pour arrêter cet extrait.
+
 ### V69 • Interprétation musicale
 
 [Boss 1](https://madec01.github.io/Way/#voyage) · [Attraction 2](https://madec01.github.io/Way/#attraction2-voyage) · [Final Battle Drop](https://madec01.github.io/Way/#finalbattle-voyage)

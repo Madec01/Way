@@ -1035,3 +1035,18 @@ body.trance #power span {
 #home.loadingTrack #cover:after {background:linear-gradient(115deg,transparent 36%,#ffffff44 50%,transparent 64%);animation:shine67 1.15s linear infinite}
 @keyframes shine67 {from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){#home.loadingTrack #cover:after{animation:none}}
+#home #replayIdent {width:fit-content;color:white;text-align:left;letter-spacing:normal}
+#studioIdent #introSound {
+  left:5vw;right:auto;color:#a6faff;border:1px solid #78f3ff7a;
+  background:#0b1536;min-height:44px;
+}
+#cover { -webkit-touch-callout:none;touch-action:pan-y }
+#pressHint {
+  pointer-events:none;position:absolute;top:6%;left:50%;transform:translateX(-50%);
+  font:600 clamp(11px,1.6vmin,16px) Barlow,sans-serif;letter-spacing:.06em;
+  white-space:nowrap;color:white;background:#060c21db;border:1px solid #ffffff36;
+  border-radius:24px;padding:.44em .84em;
+}
+#home.loadingTrack #pressHint {visibility:hidden}
+#cover.audition #pressHint {color:var(--accent);border-color:currentColor}
+#cover.audition {outline:2px solid var(--accent);outline-offset:3px}
