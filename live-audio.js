@@ -148,8 +148,10 @@ function split(ctx, voice, tracks) {
   subtract(mid, tracks[2]);
 }
 
-export async function loadLive(ctx, level, masterBuffer, progress = () => {}, destination = ctx.destination, signal) {
-  const pack = level.track === 'boss1' ? await unpack(level, progress, signal) : null;
+export async function loadLive(ctx, level, masterBuffer, progress = () => {}, destination = ctx.destination, signal, files = []) {
+  const pack = level.track === 'attraction2' && files.length
+    ? await (await import('./attraction.js')).personalPack(level,files,progress,signal)
+    : level.track === 'boss1' ? await unpack(level, progress, signal) : null;
   const groups = (pack?.groups ?? bands).map(({ id, name }) => ({ id, name }));
   const tracks = groups.map(() => ({ events: [{ time: 0, value: 1 }] }));
   const graph = output(ctx, destination, pack?.gain ?? 1);

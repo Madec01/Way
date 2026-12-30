@@ -11,7 +11,7 @@ import {
   barriers,
   audible,
 } from './layers.js';
-import { monitorSources, audioRate } from './source-rack.js';
+import { monitorSources, audioRate, mergeAnalysis } from './source-rack.js';
 import { workbench, trackView } from './workbench.js';
 import { musicMap, loadMap, beatGrid, colors, annotated } from './music-map.js';
 import { normalizeNote } from './orbs.js';
@@ -1230,6 +1230,15 @@ export function atelier({
     automatic = storedAuto || (file ? suggestions() : level().notes.map(normalizeNote));
     if (file) return;
     try {
+      const owner = studio;
+      if (base.track === 'attraction2' && !chart.studio && !owner.sources.length) {
+        const response = await fetch('tracks/attraction2/instruments.json');
+        if (response.ok) {
+          const report = await response.json();
+          if (studio !== owner || project !== key || file) return;
+          if (!owner.sources.length) owner.sources = mergeAnalysis([], report, id.sha256);
+        }
+      }
       const m = await analysis();
       if (project !== key || file) return;
       if (m.audio) verify(m.audio, id);
@@ -1302,7 +1311,7 @@ export function atelier({
       file ||
       studio.layers.length > 1 ||
       studio.takes.length ||
-      studio.sources.length ||
+      (studio.sources.length && base.track !== 'attraction2') ||
       dirty
     ) {
       if (file) automatic = suggestions();
@@ -1315,7 +1324,9 @@ export function atelier({
     stop();
     const chart = await generated(diff);
     if (file) return;
+    const instruments = studio.sources;
     setChart(chart, base.audio);
+    studio.sources = instruments;
     automatic = chart.notes.map(normalizeNote);
     project = '';
     await list();

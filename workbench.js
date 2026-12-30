@@ -210,6 +210,7 @@ export function workbench(api) {
     const add = el('input');
     add.type = 'file';
     add.accept = 'audio/*,.wav,.mp3,.mid,.midi,.json';
+    if(base.track==='attraction2')add.accept+=',.zip';
     add.multiple = true;
     add.id = 'sourceFiles';
     const master = base.audio;
@@ -230,9 +231,10 @@ export function workbench(api) {
       )
     );
     add.onchange = async () => {
-      const files = [...add.files];
+      let files = [...add.files];
       add.disabled = true;
       try {
+        if(base.track==='attraction2') files=await (await import('./attraction.js')).expandAttraction(files);
         let next = [...s.sources],
           grid;
         for (const file of files.sort((a, b) => Number(/\.json$/i.test(a.name)) - Number(/\.json$/i.test(b.name)))) {
@@ -243,7 +245,7 @@ export function workbench(api) {
             grid = report.grid;
             continue;
           }
-          const src = await inspectSource(api.audio, music, file);
+          const src = await inspectSource(api.audio, music, file, next);
           const match = next.find(item => item.sha256 === src.sha256);
           if (!match) next.push(src);
           else next[next.indexOf(match)] = { ...src, ...match, match: src.match };
@@ -695,7 +697,7 @@ export function trackView(api) {
         c.fillStyle = '#ffcb70';
         for (const e of l.events)
           if (e.type === 'onset' || e.type === 'note')
-            c.fillRect(X(e.time + l.offset), y + 5, Math.max(1, ((e.end ?? e.time) - e.time) * sx), 4);
+            c.fillRect(X(e.time + l.offset), y + (Number.isFinite(e.pitch) ? Math.min(37,Math.max(3,56-e.pitch*.52)) : 5), Math.max(1, ((e.end ?? e.time) - e.time) * sx), 4);
       }
       c.restore();
     });

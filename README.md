@@ -2,6 +2,16 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V65 • Attraction 2
+
+[Jouer à Attraction 2](https://madec01.github.io/Way/#attraction2). Les quatre difficultés proposent chacune un arrangement Duo et un Solo. Les attaques des stems et les notes MIDI affinent les frappes et la forme des Flow. Cinq enveloppes instrumentales échantillonnées à 20 Hz animent le décor. Le master reste inchangé.
+
+Dans LIVE, choisir **Mes 5 stems**, puis le ZIP Stems original d’Attraction 2 ou ses cinq MP3 extraits ensemble. Le navigateur vérifie et recale les pistes localement à chaque chargement. Sans fichiers, les trois bandes du master restent disponibles. Les mix enregistrés avec les cinq instruments demandent de rattacher les mêmes pistes pour être rejoués.
+
+L’Atelier affiche les événements des dix sources dans les nouveaux projets. Pour écouter une piste seule, rattacher le ZIP dans **Sources** et cocher **Écouter**. Les archives, fichiers MIDI et stems individuels restent hors du dépôt. Les données dérivées publiques contiennent notamment les hauteurs, durées et instants des notes.
+
+Pour régénérer les données avec les copies privées recalées, lancer `node offline/attraction.mjs /chemin/aligned/stems.analysis.json`, puis `python offline/attraction-lights.py /chemin/aligned`. Vérifier avec `node --test attraction.test.js` et `ZIP="/chemin/Stems.zip" node attraction-check.cjs http://localhost:4211/`.
+
 ### V62 • Chronofall
 
 [Les toits du temps](https://madec01.github.io/Way/#chrono) propose les trente premières secondes du master de Boss 1, avec 23 gestes et un record indépendant. En paysage, toucher à gauche pour sauter, maintenir sur la longue arche, toucher à droite pour frapper, balayer vers le bas pour glisser ou vers la droite pour traverser une barrière. Au drop de 22,49 s, toucher les deux côtés ensemble. Au clavier, utiliser Espace, J, ↓, → et K.

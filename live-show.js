@@ -9,6 +9,8 @@ export function liveMenu(level) {
     '<b id="stageTrack"></b><p>' +
     (level.track === 'boss1'
       ? '6 groupes instrumentaux · 12,4 Mo à la première écoute. Mix reconstitué, niveau plus doux que le master.'
+      : level.track === 'attraction2'
+        ? 'Cinq instruments · Choisis le ZIP Stems original ou les cinq MP3. Sans fichiers, le master reste jouable en trois bandes.</p><label class="importLive">Mes 5 stems<input hidden id="localMix" type="file" multiple accept=".mp3,.zip"></label><p id="localCount">'
       : 'Master filtré · Graves, médiums et aigus. Aucun instrument séparé.') +
     '</p>' +
     '<p>Touche pour accentuer, maintiens pour isoler. Glisse en hauteur pour doser. Balaie sur le côté pour relancer le mix ou écarte deux doigts pour l’ouvrir.</p>' +
@@ -21,6 +23,8 @@ export function performanceOptions(level) {
   const sel = $('livePreset'),
     rec = $('liveRec'),
     status = $('stageStatus');
+  const picker = $('localMix');
+  if (picker) picker.onchange = () => $('localCount').textContent = picker.files[0]?.name.toLowerCase().endsWith('.zip') ? 'Archive locale sélectionnée' : picker.files.length + ' / 5 pistes locales';
   const key = library(level);
   for (const k of Object.keys(localStorage)
     .filter(k => k.startsWith(key))
@@ -91,11 +95,11 @@ export function scoreLive(data, signature, n, end) {
 }
 function layout(w, h, n, i) {
   const cols = w >= h ? 3 : n === 3 ? 1 : 2,
-    rows = n / cols;
+    rows = Math.ceil(n / cols);
   const dx = w / cols,
     dy = (h - 122) / rows;
   return {
-    x: dx * (0.5 + (i % cols)),
+    x: dx * (0.5 + (i % cols) + (i >= (rows - 1) * cols ? (cols * rows - n) / 2 : 0)),
     y: 49 + dy * (0.5 + Math.floor(i / cols)) - 8,
     r: Math.max(16, Math.min(dx * 0.23, dy * 0.287, 78)),
   };
@@ -105,7 +109,7 @@ export class LiveShow {
     const sel = $('livePreset'),
       preset = sel.value;
     return {
-      preset,
+      preset, files: Array.from($('localMix')?.files ?? []),
       sync: $('liveSync').checked,
       record: $('liveRec').checked,
       replay: preset === 'import' ? sel.take : sel.selectedIndex >= 3 ? JSON.parse(localStorage.getItem(preset)) : null,
@@ -352,7 +356,7 @@ export class LiveShow {
           ] || ''
         : '';
     const power = Math.max(...m);
-    const live = m.length === 6 ? m : [m[0], m[0], m[1], m[1], m[2], m[2]];
+    const live = m.length === 6 ? m : m.length === 5 ? [m[0],m[1],m[2],m[3],m[2],m[4]] : [m[0], m[0], m[1], m[1], m[2], m[2]];
     const opening = clamp(levels.reduce((a, b) => a + b) / levels.length - 0.86);
     const tilt =
       levels.length === 6 ? (levels[2] + levels[5] - levels[0] - levels[3]) * 0.045 : (levels[2] - levels[0]) * 0.065;

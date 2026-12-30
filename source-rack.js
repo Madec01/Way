@@ -42,11 +42,17 @@ export function audioRate(bytes) {
   if (v.byteLength >= 28 && v.getUint32(0) === 0x52494646 && v.getUint32(8) === 0x57415645) return v.getUint32(24, true);
   return null;
 }
-export async function inspectSource(audio, master, file) {
+export async function inspectSource(audio, master, file, known = []) {
   const bytes = await file.arrayBuffer();
   const sha256 = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b =>
     b.toString(16).padStart(2, '0')
   ).join('');
+  const stem = known.find(s => s.originalSha256 === sha256);
+  if (stem) {
+    const { alignAttraction } = await import('./attraction.js');
+    buffers.set(stem.sha256, await alignAttraction(bytes, 24000));
+    return stem;
+  }
   const role = guessRole(file.name),
     id = sha256.slice(0, 20);
   const base = { id, role, instrument: file.name.replace(/\.[^.]+$/, ''), sha256, offset: 0, events: [] };

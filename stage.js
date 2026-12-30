@@ -297,7 +297,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       } else {
         const { loadLive } = await import('./live-audio.js');
         if (token.signal.aborted) return;
-        const mixer = await loadLive(audio, level, music, progress, clock.music, token.signal);
+        const mixer = await loadLive(audio, level, music, progress, clock.music, token.signal, settings.files);
         if (token.signal.aborted) {
           mixer.dispose();
           return;

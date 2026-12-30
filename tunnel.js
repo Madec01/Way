@@ -362,6 +362,19 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
     }
     m.intensity = 0.55 * mid + 0.45 * high;
   }
+  if (spectrum?.instruments && !energy.live) {
+    const f = Math.max(0, t * 20), i = Math.floor(f);
+    const [drums, bass, percussion, synth, air] = spectrum.instruments.map(row =>
+      ((row[i] || 0) * (1 - (f-i)) + (row[i+1] || 0) * (f-i)) / 255);
+    low = m.bass = low * .28 + bass * .72;
+    m.kick = Math.max(m.kick * .5, drums * .8);
+    m.snare = Math.max(m.snare * .45, percussion * .76);
+    mid = mid * .4 + synth * .6;
+    high = high * .6 + .4 * Math.max(air, percussion);
+    m.halo = Math.max(m.halo, synth * .46);
+    m.impact = Math.max(m.impact, air * .33);
+    m.intensity = .55 * mid + .45 * high;
+  }
   if (energy.live) {
     const [drums,bass,lead,keys,strings,air] = energy.live;
     low = m.bass = bass;

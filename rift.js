@@ -116,6 +116,12 @@ async function generated(mode, id = current.track, music = buffer, sha = current
     Math.abs(level.audio.duration - music.duration) > 0.1
   )
     throw Error('Audio et partition incompatibles');
+  if (id === 'attraction2') {
+    const book = await (await read('performance.json', id)).json();
+    if (book.master !== sha || !book.pages[mode]) throw Error('Partition Attraction 2 incompatible');
+    Object.assign(level, book.pages[mode], { edition: 65 });
+    level.spectrum.instruments = book.lights;
+  }
   return level;
 }
 let lines;
@@ -135,6 +141,7 @@ async function loadTrack(id, signal) {
     music = await audio.decodeAudioData(bytes);
   }
   const mode = select.value === 'voyage' && id !== 'boss1' ? 'normal' : select.value;
+  if (id === 'attraction2') return { level: await generated(mode, id, music, sha), music };
   if (id === 'boss1') {
     const level = await generated(mode, id, music, sha);
     if (mode === 'voyage') level.soloNotes = level.notes;
@@ -1216,10 +1223,10 @@ try {
     ? localStorage.riftMode
     : 'normal';
   try {
-    const direct = ['#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
+    const direct = ['#attraction2', '#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
     if (direct && location.hash !== '#voyage') select.value = 'normal';
     else if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
-    await choose(direct ? 'boss1' : localStorage.riftSong || 'boss1');
+    await choose(location.hash === '#attraction2' ? 'attraction2' : direct ? 'boss1' : localStorage.riftSong || 'boss1');
     if (direct && !['#chrono','#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   } catch {
     if (select.value === 'voyage') select.value = 'normal';
