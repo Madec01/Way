@@ -1390,8 +1390,8 @@ export function render(
   energy = { power: 0, extra: 0 },
   trails
 ) {
-  W = innerWidth;
-  H = innerHeight;
+  W = energy.viewportWidth || innerWidth;
+  H = energy.viewportHeight || innerHeight;
   X = W / 2;
   Y = 0.366 * H;
   V = Math.min(W, H);

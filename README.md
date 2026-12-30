@@ -2,6 +2,16 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V39 • Atelier V2
+
+Dans **Atelier**, déplace le curseur de la forme d’onde pour prévisualiser le tunnel et les billes du niveau. **Pistes** agrandit la chronologie. **Prise live** ouvre la prise en direct au curseur avec 1,5 s d’élan. La barre du haut permet de revenir dans le morceau. Rejouer un passage ajoute une couche de gestes, les prises brutes restent disponibles dans le fichier.
+
+1. Ouvre **Tempo et moments** depuis l’Atelier ou depuis **Créer**. Lance l’écoute et tape **TAP BPM** sur chaque temps en commençant sur le premier temps d’une mesure. Active **Métronome** pour comparer les clics à la musique. Ajuste le BPM, le nombre de temps par mesure et le premier temps par pas de 10 ms. Vérifie le début et la fin. La boucle de quatre mesures reprend au début de la mesure choisie.
+2. Dans **Moments**, touche un bouton pour marquer un instant ou maintiens-le sur toute une phrase. Sélectionne un repère pour préciser l’instrument, l’intention, l’importance, le début et la fin. **Appliquer** reporte les repères dans la timeline. Les boutons du tunnel permettent aussi de les ajouter en jouant.
+3. Depuis la pause, **Télécharger la prise** produit le JSON des gestes et des repères. Depuis l’Atelier, **Exporter** inclut la partition du projet. Les fichiers ne contiennent pas le son. L’import se fait par **Ouvrir JSON** avec le même morceau sélectionné.
+
+Le bloc `musicMap` contient `grid` (BPM, `anchor` en secondes, `meter` en temps par mesure et méthode) et `moments` (type, début, fin, texte et importance de 1 à 3). L’estimation conserve la carte de battements d’origine. Un calage manuel ou tapé crée une grille à tempo constant sans déplacer les gestes enregistrés. Pour un morceau à tempo variable, conserve la grille d’origine et indique les changements dans les repères.
+
 ### V38 • Créer en direct
 
 Sur la pochette du morceau, touche **Créer** puis **Enregistrer**. Joue dans le tunnel avec un ou deux doigts. La moitié de départ définit la main. Touche brièvement pour un Tap, balaie pour une coupe, maintiens au moins 250 ms pour un Hold ou trace un mouvement pendant au moins 450 ms pour un Flow.

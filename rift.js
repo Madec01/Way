@@ -1,3 +1,5 @@
+import { conductor, timeline, markerPads } from './conductor.js';
+import { musicMap, loadMap, annotated, addMoment, kinds, colors, storeMap } from './music-map.js';
 import { Take, classify, paintTake } from './take.js';
 import { cosmetics } from './progression.js';
 import { Ghost } from './ghost.js';
@@ -23,7 +25,7 @@ import { atelier } from './atelier.js';
 import { outputTime, settings, suggestDelay } from './sync.js';
 let draft, openStudio;
 import { Clock } from './audio.js';
-import { Session, geometry, directionAngle } from './orbs.js';
+import { Session, geometry, directionAngle, target } from './orbs.js';
 import { ready, equip, render, prepareGame, paceFrame, preloadScenes } from './tunnel.js';
 const $ = id => document.getElementById(id);
 const audio = new AudioContext(),
@@ -409,36 +411,128 @@ function locationTitle(level, t) {
 let take,
   savedTake,
   unsaved = false;
-const takeKey = () => 'rift.take.' + current.audio.sha256;
+function previewTunnel(chart, notes, t) {
+  const dest = $('monitor'),
+    width = dest.clientWidth,
+    height = dest.clientHeight;
+  if (!width || !height) return;
+  const visible = [];
+  for (const n of notes) {
+    if (n.time > t + 2) continue;
+    if (n.end < t - 0.08) continue;
+    if (n.time <= t && n.end > n.time) {
+      const p = target(width, height, n, t);
+      visible.push({ ...n, id: 1, down: n.time, contact: p, px: p.x, py: p.y, releaseWindow: 0.1 });
+    } else visible.push(n);
+  }
+  const track = chart.track === 'local' ? 'boss1' : chart.track;
+  render(t, visible, [], false, chart.beats ?? [], chart.fx ?? [], chart.spectrum, track, {
+    power: 0,
+    extra: 0,
+    viewportHeight: height,
+    viewportWidth: width,
+  });
+  if (dest.width !== board.width || dest.height !== board.height) {
+    dest.width = board.width;
+    dest.height = board.height;
+  }
+  const ctx = dest.getContext('2d');
+  ctx.drawImage($('voyage'), 0, 0, dest.width, dest.height);
+  ctx.drawImage(board, 0, 0);
+}
+const tools = conductor({ audio, clock, songTime, heard });
+let projectSource, liveMap, liveWave, liveChart;
+const takeLevel = () => projectSource?.chart ?? current;
+const takeMusic = () => projectSource?.music ?? buffer;
+const takeKey = () => 'rift.take.' + takeLevel().audio.sha256;
+function openRecorder(source) {
+  projectSource = source;
+  shelf.stop();
+  const level = takeLevel();
+  savedTake = null;
+  unsaved = false;
+  try {
+    savedTake = JSON.parse(localStorage.getItem(takeKey()));
+  } catch {}
+  liveMap = level.musicMap ? musicMap(level) : loadMap({ ...level, musicMap: savedTake?.musicMap });
+  takeMenu();
+}
+function exportTake() {
+  const level = takeLevel();
+  let chart = savedTake ?? new Take(level, Number($('delay').value)).chart();
+  if (chart.take?.strokes && chart.bpm !== liveMap.grid.bpm) {
+    const rebuilt = new Take({ ...level, difficulty: chart.difficulty, bpm: liveMap.grid.bpm }, chart.take.delayMs);
+    rebuilt.strokes = chart.take.strokes;
+    chart = rebuilt.chart();
+  }
+  return annotated({ ...chart, beats: level.beats }, liveMap);
+}
+$('takeMap').onclick = () => {
+  tools.open(exportTake(), takeMusic(), liveMap, take ? frozen : (projectSource?.cursor ?? 0), (map, ok) => {
+    liveMap = map;
+    if (take) take.base.bpm = map.grid.bpm;
+    if (savedTake) savedTake = exportTake();
+    takeMenu(!!take && state === 'pause');
+    if (!ok) $('takeStatus').textContent = 'Stockage plein. Télécharge ce fichier avant de quitter.';
+  });
+};
+function showTimeline(on) {
+  document.body.classList.toggle('recording', on);
+  $('liveTrack').hidden = $('quickMarks').hidden = !on;
+  if (!on) tools.click.stop();
+}
+function launchTimeline() {
+  showTimeline(true);
+  liveChart = annotated(takeLevel(), liveMap);
+  liveWave = timeline($('liveWave'), takeMusic(), liveMap);
+  $('liveSeek').max = takeMusic().duration;
+  if (tools.settings.enabled) tools.click.start(liveMap.grid, takeMusic().duration, tools.settings.volume);
+  markerPads(
+    $('quickMarks'),
+    ['highlight', 'instrument', 'calm', 'rise', 'drop'],
+    e => heard(e.timeStamp),
+    (kind, t, end) => {
+      if (!take || state !== 'play') return;
+      addMoment(liveMap, kind, t, end, takeMusic().duration);
+      pulse(16);
+      $('verdict').textContent = kinds[kind] + ' ✓';
+      $('verdict').style.color = colors[kind];
+      hintUntil = songTime() + 0.6;
+    }
+  );
+}
+function liveSeek(t) {
+  if (!take || state !== 'play') return;
+  take.stop(heard());
+  clock.play(takeMusic(), t);
+  if (tools.settings.enabled) tools.click.start(liveMap.grid, takeMusic().duration, tools.settings.volume);
+}
+$('liveWave').onpointerdown = e => liveSeek(liveWave.at(e));
+$('liveSeek').onchange = e => liveSeek(+e.target.value);
 function takeMenu(paused = false) {
   const count = savedTake?.take.strokes.length ?? 0;
   $('takeTitle').textContent = paused ? 'Prise en pause' : take ? 'Fin de la prise' : 'Créer en direct';
   $('takeInfo').textContent =
-    current.name + ' · ' + (count ? count + ' gestes · ' + savedTake.notes.length + ' jouables' : current.difficulty);
+    takeLevel().name +
+    ' · ' +
+    (count ? count + ' gestes · ' + savedTake.notes.length + ' jouables' : takeLevel().difficulty);
   $('takeHelp').hidden = !!take;
   $('takePlay').disabled = !savedTake?.notes.length;
   $('takeResume').hidden = !paused;
   $('takeStart').textContent = count ? '● Nouvelle prise' : '● Enregistrer';
   $('takeStart').classList.toggle('primary', !paused);
-  $('takeTools').hidden = !count;
+  $('takeTools').hidden = !count && !liveMap.moments.length && liveMap.grid.method === 'estimate';
+  $('takeToStudio').hidden = !projectSource || !count;
+  $('takeMap').textContent =
+    'Tempo et moments · ' + Number(liveMap.grid.bpm.toFixed(2)) + ' BPM · ' + liveMap.moments.length + ' repères';
   $('takeStatus').textContent = count
     ? (unsaved ? 'Stockage plein. Télécharge avant de quitter.' : 'Dernière prise conservée sur cet appareil.') +
       ' Le fichier contient tous les gestes, sans audio.'
     : '';
-  $('takeClose').textContent = take ? 'Accueil' : 'Retour';
-  $('recorder').showModal();
+  $('takeClose').textContent = projectSource ? 'Retour à l’Atelier' : take ? 'Accueil' : 'Retour';
+  if (!$('recorder').open) $('recorder').showModal();
 }
-$('createTake').onclick = () => {
-  shelf.stop();
-  if (savedTake?.audio.sha256 !== current.audio.sha256) {
-    savedTake = null;
-    unsaved = false;
-    try {
-      savedTake = JSON.parse(localStorage.getItem(takeKey()));
-    } catch {}
-  }
-  takeMenu();
-};
+$('createTake').onclick = () => openRecorder(null);
 async function beginTake(resume) {
   if (
     !resume &&
@@ -448,8 +542,8 @@ async function beginTake(resume) {
     return;
   await audio.resume();
   if (!resume) {
-    take = new Take(current, Number($('delay').value));
-    frozen = -1.5;
+    take = new Take({ ...takeLevel(), bpm: liveMap.grid.bpm }, Number($('delay').value));
+    frozen = (projectSource?.cursor ?? 0) - 1.5;
   }
   $('recorder').close();
   $('home').hidden = $('apps').hidden = $('power').hidden = $('ghost').hidden = true;
@@ -459,7 +553,8 @@ async function beginTake(resume) {
   prepareGame(resume);
   state = 'play';
   cancelAnimationFrame(frameId);
-  clock.play(buffer, frozen);
+  clock.play(takeMusic(), frozen);
+  launchTimeline();
   frameId = requestAnimationFrame(frame);
 }
 $('takeStart').onclick = () => beginTake(false);
@@ -467,8 +562,10 @@ $('takeResume').onclick = () => beginTake(true);
 function pauseTake(end) {
   state = end ? 'end' : 'pause';
   take.stop(frozen - take.delayMs / 1000);
+  showTimeline(false);
+  storeMap(takeLevel(), liveMap);
   if (take.strokes.length) {
-    savedTake = take.chart();
+    savedTake = annotated(take.chart(), liveMap);
     try {
       localStorage.setItem(takeKey(), JSON.stringify(savedTake));
       unsaved = false;
@@ -478,44 +575,64 @@ function pauseTake(end) {
   }
   takeMenu(!end);
 }
-function closeTake() {
+function closeTake(testing = false) {
   $('recorder').close();
   if (take) {
     take = null;
     home();
   }
+  if (projectSource && !testing) {
+    const src = projectSource;
+    projectSource = null;
+    src.back(liveMap);
+  }
 }
-$('takeClose').onclick = closeTake;
+$('takeClose').onclick = () => closeTake();
+$('takeToStudio').onclick = () => {
+  if (!projectSource || !confirm('Remplacer les gestes du projet par cette prise ?')) return;
+  const result = exportTake();
+  projectSource.replace(result);
+  closeTake();
+};
 $('recorder').oncancel = e => {
   e.preventDefault();
   closeTake();
 };
 $('takeSave').onclick = () => {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(savedTake)], { type: 'application/json' }));
-  a.download = current.track + '-live-' + Date.now() + '.rift.json';
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(exportTake())], { type: 'application/json' }));
+  a.download = takeLevel().track + '-live-' + Date.now() + '.rift.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 };
 $('takePlay').onclick = () => {
   const pausedTake = take && state === 'pause' ? { take, frozen } : null;
-  closeTake();
-  const notes = savedTake.notes;
+  closeTake(true);
+  const notes = exportTake().notes;
   draft = {
-    ...current,
-    ...savedTake,
+    ...takeLevel(),
+    ...exportTake(),
     notes,
-    music: buffer,
+    music: takeMusic(),
     previewTake: true,
     pausedTake,
     start: Math.max(0, notes[0].time - 0.5),
-    end: Math.min(buffer.duration, Math.max(...notes.map(n => n.end)) + 1),
+    end: Math.min(takeMusic().duration, Math.max(...notes.map(n => n.end)) + 1),
   };
   start();
 };
 function recordTouch(type, e) {
   if (state !== 'play') return;
-  const stroke = take.input(type, e.pointerId, heard(e.timeStamp), e.clientX, e.clientY, innerWidth, innerHeight);
+  const rect = board.getBoundingClientRect();
+  const stroke = take.input(
+    type,
+    e.pointerId,
+    heard(e.timeStamp),
+    e.clientX - rect.left,
+    e.clientY - rect.top,
+    rect.width,
+    rect.height
+  );
   if (!stroke) return;
   if (type === 'down') pulse(10);
   else {
@@ -526,13 +643,26 @@ function recordTouch(type, e) {
   }
 }
 function drawTake(t) {
-  if (t >= buffer.duration) return panel(true);
+  if (t >= takeMusic().duration) return panel(true);
   $('score').textContent = '● ' + take.strokes.length;
   $('hint').textContent = t < 0 ? 'Prépare-toi · ' + Math.min(3, Math.ceil(-t * 2)) : 'REC · ' + clockLabel(t);
   if (t >= hintUntil) $('verdict').textContent = '';
-  $('fill').style.width = Math.max(0, (t / buffer.duration) * 100) + '%';
-  render(t, [], [], false, current.beats, current.fx, current.spectrum, current.track);
-  paintTake(board.getContext('2d'), t - take.delayMs / 1000, take, innerWidth, innerHeight);
+  $('fill').style.width = Math.max(0, (t / takeMusic().duration) * 100) + '%';
+  const height = board.clientHeight;
+  liveWave.draw(Math.max(0, t), take.strokes);
+  if (!$('liveSeek').matches(':active')) $('liveSeek').value = t;
+  render(
+    t,
+    [],
+    [],
+    false,
+    liveChart.beats ?? [],
+    liveChart.fx ?? [],
+    liveChart.spectrum,
+    liveChart.track === 'local' ? 'boss1' : liveChart.track,
+    { power: 0, extra: 0, viewportHeight: height }
+  );
+  paintTake(board.getContext('2d'), t - take.delayMs / 1000, take, innerWidth, height);
 }
 
 $('zen').onclick = () => {
@@ -887,8 +1017,8 @@ function frame() {
   frameId = requestAnimationFrame(frame);
   const t = state === 'play' ? songTime() : frozen;
   paceFrame(t);
-  locationTitle(draft ?? current, t);
   if (take) return drawTake(t);
+  locationTitle(draft ?? current, t);
   if (freeMode) {
     if (!mix) return;
     $('fill').style.width = Math.max(0, (t / buffer.duration) * 100) + '%';
@@ -1027,6 +1157,9 @@ try {
     start();
   };
   openStudio = atelier({
+    tools,
+    openRecorder,
+    previewTunnel,
     audio,
     clock,
     heard,
@@ -1042,7 +1175,10 @@ try {
       start();
     },
   });
-  $('openStudio').onclick = openStudio;
+  $('openStudio').onclick = () => {
+    shelf.stop();
+    openStudio();
+  };
   $('openStudio').disabled = false;
   function route() {
     if (state !== 'home') return;

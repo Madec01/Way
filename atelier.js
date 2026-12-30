@@ -1,3 +1,4 @@
+import { musicMap, loadMap, beatGrid, colors, annotated } from './music-map.js';
 import { normalizeNote } from './orbs.js';
 const $ = id => document.getElementById(id);
 const sort = (a, b) => a.time - b.time;
@@ -19,7 +20,7 @@ export const interval = (n, difficulty, bpm) => {
   const minimum = { accessible: 0.32, normal: 0.24, expert: 0.18, rift: 0.18 }[difficulty] ?? 0.24;
   return clamp((beats * 60) / (bpm || 120), minimum, 0.47) + (n.kind === 'cut' ? 0.035 : isLong(n) ? 0.055 : 0);
 };
-export function validateNotes(notes, duration, difficulty = 'normal', bpm = 130) {
+export function validateNotes(notes, duration, difficulty = 'normal', bpm = 130, checkSpacing = true) {
   const previous = new Map();
   for (const n of notes) {
     if (
@@ -33,7 +34,10 @@ export function validateNotes(notes, duration, difficulty = 'normal', bpm = 130)
       (!isLong(n) && n.time !== n.end)
     )
       return 'Geste invalide ou hors du morceau.';
-    if (n.path === true && (![1, 2, 3].includes(n.waves ?? 1) || n.kind !== 'hold' || n.end - n.time < 1.19 + (n.waves ?? 1) * 0.5))
+    if (
+      n.path === true &&
+      (![1, 2, 3].includes(n.waves ?? 1) || n.kind !== 'hold' || n.end - n.time < 1.19 + (n.waves ?? 1) * 0.5)
+    )
       return 'Allonge le ruban ou réduis ses ondulations.';
     if (n.kind === 'hold' && n.end - n.time < 0.249) return 'Maintien trop court.';
     if (n.kind === 'flow') {
@@ -57,9 +61,10 @@ export function validateNotes(notes, duration, difficulty = 'normal', bpm = 130)
       )
         return 'Trajectoire invalide à ' + n.time + ' s · Prévois au moins 450 ms.';
     }
-    if ([n.direction, n.finishDirection].some(d => d && !Object.hasOwn(directions, d))) return 'Direction de geste inconnue.';
+    if ([n.direction, n.finishDirection].some(d => d && !Object.hasOwn(directions, d)))
+      return 'Direction de geste inconnue.';
     const last = previous.get(n.side);
-    if (last) {
+    if (last && checkSpacing) {
       const delay = interval(last, difficulty, bpm);
       if (n.time - last.end < delay - 0.001)
         return 'À ' + round(n.time) + ' s · Laisse ' + Math.ceil(delay * 1000) + ' ms sur le même pouce.';
@@ -70,14 +75,26 @@ export function validateNotes(notes, duration, difficulty = 'normal', bpm = 130)
 }
 async function identity(f, buffer) {
   const digest = await crypto.subtle.digest('SHA-256', await f.arrayBuffer());
-  return { sha256: Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join(''), duration: buffer.duration };
+  return {
+    sha256: Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join(''),
+    duration: buffer.duration,
+  };
 }
 function verify(id, expected) {
-  if (!id?.sha256 || id.sha256 !== expected.sha256 || !Number.isFinite(id.duration) || Math.abs(id.duration - expected.duration) > 0.1)
+  if (
+    !id?.sha256 ||
+    id.sha256 !== expected.sha256 ||
+    !Number.isFinite(id.duration) ||
+    Math.abs(id.duration - expected.duration) > 0.1
+  )
     throw Error('Le fichier audio ne correspond pas à cette partition. Vérifie son empreinte SHA-256 et sa durée.');
 }
 function timedPath(points, time, end) {
-  return points.map((p, i) => ({ x: p.x, y: p.y, time: i === 0 ? time : i === points.length - 1 ? end : time + p.u * (end - time) }));
+  return points.map((p, i) => ({
+    x: p.x,
+    y: p.y,
+    time: i === 0 ? time : i === points.length - 1 ? end : time + p.u * (end - time),
+  }));
 }
 function relative(n) {
   return n.path.map(p => ({ x: p.x, y: p.y, u: (p.time - n.time) / (n.end - n.time) }));
@@ -118,12 +135,29 @@ async function storage(id, value) {
     db.close();
   }
 }
-export function atelier({ audio, clock, songTime, heard, original, choose, launch, level, analysis, generated, reference }) {
+export function atelier({
+  tools,
+  openRecorder,
+  previewTunnel,
+  audio,
+  clock,
+  songTime,
+  heard,
+  original,
+  choose,
+  launch,
+  level,
+  analysis,
+  generated,
+  reference,
+}) {
   const dialog = $('studio'),
     wave = $('wave'),
     c = wave.getContext('2d'),
     pad = $('flowPad');
-  let music,
+  let gridOwner,
+    originalGrid = {},
+    music,
     file,
     base,
     notes = [],
@@ -149,7 +183,8 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
     moving = false,
     gesture;
   let margin = 70,
-    previousLevel, previousTrack;
+    previousLevel,
+    previousTrack;
   const difficulty = () => $('studioLevel').value;
   const recording = new Map();
   const issue = list => validateNotes(list, music.duration, difficulty(), marks.bpm);
@@ -190,7 +225,11 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
   function status() {
     const warning = issue(notes);
     $('meta').textContent =
-      notes.length + ' gestes · ' + (marks.bpm ? Math.round(marks.bpm) + ' BPM · ' : '') + music.duration.toFixed(1) + ' s';
+      notes.length +
+      ' gestes · ' +
+      (marks.bpm ? Number(marks.bpm.toFixed(2)) + ' BPM · ' : '') +
+      music.duration.toFixed(1) +
+      ' s';
     $('undo').disabled = !history.length;
     $('markA').textContent = 'A ' + a.toFixed(2);
     $('markB').textContent = 'B ' + b.toFixed(2);
@@ -209,6 +248,13 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
     );
     draw();
   }
+  let lastPreview = -Infinity;
+  $('toggleMonitor').onclick = () => {
+    const active = dialog.classList.toggle('monitoring');
+    $('toggleMonitor').textContent = active ? 'Pistes' : 'Tunnel';
+    $('toggleMonitor').setAttribute('aria-pressed', active);
+    draw();
+  };
   function draw() {
     if (!dialog.open || !music) return;
     const w = wave.clientWidth,
@@ -352,6 +398,11 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
         if (low(n)) diamond(x + r, y - r);
       }
     }
+    for (const m of base?.musicMap?.moments ?? []) {
+      if (m.end < left || m.time > left + zoom) continue;
+      bar(X(m.time), h * 0.16, Math.max(3, X(m.end) - X(m.time)), 4, colors[m.kind]);
+      bar(X(m.time), h * 0.16, 2, h * 0.2, colors[m.kind]);
+    }
     c.restore();
     for (const t of [a, b]) bar(X(t) - 1, 0, 2, h, '#9e8bf7');
     bar(X(cursor) - 1, 0, 2, h, 'white');
@@ -361,6 +412,10 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
     [0.038, 0.115, 0.26, 0.42, 0.535, 0.635, 0.755, 0.915].forEach((v, i) =>
       text(4, h * v, rows[i], i > 5 ? sideColor(i === 6 ? -1 : 1) : '#b6cee4')
     );
+    if (dialog.classList.contains('monitoring') && base && (!playing || performance.now() - lastPreview > 33)) {
+      lastPreview = performance.now();
+      previewTunnel({ ...base, beats: marks.beats }, notes, cursor);
+    }
     $('scrub').value = cursor;
     if (document.activeElement !== $('at')) $('at').value = round(cursor);
   }
@@ -386,6 +441,14 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
       clickTrack.disconnect();
       clickTrack = null;
     }
+    tools.click.stop();
+    if (playing && tools.settings.enabled && base.musicMap)
+      tools.click.start(
+        base.musicMap.grid,
+        music.duration,
+        tools.settings.volume,
+        $('loop').checked ? { start: a, end: b } : null
+      );
     if (!playing || !$('clicks').checked) return;
     const hz = 16000,
       buffer = audio.createBuffer(1, Math.ceil(music.duration * hz), hz);
@@ -605,7 +668,11 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
       if (!playing) return put(cursor, side);
       const time = position(heard(e.timeStamp));
       if (!['hold', 'trace'].includes($('kind').value)) return put(time, side);
-      recording.set(e.pointerId, { time, side, path: curve.map(p => ({ ...p, x: Number($('side').value) === side ? p.x : 1 - p.x })) });
+      recording.set(e.pointerId, {
+        time,
+        side,
+        path: curve.map(p => ({ ...p, x: Number($('side').value) === side ? p.x : 1 - p.x })),
+      });
       button.setPointerCapture(e.pointerId);
     };
     button.onpointerup = e => {
@@ -791,7 +858,12 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
     const pool = [...marks.accents, ...marks.notes.filter(v => v.sustained)].sort(sort);
     for (const p of pool) {
       const time = p.time,
-        tempo = marks.tempo?.findLast(m => m.time <= time)?.bpm || marks.bpm || 120;
+        tempo =
+          (base.musicMap && base.musicMap.grid.method !== 'estimate'
+            ? marks.bpm
+            : marks.tempo?.findLast(m => m.time <= time)?.bpm) ||
+          marks.bpm ||
+          120;
       if (time < 1 || time > music.duration - 0.4 || low(p)) continue;
       const space = (60 / tempo) * { accessible: 0.9, normal: 0.48, expert: 0.28, rift: 0.24 }[difficulty()];
       if (list.length && time - list.at(-1).time < space) continue;
@@ -829,13 +901,18 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
     }
     if (obj.version === 2) verify(obj.audio, expected);
     const list = obj.notes.map(normalizeNote).sort(sort);
-    const warning = validateNotes(list, music.duration, obj.difficulty, obj.bpm || marks.bpm || 130);
+    const warning = validateNotes(list, music.duration, obj.difficulty, obj.bpm || marks.bpm || 130, !obj.musicMap);
     if (warning) throw Error(warning);
     if (obj.fx && !obj.fx.every(e => Number.isFinite(e.time) && typeof e.type === 'string')) throw Error('Effet invalide.');
     if (
       obj.locks &&
       !obj.locks.every(
-        l => Number.isFinite(l.time) && Number.isFinite(l.end) && l.end > l.time && l.time >= 0 && l.end <= music.duration + 0.001
+        l =>
+          Number.isFinite(l.time) &&
+          Number.isFinite(l.end) &&
+          l.end > l.time &&
+          l.time >= 0 &&
+          l.end <= music.duration + 0.001
       )
     )
       throw Error('Passage verrouillé invalide.');
@@ -850,9 +927,64 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
     }
     return out;
   }
+  function applyMap(map) {
+    base.musicMap = map;
+    if (map.grid.method !== 'estimate') Object.assign(marks, beatGrid(map.grid, music.duration));
+    else Object.assign(marks, originalGrid);
+  }
+  function rememberGrid() {
+    const { bpm, beats, subdivisions, measures } = marks;
+    originalGrid = { bpm, beats, subdivisions, measures };
+    gridOwner = marks;
+    if (base.musicMap) applyMap(base.musicMap);
+  }
+  function mapForProject() {
+    return base.musicMap ?? loadMap({ ...base, bpm: marks.bpm || base.bpm, beats: marks.beats });
+  }
+  $('editMap').onclick = () => {
+    stop();
+    tools.open(data(), music, mapForProject(), cursor, (map, ok, at) => {
+      applyMap(map);
+      cursor = at;
+      dirty = true;
+      status();
+      if (!ok) message('Stockage local plein. Exporte le JSON.', true);
+    });
+  };
+  $('liveStudio').onclick = () => {
+    stop();
+    const initial = mapForProject();
+    let replaced = false;
+    dialog.close();
+    openRecorder({
+      chart: { ...data(), musicMap: initial },
+      cursor,
+      music,
+      replace: result => {
+        base.take = result.take;
+        replaced = true;
+        notes = result.notes.map(normalizeNote);
+        locks = [];
+        history = [];
+        select(null);
+        dirty = true;
+      },
+      back: map => {
+        dialog.showModal();
+        if (JSON.stringify(map) !== JSON.stringify(initial) || replaced) {
+          applyMap(map);
+          dirty = true;
+        }
+        status();
+      },
+    });
+  };
   function setChart(chart, id) {
     base = { version: 2, track: file ? 'local' : level().track, audio: id, fx: [], ...chart };
     base.audio = id;
+    if (chart.musicMap) base.musicMap = musicMap(base);
+    if (originalGrid.beats && marks.beats !== originalGrid.beats && marks === gridOwner) Object.assign(marks, originalGrid);
+    rememberGrid();
     notes = (chart.notes || []).map(normalizeNote).sort(sort);
     locks = clone(chart.locks || []);
     history = [];
@@ -892,6 +1024,7 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
       if (project !== key || file) return;
       if (m.audio) verify(m.audio, id);
       marks = cleanAnalysis(m);
+      rememberGrid();
       if (chart.difficulty && chart.difficulty !== level().difficulty) {
         const auto = await generated(chart.difficulty);
         if (project !== key || file) return;
@@ -903,19 +1036,22 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
     }
   }
   function data() {
-    return {
-      ...base,
-      version: 2,
-      name: $('name').value.trim() || 'Sans titre',
-      notes: notes.map(note => {
-        const item = { source: 'manual', confidence: 1, ...note };
-        if (item.kind !== 'flow') delete item.path;
-        return item;
-      }),
-      locks,
-      difficulty: difficulty(),
-      beats: marks.beats,
-    };
+    return annotated(
+      {
+        ...base,
+        version: 2,
+        name: $('name').value.trim() || 'Sans titre',
+        notes: notes.map(note => {
+          const item = { source: 'manual', confidence: 1, ...note };
+          if (item.kind !== 'flow') delete item.path;
+          return item;
+        }),
+        locks,
+        difficulty: difficulty(),
+        beats: marks.beats,
+      },
+      base.musicMap
+    );
   }
   $('name').oninput = () => {
     dirty = true;
@@ -1009,17 +1145,21 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
     if (!f) return;
     const obj = JSON.parse(await f.text());
     const list = parse(obj, base.audio);
-    if (dirty && notes.length && !confirm('Remplacer les gestes et les verrous non enregistrés par cette partition ?')) return;
+    if (dirty && notes.length && !confirm('Remplacer les gestes et les verrous non enregistrés par cette partition ?'))
+      return;
     stop();
     const auto = file
       ? list
       : (await generated(difficulties.includes(obj.difficulty) ? obj.difficulty : difficulty())).notes.map(normalizeNote);
     setChart({ ...obj, notes: list }, base.audio);
-    if (obj.beats?.length && obj.beats.every(Number.isFinite)) marks.beats = obj.beats.slice().sort((a, b) => a - b);
+    if (!obj.musicMap && obj.beats?.length && obj.beats.every(Number.isFinite))
+      marks.beats = obj.beats.slice().sort((a, b) => a - b);
     automatic = clone(auto);
     dirty = true;
     status();
-    message(obj.version === 1 ? 'Partition v1 convertie · Audio non vérifiable.' : 'Partition importée · Empreinte audio vérifiée.');
+    message(
+      obj.version === 1 ? 'Partition v1 convertie · Audio non vérifiable.' : 'Partition importée · Empreinte audio vérifiée.'
+    );
   });
   $('analysisFile').onclick = () => $('analysisInput').click();
   $('analysisInput').onchange = guard(async e => {
@@ -1032,6 +1172,7 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
     const next = cleanAnalysis(obj);
     if (next.beats.at(-1) > music.duration + 0.1) throw Error('Analyse plus longue que le morceau.');
     marks = next;
+    rememberGrid();
     if (file) automatic = suggestions();
     dirty = true;
     status();
@@ -1065,10 +1206,13 @@ export function atelier({ audio, clock, songTime, heard, original, choose, launc
     draw();
     if (!$('flowEdit').hidden) drawCurve();
   });
-  $('studioLevel').replaceChildren(...difficulties.map((key, i) => new Option(['Accessible', 'Normal', 'Expert', 'RIFT'][i], key)));
+  $('studioLevel').replaceChildren(
+    ...difficulties.map((key, i) => new Option(['Accessible', 'Normal', 'Expert', 'RIFT'][i], key))
+  );
   const open = guard(async () => {
     dialog.showModal();
-    if (!music || previousTrack !== level().track || (!project && !dirty && level().difficulty !== previousLevel)) await prepare(original(), null, level(), '');
+    if (!music || previousTrack !== level().track || (!project && !dirty && level().difficulty !== previousLevel))
+      await prepare(original(), null, level(), '');
     previousLevel = level().difficulty;
     previousTrack = level().track;
     draw();

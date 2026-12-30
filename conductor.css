@@ -1,0 +1,353 @@
+#conductor {
+  color-scheme: dark;
+  width: min(820px, 97vw);
+  max-width: 98vw;
+  max-height: 96dvh;
+  padding: clamp(10px, 2vw, 20px);
+  overflow: auto;
+  text-align: left;
+  background: linear-gradient(145deg, #102443, #070d21 60%);
+  border: 1px solid #447393;
+  box-shadow: 0 12px 64px #010613da;
+}
+#conductor section {
+  pointer-events: auto;
+}
+#conductor :is(button, input, select),
+#quickMarks button {
+  width: auto;
+  margin: 0;
+  min-height: 36px;
+  font: 600 13px system-ui;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 7px 10px;
+  background: #142442;
+  border: 1px solid #365272;
+  color: #edfaff;
+  border-radius: 8px;
+}
+#conductor button,
+#quickMarks button {
+  touch-action: manipulation;
+}
+#conductor button:active,
+#conductor [aria-pressed='true'] {
+  color: #8ffff7;
+  border-color: #56ddd8;
+  background: #104053;
+}
+#conductor input:not([type='checkbox']) {
+  min-width: 0;
+  user-select: text;
+}
+#conductor input[type='number'] {
+  width: 90px;
+  font: 600 15px monospace;
+}
+#conductor input[type='checkbox'] {
+  min-height: 0;
+}
+#conductor input[type='range'],
+#liveSeek {
+  accent-color: #70fff9;
+  min-height: 0;
+  padding: 0;
+  touch-action: none;
+}
+#conductor :is(.mapTop, .mapRow, .mapTabs, .mapFooter, .mapTransport),
+#quickMarks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#conductor :is(.mapTop, .mapFooter) {
+  justify-content: space-between;
+}
+#conductor h2 {
+  margin: 2px 0;
+  font: italic 22px Barlow;
+}
+#conductor small,
+#mapSummary {
+  color: #7bfff5;
+  font-size: 12px;
+}
+#conductor .mapTransport {
+  margin: 9px 0;
+}
+#mapTime {
+  font: 600 15px monospace;
+  flex: 1;
+}
+#conductor #mapWave,
+#liveWave {
+  width: 100%;
+  height: clamp(64px, 14vh, 130px);
+  display: block;
+  touch-action: none;
+  border-radius: 6px;
+}
+#conductor #mapSeek,
+#liveSeek {
+  width: 100%;
+  display: block;
+  margin: 0;
+  height: 22px;
+}
+#conductor .mapTabs button {
+  flex: 1;
+  letter-spacing: 0.03em;
+}
+#conductor :is(.mapRow, #mapPads, .mapFooter) {
+  margin-top: 10px;
+}
+#conductor label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #c2d5ee;
+  font: 13px system-ui;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#conductor #tapTempo,
+#conductor #mapApply,
+#studio #liveStudio {
+  color: #041b26;
+  background: #78f9f2;
+  border-color: #a6ffff;
+}
+#conductor #tapTempo {
+  min-height: 52px;
+  flex: 1;
+  font: bold 16px system-ui;
+  touch-action: none;
+}
+#conductor p {
+  font-size: 13px;
+  color: #b1cce3;
+  margin: 10px 0;
+}
+#conductor .mapFooter {
+  border-top: 1px solid #335174;
+  padding-top: 10px;
+}
+#conductor #markerText {
+  flex: 1;
+  min-width: 180px;
+}
+#conductor #markerDelete {
+  color: #ffa0af;
+}
+#mapPads {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+#mapPads button[data-kind],
+#quickMarks button[data-kind] {
+  border-color: color-mix(in srgb, var(--tone), transparent 40%);
+  color: var(--tone);
+  touch-action: none;
+  padding: 6px 3px;
+}
+#mapPads button.pressed,
+#quickMarks button.pressed {
+  background: var(--tone);
+  color: #061024;
+}
+#mapList {
+  max-height: 170px;
+  overflow: auto;
+  margin-top: 8px;
+}
+#conductor #mapList button {
+  width: 100%;
+  text-align: left;
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+#takeMap,
+#editMap {
+  color: #82fff7;
+}
+#recorder #takeMap {
+  margin-top: 0;
+}
+body.recording {
+  --strip: clamp(72px, 21dvh, 144px);
+}
+.recording :is(#field, #voyage) {
+  top: var(--strip);
+  height: calc(100% - var(--strip));
+}
+.recording header {
+  top: calc(var(--strip) + 4px);
+  left: 1vw;
+  right: 1vw;
+  pointer-events: none;
+  z-index: 3;
+  justify-content: flex-end;
+}
+.recording #pause {
+  pointer-events: auto;
+}
+.recording :is(.brand, #district, #bar) {
+  display: none;
+}
+.recording #score {
+  font-size: 15px;
+  letter-spacing: 0.05em;
+}
+#liveTrack {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--strip);
+  background: #051325;
+}
+#liveWave {
+  height: calc(100% - 21px);
+}
+#liveSeek {
+  height: 21px;
+}
+#quickMarks {
+  position: fixed;
+  top: calc(var(--strip) + 5px);
+  left: 1vw;
+  gap: 4px;
+  width: min(78vw, 520px);
+  flex-wrap: nowrap;
+}
+#quickMarks button {
+  flex: 1;
+  background: #09152beb;
+  font-size: clamp(10px, 1.8vw, 13px);
+}
+@media (max-width: 520px) {
+  #conductor .mapTransport button,
+  #conductor #mapPads button {
+    font-size: 11px;
+    padding: 5px;
+  }
+  #conductor #mapTime {
+    font-size: 12px;
+  }
+  #mapSummary {
+    font-size: 10px;
+  }
+  #quickMarks {
+    width: calc(100vw - 90px);
+    gap: 2px;
+  }
+  #quickMarks button[data-kind] {
+    padding: 4px 2px;
+    font-size: 10px;
+  }
+  .recording #score {
+    font-size: 12px;
+  }
+  .recording #pause {
+    padding: 5px 8px;
+  }
+}
+@media (min-width: 700px) and (max-height: 520px) {
+  #conductor {
+    padding: 9px 13px;
+  }
+  #conductor h2 {
+    font-size: 17px;
+  }
+  #conductor .mapTop small {
+    display: none;
+  }
+  #conductor .mapTransport {
+    margin: 4px 0;
+  }
+  #conductor :is(.mapRow, #mapPads, .mapFooter) {
+    margin-top: 5px;
+  }
+  #conductor :is(button, input, select) {
+    min-height: 29px;
+    padding: 4px 7px;
+  }
+  #conductor #tapTempo {
+    min-height: 35px;
+  }
+  #conductor #mapWave {
+    height: 51px;
+  }
+  #conductor p {
+    margin: 4px 0;
+    font-size: 12px;
+  }
+  #conductor #mapSeek {
+    height: 15px;
+  }
+}
+#studio #monitor {
+  width: 100%;
+  height: clamp(170px, 35dvh, 410px);
+  display: block;
+  position: static;
+  border: 1px solid #335478;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  pointer-events: none;
+}
+#studio:not(.monitoring) #monitor {
+  display: none;
+}
+#studio.monitoring #wave {
+  height: clamp(150px, 28dvh, 290px);
+}
+@media (max-height: 540px) {
+  #studio.monitoring .row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 4px;
+    margin-bottom: 3px;
+  }
+  #studio.monitoring .row > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  #studio.monitoring .library {
+    padding-bottom: 2px;
+  }
+  #studio.monitoring .row button,
+  #studio.monitoring .row select,
+  #studio.monitoring .row input:not([type='checkbox']) {
+    min-height: 28px;
+    padding: 3px 6px;
+    font-size: 12px;
+  }
+  #studio.monitoring #wave {
+    height: clamp(110px, 32dvh, 158px);
+  }
+  #studio.monitoring #scrub {
+    height: 13px;
+    margin: 2px 0;
+  }
+  #studio.monitoring #monitor {
+    height: clamp(132px, calc(66dvh - 122px), 260px);
+  }
+}
+@media (max-width: 600px) {
+  #studio.monitoring .row {
+    gap: 4px;
+  }
+  #studio.monitoring #monitor {
+    height: 28dvh;
+  }
+}
+@media(max-width:600px) and (orientation:portrait){
+  #studio.monitoring .row{margin-bottom:4px;padding-block:2px;gap:4px}
+  #studio.monitoring .row button,#studio.monitoring .row select,#studio.monitoring .row input:not([type=checkbox]){min-height:33px;padding:4px 6px;font-size:12px}
+  #studio.monitoring #meta{font-size:10px}
+  #studio.monitoring #wave{height:25dvh;min-height:152px}
+  #studio.monitoring #monitor{height:26dvh}
+}
