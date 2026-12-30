@@ -347,7 +347,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
   }
   function play(resume) {
     card.close();
-    prepareGame(resume);
+    prepareGame(resume, !!show && level.track === 'boss1');
     inputDelay = +$('delay').value / 1000;
     visualDelay = +$('visual').value / 1000;
     origin = audio.currentTime + 0.065 - offset;
@@ -418,8 +418,8 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       title = end ? 'Fin du morceau' : 'Pause';
     if (kind === 'chrono') {
       if (end) title = 'Faille traversée';
-      const best = Math.max(+get('chrono62', 0), end ? game.points : 0);
-      if (end) put('chrono62', best);
+      const best = Math.max(+get('chrono80', 0), end ? game.points : 0);
+      if (end) put('chrono80', best);
       block =
         '<p>Boss 1 · ' +
         fmt(end ? duration : Math.max(0, offset)) +

@@ -142,7 +142,7 @@ test('Boss 1 • guided Duo uses real attacks and a musical resonance',()=>{
 function simulate(chart, fps, solo, hand, expected) {
   const size = { width: 844, height: 390 };
   const run = new Session(chart.notes, () => {}, chart.difficulty, solo, null, hand);
-  if ([49,51,66,69].includes(chart.edition)) fitThumbs(run.notes, .87);
+  if ([49,51,66,69,80].includes(chart.edition)) fitThumbs(run.notes, .87);
   const actions = [];
   for (const n of run.notes) {
     const point = t => target(size.width, size.height, n, t);
@@ -461,7 +461,7 @@ for (const id of ['boss1','attraction2','finalbattle']) {
       const notes = level[key];
       const previous = count;
       count = notes.length;
-      test('V69 '+id+' '+key+' '+mode, () => {
+      test('V'+book.edition+' '+id+' '+key+' '+mode, () => {
         if(mode!=='voyage')assert.ok(notes.length>previous);
         assert.equal(validateNotes(notes,level.audio.duration,level.difficulty,level.bpm),'');
         for(const f of level.fx.filter(f=>f.type==='drop'))

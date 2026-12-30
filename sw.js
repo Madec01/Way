@@ -1,6 +1,7 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-79';
+const version = 'way-run-80';
 const files = [
+  'ensemble.js','accents.js',
   'player.js','player.css', 'cards/chrono.webm','cards/chrono.webp','cards/live.webm','cards/live.webp','cards/classic.webm','cards/classic.webp','cards/zen.webm','cards/zen.webp',
   'chrono/city.js','chrono/run.js','chrono/hero.js','chrono/sculpt.js','chrono/enemies.js',
   'flight-tricks.js','flight-editor.js','tracks/boss1/deck-bands.json','flight-physics.js','flight-path.js','rhythm-flight.js','flight-course.js','tracks/boss1/flight.json',

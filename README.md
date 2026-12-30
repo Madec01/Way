@@ -2,6 +2,24 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V80 • Boss 1, dialogues instrumentaux
+
+[Jouer à Boss 1](https://madec01.github.io/Way/#boss1) · [Comparer les dix arrangements](docs/Boss1-V80.csv)
+
+Les réponses de cuivres entre 1 min 11 et 1 min 20, le dernier appel avant les voix à 1 min 49 et les claviers à 43 s permettent de comparer les arrangements. Les dix partitions conservent leurs Flow et leurs maintiens. Le score de chaque nouvelle partition commence séparément. Les records précédents restent archivés.
+
+| Duo ou Quad | Gestes | Taps et coupes sur batterie ou percussions avant → après | Taps et coupes sur cuivres avant → après |
+|---|---:|---:|---:|
+| Accessible | 100 | 22 → 10 | 3 → 6 |
+| Normal | 182 | 48 → 18 | 6 → 16 |
+| Expert | 263 | 83 → 52 | 9 → 22 |
+| RIFT | 340 | 104 → 80 | 14 → 25 |
+| Voyage | 168 | 48 → 17 | 3 → 15 |
+
+La commande `node offline/voices.mjs chemin/vers/Boss1-stems-midi.analysis.json --boss-only` utilise l’analyse privée alignée sur le master. Elle régénère les dix arrangements et les repères visuels compacts de `ensemble.js`. Les attaques conservent les temps des stems. Une note MIDI à moins de 55 ms précise la hauteur. Deux sources à moins de 24 ms peuvent partager une double frappe.
+
+La progression de la cité intègre la densité instrumentale entre les repères fixes du parcours. Les deux ouvertures restent à 22,49 et 122,15 s. Le mode stable limite les mouvements. ZEN et les passages de Boss 1 en Mix utilisent le temps local du master. LIVE pondère les accents par les niveaux du mix. Chronofall conserve son extrait de 30 secondes et ses 23 actions avec un arrangement distinct.
+
 ### V79 • Boss 1, Orphéon
 
 [Jouer à Boss 1](https://madec01.github.io/Way/#boss1) · [Comparer les cinq tableaux et regarder les traversées](https://madec01.github.io/Way/docs/city79/) · [Dossier de fabrication et preuves](docs/city79/README.md) · [Mesures](docs/city79/mesures.md)

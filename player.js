@@ -66,7 +66,7 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
     const hand = {quad:'Quad',0:'Duo',1:'Main droite','-1':'Main gauche'}[$('hand').value];
     $('config').dataset.experience = selected;
     $('config').textContent = chart ? [label,difficulty.selectedOptions[0].text,hand].join(' · ') : label;
-    const high = Number(localStorage['stage.chrono62']);
+    const high = Number(localStorage['stage.chrono80']);
     $('best').textContent = classic ? record || 'Aucun record' : selected === 'chrono'
       ? high ? 'Record · '+high.toLocaleString('fr-FR') : 'Aucun record' : 'Sans score';
     $('sheetTitle').textContent = $('studioTrack').textContent = song.selectedOptions[0].text;

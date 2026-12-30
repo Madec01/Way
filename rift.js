@@ -244,7 +244,7 @@ hand.onchange = () => {
 };
 hand.onchange();
 const record = () =>
-  (current.edition === 69 ? 'way.rift.v69.' : current.edition === 51 ? 'way.rift.v51.' : 'way.rift.v43.') +
+  (current.edition === 80 ? 'way.rift.v80.' : current.edition === 69 ? 'way.rift.v69.' : current.edition === 51 ? 'way.rift.v51.' : 'way.rift.v43.') +
   current.track +
   '.' +
   (current.variant || current.difficulty) +
@@ -790,7 +790,7 @@ async function start(resume = false) {
     ghost = null;
     $('ghost').hidden = true;
   }
-  prepareGame(resume, !freeMode && !zen && !draft && !take && current.track === 'boss1' && !current.clips);
+  prepareGame(resume, !freeMode && !draft && !take && current.track === 'boss1' && !current.clips);
   fusion = !freeMode && (!draft || draft.sample);
   document.body.classList.toggle('zen', zen);
   if (!resume) {
@@ -1224,9 +1224,9 @@ function frame() {
   }
   (stage ?? power).trance = depth;
   (stage ?? power).fixedStage = excerpt?.stage ?? 0;
-  (stage ?? power).symphony = level.track === "boss1" && !zen && !draft && !take && !level.clips;
   const scene = level.clips ? sceneAt(level.clips, lastDraw) : null;
   const world = scene?.clip.level ?? level;
+  (stage ?? power).symphony = world.track === 'boss1' && !take && (!draft || !!scene);
   if (scene) (stage ?? power).scene = { ...scene, hybrid: level.mode === 'fusion' };
   render(lastDraw, session.notes, bursts, false, world.beats, world.fx, world.spectrum, world.track, stage ?? power, trails);
 }

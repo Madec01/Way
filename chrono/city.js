@@ -1,3 +1,4 @@
+import {instruments} from '../accents.js';
 import * as T from '../three.js';
 import { Batch } from './sculpt.js';
 import { hero } from './hero.js';
@@ -84,19 +85,19 @@ export function chronoWorld(surface, ctx, beats) {
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
     const drop = t >= 22.49,
-      beat = Math.exp(-7 * (t - (beats.findLast(v => v <= t) ?? -10))),
+      parts = instruments(t), beat = Math.max(...parts, .36*Math.exp(-7 * (t - (beats.findLast(v => v <= t) ?? -10)))),
       sun = drop ? gold : 0xff86ab;
     const sky = skies[+drop];
     scene.background = sky;
     sky.repeat.set(Math.min(0.86, (w / h) * 0.39), Math.min(1, (h / w) * 2));
     sky.offset.set(0.12 - 0.003 * t, 0);
     b.reset();
-    const speed = 6.2,
+    const speed = 7.6,
       scroll = t * speed;
     // The clock opens above the skyline at the first drop.
     const cx = width * 0.32,
       cy = 2.9 + clamp((t - 16) / 7) * 0.8;
-    b.push(cx, cy, -10, t * 0.09, 0, 0, 1.02 + beat * 0.014);
+    b.push(cx, cy, -10, t * 0.19 + parts[2]*.035, 0, 0, 1.02 + beat * 0.014);
     b.draw('disc', drop ? 0xffe5a5 : 0x241439, 0, 0, 0, 3.8, 3.8, 0.12, 0, 0, 0, 1);
     for (const r of [3.95, 4.35, 5.25]) b.draw('thin', sun, 0, 0, 0.1, r, r, 0.1, 0, 0, 0, 1);
     for (let j = 0; j < 48; j++) {

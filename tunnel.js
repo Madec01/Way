@@ -1,3 +1,4 @@
+import {instruments} from './accents.js';
 import { pulseCity } from './boss-pulse.js';
 import { ribbonLook, ribbonAngle } from './ribbon.js';
 import { chapterAt, itinerary, hues } from './itinerary.js';
@@ -461,6 +462,12 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
   }
   panorama(track, chapter, width);
   c.restore();
+  if (energy.symphony && !preview && !energy.fixed && spectrum?.lights) {
+    const peaks=instruments(t);
+    const live=energy.live ?? peaks.map((v,i)=>Math.max(v,band({step:.1,rgb:spectrum.lights[i<2||i===4?0:1]},t,[0,1,0,1,2,2][i])));
+    skyline(spectrum.lights,t,{...energy,live});
+  }
+
   const shade = c.createLinearGradient(0, 0, 0, H);
   shade.addColorStop(0, '#00091ad9');
   shade.addColorStop(0.37, '#00061926');

@@ -30,7 +30,7 @@ export function saveRun(key, grade, combo, notes) {
   return award(before, all, { key, combo }, daily(tracks));
 }
 
-const currentEdition = () => 'v69';
+const currentEdition = id => id === 'boss1' ? 'v80' : 'v69';
 function medals(all) {
   const mode = $('difficulty').value;
   // The profile keeps old grades, while the shelf shows the active arrangement.
@@ -128,7 +128,7 @@ function profile(launch) {
   tracks.forEach((id, i) => {
     const name = $('song').options[i].text;
     const records = [];
-    for (const edition of ['v69', 'v51', 'v49', 'v43', 'v42', 'v32', 'v30', 'v2'])
+    for (const edition of ['v80','v69', 'v51', 'v49', 'v43', 'v42', 'v32', 'v30', 'v2'])
       for (const mode in names)
         for (const [suffix, label] of [
           ['', 'Complet'],
@@ -155,6 +155,12 @@ function profile(launch) {
               all[key]?.grade,
             ]);
         }
+    if (id === 'boss1') {
+      for (const [key,label] of [['chrono80','Chronofall'],['chrono62','Archive · Chronofall']]) {
+        const high=Number(localStorage.getItem('stage.'+key));
+        if(high>0)records.push([label,high,'']);
+      }
+    }
     if (id === 'boss1') for (const mode of ['accessible','normal','expert','rift']) {
       try {
         const past=JSON.parse(localStorage.getItem('stage.flight.boss1.v1.'+mode));

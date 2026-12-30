@@ -55,20 +55,24 @@ const cues = {
   ],
   boss1: [
     [0, 'brass', 'strings', -1, 0.78],
-    [8.38, 'strings', 'keyboard', 1, 0.85],
-    [15, 'synth', 'strings', 1, 1],
-    [22.49, 'strings', 'percussion', 1, 1.14],
+    [8.38, 'strings', 'brass', 1, 0.85],
+    [15, 'strings', 'brass', 1, 1],
+    [22.49, 'synth', 'strings', 1, 1.14],
+    [25.94, 'backing-vocals', 'bass', -1, 1.1],
     [31.72, 'bass', 'strings', -1, 0.94],
     [36.73, 'keyboard', 'bass', 1, 1],
     [42.62, 'keyboard', 'brass', 1, 1.18],
-    [54, 'synth', 'keyboard', -1, 1.1],
-    [61.1, 'bass', 'drums', -1, 1.06],
+    [48.55, 'synth', 'brass', -1, 1.1],
+    [55.9, 'strings', 'keyboard', 1, 1.08],
+    [61.1, 'bass', 'brass', -1, 1.06],
+    [66, 'backing-vocals', 'keyboard', 1, 1.02],
     [71.88, 'brass', 'bass', 1, 0.78],
     [80.13, 'strings', 'percussion', -1, 0.82],
-    [90.56, 'strings', 'backing-vocals', 1, 0.92],
-    [103.96, 'backing-vocals', 'strings', -1, 0.97],
-    [114.2, 'percussion', 'strings', -1, 1],
-    [122.15, 'strings', 'drums', 1, 1.24],
+    [90.56, 'strings', 'brass', 1, 0.92],
+    [96.3, 'percussion', 'brass', -1, .95],
+    [103.96, 'strings', 'percussion', -1, 0.97],
+    [110.7, 'vocals', 'backing-vocals', -1, 1],
+    [122.15, 'synth', 'vocals', 1, 1.24],
     [128, 'synth', 'bass', 1, 1.18],
     [139.2, 'synth', 'strings', 1, 0.9],
   ],
@@ -143,6 +147,22 @@ function signatures(id, pool, d) {
         [1.54, 0, 1, 'cut'],
       ]);
   } else {
+    // Exposed horn calls, the falling answer at the bridge and the last
+    // three attacks before the choir. Keep the recorded off-grid releases.
+    for (const [time,from,hand,kind] of [
+      [2.873,0,-1],[5.899,1,1],[11.431,0,-1,'cut'],[15.367,1,1],[15.929,2,-1],
+      [49.397,1,-1],[49.837,2,1],[61.477,1,-1],[66.119,2,1],[68.261,1,-1],
+      [71.709,2,-1],[72.043,0,1,'cut'],[75.459,1,-1],[77.135,1,1],[79.431,0,-1],
+      [96.481,1,-1],[105.623,1,1],[109.277,0,-1],[109.759,2,1],[110.175,1,-1,'cut']
+    ]) {
+      const e=pool.find(x=>x.k==='brass'&&Math.abs(x.time-time)<.001);
+      if(e&&d>=from)slots.push({e,hand,kind,from});
+    }
+    // Answer the second drop with syncopated bass between the regular kicks.
+    for (const [time,from,hand] of [[127.049,0,-1],[127.513,1,1],[128.437,0,-1],[129.359,2,1]]) {
+      const e=pool.find(x=>x.k==='bass'&&Math.abs(x.time-time)<.001);
+      if(e&&d>=from)slots.push({e,hand,from});
+    }
     motif(42.997, 1.846, 6, 'keyboard', [
       [0, 1, 1],
       [0.462, 0, 1],
@@ -152,6 +172,40 @@ function signatures(id, pool, d) {
     ]);
   }
   return slots.sort((a, b) => a.from - b.from);
+}
+
+// Phrase windows start at instrumental entries. Pick a contiguous run of
+// real attacks first, leaving room for the opposite hand to answer.
+function playLines(pool, sections, d, voyage, insert, notes) {
+  const spacing = voyage ? .36 : [.64,.32,.231,.175][d];
+  for (const [i,[from,lead,answer,hand,energy]] of sections.entries()) {
+    const until = sections[i+1]?.[0] ?? 146.35;
+    const line = pool.filter(e=>e.time>=Math.max(1.65,from)&&e.time<until&&e.k===lead);
+    const floor=spacing/energy;
+    let last=-Infinity,previous,count=0;
+    for(const [j,e] of line.entries()){
+      if(e.time-last<floor || (!e.midiId && e.weight<.68))continue;
+      // Preserve articulation, including a pickup before a louder downbeat.
+      if(!e.midiId && line.slice(j+1,j+4).some(a=>a.midiId&&a.time-e.time<floor))continue;
+      if(notes.some(n=>Math.abs(n.time-e.time)<floor || (n.end>n.time&&e.time>n.time&&e.time<n.end)))continue;
+      if(e.time-last>1.3)count=0;
+      const change=previous && Math.abs(e.pitch-previous.pitch)>=4;
+      const side=count>=2 && (change||count>=3) ? -hand : hand;
+      const cut=d>0 && (lead==='brass'||lead==='percussion'||change) && e.time-last>.56 &&
+        !notes.some(n=>n.kind==='cut'&&Math.abs(n.time-e.time)<1.45);
+      if(insert(e,side,cut?'cut':'tap',true)||insert(e,-side,'tap',true)){
+        last=e.time;previous=e;count=side===hand?count+1:0;
+      }
+    }
+    // Reserve answering phrases, not isolated ticks of a metronome.
+    last=-Infinity;
+    for(const e of pool){
+      if(e.time<Math.max(1.65,from)||e.time>=until||e.k!==answer||e.time-last<floor*1.65)continue;
+      if(!e.midiId&&e.weight<.7)continue;
+      if(notes.some(n=>Math.abs(n.time-e.time)<floor||n.time<e.time&&n.end>e.time))continue;
+      if(insert(e,-hand,'tap',true))last=e.time;
+    }
+  }
 }
 
 function arrange(id, world, base, pool, mode, solo) {
@@ -231,6 +285,7 @@ function arrange(id, world, base, pool, mode, solo) {
     return true;
   }
   for (const { e, hand, kind } of signatures(id, pool, d)) insert(e, hand, d ? kind || 'tap' : 'tap', true);
+  if(id==='boss1')playLines(pool,sections,d,voyage,insert,notes);
   // Rank within each phrase. Intervals shape density, never the timestamps.
   const candidates = [];
   for (const e of pool) {
@@ -240,9 +295,10 @@ function arrange(id, world, base, pool, mode, solo) {
       response = e.k === answer;
     const melody = !support(e.k);
     const score =
+      (id==='boss1' ? (e.k==='drums'?-.14:e.k==="other"?-.16:melody?.09:0) : 0) +
       e.weight * 0.86 +
       (foreground ? 0.49 : response ? 0.26 : 0) +
-      (e.midiId ? 0.22 : 0) +
+      (e.midiId ? (id==="boss1"?.42:.22) : 0) +
       (melody ? 0.09 : 0) +
       (e.attack ? 0.1 : 0) +
       Math.min(0.27, Math.abs(e.leap) * 0.044);
@@ -254,7 +310,7 @@ function arrange(id, world, base, pool, mode, solo) {
   // through the gap. In the exposed melodic cells, leave the first answer alone.
   const exposed = t =>
     id === 'attraction2' ? t > 124.65 && t < 137.78 : id === 'boss1' ? t > 42.62 && t < 54 : t > 183.65 && t < 191;
-  const anchors = candidates
+  const anchors = id==='boss1' ? [] : candidates
     .filter(({ e, energy }) => drums(e.k) && energy >= 0.85 && e.weight > 0.46)
     .sort((a, b) => b.e.weight - a.e.weight);
   const pulse = [];
@@ -318,12 +374,21 @@ function arrange(id, world, base, pool, mode, solo) {
   return notes;
 }
 
-for (const id of ['attraction2', 'finalbattle', 'boss1']) {
+for (const id of (process.argv.includes('--boss-only')?['boss1']:['attraction2', 'finalbattle', 'boss1'])) {
   const root = 'tracks/' + id + '/';
   const world = read(root + 'voyage.rift.json');
   const data = read(id === 'boss1' ? process.argv[2] : root + 'instruments.json');
   assert.equal(world.audio.sha256, data.audio.sha256);
   const pool = attacks(data, id === 'boss1');
+  if(id==='boss1'){
+    // Compact master-time cues, no raw audio or MIDI files in the client.
+    const cues={};
+    for(const e of pool){
+      if(e.time<0||(!e.midiId&&e.weight<.39))continue;
+      (cues[e.k]??=[]).push([Math.round(1000*e.time),Math.round(100*Math.min(1,e.weight+.15)),e.pitch??0]);
+    }
+    fs.writeFileSync('ensemble.js','// Boss 1 · stem attacks in master ms, strength, confirmed MIDI pitch (0 if unknown).\nexport const ensemble='+JSON.stringify(cues)+';\n');
+  }
   const charts = {};
   const attraction = id === 'attraction2' ? read(root + 'performance.json') : null;
   const boss = id === 'boss1' ? read(root + 'flow51.json') : null;
@@ -368,6 +433,6 @@ for (const id of ['attraction2', 'finalbattle', 'boss1']) {
   }
   fs.writeFileSync(
     root + 'voices.json',
-    JSON.stringify({ edition: 69, sha256: world.audio.sha256, charts }) + '\n'
+    JSON.stringify({ edition: id==='boss1'?80:69, sha256: world.audio.sha256, charts }) + '\n'
   );
 }

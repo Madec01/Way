@@ -1,3 +1,4 @@
+import {instruments} from './accents.js';
 const $ = id => document.getElementById(id);
 const clamp = (v, hi = 1) => Math.max(0, Math.min(hi, v));
 const colors = ['#ff717f', '#ffca62', '#58fff0', '#80aaff', '#e99aff', '#ff97ca'];
@@ -345,7 +346,7 @@ export class LiveShow {
   frame(c, w, h, t) {
     this.schedule();
     if (!this.scrub) $('liveTime').value = t;
-    const m = this.mixer.meters(),
+    const m = this.mixer.meters().slice(),
       e = this.events[this.index(t)],
       levels = at(e, t);
     this.title =
@@ -357,6 +358,8 @@ export class LiveShow {
             e.action
           ] || ''
         : '';
+    const symphony=this.level.track==='boss1';
+    if(symphony && m.length===6) instruments(t).forEach((peak,i)=>{m[i]=Math.max(m[i],clamp(peak*levels[i]));});
     const power = Math.max(...m);
     const live = m.length === 6 ? m : m.length === 5 ? [m[0],m[1],m[2],m[3],m[2],m[4]] : [m[0], m[0], m[1], m[1], m[2], m[2]];
     const opening = clamp(levels.reduce((a, b) => a + b) / levels.length - 0.86);
@@ -376,7 +379,7 @@ export class LiveShow {
         e.group === i ? clamp(1 - (t - e.time) * 2) : 0
       );
     });
-    return { live, power, opening, extra: 0, trance: 0, spin: 0, roll: tilt, dive: 0 };
+    return { symphony, live, power, opening, extra: 0, trance: 0, spin: 0, roll: tilt, dive: 0 };
   }
 }
 function crystal(c, { x, y, r }, name, color, m, v, t, hit) {

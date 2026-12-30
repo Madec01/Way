@@ -1,3 +1,4 @@
+import {accent,travelCurve} from './accents.js';
 // Orphéon. Stations in metres along -Z. Positive local Z faces the arriving player.
 import {cityPose,cityVertex} from './city.js';
 import {rigMesh} from './rig.js';
@@ -17,10 +18,11 @@ const ramp=(t,a,b)=>clamp((t-a)/(b-a));
 const ease=(t,a,b)=>{const u=ramp(t,a,b);return u*u*(3-2*u)};
 const times=[0,22.49,51,88.89,122.15,131.6,147.45351473922904];
 const metres=[0,55,150,264,364,392,440];
+const journeys=times.slice(1).map((b,i)=>travelCurve(times[i],b));
 export function station(t){
   let i=0;
   while(i<5&&t>times[i+1])i++;
-  const u=ramp(t,times[i],times[i+1]);
+  const u=journeys[i](ramp(t,times[i],times[i+1]));
   // The promenade narrows at the dais, then accelerates under the arm.
   return metres[i]+(metres[i+1]-metres[i])*(i===4?u*(.29+.71*u):u);
 }
@@ -39,14 +41,22 @@ export function mallet(row,t,side){
 }
 export function performanceAt(score,data,t,steady=false,live){
   const s=cityPose(score,data,t,steady,live),l=live?.[0]??1;
+  const strike=(key,index,tail)=>accent(key,t,tail)*(live?.[index]??1)*(steady?.35:1);
+  const lift=(v,attack)=>clamp(v+attack*(1-.65*v));
+  s.brass=lift(s.brass,strike('brass',3,.24));
+  s.keyboard=lift(s.keyboard,strike('keyboard',3,.15));
+  s.voice=lift(s.voice,Math.max(strike('vocals',5,.31),strike('backing-vocals',5,.23)));
+  s.strings=lift(s.strings,strike('strings',4,.22));
+  s.synth=lift(s.synth,strike('synth',2,.16));
+  s.bass=lift(s.bass,strike('bass',1,.26));
   const end=ease(t,141,147.43),signal=live?.[2]??1;
   const impulse=(a,b,c)=>ease(t,a,b)*ease(t,c,b);
-  return {...s,bass:s.bass*(1-end),conduct:t>123&&t<126.54?(t<125.86?.8*ramp(t,123,125.86):.8+.2*ramp(t,125.86,126.54)):s.conduct,distance:station(t),depthScale:steady?.82:1,t,
-    spin:s.spin*signal,shutter:Math.max(s.wake,ease(t,6,16)),dock:ease(t,16.91,18.7549),
+  return {...s,bass:s.bass*(1-end),conduct:t>123&&t<126.54?(t<125.86?.8*ramp(t,123,125.86):.8+.2*ramp(t,125.86,126.54)):s.conduct,distance:station(t),depthScale:steady?.82:1.24,t,
+    spin:((steady?1:2)*s.spin%1)*signal,shutter:Math.max(s.wake,ease(t,6,16)),dock:ease(t,16.91,18.7549),
     bloom:ease(t,21.88,22.55),crown:ease(t,22.49,26.6),
     malletA:l*mallet(score.drums,t,0),malletB:l*mallet(score.drums,t,1),
     trainPhase:ramp(t,68,74.5),shuttlePhase:ramp(t,56,65),
-    harpPhase:.5+.5*s.strings*Math.sin(6*Math.PI*t),
+    harpPhase:.5+.5*s.strings*Math.sin((6*t+.18*strike("strings",4))*Math.PI),
     unlock:ease(t,118.4579,120.2969),openSky:.016*ease(t,120.2969,121.5)+.984*ease(t,121.5,122.15),
     head:ease(t,88.89,92.5832),chest:ease(t,96.3066,104.0725)*(1-.4*end),
     prepare:clamp(s.conduct/.64)*ease(s.conduct,1,.69),
