@@ -2,7 +2,9 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-### V57 • Rhythm Flight
+### V58 • Rhythm Flight
+
+Dans Réglages de vol ou en pause, la sensibilité règle la distance parcourue et l’inertie amortit les petits mouvements. Les valeurs initiales sont de 70 % et 65 %. Les sensibilités plus basses de la V57 sont conservées.
 
 Garder le doigt posé. Suivre la courbe pendant un Glide. Quand la flèche passe du bleu à l’or, donner une impulsion dans son sens. Un Dash se joue en une poussée, le Slalom en plusieurs changements de côté. Le Dive alterne ponts et remontées. En Thread, viser la fente des portes mobiles sur le temps.
 

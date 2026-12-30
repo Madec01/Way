@@ -48,13 +48,21 @@ export class RhythmFlight {
     if (this.pointer !== id) return;
     this.advance(t);
     if (op === 'move') {
-      // Anchor every displacement to the previous touch. At the edge the
-      // next inward motion always works, even after a long outward stroke.
-      const k = (this.settings.sensitivity ?? 1) / (0.206 * Math.min(w, h));
-      this.x = bound(this.x + (x - this.lastX) * k);
-      this.y = bound(this.y + (y - this.lastY) * k * (this.settings.invert ? -1 : 1));
-      this.lastX = x;
-      this.lastY = y;
+      // Sliding dead zone. Move its centre only by the excess travel, so
+      // tiny steps still accumulate into deliberate slow corrections.
+      const size = Math.min(w, h);
+      const dx = x - this.lastX,
+        dy = y - this.lastY;
+      const travel = Math.hypot(dx, dy);
+      const damping = this.settings.inertia ?? (this.settings.assist ? 0.65 : 0);
+      const radius = Math.min(6, size * 0.012) * damping;
+      if (travel <= radius) return;
+      const share = (travel - radius) / travel;
+      const k = (this.settings.sensitivity ?? 1) / (0.206 * size);
+      this.x = bound(this.x + dx * share * k);
+      this.y = bound(this.y + dy * share * k * (this.settings.invert ? -1 : 1));
+      this.lastX += dx * share;
+      this.lastY += dy * share;
     } else if (op === 'up' || op === 'cancel') this.resetInputs();
   }
   key(code, down, t) {
@@ -114,15 +122,22 @@ export class RhythmFlight {
           this.y + k * (this.keys.has('ArrowDown') - this.keys.has('ArrowUp')) * (this.settings.invert ? -1 : 1)
         );
       }
-      const smooth = this.settings.assist ? 0.29 : 0.52;
+      // Dampen fine steering more strongly than a sustained dash.
+      // Response depends on distance, never on the pointer event rate.
+      const inertia = this.settings.inertia ?? (this.settings.assist ? 0.65 : 0);
+      const errorToStick = Math.hypot(this.x - this.vx, this.y - this.vy);
+      const quick = Math.min(1, errorToStick / 0.12);
+      const tau = 0.012 + inertia * (0.114 - 0.09 * quick);
+      const smooth = 1 - Math.exp(-1 / (rate * tau));
       const dx = (this.x - this.vx) * smooth,
         dy = (this.y - this.vy) * smooth;
       this.vx += dx;
       this.vy += dy;
       // Wings lead the lens. Build bank quickly, then ease out of a turn.
       // All three responses use the audio timeline, including between frames.
-      const lean = 0.68 * Math.tanh(dx * rate * 1.65);
-      const climb = 0.38 * Math.tanh(-dy * rate * 1.35);
+      const weight = 1 - inertia * Math.max(0, 1 - (Math.hypot(dx, dy) * rate) / 0.65);
+      const lean = 0.68 * Math.tanh(dx * rate * 1.65 * weight);
+      const climb = 0.38 * Math.tanh(-dy * rate * 1.35 * weight);
       this.bank += (lean - this.bank) * (Math.abs(lean) < Math.abs(this.bank) && lean * this.bank >= 0 ? 0.045 : 0.105);
       this.pitch += (climb - this.pitch) * 0.075;
       this.roll += (this.bank - this.roll) * 0.095;

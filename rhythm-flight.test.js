@@ -138,3 +138,35 @@ test('Flight • arriving early and parking at a dash cannot earn a Perfect', ()
   assert.equal(run.effects[0].safe, true);
   assert.equal(run.effects[0].pass, false);
 });
+test('Steering • suppress thumb jitter, accumulate slow strokes and settle on release', () => {
+  const run = new RhythmFlight({ ...book, ...book.charts.normal }, { sensitivity: 0.7, inertia: 0.65 });
+  const drag = (x, t) => run.input('move', 1, x, 250, t, 844, 390);
+  run.input('down', 1, 220, 250, 0, 844, 390);
+  for (let i = 1; i <= 60; i++) drag(220 + 2.9 * Math.sin(i), i / 60);
+  run.frame(1);
+  assert.equal(run.vx, 0);
+  assert.equal(run.bank, 0);
+  for (let i = 1; i <= 60; i++) drag(220 + i * 0.3, 1 + i / 60);
+  assert.ok(run.vx > 0.1);
+  run.input('up', 1, 238, 250, 2, 844, 390);
+  const released = run.vx;
+  run.frame(2.4);
+  assert.equal(run.vx, released);
+});
+test('Steering • independent travel and damping on the same 20px input', () => {
+  function response(sensitivity, inertia) {
+    const run = new RhythmFlight({ ...book, ...book.charts.normal }, { sensitivity, inertia });
+    run.input('down', 1, 220, 250, 0, 844, 390);
+    run.input('move', 1, 240, 250, 0.1, 844, 390);
+    run.frame(0.125);
+    const initial = run.vx;
+    run.frame(1);
+    return [initial, run.vx];
+  }
+  const low = response(0.35, 0.65),
+    high = response(0.7, 0.65),
+    direct = response(0.7, 0);
+  assert.ok(Math.abs(low[1] * 2 - high[1]) < 0.001);
+  assert.ok(high[0] < direct[0] * 0.65);
+  assert.ok(high[1] > 0.14 && high[1] < 0.16);
+});

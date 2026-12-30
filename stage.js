@@ -64,6 +64,35 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     if (!card.open) card.showModal();
     card.scrollTop = 0;
   }
+  function steeringControls() {
+    return `<div class="steering">
+     <label>Sensibilité <input id="flightSpeed" type="range" min="30" max="200" step="5"><output for="flightSpeed"></output></label>
+     <label>Inertie <input id="flightInertia" type="range" min="0" max="100" step="5"><output for="flightInertia"></output></label>
+     <small>Baisse la sensibilité pour réduire la distance parcourue. Augmente l’inertie pour amortir les petits gestes.</small>
+    </div>`;
+  }
+  function bindSteering() {
+    const speed = $('flightSpeed'),
+      inertia = $('flightInertia');
+    // Keep an existing low sensitivity. V57 saved 100 even without a user change.
+    speed.value = get('gain58', Math.min(70, Number(get('speed', 100))));
+    inertia.value = get('inertia58', 65);
+    function apply() {
+      settings.sensitivity = +speed.value / 100;
+      settings.inertia = +inertia.value / 100;
+      if (game) {
+        game.settings.sensitivity = settings.sensitivity;
+        game.settings.inertia = settings.inertia;
+      }
+      for (const slider of [speed, inertia]) slider.nextElementSibling.value = slider.value + ' %';
+    }
+    speed.oninput = inertia.oninput = () => {
+      apply();
+      put('gain58', speed.value);
+      put('inertia58', inertia.value);
+    };
+    apply();
+  }
   function options(edit) {
     status = 'setup';
     ({ level, music } = current());
@@ -81,9 +110,10 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       <label><input id="guide" type="checkbox"> Trajectoire</label>
       </div>
       <details><summary>Réglages de vol</summary>
-      <div class="flightSettings rig"><label>Sensibilité <input id="flightSpeed" type="range" min="60" max="200" value="${Number(get('speed', 100))}"></label>
-      <label>Horizon <select id="motion50"><option value="0">Stable</option><option value="0.45">Souple</option><option value="1">Dynamique</option></select></label></div>
-      <div class="flightSettings rig"><label><input id="flightAssist" type="checkbox"> Lisser les gestes</label><label><input id="invert" type="checkbox"> Inverser haut / bas</label></div></details>
+      ${steeringControls()}
+      <div class="flightSettings rig">
+      <label>Horizon <select id="motion50"><option value="0">Stable</option><option value="0.45">Souple</option><option value="1">Dynamique</option></select></label>
+      <label><input id="invert" type="checkbox"> Inverser haut / bas</label></div></details>
       <div class="flightSettings"><div id="paints">${colors.map((c, i) => `<button data-paint="${c}" style="--paint:${c}" aria-label="Coque ${['cyan', 'rose', 'or', 'jade'][i]}"></button>`).join('')}</div><span id="flightBest"></span></div>`,
         '<button id="stageClose">Retour</button>' +
           (edit ? '' : '<button id="pilotZen">Zen</button>') +
@@ -98,13 +128,10 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       $('view50').value = get('view50', 'in');
       $('guide').checked = get('guide', '1') === '1';
       $('invert').checked = get('invert', '0') === '1';
-      $('flightAssist').checked = get('smooth', '1') === '1';
       $('motion50').value = matchMedia('(prefers-reduced-motion: reduce)').matches
         ? '0'
         : get('flightMotion56', get('flightMotion') === '0' ? '0' : '1');
       function refresh() {
-        settings.sensitivity = +$('flightSpeed').value / 100;
-        settings.assist = $('flightAssist').checked;
         const record = best(settings.difficulty);
         text(
           'flightBest',
@@ -132,7 +159,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
           settings.color = n.dataset.paint;
           refresh();
         };
-      $('flightAssist').onchange = $('flightSpeed').oninput = refresh;
+      bindSteering();
       refresh();
       if (!edit) $('pilotZen').onclick = () => launch(true);
     } else {
@@ -165,8 +192,6 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         settings.invert = $('invert').checked;
         put('view50', $('view50').value);
         put('flightMotion56', settings.motion);
-        put('speed', Math.round(settings.sensitivity * 100));
-        put('smooth', +settings.assist);
         put('invert', +settings.invert);
         put('guide', +settings.guide);
         put('paint', settings.color);
@@ -349,6 +374,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
           '</div></div><p>Record de vol · ' +
           (high?.score ?? 0).toLocaleString('fr-FR') +
           '</p>';
+      if (!end) block += steeringControls();
     } else block = show.summary(end);
     dialog(
       title,
@@ -356,6 +382,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       '<button id="stageExit">Accueil</button><button id="stageAgain">Rejouer</button>' +
         (end ? '' : '<button id="stageResume" class="go">Reprendre</button>')
     );
+    if (game && !end) bindSteering();
     if (settings.edit) text('stageExit', 'Atelier');
     if (show) show.bindSummary();
     $('stageExit').onclick = close;

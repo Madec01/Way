@@ -337,3 +337,7 @@
 #stageCard:has(.rig) .stageActions{flex-wrap:wrap}
 #stage.cockpit #stageToast{bottom:auto;top:12%;font-size:clamp(12px,3.3vmin,16px)}
 #stageCard summary{cursor:pointer;padding:10px 0;color:#bebde5;font-size:.95em}
+#stageCard .steering label{display:grid;grid-template-columns:6em minmax(80px,1fr) 3.6em;gap:.45em;min-height:40px}
+#stageCard .steering input{width:100%;margin:0;accent-color:var(--tone);height:34px}
+#stageCard .steering output{color:var(--tone);text-align:right;font-variant-numeric:tabular-nums}
+#stageCard .steering small{display:block;color:#c1cbea;line-height:1.35}

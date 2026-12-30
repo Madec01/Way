@@ -51,18 +51,16 @@ const { chromium } = require('playwright');
         const start = samplePath(g.chart.path, 0);
         const fire = type => {
           const pos = samplePath(g.chart.path, step);
-          const k = 0.206 * Math.min(innerWidth, innerHeight);
-          document
-            .querySelector('#surface')
-            .dispatchEvent(
-              new PointerEvent('pointer' + type, {
-                clientX: innerWidth * 0.45 + k * (pos.x - start.x),
-                clientY: innerHeight * 0.72 + k * (pos.y - start.y),
-                pointerId: 5,
-                pointerType: 'touch',
-                bubbles: true,
-              })
-            );
+          const k = (0.206 * Math.min(innerWidth, innerHeight)) / g.settings.sensitivity;
+          document.querySelector('#surface').dispatchEvent(
+            new PointerEvent('pointer' + type, {
+              clientX: innerWidth * 0.45 + k * (pos.x - start.x),
+              clientY: innerHeight * 0.72 + k * (pos.y - start.y),
+              pointerId: 5,
+              pointerType: 'touch',
+              bubbles: true,
+            })
+          );
         };
         if (g.pointer == null) fire('down');
         while (step < to) {
