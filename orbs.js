@@ -122,16 +122,6 @@ function arrangeQuad(notes) {
     else if (prev && gap < 1.2 && n.kind === 'tap' && prev.kind === 'tap') lane = 1 - prev.lane;
     if (paired) lane = chord.lane;
     n.lane = lane;
-    if (n.path) {
-      const start = n.path[0];
-      for (const p of n.path) {
-        const f = (p.time - n.time) / (n.end - n.time);
-        // Time crosses the pair of pads. Pitch bends the path vertically.
-        p.lane = lane + (1 - 2 * lane) * f;
-        const contour = p.y - start.y;
-        p.bend = Math.sin(Math.PI * f) * Math.max(-0.2, Math.min(0.13, contour * 0.72));
-      }
-    }
     if (prev && n.kind === 'tap' && prev.kind === 'tap' && prev.lane !== lane && gap >= 0.33 && gap <= 1.2) {
       prev.link = n;
     }
@@ -159,18 +149,24 @@ export function target(w, h, n, t) {
   const a = path[lo],
     b = path[hi];
   const f = Math.max(0, Math.min(1, (t - a.time) / (b.time - a.time || 1)));
-  if (n.quad) {
-    const pad = quadPad(w, h, n.side, a.lane + f * (b.lane - a.lane));
-    pad.y += Math.min(w, h) * (a.bend + f * (b.bend - a.bend));
+  // The pads are for discrete gestures only. Follow the original two-axis
+  // curve, including its initial height, in both Duo and Quad.
+  const x = a.x + f * (b.x - a.x);
+  const y = a.y + f * (b.y - a.y);
+  if (n.hand) {
+    // Fold either authored hand onto the chosen thumb's reachable area.
+    const inset = Math.min(1, Math.max(0, (Math.abs(x - 0.5) - 0.1) / 0.25));
+    const pad = rail(w, h, n.hand, 0.45 + inset * 1.15);
+    pad.y = h * (0.55 + (y - 0.55) * (w < h ? 0.6 : 0.86));
     return pad;
   }
-  if (n.hand) return rail(w, h, n.hand, a.lane + f * (b.lane - a.lane));
-  return { x: w * (a.x + f * (b.x - a.x)), y: h * (a.y + f * (b.y - a.y)), r: g.r };
+  const r = n.quad ? quadPad(w, h, n.side, n.lane).r : g.r;
+  return { x: w * x, y: n.quad ? Math.min(h - r - 1, h * y) : h * y, r };
 }
 
 // Separate launch points keep the four paths in their own columns.
 export function origin(w, h, n) {
-  if (!n.quad) return { x: w / 2, y: h * 0.366 };
+  if (!n.quad || n.path) return { x: w / 2, y: h * 0.366 };
   const pad = quadPad(w, h, n.side, n.lane);
   return { x: pad.x * 0.76 + w * 0.12, y: h * 0.19 };
 }
@@ -249,22 +245,6 @@ function oneHand(notes, hand, difficulty) {
     n.hand = n.side = hand;
     n.lane = n.kind === 'hold' || n.source === 'kick' ? 1 : origin === 1 ? 0 : 2;
     if (prev && gap < 0.7 && Math.abs(prev.lane - n.lane) > 1) n.lane = 1;
-    if (n.path) {
-      const heights = n.path.map(p => p.y);
-      const low = Math.max(...heights),
-        high = Math.min(...heights);
-      const range = Math.max(0.18, low - high);
-      let last;
-      for (const p of n.path) {
-        // High pitch reaches inward. Quiet, flat phrases travel across the rail.
-        const contour = (low - p.y) / range + ((1 - (low - high) / range) * (p.time - n.time)) / (n.end - n.time);
-        const lane = 0.1 + 1.8 * contour;
-        const limit = last ? 2.4 * (p.time - last.time) : 0;
-        p.lane = last ? Math.max(last.lane - limit, Math.min(last.lane + limit, lane)) : lane;
-        last = p;
-      }
-      n.lane = n.path[0].lane;
-    }
     if (n.kind === 'cut' && hand < 0)
       n.direction = n.direction.replace(/left|right/, d => (d === 'left' ? 'right' : 'left'));
     out.push(n);

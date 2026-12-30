@@ -315,7 +315,7 @@ test('One hand • mirrored pads, no overlap, original timing and playable paths
     }
 });
 
-test('One hand • cross screen centre, catch the horizontal Flow after a short break', () => {
+test('One hand • cross screen centre, catch the two-axis Flow after a short break', () => {
   const notes = [
     {
       kind: 'flow',

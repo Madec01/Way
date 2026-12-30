@@ -774,9 +774,7 @@ function frame() {
         : next.path
           ? next.id == null
             ? 'Attrape la violette'
-            : session.hand
-              ? 'Glisse sur le rail'
-              : 'Suis la traîne'
+            : 'Suis la traîne'
           : next.resonant
             ? 'Résonance · Maintiens'
             : labels[next.kind]

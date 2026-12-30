@@ -2,7 +2,7 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-### V37 • Flow vivant, mondes, profil et Mix
+### V37.1 • Flow vivant, mondes, profil et Mix
 
 **Flow** — Attrape la bille violette et garde le doigt sur le cœur lumineux de la traîne. Elle dévoile jusqu’à 1,12 seconde de mélodie. Le chevron décalé indique la direction si le pouce masque la courbe. Il ne faut pas le toucher. Les changements de direction marqués déclenchent une courte vibration sur les appareils compatibles. Le tracé, les vibrations et le jugement partagent les mêmes positions musicales.
 
@@ -99,7 +99,7 @@ Boss 1, Boss 3, Mywork, 28012022 · Remastered, Desert 3, Attraction 2, EVI 6 et
 
 Les gestes nécessitent un écran tactile pour les combinaisons à deux mains. La souris permet de tester une main. La pause est accessible par P. Les vibrations sont facultatives et dépendent de l’appareil.
 
-**Une main** se choisit sur l’accueil dans le menu des zones. Sélectionner gauche ou droite. Trois repères apparaissent du côté du pouce choisi. Toucher le repère coloré au bon moment, couper les rouges selon leur flèche et suivre les Flow en glissant horizontalement. Les frappes qui se chevauchent ou sont trop proches sont retirées sans décaler les autres. Le mode active Flow solo et sépare les records de chaque main. Revenir à Duo ou Quad restaure la préférence précédente. L’Atelier garde la partition d’origine.
+**Une main** se choisit sur l’accueil dans le menu des zones. Sélectionner gauche ou droite. Trois repères apparaissent du côté du pouce choisi. Toucher le repère coloré au bon moment, couper les rouges selon leur flèche et attraper la bille violette puis suivre sa traîne en hauteur et sur les côtés. Les frappes qui se chevauchent ou sont trop proches sont retirées sans décaler les autres. Le mode active Flow solo et sépare les records de chaque main. Revenir à Duo ou Quad restaure la préférence précédente. L’Atelier garde la partition d’origine.
 
 **Flow solo** est activé par défaut sur l’accueil. Les autres frappes disparaissent pendant le Flow et la traîne se termine automatiquement si elle a été suivie. Un intervalle de 800 ms du même côté et 550 ms de l’autre permet de replacer les doigts. Décocher cette case pour retrouver la chorégraphie complète. L’Atelier teste toujours la partition intégrale.
 
@@ -115,7 +115,7 @@ Le décor suit la grille réelle du morceau, même sans toucher l’écran. Les 
 
 **RIFT** conserve les points et les records. **ZEN** garde les billes et les réactions du décor sans afficher de jugement ni enregistrer de score. Les deux modes envoient le morceau directement au volume général, sans filtre, effet stéréo ou réverbération. Les effets audio tactiles sont réservés à Freestyle.
 
-**Quad · 4 zones** place deux repères par pouce en conservant la main, l’instant et la durée de chaque geste. Sur certaines paires de bleues, une lueur apparaît dans la seconde zone après la première frappe. Glisse vers elle ou frappe les deux séparément. Le Flow traverse les deux zones du même pouce. Les records Quad sont séparés de ceux de **Duo · 2 zones**. Les nouvelles installations démarrent en Quad et les installations existantes conservent leur sélection.
+**Quad · 4 zones** place deux repères par pouce en conservant la main, l’instant et la durée de chaque geste. Sur certaines paires de bleues, une lueur apparaît dans la seconde zone après la première frappe. Glisse vers elle ou frappe les deux séparément. Le Flow quitte les repères et suit la hauteur de la mélodie comme en Duo. Les records Quad sont séparés de ceux de **Duo · 2 zones**. Les nouvelles installations démarrent en Quad et les installations existantes conservent leur sélection.
 
 En caméra immersive, garde une bleue sous le doigt pour tourner le décor. Une coupe rouge ouvre une déchirure de lumière dans le sens du geste sans incliner la caméra. Les séries prolongées déclenchent une montée progressive en **Transe** avec des traînées plus longues et un affichage discret. La pause permet de régler les mouvements tactiles et, sur les appareils compatibles, la durée des vibrations. Les maintiens et les Flow suivis vibrent en rythme.
 

@@ -57,3 +57,26 @@ test('Ghost • compare the same gestures when a chord resolves in reverse order
   assert.equal(new Ghost(notes, 'quad', storage).best, undefined);
   assert.equal(new Ghost(notes.slice(1), 'duo', storage).best, undefined);
 });
+
+test('Boss 1 • the first Flow keeps its melodic height in Quad and under either thumb', async () => {
+  const { readFileSync } = await import('node:fs');
+  const chart = JSON.parse(readFileSync(new URL('./tracks/boss1/solo/rift.rift.json', import.meta.url)));
+  const flow = chart.notes.find(n => n.kind === 'flow');
+  for (const mode of ['quad', -1, 1]) {
+    const [n] = new Session([flow], undefined, 'rift', true, null, mode).notes;
+    for (const [w, h] of [
+      [844, 390],
+      [390, 844],
+    ]) {
+      const heights = flow.path.map(p => {
+        const head = ribbon(w, h, n, p.time).head;
+        if (mode === 'quad') {
+          assert.ok(Math.abs(head.x / w - p.x) < 1e-5);
+          assert.ok(Math.abs(head.y / h - p.y) < 0.01);
+        }
+        return head.y / h;
+      });
+      assert.ok(Math.max(...heights) - Math.min(...heights) > 0.24);
+    }
+  }
+});

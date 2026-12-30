@@ -592,79 +592,68 @@ function sustain(n, t, p, u, v, R) {
   }
 }
 
-// The violet orb opens into a moving window on the melody. The bright core
-// stays on the judged path. Only the two filaments around it flutter.
+// The trail unfolds from the caught orb back into the tunnel.
 function flow(n, t, power) {
-  const active = n.id != null,
-    lost = n.outside != null;
-  const { head, future, past, cue, look } = ribbon(W, H, n, t);
-  const { x, y, r } = head;
-  const age = active ? Math.max(0, t - n.down) : 0;
-  const ink = lost ? '#ff9654' : trailInk('flow');
-  const release = n.end - t <= (n.releaseWindow ?? 0.1);
-  const path = (points, edge = 0) => {
-    const line = new Path2D();
-    for (let i = 0; i < points.length; i++) {
-      const a = points[i],
-        b = points[Math.min(i + 1, points.length - 1)],
-        d = points[Math.max(0, i - 1)];
-      const theta = Math.atan2(b.y - d.y, b.x - d.x);
-      const width = r * edge * (0.31 + (reduced ? 0 : 0.074 * Math.sin(i * 0.47 - 5 * age)));
-      line.lineTo(a.x - width * Math.sin(theta), a.y + width * Math.cos(theta));
-    }
-    return line;
-  };
-  const paint = (curve, width, color) => {
-    c.lineWidth = r * width;
-    c.strokeStyle = color;
-    c.stroke(curve);
-  };
+  const age = Math.max(0, t - n.down);
+  const open = reduced ? 1 : 1 - Math.pow(1 - clamp(age / 0.32), 3);
+  const now = Math.max(n.time, Math.min(n.end, t));
+  const head = target(W, H, n, now);
+  const { r } = head;
+  const lost = n.outside != null;
+  const ink = lost ? '#ff8049' : trailInk('flow');
+  const { look, cue } = ribbon(W, H, n, t);
+  const release = n.end - t <= n.releaseWindow;
+  const points = [];
+  const length = clamp((n.end - now) / 0.66);
+  const tail = new Path2D();
+  const stripes = [new Path2D(), new Path2D()];
+  const contact = n.contact ?? head;
+  const u = head.x + (contact.x - head.x) * (1 - open);
+  const v = head.y + (contact.y - head.y) * (1 - open);
+  for (let i = 0; i <= 40; i++) {
+    const f = i / 40;
+    // First 16 samples trace the actual next gesture. Only the distant
+    // part bends away into the tunnel, so the trail never splits.
+    const ahead = target(W, H, n, now + (look * i) / 16);
+    const far = clamp((i - 16) / 24);
+    const depth = ((1 - open) * f + open * far * far * (3 - 2 * far)) * length;
+    const bend = open * (1 - depth);
+    const x = u + (X - u) * depth + (ahead.x - head.x) * bend;
+    const y = v + (Y - v) * depth + (ahead.y - head.y) * bend;
+    points.push({ x, y });
+    tail.lineTo(x, y);
+    const spread = r * (reduced ? 0.32 : 0.32 + 0.09 * Math.sin(f * 13 - t * 5)) * (1 - f) * open;
+    stripes[0].lineTo(x, y - spread);
+    stripes[1].lineTo(x, y + spread);
+  }
   c.save();
-  c.lineCap = c.lineJoin = 'round';
-  c.globalAlpha = active ? 1 : 0.5 * clamp((t - n.time + 0.92) * 3);
-  const body = path(future);
-  paint(body, 0.79, '#160633ac');
-  paint(body, 0.63, '#863affb2');
-  paint(body, 0.39, '#b960ff');
-  paint(body, 0.17, '#f3d9ff');
-  if (!active) {
-    if (n.time - t < 0.55) label(x, y, r, 'POSE', '#f3dfff', false, future);
-    c.restore();
-    return;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  function paint(path, width, color) {
+    c.strokeStyle = color;
+    c.lineWidth = r * width;
+    c.stroke(path);
   }
-  for (const s of [-1, 1]) paint(path(future, s), 0.046, '#f3c7ff');
-  if (!lost) {
-    for (let i = 1; i < past.length; i++) {
-      c.globalAlpha = (1 - i / past.length) * clamp(age * 5);
-      const a = past[i - 1],
-        b = past[i];
-      line(a.x, a.y, b.x, b.y, ink, r * 0.48);
-      line(a.x, a.y, b.x, b.y, 'white', r * 0.12);
-      if (!reduced) {
-        const phase = i / 12;
-        for (let j = 0; j < 2; j++) {
-          const angle = i * 2.39 + age * 2 + j * Math.PI;
-          const dx = Math.cos(angle) * r * phase,
-            dy = Math.sin(angle) * r * phase;
-          line(b.x + dx, b.y + dy, b.x + dx * 1.16, b.y + dy * 1.16, j ? '#fadcff' : ink, r * 0.065);
-        }
-      }
-    }
-    c.globalAlpha = 1;
-  }
-  // Light travels down the same segment toward the thumb.
-  if (!reduced && look > 0.12) {
-    const i = 18 - Math.floor(((age * 1.4) % 1) * 18);
-    paint(path(future.slice(i, i + 6)), 0.27, '#ffffffcd');
-  }
-  glow(x, y, r * (1.15 + 0.22 * power), ink, 0.73);
-  paint(path(future.slice(0, 6)), 0.48, ink);
-  paint(path(future.slice(0, 6)), 0.16, 'white');
-  // A short liquid bridge joins the finger to the trace inside the tolerance area.
-  if (!lost && Number.isFinite(n.px) && Math.hypot(n.px - x, n.py - y) < 1.55 * r) {
-    line(n.px, n.py, x, y, ink, 0.38 * r);
-    line(n.px, n.py, x, y, 'white', 0.11 * r);
-  }
+  const end = points.at(-1);
+  const gradient = (color, fade) => {
+    const g = c.createLinearGradient(u, v, end.x, end.y);
+    g.addColorStop(0, color);
+    g.addColorStop(0.52, fade);
+    g.addColorStop(1, '#9635ff00');
+    return g;
+  };
+  paint(tail, 1.03, gradient('#b849ff73', '#7329f84d'));
+  paint(tail, 0.69, gradient('#3a107c', '#401899b0'));
+  paint(tail, 0.49, gradient('#f5baff', '#a340ffbd'));
+  paint(tail, 0.22, gradient('#fffaff', '#eca7ffca'));
+  // The receding tail is visual depth. Its luminous leading edge follows
+  // the exact future positions used by the touch judge, even on a bend.
+  const seam = new Path2D();
+  seam.moveTo(u, v);
+  for (let i = 1; i <= 16; i++) seam.lineTo(points[i].x, points[i].y);
+  paint(seam, 0.44, '#39137db0');
+  paint(seam, 0.29, '#c986ff');
+  paint(seam, 0.105, 'white');
   if (cue && !release) {
     c.save();
     c.translate(cue.x, cue.y);
@@ -678,8 +667,66 @@ function flow(n, t, power) {
     paint(glyph, 0.068, 'white');
     c.restore();
   }
-  const end = future.at(-1);
-  if (n.finishDirection && n.end - t < 0.55) arrow(end.x, end.y, r, n.finishDirection, n.side);
+  for (const strand of stripes) paint(strand, 0.045, gradient('#fffaff', '#d289ff9c'));
+
+  if (!reduced && !lost) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 16; i++) {
+      const f = (i / 16 + age * 0.68) % 1;
+      const a = points[Math.floor(f * 40)];
+      const offset = Math.sin(i * 2.4 + age * 5) * r * 0.58 * (1 - f);
+      c.globalAlpha = open * (1 - f);
+      glow(a.x, a.y + offset, r * 0.16, i % 2 ? '#9cfaff' : '#f6caff', 0.95);
+    }
+    c.restore();
+  }
+  // The wide, illuminated seam is centred on the absolute judgement point.
+  const wake = new Path2D();
+  for (let i = 0; i <= 16; i++) {
+    const p = target(W, H, n, now - (16 - i) * 0.03);
+    wake.lineTo(p.x, p.y);
+  }
+  wake.lineTo(u, v);
+  if (!lost && !reduced) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    glow(n.px, n.py, r * 0.9, ink, 0.68);
+    for (let i = 0; i < 20; i++) {
+      const phase = (i * 0.381 + t * 1.63) % 1;
+      const p = target(W, H, n, now - phase * 0.56);
+      const a = i * 2.4 + phase * 3;
+      c.globalAlpha = 1 - phase;
+      const dx = Math.cos(a) * phase * r * 0.82,
+        dy = Math.sin(a) * phase * r * 0.82;
+      line(p.x + dx, p.y + dy, p.x + dx * 1.19, p.y + dy * 1.19, ink, r * 0.063);
+    }
+    c.restore();
+  }
+  if (!lost) {
+    paint(wake, 0.46, '#29ffc967');
+    paint(wake, 0.14, '#aaffef');
+  }
+  const a = points[5];
+  const angle = Math.atan2(a.y - v, a.x - u);
+  c.save();
+  c.translate(u, v);
+  c.rotate(angle);
+  c.lineCap = 'butt';
+  glow(0, 0, r * 1.65, ink, 0.64);
+  line(0, -r * 0.53, 0, r * 0.53, ink, r * 0.26);
+  line(0, -r * 0.53, 0, r * 0.53, 'white', r * 0.075);
+  for (const side of [-1, 1]) {
+    const edge = new Path2D();
+    edge.moveTo(-r * 0.46, r * side * 0.45);
+    edge.quadraticCurveTo(0, r * side * 0.76, r * 0.62, r * side * 0.38);
+    paint(edge, 0.14, ink);
+    paint(edge, 0.055, 'white');
+  }
+  c.restore();
+  if (n.finishDirection && n.end - t < 0.55) {
+    arrow(head.x, head.y, r, n.finishDirection, n.side);
+  }
   const prompt = lost
     ? 'REVIENS'
     : release
@@ -688,8 +735,10 @@ function flow(n, t, power) {
         : n.finishDirection
           ? 'TRANCHE'
           : 'RELÂCHE'
-      : (n.end - Math.max(n.time, t)).toFixed(1).replace('.', ',') + ' s';
-  label(x, y, r, prompt, ink, lost || release, cue ? [...future, cue] : future);
+      : Math.max(0, n.end - now)
+          .toFixed(1)
+          .replace('.', ',') + ' s';
+  label(u, v, r, prompt, ink, lost || release, points.concat(cue ? [cue] : []));
   c.restore();
 }
 // Keep the beat reference in screen space, independent of orb growth and camera roll.
@@ -1106,6 +1155,8 @@ function touchWaves(m, t, spectrum) {
 function quadPads(notes, t) {
   c.save();
   for (const side of [-1, 1]) {
+    const next = notes.find(n => n.side === side && !n.done);
+    if (next?.path && (next.id != null || next.time - t < 0.85)) continue;
     const from = notes.find(
       n => n.side === side && n.value && n.link && !n.link.done && t >= n.time && t < n.link.time && notes.includes(n.link)
     );
@@ -1463,14 +1514,11 @@ export function render(
     if (notes[0]?.quad) quadPads(notes, t);
     else if (hand) {
       const next = notes.find(n => !n.done);
-      for (const lane of [0, 1, 2]) {
-        const { x, y, r } = rail(W, H, hand, lane);
-        ring(x, y, r * 1.07, '#b1ebff70', 1.5);
-      }
-      if (next?.path && next.id != null) {
-        const ahead = target(W, H, next, t + 0.65);
-        glow(ahead.x, ahead.y, ahead.r * 1.1, '#7efffd', 0.32);
-      }
+      if (!next?.path || next.time - t >= 0.85)
+        for (const lane of [0, 1, 2]) {
+          const { x, y, r } = rail(W, H, hand, lane);
+          ring(x, y, r * 1.07, '#b1ebff70', 1.5);
+        }
     } else
       for (const side of [-1, 1]) {
         const next = notes.find(n => n.side === side && !n.done);
@@ -1511,7 +1559,7 @@ export function render(
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
-    if (n.kind === 'flow') flow(n, t, energy.power);
+    if (n.kind === 'flow' && n.id != null) flow(n, t, energy.power);
     if (n.kind !== 'flow' || n.id == null) ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);
   }
   ribbons(trails, Math.max(energy.power, depth * 2));
