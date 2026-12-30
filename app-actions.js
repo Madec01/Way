@@ -103,7 +103,7 @@ function meter(status) {
   status.after(panel);
   const bar = panel.querySelector('progress');
   return (step, data) => {
-    panel.querySelector('span').textContent = ['Recherche', 'Téléchargement', 'Activation'][step - 1];
+    panel.querySelector('span').textContent = ['Recherche', 'Téléchargement', 'Installation'][step - 1];
     panel.querySelector('b').textContent = data ? percent(data) + ' %' : '…';
     panel.querySelector('.meterBottom').textContent =
       'Étape ' + step + ' sur 3' + (data ? '  ·  ' + data.done + ' / ' + data.total + ' fichiers' : '');
@@ -249,7 +249,96 @@ update.onclick = async () => {
   }
 };
 
+const manualRestart=sessionStorage.wayUpdated==='yes';
 if (sessionStorage.wayUpdated === 'yes') {
   sessionStorage.removeItem('wayUpdated');
   upToDate('Mise à jour terminée');
 }
+
+// This dialog owns the launch until the current cache is known to be usable.
+// Once dismissed, no delayed network callback may reload a running game.
+async function startup(){
+  const panel=document.querySelector('#bootUpdate');
+  const status=document.querySelector('#bootStatus');
+  const skip=document.querySelector('#bootContinue');
+  const ready=()=>document.dispatchEvent(new Event('rift-ready'));
+  if(!workers || !navigator.onLine || manualRestart)return ready();
+  const paint=meter(status);
+  const started=performance.now();
+  let timer, slow, finished=false, applying=false;
+  function timeout(ms){
+    clearTimeout(timer);
+    timer=setTimeout(()=>finish('Connexion trop lente · '+release),ms);
+  }
+  function finish(message){
+    if(finished)return;
+    finished=true;
+    clearTimeout(timer);
+    clearTimeout(slow);
+    skip.hidden=true;
+    status.textContent=message;
+    panel.querySelector('.updateMeter').hidden=true;
+    setTimeout(()=>{
+      panel.close();
+      ready();
+    },Math.max(350,800-(performance.now()-started)));
+  }
+  panel.oncancel=e=>{
+    e.preventDefault();
+    if(!applying)finish('Ouverture de RIFT · '+release);
+  };
+  skip.onclick=()=>finish('Ouverture de RIFT · '+release);
+  panel.showModal();
+  status.textContent='Recherche de mises à jour…';
+  paint(1);
+  timeout(8000);
+  slow=setTimeout(()=>{if(!applying)skip.hidden=false},4500);
+  try{
+    const reg=await registration;
+    if(finished)return;
+    if(!reg)throw Error('Registration failed');
+    if(!reg.installing&&!reg.waiting)await reg.update();
+    if(finished)return;
+    const candidate=reg.installing||reg.waiting;
+    if(candidate){
+      status.textContent=reg.active?'Téléchargement de la mise à jour':'Préparation du jeu hors connexion';
+      const progress=data=>{
+        if(finished)return;
+        timeout(20000);
+        paint(2,data);
+      };
+      progress(snapshots.get(candidate));
+      await reached(candidate,['installed','activating','activated'],progress);
+      if(finished)return;
+      applying=true;
+      skip.hidden=true;
+      timeout(12000);
+      status.textContent='Installation de RIFT…';
+      paint(3);
+      if(candidate.state==='installed')candidate.postMessage('APPLY_UPDATE');
+      await Promise.all([reached(candidate,['activated']),new Promise(resolve=>setTimeout(resolve,480))]);
+    }
+    if(finished)return;
+    // A worker can take control before registration resolves. Compare the
+    // running build to the release actually served by the active cache.
+    if(workers.controller){
+      const response=await fetch('./release.js',{cache:'no-store'});
+      const version=/export const release = '([^']+)'/.exec(await response.text())?.[1];
+      if(finished)return;
+      if(!version)throw Error('Missing version');
+      if(version!==release){
+        if(sessionStorage.riftReloadTarget===version)return finish('Rechargement nécessaire · '+version);
+        sessionStorage.riftReloadTarget=version;
+        clearTimeout(timer);
+        clearTimeout(slow);
+        location.reload();
+        return;
+      }
+    }
+    sessionStorage.removeItem('riftReloadTarget');
+    finish('RIFT est à jour · '+release);
+  }catch{
+    finish('Mise à jour indisponible · '+release);
+  }
+}
+startup();

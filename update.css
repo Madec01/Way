@@ -91,3 +91,20 @@
     min-height: 40px;
   }
 }
+#bootUpdate[open] {
+  position:fixed;inset:0;display:grid;place-items:center;
+  width:100%;height:100%;max-width:none;max-height:none;
+  padding:0;margin:0;border:0;border-radius:0;text-align:center;
+  background:radial-gradient(ellipse at 50% 35%,#152954 0%,#100f2b 40%,#020312 78%);
+}
+#bootUpdate::backdrop {background:#020312}
+#bootUpdate>div {width:min(82vw,370px)}
+#bootUpdate .bootBrand {
+  color:white;font:900 clamp(42px,16vmin,82px)/1 Arial,sans-serif;
+  letter-spacing:-.08em;transform:skewX(-12deg);padding-right:.08em;
+}
+#bootUpdate .bootBrand span {color:#61faff}
+#bootStatus {font:500 17px/1.3 Barlow,sans-serif;color:white;margin:5vmin auto 16px;letter-spacing:.03em;text-transform:none}
+#bootUpdate .meterBottom {color:#abb8dd}
+#bootUpdate progress {height:5px}
+#bootContinue {margin-top:16px;font:14px system-ui;letter-spacing:normal;text-transform:none}

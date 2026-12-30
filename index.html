@@ -318,6 +318,7 @@
       <button id="replayGuide">Revoir le tutoriel</button>
       <button id="resetWelcome">Revoir l’intro et le conseil casque</button>
       <div class="row"><button id="install">Installer</button><button id="update">Mettre à jour</button></div>
+      <small id="buildLabel"></small>
       <label>Écart avec mon fantôme<input id="showGhost" type="checkbox" checked></label>
       <label>Graphismes <select id="quality"><option value="auto">3D adaptative</option><option value="lite">Décor léger</option></select></label>
       <label>Éclat · Final Battle Drop <output id="sacredLightValue"></output><input type="range" min="20" max="100" step="5" id="sacredLight" value="85"></label>
@@ -446,6 +447,13 @@
           jaunes signalent les détections incertaines. Les contours pointillés montrent la comparaison. Audio et projets restent sur cet
           appareil.
         </p>
+      </div>
+    </dialog>
+    <dialog id="bootUpdate" aria-labelledby="bootStatus">
+      <div>
+        <div class="bootBrand" aria-hidden="true">R<span>I</span>FT</div>
+        <p id="bootStatus" role="status"></p>
+        <button id="bootContinue" hidden>Continuer avec la version actuelle</button>
       </div>
     </dialog>
     <dialog id="app-dialog"></dialog>

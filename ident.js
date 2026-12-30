@@ -184,11 +184,13 @@
     try{sessionStorage.riftIdent='1'}catch{}
     open();
   });
-  if (location.hash) return;
-  try {
-    if (sessionStorage.riftIdent) return;
-    sessionStorage.riftIdent = '1';
-  } catch { /* Storage may be disabled. */ }
-  if(reduced.matches)recommend();
-  else open();
+  document.addEventListener('rift-ready',()=>{
+    if(location.hash)return;
+    try {
+      if(sessionStorage.riftIdent)return;
+      sessionStorage.riftIdent='1';
+    } catch { /* Storage may be disabled. */ }
+    if(reduced.matches)recommend();
+    else open();
+  },{once:true});
 })();

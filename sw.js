@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-86';
+const version = 'way-run-87';
 const files = [
   'resonators.js','tracks/attraction2/resonators.json','cosmos.js','cosmos-motion.js','tracks/attraction2/tides.json',
   ...['iris83','partners83','reefs83','chimes84'].flatMap(n=>['json','bin'].map(e=>'tracks/attraction2/'+n+'.'+e)),
@@ -97,7 +97,7 @@ async function download() {
   }
 }
 self.addEventListener('install', event => event.waitUntil(download()));
-// Activate early only after the player asks from the home screen.
+// Activate only after the startup or manual update check confirms a complete cache.
 self.addEventListener('message', e => {
   if (e.data === 'RIFT_VERSION') e.source?.postMessage({type:'RIFT_VERSION',version});
   if (e.data === 'WATCH_UPDATE' && e.source) {
