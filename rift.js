@@ -1216,11 +1216,11 @@ try {
     ? localStorage.riftMode
     : 'normal';
   try {
-    const direct = ['#boss1', '#voyage', '#pilot', '#live'].includes(location.hash);
+    const direct = ['#boss1', '#voyage', '#pilot', '#cockpit', '#live'].includes(location.hash);
     if (direct && location.hash !== '#voyage') select.value = 'normal';
     else if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
     await choose(direct ? 'boss1' : localStorage.riftSong || 'boss1');
-    if (direct && !['#pilot','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if (direct && !['#pilot','#cockpit','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   } catch {
     if (select.value === 'voyage') select.value = 'normal';
     await choose('boss1');
@@ -1275,6 +1275,7 @@ try {
     start();
   };
   openStudio = atelier({
+    playDeck: edit=>openExperience("cockpit",edit),
     tools,
     openRecorder,
     previewTunnel,
@@ -1304,7 +1305,7 @@ try {
   function route() {
     if (state !== 'home') return;
     if ($('profile').open) $('profile').close();
-    if (['#pilot','#live'].includes(location.hash)) {
+    if (['#pilot','#cockpit','#live'].includes(location.hash)) {
       const mode = location.hash.slice(1);
       history.replaceState(null, '', location.pathname + location.search);
       openExperience(mode);

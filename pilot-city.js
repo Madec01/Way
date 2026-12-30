@@ -3,7 +3,7 @@ import * as T from './three.js';
 // Dawn above the thermal canal. Distant districts are procedural silhouettes;
 // from the waterfront to the flight deck all surfaces have world-space depth.
 const common = `
-uniform float clockTime, dawn, pulse;
+uniform float clockTime, dawn, pulse, crest, aurora;
 float dice(vec2 p){
  vec3 p3=fract(p.xyx*vec3(.1031,.1030,.0973));
  p3+=dot(p3,p3.yzx+33.33);
@@ -55,6 +55,11 @@ void main(){
    vec3 facade=mix(vec3(.25,.15,.37),vec3(.71,.34,.41),dawn)*(1.-.16*k);
    facade+=vec3(.45,.2,.1)*halo;
    col=mix(col,facade,1.-smoothstep(height-.002,height,p.y));
+ }
+ if(aurora>0.){
+   float veil=p.y-.32-.095*sin(p.x*6.+clockTime*.31)-.036*cos(p.x*15.-clockTime*.5);
+   float thread=dice(vec2(floor(p.x*700.),0.));
+   col+=vec3(.11,.61,.8)*aurora*exp(-abs(veil)*(veil<0.?53.:10.))*(.53+.47*thread);
  }
  outputColor(col);
 }
@@ -136,14 +141,17 @@ void main() {
  }
  vec3 haze=mix(vec3(.17,.14,.335),vec3(.60,.245,.36),dawn);
  haze+=vec3(.48,.16,.03)*exp(-length(ray.xy-vec2(.26,.2))*5.);
+ // The two drops send a front of reflected light across successive buildings.
+ float front=abs(dist-crest);
+ if(front<21.) col+=vec3(1.,.65,.23)*(.35+.5*seed)*(1.-smoothstep(0.,21.,front));
  float mist=1.-exp(-dist*dist*.000112);
  col=mix(col,haze,mist*.91);
  outputColor(col);
 }
 `;
 
-export function city(scene, route, lite=false) {
-  const uniforms = { clockTime: { value: 0 }, dawn: { value: 0 }, pulse: { value: 0 } };
+export function city(scene, route, lite=false, deck=false) {
+  const uniforms = { clockTime: { value: 0 }, dawn: { value: 0 }, pulse: { value: 0 }, crest: {value:-99}, aurora: {value:0} };
   const sky = new T.Mesh(
     new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
@@ -182,7 +190,7 @@ export function city(scene, route, lite=false) {
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const groups = [];
   const transform = new T.Matrix4();
-  for (let sector = -1; sector < 15; sector++) {
+  for (let sector = -1; sector < (deck ? 32 : 15); sector++) {
     const parts = [];
     const block = (x, y, z, w, h, d, id, type) => parts.push([x, y, z, w, h, d, id, type]);
     const start = sector * 72;
@@ -207,6 +215,8 @@ export function city(scene, route, lite=false) {
             if (row > 1 && rand() > 0.64) top += rand() * 26;
             if (t > 32 && t < 46 && rand() > 0.39) top += 23;
             if (t > 54) top += 13;
+            if (deck && t > 73 && t < 107) top *= row===0 ? .24 : .54;
+            if (deck && t > 122 && t < 130) top *= .56;
           }
           if(lite && row>2)continue;
           block(x, (top - 9) / 2, z, w, top + 9, d, id, 0);
@@ -247,10 +257,17 @@ export function city(scene, route, lite=false) {
     groups.push({ mesh, start });
     scene.add(mesh);
   }
-  return (t, beat, distance) => {
+  return (t, beat, distance, resonance) => {
     uniforms.clockTime.value = t;
     uniforms.dawn.value = T.MathUtils.smoothstep(t, 20.6, 22.72);
+    if(deck) {
+      const ramp=T.MathUtils.smoothstep;
+      uniforms.dawn.value *= 1-.95*ramp(t,54,76)+.95*ramp(t,119,123);
+      uniforms.aurora.value = ramp(t,72,81.52)-ramp(t,101,109);
+      const age = t - (resonance?.findLast(at=>at<=t) ?? -10);
+      uniforms.crest.value = age < 1.8 ? age*91 : -99;
+    }
     uniforms.pulse.value = beat;
-    for (const { mesh, start } of groups) mesh.visible = !(t>10 && t<16) && start < distance + (lite?121:160) && start + 72 > distance - (t>45&&t<53?135:12);
+    for (const { mesh, start } of groups) mesh.visible = (deck || !(t>10 && t<16)) && start < distance + (lite?121:160) && start + 72 > distance - (!deck&&t>45&&t<53?135:12);
   };
 }

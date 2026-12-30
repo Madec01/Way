@@ -1,3 +1,4 @@
+import { deckFlight, deckRoute } from './deck-world.js';
 import { instruments } from './cockpit.js';
 import { immersion } from './immersion.js';
 import { flightLine } from './aviation.js';
@@ -106,7 +107,7 @@ function infrastructure(scene, chart, point) {
 }
 
 export function flightWorld(surface, chart, color, data, settings) {
-  const route = t => flightLine(t, settings.motion);
+  const route = chart.deck ? deckRoute(chart.deck.notes) : t => flightLine(t, settings.motion);
   const point = (t, x = 0, y = 0) => {
     const p = route(t);
     return new T.Vector3(p.x + x * X, p.y + y * Y * Math.cos(p.pitch), p.z + y * Y * Math.sin(p.pitch));
@@ -120,7 +121,7 @@ export function flightWorld(surface, chart, color, data, settings) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(57, 1, 0.18, 330);
   scene.fog = new T.FogExp2(0x754368, 0.011);
-  const district = city(scene, route, lite);
+  const district = city(scene, route, lite, !!chart.deck);
   const sun = new T.DirectionalLight(0xffdfd2, 2.1);
   scene.add(new T.HemisphereLight(0xbde2ff, 0xac85cc, 1.9), sun, sun.target);
   renderer.shadowMap.enabled = !lite;
@@ -134,7 +135,7 @@ export function flightWorld(surface, chart, color, data, settings) {
     if (m.isMesh && !m.material.transparent) m.castShadow = true;
   });
   scene.add(hero);
-  infrastructure(scene, chart, point);
+  if (!chart.deck) infrastructure(scene, chart, point);
   const models = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, structure(v)]));
   const box = new T.BoxGeometry();
   const materials = new Map();
@@ -147,8 +148,8 @@ export function flightWorld(surface, chart, color, data, settings) {
     return m;
   }
   const cockpit = instruments(models);
-  const updateFlight = immersion(scene, camera, models, bar, route, point, chart, lite);
-  const segments = chart.events.map(e => {
+  const updateFlight = (chart.deck ? deckFlight : immersion)(scene, camera, models, bar, route, point, chart, lite);
+  const segments = (chart.deck ? [] : chart.events).map(e => {
     const g = new T.Group(),
       center = point(e.time, e.x, e.y),
       side = e.x < 0 ? -1 : 1;
@@ -325,10 +326,10 @@ export function flightWorld(surface, chart, color, data, settings) {
       camera.updateProjectionMatrix();
     }
     const path = route(t),
-      origin = point(t, game.vx, game.vy);
+      origin = game.deck ? point(t, game.vx * .37, game.vy * .48) : point(t, game.vx, game.vy);
     const prior = game.chart.beats.findLast(b => b <= t) ?? -10;
     const beat = Math.exp(-8 * (t - prior));
-    district(t, beat, -path.z);
+    district(t, beat, -path.z, game.deck?.resonance);
     hero.visible = !game.cockpit;
     hero.position.copy(origin);
     hero.scale.setScalar(1.13 + energy.trance * 0.045);

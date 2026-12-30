@@ -1,3 +1,4 @@
+import { MusicalDeck, deckChart } from './deck.js';
 import { armCourse } from './aviation.js';
 import { outputTime } from './sync.js';
 import { Euphoria, Trance } from './performance.js';
@@ -99,15 +100,102 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       '</div><span id="flightBest"></span></div>'
     );
   }
+
+  function cockpitOptions(edit) {
+    status = 'setup';
+    ({ level, music } = current());
+    kind = 'pilot';
+    dialog(
+      'Cockpit musical',
+      `
+      <div class="deckIntro"><b>BOSS 1</b> · ${edit ? 'Boucle Atelier' : '02:27'}<p>Fais coïncider le cercle blanc avec la commande.</p>
+      <div><span>● Impulsion</span><span>➜ Balayage</span><span>〰 Traîne</span><span>◆ Maintien</span></div></div>
+      <div class="stageModes" ${edit ? 'hidden' : ''}>${Object.entries(modes)
+        .map(([v, n]) => '<button data-cabin="' + v + '">' + n + '</button>')
+        .join('')}</div>
+      <div class="flightSettings rig">
+      <label><input id="deckSolo" type="checkbox"> Un pouce</label>
+      <label><input id="deckLeft" type="checkbox"> Gaucher</label>
+      <label>Caméra <select id="deckMotion"><option value="0">Stable</option><option value="0.45">Douce</option><option value="1">Dynamique</option></select></label>
+      </div>
+      <details><summary>Position et taille des commandes</summary><div class="flightSettings rig">
+      <label>Taille <input id="deckSize" type="range" min="85" max="112"></label>
+      <label>Hauteur <input id="deckRaise" type="range" min="-12" max="65"></label>
+      </div></details><p id="deckBest"></p>`,
+      '<button id="stageClose">Retour</button>' +
+        (edit ? '' : '<button id="deckLearn">Apprendre</button>') +
+        '<button class="go" id="stageGo">Décoller</button>'
+    );
+    settings = {
+      edit,
+      deck: true,
+      cockpit: true,
+      assist: false,
+      color: colors[0],
+      difficulty: edit?.difficulty ?? get('deckDiff', 'normal'),
+    };
+    const keys = ['deckSolo', 'deckLeft', 'deckMotion', 'deckSize', 'deckRaise'];
+    function refresh() {
+      settings.solo = $('deckSolo').checked;
+      settings.left = $('deckLeft').checked;
+      settings.size = +$('deckSize').value / 100;
+      settings.raise = +$('deckRaise').value / 100;
+      settings.motion = +$('deckMotion').value;
+      settings.edition = settings.solo ? 'deck52solo' : 'deck52';
+      for (const b of card.querySelectorAll('[data-cabin]'))
+        b.setAttribute('aria-pressed', b.dataset.cabin === settings.difficulty);
+      const high = best(settings.difficulty, false, settings.edition);
+      text(
+        'deckBest',
+        edit ? 'Extrait en boucle · sans record' : high ? high.grade + ' · ' + high.score + ' pts' : 'Premier vol musical'
+      );
+    }
+    keys.forEach((k, i) => {
+      const el = $(k);
+      if (i < 2) el.checked = get(k, '0') === '1';
+      else el.value = get(k, [0, 0, 0.45, 100, 0][i]);
+      el.oninput = () => {
+        put(k, i < 2 ? +el.checked : el.value);
+        refresh();
+      };
+    });
+    if (edit) {
+      $('deckSolo').checked = edit.solo;
+      $('deckSolo').disabled = true;
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('deckMotion').value = '0';
+    for (const b of card.querySelectorAll('[data-cabin]'))
+      b.onclick = () => {
+        settings.difficulty = b.dataset.cabin;
+        put('deckDiff', settings.difficulty);
+        refresh();
+      };
+    refresh();
+    $('stageClose').onclick = edit
+      ? close
+      : () => {
+          abort?.abort();
+          options();
+        };
+    $('stageGo').onclick = () => launch(false);
+    if (!edit)
+      $('deckLearn').onclick = () => {
+        settings.lesson = true;
+        settings.edition = 'deckLesson';
+        settings.difficulty = 'accessible';
+        launch(false);
+      };
+  }
   function options() {
     status = 'setup';
     ({ level, music } = current());
     if (kind === 'pilot') {
       dialog(
         'Immersion',
-        flightOptions(),
+        '<button class="deckLink" id="deck52">Cockpit musical · 02:27  ↗</button>' + flightOptions(),
         '<button id="stageClose">Retour</button><button id="freeFly">Vol libre</button><button id="pilotZen">Zen</button><button class="go" id="stageGo">Décoller</button>'
       );
+      $('deck52').onclick = () => cockpitOptions();
       const paint = get('paint', colors[0]);
       settings = {
         difficulty: card.querySelector('[data-flight][aria-pressed=true]').dataset.flight,
@@ -170,19 +258,27 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       await audio.resume();
       if (kind === 'pilot') {
         settings.zen = zen;
-        for (const k of ['view50', 'motion50', 'lag50']) put(k, $(k).value);
-        settings.cockpit = get('view50') === 'in';
-        settings.motion = Number(get('motion50'));
-        settings.inertia = Number(get('lag50')) / 100;
-        put('speed', Math.round(settings.sensitivity * 100));
-        put('assist', +settings.assist);
-        put('paint', settings.color);
+        if (!settings.deck) {
+          for (const k of ['view50', 'motion50', 'lag50']) put(k, $(k).value);
+          settings.cockpit = get('view50') === 'in';
+          settings.motion = Number(get('motion50'));
+          settings.inertia = Number(get('lag50')) / 100;
+          put('speed', Math.round(settings.sensitivity * 100));
+          put('assist', +settings.assist);
+          put('paint', settings.color);
+        }
         await boss();
         if (token.signal.aborted) return;
         ({ level, music } = current());
-        const res = await fetch('tracks/boss1/pilot.json', { signal: token.signal });
+        const res = await fetch(settings.deck ? 'tracks/boss1/deck.json' : 'tracks/boss1/pilot.json', {
+          signal: token.signal,
+        });
         if (!res.ok) throw Error('Parcours indisponible');
-        chart = buildCourse(await res.json(), settings.difficulty);
+        const source = await res.json();
+        if (settings.deck) {
+          chart = deckChart({ audio: { sha256: source.sha256 }, beats: level.beats }, source, settings);
+          if (!chart.deck.notes.length) throw Error('Aucun geste complet dans cet extrait.');
+        } else chart = buildCourse(source, settings.difficulty);
         if (chart.audio.sha256 !== level.audio.sha256) throw Error('Master incompatible');
         duration = chart.duration;
         progress('Construction de la cité…');
@@ -191,20 +287,23 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
           fetch('assets/pilot/structures' + ($('quality').value === 'lite' ? '-lite' : '') + '.json', {
             signal: token.signal,
           }).then(r => r.json()),
-          fetch('tracks/boss1/flight-mix.json', { signal: token.signal }).then(r => r.json()),
+          settings.deck ? null : fetch('tracks/boss1/flight-mix.json', { signal: token.signal }).then(r => r.json()),
         ]);
         if (token.signal.aborted) return;
         const legacy = chart;
-        chart = structuredClone(chart);
-        armCourse(chart, mix, settings.free);
+        if (!settings.deck) {
+          chart = structuredClone(chart);
+          armCourse(chart, mix, settings.free);
+        }
         world = flightWorld(canvas, chart, settings.color, structures, settings);
         if (!world) {
+          if (settings.deck) throw Error('Le cockpit musical nécessite WebGL 2.');
           chart = legacy;
           settings.motion = 0;
           if (settings.free) chart.events = [];
         }
-        settings.edition = world ? 3 : 1;
-        canvas.style.opacity = world ? '0' : '';
+        if (!settings.deck) settings.edition = world ? 3 : 1;
+        canvas.style.opacity = world && !settings.deck ? '0' : '';
         if (!world) for (const e of chart.events) delete e.action;
       } else {
         const { loadLive } = await import('./live-audio.js');
@@ -226,7 +325,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       enter();
       stage.hidden = false;
       stage.dataset.mode = kind;
-      $('flightDeck').hidden = !world;
+      $('flightDeck').hidden = !world || !!settings.deck;
       $('cannon').hidden = !world || settings.free;
       if (world) text('switchView', settings.cockpit ? 'Poursuite' : 'Cockpit');
       stage.classList.toggle('cockpit', !!world && settings.cockpit);
@@ -240,19 +339,26 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         world.dispose();
         world = null;
       }
-      options();
+      if (settings.deck) cockpitOptions(settings.edit);
+      else options();
       text('stageStatus', e.message || 'Chargement impossible');
     }
   }
   function restart() {
     if (kind === 'pilot') {
-      game = new Pilot(chart, { ...settings, vibrate: pulse });
+      game = new (settings.deck ? MusicalDeck : Pilot)(chart, { ...settings, vibrate: pulse });
       lastCombo = 0;
       euphoria = new Euphoria(level);
       trance = new Trance();
       stats = { score: 0, combo: 0, power: 0, accuracy: 0 };
     } else show.restart($('stageTools'), { pause, seek, now: () => Math.max(0, songTime()) });
-    offset = game ? -2.4 : 0;
+    offset = game ? (settings.edit ? Math.max(0, settings.edit.start - 1.9) : -2.4) : 0;
+    if (game?.deck) {
+      // Warm up both the exterior and instrument passes before scheduling audio.
+      game.layout(innerWidth, innerHeight);
+      game.advance(offset);
+      world.draw(game, offset, innerWidth, innerHeight, { power: 0, trance: 0 });
+    }
     play(false);
   }
   function play(resume) {
@@ -311,6 +417,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       leave();
     }
     status = 'closed';
+    if (kind === 'pilot' && settings?.edit) settings.edit.back();
   }
   function seek(t) {
     if (!show || status !== 'running') return;
@@ -329,7 +436,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       if (end) title = settings.zen ? 'Vol terminé' : world && game.bossDown ? 'Boss détruit' : 'Arrivée';
       const q = stats.accuracy || 0;
       let high = best(settings.difficulty, settings.assist, settings.edition);
-      if (end && !settings.zen && (!high || stats.score > high.score)) {
+      if (end && !settings.lesson && !settings.edit && !settings.zen && (!high || stats.score > high.score)) {
         high = { score: stats.score, grade: grade(q), accuracy: q };
         put(recordKey(settings.difficulty, settings.assist, settings.edition), JSON.stringify(high));
       }
@@ -344,16 +451,18 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
           Math.round(q * 100) +
           ' % · Combo ×' +
           (game.peak ?? stats.combo) +
-          (world
-            ? '<br>Systèmes neutralisés · ' +
-              game.broken.size +
-              ' / ' +
-              chart.events.filter(e => e.system).length +
-              '<br>Tirs · ' +
-              game.hits +
-              ' / ' +
-              chart.events.filter(e => e.action === 'shot').length
-            : '') +
+          (settings.deck
+            ? '<br>Commandes · ' + game.hits + ' / ' + chart.deck.notes.length
+            : world
+              ? '<br>Systèmes neutralisés · ' +
+                game.broken.size +
+                ' / ' +
+                chart.events.filter(e => e.system).length +
+                '<br>Tirs · ' +
+                game.hits +
+                ' / ' +
+                chart.events.filter(e => e.action === 'shot').length
+              : '') +
           '</div></div><p>Record de vol · ' +
           (high?.score ?? 0).toLocaleString('fr-FR') +
           '</p>';
@@ -364,6 +473,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       '<button id="stageExit">Accueil</button><button id="stageAgain">Rejouer</button>' +
         (end ? '' : '<button id="stageResume" class="go">Reprendre</button>')
     );
+    if (settings.edit) text('stageExit', 'Atelier');
     if (show) show.bindSummary();
     $('stageExit').onclick = close;
     $('stageAgain').onclick = async () => {
@@ -398,7 +508,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     let energy;
     ctx.save();
     if (game) {
-      stats = game.frame(world ? null : ctx, w, h, t - inputDelay, v);
+      stats = game.frame(world && !game.deck ? null : ctx, w, h, t - inputDelay, v);
       if (stats.combo > lastCombo) euphoria.score(t, 1);
       if (stats.combo === 0 && lastCombo) euphoria.score(t, 0);
       lastCombo = stats.combo;
@@ -415,55 +525,76 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         settings.zen ? fmt(position) : '×' + stats.combo + '  ·  ' + Math.round(100 * (stats.accuracy || 0)) + ' %'
       );
       text('stageScore', settings.zen ? '' : stats.score.toLocaleString('fr-FR'));
-      const next = chart.events[game.index];
-      if (world) {
-        const shot = game.shots.get(next);
-        const fire = $('cannon'),
-          label = fire.firstElementChild;
-        const ready = next?.weapon && next.time - v < 1.6;
-        const danger = ['bridge', 'fence', 'lock'].includes(next?.action) && next.time - v < 0.67;
-        const beam = shot && next.hold && game.weaponDown;
-        const gold = ['Tir parfait', 'Système détruit', 'Vaisseau détruit'].includes(stats.message);
-        const ideal = ready && Math.abs(next.time - v) <= game.window;
-        fire.style.setProperty('--beam', ideal || beam ? 'white' : danger ? '#ff3656' : gold ? '#ffd36b' : '#54dfff');
-        fire.style.setProperty(
-          '--charge',
-          (beam ? Math.min(1, (v - shot.t) / next.hold) : ready ? Math.min(1, 1 - (next.time - v) / 1.6) : gold ? 1 : 0) *
-            360 +
-            'deg'
+      if (game.deck) {
+        const recover = game.deck.notes.some(n => n.down != null && !n.result && !n.touch && n.end > t);
+        const next = game.deck.notes.find(n => !n.result);
+        const tip = [
+          '',
+          'Touche au contact',
+          'Glisse dans le sens de la flèche',
+          'Suis la traîne',
+          'Maintiens jusqu’au plein',
+          settings.solo ? 'Enchaîne les commandes' : 'Combine les deux pouces',
+        ];
+        text(
+          'stageToast',
+          t < 0
+            ? 'Prépare tes pouces · ' + Math.ceil(-t)
+            : recover
+              ? 'Reprends la commande'
+              : stats.message || (settings.lesson && next ? tip[next.stage] : '')
         );
-        label.textContent = game.auto
-          ? 'AUTO'
-          : danger
-            ? 'ÉVITE'
-            : ready
-              ? { pulse: 'TIR', wave: 'ONDE', burst: 'RAFALE', beam: 'RAYON' }[next.weapon]
-              : 'TIR';
+      } else {
+        const next = chart.events[game.index];
+        if (world) {
+          const shot = game.shots.get(next);
+          const fire = $('cannon'),
+            label = fire.firstElementChild;
+          const ready = next?.weapon && next.time - v < 1.6;
+          const danger = ['bridge', 'fence', 'lock'].includes(next?.action) && next.time - v < 0.67;
+          const beam = shot && next.hold && game.weaponDown;
+          const gold = ['Tir parfait', 'Système détruit', 'Vaisseau détruit'].includes(stats.message);
+          const ideal = ready && Math.abs(next.time - v) <= game.window;
+          fire.style.setProperty('--beam', ideal || beam ? 'white' : danger ? '#ff3656' : gold ? '#ffd36b' : '#54dfff');
+          fire.style.setProperty(
+            '--charge',
+            (beam ? Math.min(1, (v - shot.t) / next.hold) : ready ? Math.min(1, 1 - (next.time - v) / 1.6) : gold ? 1 : 0) *
+              360 +
+              'deg'
+          );
+          label.textContent = game.auto
+            ? 'AUTO'
+            : danger
+              ? 'ÉVITE'
+              : ready
+                ? { pulse: 'TIR', wave: 'ONDE', burst: 'RAFALE', beam: 'RAYON' }[next.weapon]
+                : 'TIR';
+        }
+        const armed = !!next?.weapon && next.time - v < 1.12 && !game.shots.has(next);
+        const aligned = armed && game.precision(next, t - inputDelay) >= 0.36;
+        const sustaining = next?.hold && game.shots.has(next) && game.weaponDown;
+        const prompt = sustaining
+          ? 'Maintiens le rayon'
+          : armed
+            ? !aligned
+              ? 'Vise le noyau lumineux'
+              : game.auto
+                ? 'Tir automatique'
+                : Math.abs(next.time - v) <= game.window
+                  ? next.hold
+                    ? 'Maintiens le rayon'
+                    : 'TIR'
+                  : 'Verrouillé · Prépare le tir'
+            : '';
+        text(
+          'stageToast',
+          armed || sustaining
+            ? prompt
+            : t < 0
+              ? (world ? 'Glisse pour piloter  ·  ' : 'Mode classique sans WebGL 2 · ') + Math.ceil(-t)
+              : stats.message || (boost.active ? 'Euphorie' : '')
+        );
       }
-      const armed = !!next?.weapon && next.time - v < 1.12 && !game.shots.has(next);
-      const aligned = armed && game.precision(next, t - inputDelay) >= 0.36;
-      const sustaining = next?.hold && game.shots.has(next) && game.weaponDown;
-      const prompt = sustaining
-        ? 'Maintiens le rayon'
-        : armed
-          ? !aligned
-            ? 'Vise le noyau lumineux'
-            : game.auto
-              ? 'Tir automatique'
-              : Math.abs(next.time - v) <= game.window
-                ? next.hold
-                  ? 'Maintiens le rayon'
-                  : 'TIR'
-                : 'Verrouillé · Prépare le tir'
-          : '';
-      text(
-        'stageToast',
-        armed || sustaining
-          ? prompt
-          : t < 0
-            ? (world ? 'Glisse pour piloter  ·  ' : 'Mode classique sans WebGL 2 · ') + Math.ceil(-t)
-            : stats.message || (boost.active ? 'Euphorie' : '')
-      );
     } else {
       energy = show.frame(ctx, w, h, position, elapsed);
       text('stageScore', fmt(position));
@@ -473,6 +604,11 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     ctx.restore();
     if (world) world.draw(game, v, w, h, energy);
     else render(Math.max(0, v), [], [], false, level.beats, level.fx, level.spectrum, level.track, energy);
+    if (settings.edit && t >= duration) {
+      halt();
+      restart();
+      return;
+    }
     if (t >= duration + (game ? Math.max(0, inputDelay) : 0)) pause(true);
     else raf = requestAnimationFrame(frame);
   }
@@ -494,7 +630,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     canvas.addEventListener('pointer' + type, e => {
       if (status !== 'running') return;
       if (type === 'down' && e.isTrusted) canvas.setPointerCapture(e.pointerId);
-      const op = type === 'cancel' ? 'up' : type;
+      const op = type === 'cancel' && !game?.deck ? 'up' : type;
       if (game)
         game.input(op, e.pointerId, e.clientX, e.clientY, songTime(e.timeStamp) - inputDelay, innerWidth, innerHeight);
       else show.input(op, e.pointerId, e.clientX, e.clientY, Math.max(0, songTime(e.timeStamp)), innerWidth, innerHeight);
@@ -528,10 +664,11 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
   audio.addEventListener('statechange', () => {
     if (audio.state !== 'running') pause();
   });
-  return mode => {
+  return (mode, edit) => {
     if (status !== 'closed') return;
     stop();
     kind = mode;
-    options();
+    if (mode === 'cockpit') cockpitOptions(edit);
+    else options();
   };
 }

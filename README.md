@@ -2,6 +2,21 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V52 • PILOT, Cockpit musical
+
+[Décoller sur Boss 1](https://madec01.github.io/Way/#cockpit) ou choisir **PILOT → Cockpit musical**. Le vol complet dure 2 min 27 s. **Apprendre** lance 33 secondes de démonstration jouable. WebGL 2 requis. Le vol Immersion de 60 secondes et sa vue extérieure restent dans le menu PILOT.
+
+![Contrôle du manche pendant la première phrase](docs/cockpit/flow.jpg)
+
+- **Bleu** — toucher quand le cercle blanc rejoint le bord. La visée est automatique.
+- **Rouge** — partir de la commande et glisser dans le sens de la flèche. La coupe est jugée dès le franchissement du seuil.
+- **Violet** — poser le doigt sur le départ et tracer le ruban vers la flèche. La partie jouée blanchit. Après une interruption, reprendre au bout de la partie éclairée.
+- **Or** — maintenir la puissance ou le frein jusqu’au remplissage. Le vol reste calé sur le master.
+
+Le choix **Un pouce** sélectionne une orchestration dédiée. **Gaucher** échange les deux postes. Les réglages de taille et de hauteur déplacent ensemble les mécanismes 3D et les zones tactiles. Les records sont distincts par difficulté et par arrangement. Le tutoriel et les essais de l’Atelier ne comptent pas.
+
+[Premier drop](docs/cockpit/drop.jpg) · [Tunnel en portrait](docs/cockpit/portrait.jpg) · [Atelier](docs/cockpit/atelier.png) · [Fabrication et validation](COCKPIT.md)
+
 ### V51 • Boss 1, Flow à quatre directions
 
 La flèche sur la bille violette indique le mouvement à venir, même en mode une main. Suivre la traîne en gardant le pouce posé. Le premier retournement conserve son tracé. Aucun autre geste ponctuel pendant un Flow, avec 550 ms de marge de chaque côté.

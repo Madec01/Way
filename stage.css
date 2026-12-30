@@ -350,3 +350,10 @@
 @media(orientation:portrait){
  #stage.cockpit #cannon{bottom:22%}
 }
+#stageCard .deckLink{width:100%;margin-bottom:8px;color:#ffddac;border-color:#ffc88288;background:linear-gradient(100deg,#723b57,#28233f);font-weight:800}
+.deckIntro{padding:10px 12px;border-radius:12px;background:linear-gradient(120deg,#223058,#261335);font-size:.92em}
+.deckIntro div{display:flex;flex-wrap:wrap;gap:7px 14px;font-weight:bold;color:#68dfff}
+.deckIntro span:nth-child(2){color:#ff8793}.deckIntro span:nth-child(3){color:#d2a3ff}.deckIntro span:last-child{color:#ffcf77}
+#stageCard summary{cursor:pointer;padding:10px 0;color:#bebde5;font-size:.95em}
+#stageCard #deckBest{margin:0;color:#ffddab}
+#stageCard:has(#deckSolo) .stageActions{flex-wrap:wrap}

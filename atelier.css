@@ -166,3 +166,16 @@
     height: 290px;
   }
 }
+#cabinEdit{width:min(96vw,800px);background:#10182c;color:white;border:1px solid #49577a;border-radius:16px;padding:12px;max-height:96dvh;overflow:auto}
+#cabinEdit::backdrop{background:#010414dd}
+#cabinEdit :is(div,form){display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+#cabinEdit :is(button,input,select){background:#233555;color:white;border:1px solid #466186;min-height:36px;border-radius:8px;padding:4px 8px;max-width:100%}
+#cabinEdit input[type=number]{width:90px}
+#cabinEdit #cab-testDeck{background:#ffd287;color:#112039}
+#cabinEdit canvas{width:100%;background:#070e20;touch-action:none;border-radius:8px}
+#cabinEdit #cab-path{width:min(460px,100%);background:#301e50}
+#cabinEdit p{color:#ffdc91;margin:5px 0}
+#cabinEdit :is(button,select){width:auto;flex:0 1 auto;font-size:13px;margin:0}
+#cabinEdit #cab-score{height:clamp(128px,30dvh,215px)}
+#cabinEdit label{font-size:13px}
+#cabinEdit :disabled{opacity:.5}
