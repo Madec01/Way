@@ -58,7 +58,9 @@ const { chromium } = require('playwright'),
     await check('sample', book.charts.rift.soloNotes.filter(n => n.end <= 30).length);
     await check('learn', 22);
     await check('zen', book.charts.rift.soloNotes.length);
-    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-51'));
+    const version = require('node:fs').readFileSync(require.resolve('./sw.js'), 'utf8').match(/way-run-\d+/)[0];
+    await p.waitForFunction(() => !!navigator.serviceWorker.controller);
+    assert.ok((await p.evaluate(() => caches.keys())).includes(version), 'Cache attendu ' + version);
     await p.context().setOffline(true);
     await p.reload();
     await p.waitForSelector('#start:enabled');
