@@ -14,6 +14,21 @@ for(let i=0;i<4;i++){
 }
 assert.equal(await p.inputValue('#autoMotion'),'stable');assert.equal(await p.inputValue('#pauseMotion'),'stable');
 await p.reload();await p.waitForTimeout(300);assert.equal(await p.locator('#welcome[open]').count(),0);
-await p.tap('#options');await p.tap('#replayGuide');await p.tap('#leaveGuide');await p.close();
+await p.tap('#options');await p.tap('#replayGuide');await p.tap('#leaveGuide');
+await p.waitForFunction(()=>localStorage.riftWelcome84==='1');
+await p.evaluate(()=>localStorage.setItem('testRecord','9876'));
+if(width===320)await p.emulateMedia({reducedMotion:'reduce'});
+await p.tap('#resetWelcome');
+if(width!==320)await p.tap('#introSkip');
+await p.waitForSelector('#welcome[open]');
+assert.equal(await p.textContent('#guideTitle'),'Au cœur du son');
+assert.equal(await p.evaluate(()=>localStorage.riftWelcome84),undefined);
+await p.tap('#guideNext');
+assert.equal(await p.textContent('#guideTitle'),'Quatre gestes');
+await p.tap('#leaveGuide');
+await p.waitForFunction(()=>localStorage.riftWelcome84==='1');
+assert.equal(await p.evaluate(()=>localStorage.testRecord),'9876');
+assert.equal(await p.inputValue('#autoMotion'),'stable');
+await p.close();
 }
 }finally{await b.close()}})()

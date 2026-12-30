@@ -97,9 +97,18 @@
   el('guideBack').onclick=()=>show(page-1);
   el('guideNext').onclick=()=>page===3?panel.close():show(page+1);
   el('replayGuide').onclick=start;
+  const ident=el('studioIdent');
+  function afterIntro(){
+    if(ident.open)ident.addEventListener('close',start,{once:true});
+    else start();
+  }
+  el('resetWelcome').onclick=()=>{
+    el('settings').close();
+    try{localStorage.removeItem('riftWelcome84')}catch{}
+    ident.dispatchEvent(new Event('replayIdent'));
+    afterIntro();
+  };
   if(location.hash)return;
   try{if(localStorage.riftWelcome84)return}catch{}
-  const ident=el('studioIdent');
-  if(ident.open)ident.addEventListener('close',start,{once:true});
-  else start();
+  afterIntro();
 })();
