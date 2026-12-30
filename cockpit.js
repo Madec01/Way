@@ -102,7 +102,7 @@ export function instruments(models) {
     c.rect(325, 4, 310, 152);
     c.clip();
     c.translate(480, 79);
-    c.rotate(path.roll - game.bank * 0.35);
+    c.rotate(path.roll);
     c.translate(0, game.pitch * 105 + Math.sin(path.pitch) * 30);
     rect(-210, -210, 420, 210, '#064269');
     rect(-210, 0, 420, 210, '#482621');
@@ -143,8 +143,8 @@ export function instruments(models) {
       root.position.y = -1 + root.scale.y;
       yoke.scale.set(1, Math.min(1.23, aspect / 2 / root.scale.y), 1);
       pivot.scale.x = 1 / Math.max(1, aspect / 1.8);
-      pivot.rotation.z = -game.bank * 0.91;
-      pivot.position.y = -0.934 - game.pitch * 0.26;
+      pivot.rotation.z = -game.bank * 0.73;
+      pivot.position.y = -0.934 + game.pitch * 0.18;
       pivot.position.x = game.bank * 0.046;
 
       flash.position.set(0, -0.32, 1.3);

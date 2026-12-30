@@ -33,6 +33,23 @@ function structure([vertices, indices, materials]) {
   return group;
 }
 
+// A right-hand bend has positive lateral acceleration and clockwise bank.
+// The hull leads the camera, so the wings remain legible even in pursuit.
+export function flightAttitude(game, t, path, ahead, age) {
+  const prior = route(t - 0.7);
+  const bend = (ahead.x + prior.x - 2 * path.x) * 0.32;
+  const bank = Math.tanh(game.roll * 1.42 + bend);
+  const motion = game.motion;
+  const burst = smooth(age, 0, 0.17) * (1 - smooth(age, 0.21, 1.65));
+  return {
+    roll: -motion * (game.cockpit ? 0.59 : 0.43) * bank,
+    wings: -0.94 * Math.tanh(game.bank * 1.65 + bend),
+    yaw: -motion * game.roll * 0.105,
+    pitch: motion * game.lift * 0.27,
+    widen: motion * (8 * game.thrust + 11 * burst),
+  };
+}
+
 export function flightWorld(surface, chart, color, data, settings) {
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
@@ -201,7 +218,7 @@ export function flightWorld(surface, chart, color, data, settings) {
     const trigger = sample ? sample.intensity * Math.exp(-(t - sample.time) * (sample.kind === 'boost' ? 1.5 : 6)) : 0;
     const age = t - (waves.findLast(at => at <= t) ?? -10);
     const drop = 1 - smooth(age, 0.12, 1.8);
-    const charge = Math.min(1, game.feedback.power * 0.44 + level('bass') * 0.4 + drop * 0.85 + trigger * 0.36);
+    const charge = Math.min(1, game.thrust + 0.14 + drop * 0.85 + trigger * 0.36);
     district(t, beat * 0.38 + trigger * 0.7 + level('drums') * 0.55, -path.z, waves);
     structures(t);
     rails?.(t);
@@ -209,7 +226,8 @@ export function flightWorld(surface, chart, color, data, settings) {
     hero.visible = !game.cockpit;
     hero.position.copy(origin);
     hero.scale.setScalar(0.62);
-    hero.rotation.set(game.pitch + 0.075, game.bank * 0.21, -game.bank * 1.2);
+    const flight = flightAttitude(game, t, path, ahead, age);
+    hero.rotation.set(game.pitch + 0.075, -game.bank * 0.27, flight.wings, 'YXZ');
     hero.userData.animate(t, beat, charge);
     const hit = game.effects.findLast(q => q.t <= t);
     const dt = t - (hit?.t ?? -10);
@@ -220,19 +238,19 @@ export function flightWorld(surface, chart, color, data, settings) {
     pulse.intensity = 55 * glow + drop * 40;
     const turn = Math.atan2(ahead.x - path.x, 9.8);
     path.pitch = Math.atan2(ahead.y - path.y, 9.8);
-    path.roll = settings.stable ? 0 : game.motion * (-turn * 0.18 - game.bank * 0.35);
+    path.roll = flight.roll;
     const chase = !game.cockpit;
     const body = chase ? point(t - 0.32, game.vx, game.vy) : origin;
     camera.position.copy(body);
     camera.position.y += chase ? 1.12 : 0;
     if (!hit?.pass) camera.position.y += game.motion * glow * 0.095 * Math.sin(dt * 65);
     camera.rotation.set(
-      path.pitch * 0.84 - (chase ? 0.09 : 0.055) - game.pitch * game.motion * 0.1,
-      -turn * 0.83,
+      path.pitch * 0.84 - (chase ? 0.09 : 0.055) + flight.pitch,
+      -turn * 0.83 + flight.yaw,
       path.roll,
       'YXZ'
     );
-    camera.fov = (w < h ? 82 : 59) + game.motion * (charge * 5 + drop * 4);
+    camera.fov = (w < h ? 82 : 59) + flight.widen;
     camera.updateProjectionMatrix();
     sun.position.copy(origin).add(new T.Vector3(10, 21, 7));
     sun.target.position.copy(origin);

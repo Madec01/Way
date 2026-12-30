@@ -2,7 +2,9 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-### V55 • Rhythm Flight
+### V56 • Rhythm Flight
+
+Le réglage Dynamique engage les ailes dans le virage puis incline la caméra. Le champ de vision s’ouvre sur les accélérations et les deux drops. Les horizons Stable et Souple restent disponibles dans Réglages de vol.
 
 [Décoller sur Boss 1](https://madec01.github.io/Way/#flight) · [Ouvrir l’Atelier](https://madec01.github.io/Way/#atelier)
 

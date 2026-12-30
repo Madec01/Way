@@ -8,7 +8,7 @@ export class RhythmFlight {
     this.chart = chart;
     this.settings = settings;
     this.cockpit = settings.cockpit;
-    this.motion = settings.motion ?? 0.45;
+    this.motion = settings.motion ?? 1;
     this.start = settings.edit?.start ?? 0;
     this.end = settings.edit?.end ?? chart.duration;
     this.tick = Math.ceil(this.start * rate);
@@ -19,6 +19,7 @@ export class RhythmFlight {
     this.vx = x;
     this.vy = y;
     this.bank = this.pitch = this.peak = this.hits = this.perfect = this.tracking = this.samples = this.precision = 0;
+    this.roll = this.lift = this.thrust = 0;
     this.segment = this.count = 0;
     this.effects = [];
     this.feedback = { accuracy: 0, combo: 0, power: 0, score: 0, fluidity: 0, progress: 0 };
@@ -100,8 +101,17 @@ export class RhythmFlight {
         dy = (this.y - this.vy) * smooth;
       this.vx += dx;
       this.vy += dy;
-      this.bank += (bound(dx * rate * 0.55) * 0.43 - this.bank) * 0.086;
-      this.pitch += (bound(dy * rate * 0.55) * 0.22 - this.pitch) * 0.086;
+      // Wings lead the lens. Build bank quickly, then ease out of a turn.
+      // All three responses use the audio timeline, including between frames.
+      const lean = 0.68 * Math.tanh(dx * rate * 1.65);
+      const climb = 0.38 * Math.tanh(-dy * rate * 1.35);
+      this.bank += (lean - this.bank) * (Math.abs(lean) < Math.abs(this.bank) && lean * this.bank >= 0 ? 0.045 : 0.105);
+      this.pitch += (climb - this.pitch) * 0.075;
+      this.roll += (this.bank - this.roll) * 0.095;
+      this.lift += (this.pitch - this.lift) * 0.085;
+      const bass = (this.chart.mix?.bass?.[Math.floor(next * 20)] ?? 0) / 100;
+      const push = Math.min(1, bass * 0.6 + Math.abs(this.roll) * 0.8 + Math.max(0, -this.lift) * 1.1 + f.power * 0.21);
+      this.thrust += (push - this.thrust) * (push > this.thrust ? 0.065 : 0.032);
       const p = samplePath(path, next);
       const error = Math.hypot(p.x - this.vx, p.y - this.vy) / radius;
       const q = Math.max(0, Math.min(1, 1.3 - error));

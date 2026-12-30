@@ -60,3 +60,39 @@ test('Flight • loop counts only crossings inside the selection', () => {
   run.frame(100);
   assert.equal(run.index - run.first, chart.gates.filter(g => g.time >= 21 && g.time <= 23).length);
 });
+
+import { flightAttitude } from './flight-world.js';
+import { route } from './flight-course.js';
+
+test('Flight • lean follows the finger, reverses and returns to level at every refresh rate', () => {
+  function steer(fps) {
+    const game = new RhythmFlight({ ...book, ...book.charts.normal }, { cockpit: true, assist: true });
+    const frames = [];
+    game.input('down', 1, 220, 220, 0, 800, 400);
+    for (let i = 0; i < 120; i++) {
+      const t = i / 60;
+      const x = i < 24 ? 220 + i * 2 : i < 48 ? 268 - (i - 24) * 3 : 196;
+      game.input('move', 1, x, 220 - Math.min(i, 24) * 1.5, t, 800, 400);
+      if (i === 48) game.input('up', 1, x, 184, t, 800, 400);
+      if (i % (60 / fps) === 0) game.frame(t);
+      if (i % 2 === 0) frames.push(flightAttitude(game, t, route(t), route(t + 0.7), 10));
+      if (fps === 120) game.frame(t + 1 / fps);
+    }
+    assert.ok(frames[11].roll < -0.29 && frames[11].pitch > 0.035);
+    assert.ok(frames[23].roll > 0.29);
+    assert.ok(Math.abs(game.roll) < 0.01 && Math.abs(game.lift) < 0.01);
+    return frames;
+  }
+  assert.deepEqual(steer(30), steer(60));
+  assert.deepEqual(steer(60), steer(120));
+});
+test('Flight • drop surge, chase damping and stable horizon', () => {
+  const game = { roll: 0.5, bank: 0.55, lift: -0.21, thrust: 0.7, motion: 1, cockpit: true };
+  const camera = age => flightAttitude(game, 22.49, route(22.49), route(23.19), age);
+  const peak = camera(0.18);
+  assert.ok(peak.widen > camera(0).widen + 10);
+  game.cockpit = false;
+  assert.ok(Math.abs(camera(0.18).roll) < Math.abs(peak.roll));
+  game.motion = 0;
+  for (const key of ['yaw', 'pitch', 'roll', 'widen']) assert.ok(camera(0.18)[key] === 0);
+});

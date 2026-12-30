@@ -99,7 +99,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       $('guide').checked = get('guide', '1') === '1';
       $('invert').checked = get('invert', '0') === '1';
       $('flightAssist').checked = get('smooth', '1') === '1';
-      $('motion50').value = matchMedia('(prefers-reduced-motion: reduce)').matches ? '0' : get('flightMotion', '0.45');
+      $('motion50').value = matchMedia('(prefers-reduced-motion: reduce)').matches ? '0' : get('flightMotion56', get('flightMotion') === '0' ? '0' : '1');
       function refresh() {
         settings.sensitivity = +$('flightSpeed').value / 100;
         settings.assist = $('flightAssist').checked;
@@ -159,11 +159,10 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         settings.zen = zen;
         settings.cockpit = $('view50').value === 'in';
         settings.motion = +$('motion50').value;
-        settings.stable = settings.motion === 0;
         settings.guide = $('guide').checked;
         settings.invert = $('invert').checked;
         put('view50', $('view50').value);
-        put('flightMotion', settings.motion);
+        put('flightMotion56', settings.motion);
         put('speed', Math.round(settings.sensitivity * 100));
         put('smooth', +settings.assist);
         put('invert', +settings.invert);

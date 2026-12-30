@@ -212,11 +212,11 @@ export function wake(scene, camera, lite) {
     warp.material.color.setHex(drop > 0 ? 0xffd786 : 0x9fe5ff);
     warp.visible = power > 0.04 && motion > 0;
     if (warp.visible) {
-      warp.material.opacity = power * 0.65;
+      warp.material.opacity = power * 0.83 * motion;
       for (let i = 0; i < warp.count; i++) {
         const a = i * 2.39996;
-        const z = 3 + ((i * 3.13 - ((t * 25) % 11) + 11) % 11);
-        matrix.makeScale(0.017, 0.017, 1.4 * power).setPosition(Math.cos(a) * 4.1 * aspect, Math.sin(a) * 4.1, -z);
+        const z = 3 + ((i * 3.13 - ((t * 36) % 11) + 11) % 11);
+        matrix.makeScale(0.017, 0.017, 2.35 * power).setPosition(Math.cos(a) * 4.1 * aspect, Math.sin(a) * 4.1, -z);
         warp.setMatrixAt(i, matrix);
       }
       warp.instanceMatrix.needsUpdate = true;

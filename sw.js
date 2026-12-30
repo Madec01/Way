@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-55';
+const version = 'way-run-56';
 const files = [
   'flight-editor.js','tracks/boss1/deck-bands.json','flight-path.js','rhythm-flight.js','flight-course.js','tracks/boss1/flight.json',
   'boss-pulse.js',
