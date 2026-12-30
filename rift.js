@@ -164,7 +164,7 @@ async function choose(id) {
     select.disabled =
     $('start').disabled =
     $('zen').disabled =
-    $('forge').disabled = $('pilot').disabled = $('free').disabled =
+    $('pilot').disabled = $('free').disabled =
     $('learn').disabled =
     $('sample').disabled =
     $('openStudio').disabled =
@@ -202,7 +202,7 @@ async function choose(id) {
       $('travel').disabled =
       $('start').disabled =
       $('zen').disabled =
-      $('forge').disabled = $('pilot').disabled = $('free').disabled =
+      $('pilot').disabled = $('free').disabled =
       $('learn').disabled =
       $('sample').disabled =
       $('openStudio').disabled =
@@ -760,15 +760,6 @@ const openExperience = experiences({
 });
 $('free').onclick = () => openExperience('live');
 $('pilot').onclick = () => openExperience('chrono');
-async function openForge(){
- if(state!=='home')return;
- shelf.stop();state='forge';$('home').hidden=true;
- try{
- const {studio}=await import('./forge/studio.js');
- await studio({audio,clock,pulse,leave:home,load:()=>current.track==='boss1'?{level:current,music:buffer}:loadTrack('boss1')});
- }catch(error){home();alert('Forge indisponible · '+error.message)}
-}
-$('forge').onclick=openForge;
 function stopMix() {
   mix?.bus?.close();
   mix = null;
@@ -1225,11 +1216,11 @@ try {
     ? localStorage.riftMode
     : 'normal';
   try {
-    const direct = ['#boss1', '#voyage', '#forge','#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
+    const direct = ['#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
     if (direct && location.hash !== '#voyage') select.value = 'normal';
     else if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
     await choose(direct ? 'boss1' : localStorage.riftSong || 'boss1');
-    if (direct && !['#forge','#chrono','#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if (direct && !['#chrono','#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   } catch {
     if (select.value === 'voyage') select.value = 'normal';
     await choose('boss1');
@@ -1314,10 +1305,10 @@ try {
   function route() {
     if (state !== 'home') return;
     if ($('profile').open) $('profile').close();
-    if (['#forge','#chrono','#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) {
+    if (['#chrono','#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) {
       const mode = location.hash.slice(1);
       history.replaceState(null, '', location.pathname + location.search);
-      if(mode==='forge')openForge();else openExperience(mode);
+      openExperience(mode);
     }
     if (location.hash === '#profil') {
       $('studio').close();

@@ -88,8 +88,8 @@ function upToDate(title) {
   show(title, 'RIFT est à jour. Version ' + release + ' · Vos morceaux et vos records sont conservés.');
   if (label) {
     const launch = document.createElement('button');
-    launch.textContent = 'Ouvrir Forge';
-    launch.onclick = () => location.assign('./#forge');
+    launch.textContent = 'Ouvrir Chronofall';
+    launch.onclick = () => location.assign('./#chrono');
     dialog.querySelector('p').after(launch);
   }
 }
