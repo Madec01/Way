@@ -4,13 +4,6 @@ import { pilotTarget } from './pilot-chart.js';
 const tau = Math.PI * 2;
 const clamp = x => Math.min(1, Math.max(0, x));
 const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-function arc(c, x, y, rx, ry, col, l, start = 0, end = tau) {
-  c.strokeStyle = col;
-  c.lineWidth = l;
-  c.beginPath();
-  c.ellipse(x, y, rx, ry, 0, start, end);
-  c.stroke();
-}
 function line(c, x, y, u, v, col, l) {
   c.strokeStyle = col;
   c.lineWidth = l;
@@ -163,20 +156,44 @@ function hazard(c, f, e, x, y, d, t) {
   }
   c.restore();
 }
-function rim(c, x, y, rx, ry, l, color, phase, first) {
-  arc(c, x, y, rx, ry, '#061433', l * 3.1);
-  arc(c, x, y, rx, ry, color, l * 1.34);
-  arc(c, x, y, rx, ry, 'white', l * 0.41);
-  if (!first) return;
-  for (let i = 0; i < 4; i++) {
-    const a = (i * tau) / 4 + phase;
-    arc(c, x, y, rx + l * 2.35, ry + l * 2.35, color, l * 0.68, a - 0.43, a + 0.43);
-    const u = Math.cos(a),
-      v = Math.sin(a);
-    line(c, x + u * (rx + l * 2), y + v * (ry + l * 2), x + u * (rx + l * 3.5), y + v * (ry + l * 3.5), '#fff', l * 0.82);
+// Open, swept fins mark the horizontal limits. Their tips frame the
+// crossing height without enclosing the ship or masking the next cue.
+function wings(c, x, y, rx, ry, l, color, first, approach = 0) {
+  c.save();
+  c.translate(x, y);
+  const reach = Math.min(rx * .46, l * 6);
+  const flare = first ? 1 - clamp(approach) : 0;
+  for (const sign of [-1, 1]) {
+    c.save();
+    c.scale(sign, 1);
+    c.translate(rx, 0);
+    const gradient = c.createLinearGradient(-reach, 0, reach, 0);
+    gradient.addColorStop(0, color + '00');
+    gradient.addColorStop(.48, color + 'c0');
+    gradient.addColorStop(1, color + '00');
+    poly(c, gradient, -reach, 0, reach, -ry * .85, reach * .28, 0, reach, ry * .85);
+    for (const side of [-1, 1]) {
+      const h = side * ry * .62;
+      line(c, 0, 0, reach * .7, h, '#071130b0', l * 1.15);
+      line(c, 0, 0, reach * .7, h, color, l * .72);
+      line(c, 0, 0, reach * .35, h * .5, 'white', l * .32);
+      if (first) {
+        const a = ry * side;
+        line(c, 0, a, -rx * (.12 + flare * .22), a, gradient, l * .46);
+      }
+    }
+    c.restore();
   }
-  line(c, x - l, y, x + l, y, 'white', l * 0.45);
-  line(c, x, y - l, x, y + l, 'white', l * 0.45);
+  if (first) {
+    const r = l * (1.4 + flare * .75);
+    const light = c.createRadialGradient(0, 0, 0, 0, 0, r * 2);
+    light.addColorStop(0, color);
+    light.addColorStop(1, color + '00');
+    c.fillStyle = light;
+    c.fillRect(-2*r, -2*r, 4*r, 4*r);
+    poly(c, 'white', -r, 0, -.2*r, -.18*r, 0, -.75*r, .2*r, -.18*r, r, 0, .2*r, .18*r, 0, .75*r, -.2*r, .18*r);
+  }
+  c.restore();
 }
 function gate(c, f, e, t, game, first) {
   const dt = e.time - t;
@@ -195,18 +212,7 @@ function gate(c, f, e, t, game, first) {
   c.globalAlpha = clamp((e.approach - dt) * 3) * clamp(1 + dt / 0.08) * (first ? 1 : 0.24 + d * 0.42);
   if (e.kind === 'wall' || e.kind === 'wave') hazard(c, f, e, x, y, d, t);
   else if (!ring) ribs(c, f, e, t, x, y, d, color);
-  if (portal) {
-    for (let i = 0; i < 12; i++) {
-      const a = (i * tau) / 12 + t * 0.3;
-      arc(c, x, y, rx * 1.5, ry * 1.8, '#ffa0fc82', l * 1.64, a, a + 0.4);
-      arc(c, x, y, rx * 1.72, ry * 2, '#fccbff92', l * 0.46, a, a + 0.44);
-    }
-  }
-  rim(c, x, y, rx, ry, l, color, ring ? t * 0.85 : portal ? -t : 0, first);
-  if (first && dt < 1) {
-    const k = 1 + dt * 0.65;
-    arc(c, x, y, rx * k, ry * k, color, l * 0.52);
-  }
+  wings(c, x, y, rx, ry, l, color, first, dt);
   c.restore();
 }
 function flow(c, f, e, t, game, first) {
@@ -216,8 +222,7 @@ function flow(c, f, e, t, game, first) {
   const color = '#74ffe6';
   c.save();
   c.globalAlpha = (first ? 1 : 0.42) * clamp((t + e.approach - e.time) * 3);
-  // Sample rails in musical seconds. Hoops move past the ship rather
-  // than being glued to the camera during the sustained passage.
+  // Glints travel along the two rails in musical time.
   for (let side of [-1, 1]) {
     c.beginPath();
     for (let at = end; at >= begin - 0.06; at -= 0.06) {
@@ -239,11 +244,15 @@ function flow(c, f, e, t, game, first) {
       p = pilotTarget(e, at, game.scratch);
     const x = f.x + p.x * f.sx * d,
       y = f.z + (f.y + p.y * f.sy - f.z) * d;
-    arc(c, x, y, f.sx * e.r * d, f.sy * e.r * d, '#6cffee75', Math.max(1, d * f.s * 0.006));
+    const span = f.sx * e.r * d, size = Math.max(1, d * f.s * .01);
+    for (const sign of [-1, 1]) {
+      const u = x + sign * span;
+      poly(c, '#e1ffff', u - size, y, u, y - size * 1.6, u + size, y, u, y + size * 1.6);
+    }
   }
   const d = depth(begin - t, e.approach),
     p = pilotTarget(e, begin, game.scratch);
-  rim(
+  wings(
     c,
     f.x + p.x * f.sx * d,
     f.z + (f.y + p.y * f.sy - f.z) * d,
@@ -251,8 +260,8 @@ function flow(c, f, e, t, game, first) {
     f.sy * e.r * d,
     f.s * 0.011 * d,
     t < e.time || game.zen || game.precision(e, game.clock) ? color : '#ff9c5d',
-    0,
-    first
+    first,
+    begin - t
   );
   c.restore();
 }
@@ -263,7 +272,12 @@ function burst(c, f, fx, t) {
   const x = f.x + fx.x * f.sx,
     y = f.y + fx.y * f.sy;
   const color = fx.portal ? '#ff8aff' : fx.perfect ? '#fff5b4' : fx.pass ? '#79fff8' : '#ff5362';
-  arc(c, x, y, f.s * (0.11 + p * 0.62), f.s * (0.08 + p * 0.48), color, 3);
+  const reach = f.s * (.16 + (reduced ? 0 : p * .72));
+  const beam = c.createLinearGradient(x - reach, y, x + reach, y);
+  beam.addColorStop(0, color + '00');
+  beam.addColorStop(.5, color);
+  beam.addColorStop(1, color + '00');
+  line(c, x - reach, y, x + reach, y, beam, 2);
   if (reduced || (!fx.perfect && !fx.portal)) return;
   const n = fx.portal ? 52 : 16;
   for (let i = 0; i < n; i++) {

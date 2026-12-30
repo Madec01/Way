@@ -67,7 +67,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     const initial = modes[level.difficulty] ? level.difficulty : 'normal';
     return (
       '<div class="flightArt"><canvas id="shipDemo" width="520" height="196"></canvas><div><b>Boss 1</b><small>01:00 · Altitude</small></div></div>' +
-      '<p>Glisse n’importe où pour piloter. Vise le centre des anneaux et suis le ruban. Évite les parois rouges.</p>' +
+      '<p>Glisse n’importe où pour piloter. Passe entre les deux ailes lumineuses et suis le ruban. Évite les parois rouges.</p>' +
       '<div class="stageModes">' +
       Object.entries(modes)
         .map(([v, n]) => '<button data-flight="' + v + '" aria-pressed="' + (initial === v) + '">' + n + '</button>')

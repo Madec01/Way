@@ -13,9 +13,9 @@ Chaque couloir compte pour un seul événement. Le temps de lecture supplémenta
 
 ## Repères musicaux
 
-- **2,23 à 8,12 s** — Le premier anneau apparaît dans l’axe, puis le passage aux cuivres invite à virer. Le trait de cordes fait remonter le vaisseau.
+- **2,23 à 8,12 s** — Le premier passage entre les ailes lumineuses apparaît dans l’axe, puis le passage aux cuivres invite à virer. Le trait de cordes fait remonter le vaisseau.
 - **9,53 à 13,22 s** — Le premier couloir passe d’un accord de cordes à l’autre. La ligne supérieure descend de six demi-tons. Le déplacement latéral est composé à la main.
-- **22,49 s** — Le premier portail s’ouvre sur le drop du master. L’altitude des anneaux qui suivent provient des notes MIDI du synthétiseur.
+- **22,49 s** — Le premier portail s’ouvre sur le drop du master. L’altitude des balises qui suivent provient des notes MIDI du synthétiseur.
 - **27,27 à 30,50 s** — La courbe traverse les arpèges de cordes. Quatre notes délimitent les inflexions, les autres laissent le temps de manœuvrer.
 - **37,69 à 45,08 s** — Un motif de portes calé sur les kicks revient en miroir. Les vagues et murs des éditions avancées suivent les accents intercalés de la batterie.
 - **46,46 à 51,99 s** — Le dernier couloir rejoint la montée du clavier et se stabilise sur un accord du synthétiseur. Le portail final coïncide avec l’accent de batterie à 59,38 s.
