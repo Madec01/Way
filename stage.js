@@ -1,3 +1,4 @@
+import { armCourse } from './aviation.js';
 import { outputTime } from './sync.js';
 import { Euphoria, Trance } from './performance.js';
 import { shipPreview } from './pilot-ship.js';
@@ -16,7 +17,7 @@ const text = (id, value) => {
   if (node.textContent !== value) node.textContent = value;
 };
 const grade = q => (q >= 0.975 ? 'S+' : q >= 0.9 ? 'S' : q >= 0.8 ? 'A' : q >= 0.65 ? 'B' : 'C');
-const recordKey = (difficulty, assist, edition = 2) =>
+const recordKey = (difficulty, assist, edition = 3) =>
   'pilot.boss1.' + edition + '.' + difficulty + (assist ? '.assist' : '');
 function best(difficulty, assist, edition) {
   try {
@@ -68,8 +69,8 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
   function flightOptions() {
     const initial = modes[level.difficulty] ? level.difficulty : 'normal';
     return (
-      '<div class="flightArt"><canvas id="shipDemo" width="520" height="196"></canvas><div><b>Boss 1</b><small>01:00 · Ciel de braise</small></div></div>' +
-      '<p>Glisse n’importe où pour piloter. Suis les éclats dorés et évite le rouge. Sur un drone, aligne-toi et touche avec un second doigt au signal TIR (ou Espace). Tir automatique en Accessible et Zen.</p>' +
+      '<div class="flightArt"><canvas id="shipDemo" width="520" height="196"></canvas><div><b>Boss 1</b><small>01:00 · Immersion</small></div></div>' +
+      '<p>Pilote à gauche. Vise l’or et évite le rouge. Tire au blanc ou maintiens RAYON. Tir auto en Accessible et Zen.</p>' +
       '<div class="stageModes">' +
       Object.entries(modes)
         .map(([v, n]) => '<button data-flight="' + v + '" aria-pressed="' + (initial === v) + '">' + n + '</button>')
@@ -81,6 +82,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       '<label><input id="flightAssist" type="checkbox" ' +
       (get('assist', '0') === '1' ? 'checked' : '') +
       '> Aide de voie</label></div>' +
+      '<div class="flightSettings rig"><label>Vue <select id="view50"><option value="in">Cockpit</option><option value="out">Poursuite</option></select></label><label>Figures <select id="motion50"><option value="0">Stable</option><option value="0.45">Douces</option><option value="1">360°</option></select></label><label>Inertie <input id="lag50" type="range" min="0" max="100"></label></div>' +
       '<div class="flightSettings"><div id="paints">' +
       colors
         .map(
@@ -102,15 +104,18 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     ({ level, music } = current());
     if (kind === 'pilot') {
       dialog(
-        'Ciel de braise',
+        'Immersion',
         flightOptions(),
-        '<button id="stageClose">Retour</button><button id="pilotZen">Vol Zen</button><button class="go" id="stageGo">Décoller</button>'
+        '<button id="stageClose">Retour</button><button id="freeFly">Vol libre</button><button id="pilotZen">Zen</button><button class="go" id="stageGo">Décoller</button>'
       );
       const paint = get('paint', colors[0]);
       settings = {
         difficulty: card.querySelector('[data-flight][aria-pressed=true]').dataset.flight,
         color: colors.includes(paint) ? paint : colors[0],
       };
+      $('view50').value = get('view50', 'in');
+      $('lag50').value = get('lag50', 42);
+      $('motion50').value = matchMedia('(prefers-reduced-motion: reduce)').matches ? '0' : get('motion50', '0.45');
       function refresh() {
         settings.sensitivity = +$('flightSpeed').value / 100;
         settings.assist = $('flightAssist').checked;
@@ -136,6 +141,10 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         };
       $('flightAssist').onchange = $('flightSpeed').oninput = refresh;
       refresh();
+      $('freeFly').onclick = () => {
+        settings.free = true;
+        launch(true);
+      };
       $('pilotZen').onclick = () => launch(true);
     } else {
       dialog(
@@ -161,6 +170,10 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       await audio.resume();
       if (kind === 'pilot') {
         settings.zen = zen;
+        for (const k of ['view50', 'motion50', 'lag50']) put(k, $(k).value);
+        settings.cockpit = get('view50') === 'in';
+        settings.motion = Number(get('motion50'));
+        settings.inertia = Number(get('lag50')) / 100;
         put('speed', Math.round(settings.sensitivity * 100));
         put('assist', +settings.assist);
         put('paint', settings.color);
@@ -173,15 +186,24 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         if (chart.audio.sha256 !== level.audio.sha256) throw Error('Master incompatible');
         duration = chart.duration;
         progress('Construction de la cité…');
-        const [{ flightWorld }, structures] = await Promise.all([
+        const [{ flightWorld }, structures, mix] = await Promise.all([
           import('./flight-world.js'),
           fetch('assets/pilot/structures' + ($('quality').value === 'lite' ? '-lite' : '') + '.json', {
             signal: token.signal,
           }).then(r => r.json()),
+          fetch('tracks/boss1/flight-mix.json', { signal: token.signal }).then(r => r.json()),
         ]);
         if (token.signal.aborted) return;
-        world = flightWorld(canvas, chart, settings.color, structures);
-        settings.edition = world ? 2 : 1;
+        const legacy = chart;
+        chart = structuredClone(chart);
+        armCourse(chart, mix, settings.free);
+        world = flightWorld(canvas, chart, settings.color, structures, settings);
+        if (!world) {
+          chart = legacy;
+          settings.motion = 0;
+          if (settings.free) chart.events = [];
+        }
+        settings.edition = world ? 3 : 1;
         canvas.style.opacity = world ? '0' : '';
         if (!world) for (const e of chart.events) delete e.action;
       } else {
@@ -204,6 +226,10 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       enter();
       stage.hidden = false;
       stage.dataset.mode = kind;
+      $('flightDeck').hidden = !world;
+      $('cannon').hidden = !world || settings.free;
+      if (world) text('switchView', settings.cockpit ? 'Poursuite' : 'Cockpit');
+      stage.classList.toggle('cockpit', !!world && settings.cockpit);
       $('stageTools').hidden = !show;
       document.body.classList.add('inStage');
       restart();
@@ -300,7 +326,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     let block = '',
       title = end ? 'Fin du morceau' : 'Pause';
     if (game) {
-      if (end) title = settings.zen ? 'Vol terminé' : 'Arrivée';
+      if (end) title = settings.zen ? 'Vol terminé' : world && game.bossDown ? 'Boss détruit' : 'Arrivée';
       const q = stats.accuracy || 0;
       let high = best(settings.difficulty, settings.assist, settings.edition);
       if (end && !settings.zen && (!high || stats.score > high.score)) {
@@ -318,7 +344,16 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
           Math.round(q * 100) +
           ' % · Combo ×' +
           (game.peak ?? stats.combo) +
-          (world ? '<br>Drones · ' + game.hits + ' / ' + chart.events.filter(e => e.action === 'shot').length : '') +
+          (world
+            ? '<br>Systèmes neutralisés · ' +
+              game.broken.size +
+              ' / ' +
+              chart.events.filter(e => e.system).length +
+              '<br>Tirs · ' +
+              game.hits +
+              ' / ' +
+              chart.events.filter(e => e.action === 'shot').length
+            : '') +
           '</div></div><p>Record de vol · ' +
           (high?.score ?? 0).toLocaleString('fr-FR') +
           '</p>';
@@ -381,20 +416,49 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       );
       text('stageScore', settings.zen ? '' : stats.score.toLocaleString('fr-FR'));
       const next = chart.events[game.index];
-      const armed = next?.action === 'shot' && next.time - v < 1.12 && !game.shots.has(next);
+      if (world) {
+        const shot = game.shots.get(next);
+        const fire = $('cannon'),
+          label = fire.firstElementChild;
+        const ready = next?.weapon && next.time - v < 1.6;
+        const danger = ['bridge', 'fence', 'lock'].includes(next?.action) && next.time - v < 0.67;
+        const beam = shot && next.hold && game.weaponDown;
+        const gold = ['Tir parfait', 'Système détruit', 'Vaisseau détruit'].includes(stats.message);
+        const ideal = ready && Math.abs(next.time - v) <= game.window;
+        fire.style.setProperty('--beam', ideal || beam ? 'white' : danger ? '#ff3656' : gold ? '#ffd36b' : '#54dfff');
+        fire.style.setProperty(
+          '--charge',
+          (beam ? Math.min(1, (v - shot.t) / next.hold) : ready ? Math.min(1, 1 - (next.time - v) / 1.6) : gold ? 1 : 0) *
+            360 +
+            'deg'
+        );
+        label.textContent = game.auto
+          ? 'AUTO'
+          : danger
+            ? 'ÉVITE'
+            : ready
+              ? { pulse: 'TIR', wave: 'ONDE', burst: 'RAFALE', beam: 'RAYON' }[next.weapon]
+              : 'TIR';
+      }
+      const armed = !!next?.weapon && next.time - v < 1.12 && !game.shots.has(next);
       const aligned = armed && game.precision(next, t - inputDelay) >= 0.36;
-      const prompt = armed
-        ? !aligned
-          ? 'Vise le noyau lumineux'
-          : game.auto
-            ? 'Tir automatique'
-            : Math.abs(next.time - v) <= game.window
-              ? 'TIR'
-              : 'Verrouillé · Prépare le tir'
-        : '';
+      const sustaining = next?.hold && game.shots.has(next) && game.weaponDown;
+      const prompt = sustaining
+        ? 'Maintiens le rayon'
+        : armed
+          ? !aligned
+            ? 'Vise le noyau lumineux'
+            : game.auto
+              ? 'Tir automatique'
+              : Math.abs(next.time - v) <= game.window
+                ? next.hold
+                  ? 'Maintiens le rayon'
+                  : 'TIR'
+                : 'Verrouillé · Prépare le tir'
+          : '';
       text(
         'stageToast',
-        armed
+        armed || sustaining
           ? prompt
           : t < 0
             ? (world ? 'Glisse pour piloter  ·  ' : 'Mode classique sans WebGL 2 · ') + Math.ceil(-t)
@@ -412,6 +476,19 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     if (t >= duration + (game ? Math.max(0, inputDelay) : 0)) pause(true);
     else raf = requestAnimationFrame(frame);
   }
+  $('switchView').onclick = () => {
+    if (!game) return;
+    settings.cockpit = game.cockpit = !game.cockpit;
+    stage.classList.toggle('cockpit', game.cockpit);
+    put('view50', game.cockpit ? 'in' : 'out');
+    text('switchView', game.cockpit ? 'Poursuite' : 'Cockpit');
+  };
+  for (const type of ['down', 'up', 'cancel'])
+    $('cannon').addEventListener('pointer' + type, e => {
+      if (!world || status !== 'running') return;
+      if (type === 'down' && e.isTrusted) e.currentTarget.setPointerCapture(e.pointerId);
+      game.trigger(type === 'down', songTime(e.timeStamp) - inputDelay, e.pointerId);
+    });
   canvas.oncontextmenu = () => false;
   for (const type of ['down', 'move', 'up', 'cancel'])
     canvas.addEventListener('pointer' + type, e => {
@@ -432,7 +509,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       if (game) {
         if (e.code === 'Space') {
           e.preventDefault();
-          if (!e.repeat && key === 'keydown') game.fire(songTime(e.timeStamp) - inputDelay);
+          if (!e.repeat) game.trigger(key === 'keydown', songTime(e.timeStamp) - inputDelay, 'space');
           return;
         }
         if (e.code.startsWith('Arrow')) e.preventDefault();

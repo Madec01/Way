@@ -42,7 +42,10 @@ const { chromium } = require('playwright'),
             w,
             h
           );
-          if (e.action === 'shot' && Math.abs(t - e.time) < 0.13) this.input('down', 2, 620, 300, t, w, h);
+          if (e.weapon && Math.abs(t - e.time) < 0.13 && !this.shots.has(e))
+            document.getElementById('cannon').dispatchEvent(new PointerEvent('pointerdown', { pointerId: 2 }));
+          if (this.weaponDown && !this.shots.has(e))
+            document.getElementById('cannon').dispatchEvent(new PointerEvent('pointerup', { pointerId: 2 }));
           this.input('up', 1, this.pointer.x, this.pointer.y, t, w, h);
         }
         return frame.call(this, c, w, h, t, v);
@@ -66,7 +69,7 @@ const { chromium } = require('playwright'),
     await p.waitForSelector('.stageResult', { timeout: 35000 });
     const result = await p.evaluate(() => ({
       frames: window.framesSeen,
-      record: JSON.parse(localStorage['stage.pilot.boss1.2.normal']),
+      record: JSON.parse(localStorage['stage.pilot.boss1.3.normal']),
       summary: document.querySelector('.stageResult').innerText,
     }));
     console.log(result);

@@ -1,3 +1,4 @@
+import { position, rollAt } from './aviation.js';
 import { pilotTarget } from './pilot-chart.js';
 import { paintPilot } from './pilot-art.js';
 
@@ -16,8 +17,25 @@ const digits = {
 };
 
 export class Pilot {
-  constructor(chart, { zen = false, sensitivity = 1, assist = false, color = '#50f7ff', vibrate = () => {} } = {}) {
+  constructor(
+    chart,
+    {
+      zen = false,
+      inertia = 0,
+      motion = 0,
+      cockpit = false,
+      sensitivity = 1,
+      assist = false,
+      color = '#50f7ff',
+      vibrate = () => {},
+    } = {}
+  ) {
     this.chart = chart;
+    this.inertia = inertia;
+    this.cockpit = cockpit;
+    this.motion = motion;
+    this.broken = new Set();
+    this.weaponDown = false;
     this.zen = zen;
     this.auto = zen || chart.difficulty === 'accessible';
     this.window = { rift: 0.115, expert: 0.145, normal: 0.19 }[chart.difficulty] ?? 0.2;
@@ -41,8 +59,12 @@ export class Pilot {
     this.hintEnd = -Infinity;
     this.clock = -Infinity;
   }
+  get bossDown() {
+    return this.broken.size >= 3 && this.broken.has(this.chart.difficulty === 'accessible' ? 'reactor' : 'core');
+  }
   resetInputs() {
     this.keys = {};
+    this.weaponDown = false;
     this.pointer = null;
     this.prevTime = null;
   }
@@ -51,7 +73,8 @@ export class Pilot {
   }
   input(type, id, x, y, t, w, h) {
     if (!w || !h || !Number.isFinite(t + x + y)) return;
-    if (type === 'down' && this.pointer && this.pointer.id !== id) return this.fire(t);
+    if (type === 'down' && this.pointer && this.pointer.id !== id) return this.trigger(true, t, id);
+    if (type === 'up' && this.weaponId === id) return this.trigger(false, t, id);
     if (type === 'down' && this.pointer == null) {
       this.pointer = { id, x, y };
     } else if (this.pointer?.id === id) {
@@ -69,13 +92,20 @@ export class Pilot {
     }
   }
   move(dx, dy, t) {
+    const roll = rollAt(t, this.motion),
+      c = Math.cos(roll),
+      s = Math.sin(roll);
+    [dx, dy] = [c * dx + s * dy, c * dy - s * dx];
     this.x = clamp(this.x + dx);
     this.y = clamp(this.y + dy);
     const last = this.samples.at(-1);
     // Keep an ordered control history, so a rendered frame spanning a
     // crossing cannot retroactively credit motion made after the beat.
     const stamp = Math.max(last.t, t);
-    if (last.t === stamp) {
+    if (this.inertia && stamp !== last.t) {
+      const p = position(last, stamp, this.inertia);
+      this.samples.push({ t: stamp, x: this.x, y: this.y, sx: p.x, sy: p.y, dx: p.dx || 0, dy: p.dy || 0 });
+    } else if (last.t === stamp) {
       last.x = this.x;
       last.y = this.y;
     } else this.samples.push({ t: stamp, x: this.x, y: this.y });
@@ -83,7 +113,7 @@ export class Pilot {
   at(t, event) {
     let i = this.samples.length - 1;
     while (i && this.samples[i].t > t + 1e-7) i--;
-    const p = this.samples[i];
+    const p = position(this.samples[i], t, this.inertia);
     this.pos.x = p.x;
     this.pos.y = p.y;
     if (this.assist && event) {
@@ -97,11 +127,34 @@ export class Pilot {
     }
     return this.pos;
   }
+  trigger(down, t, id) {
+    if (down) {
+      this.weaponDown = true;
+      this.weaponId = id;
+      return this.fire(t);
+    }
+    if (this.weaponId !== id) return;
+    this.weaponDown = false;
+    const shot = this.shots.get(this.activeWeapon);
+    if (shot && shot.release == null) shot.release = t;
+  }
   fire(t) {
-    const e = this.chart.events[this.index];
-    if (!e || this.auto || e.action !== 'shot' || Math.abs(t - e.time) > this.window || this.shots.has(e)) return false;
+    // During a long frame a steering cue can still be waiting for judgement.
+    // Look up the shot on the input clock, without consuming that earlier cue.
+    let index = this.index;
+    while (this.chart.events[index]?.end < t - this.window) index++;
+    const e = this.chart.events[index];
+    if (
+      !e ||
+      this.auto ||
+      (e.action !== 'shot' && e.weapon !== 'wave') ||
+      Math.abs(t - e.time) > this.window ||
+      this.shots.has(e)
+    )
+      return false;
     const aim = this.precision(e, t);
     const rhythm = clamp(1.25 - (0.84 * Math.abs(t - e.time)) / this.window, 0, 1);
+    this.activeWeapon = e;
     this.shots.set(e, { t, quality: Math.min(aim, rhythm) });
     return true;
   }
@@ -137,6 +190,8 @@ export class Pilot {
     if (!this.zen || pass) this.effects.push({ x: p.x, y: p.y, t, pass, perfect, portal: e.kind === 'portal' });
     this.power = clamp(this.power + (pass ? (perfect ? 0.14 : 0.067) * mult : -0.16), 0, 1);
     if (e.action === 'shot' && pass) this.hits++;
+    if (pass && e.system) this.broken.add(e.system);
+    if (!this.zen && (close || (pass && precision < 0.74))) this.vibrate(7);
     if (this.zen) return;
     const earned = pass ? precision : 0;
     this.total += earned;
@@ -146,7 +201,8 @@ export class Pilot {
     f.score += Math.round(1000 * mult * earned * (1 + Math.min(f.combo, 20) * 0.024));
     this.hintEnd = t + 0.46;
     f.message = perfect ? 'Parfait' : pass ? (precision > 0.72 ? 'Excellent' : 'Franchi') : close ? 'Frôlé' : 'Contact';
-    if (e.action === 'shot') f.message = pass ? (perfect ? 'Tir parfait' : 'Drone touché') : 'Tir manqué';
+    if (e.system && pass) f.message = this.bossDown ? 'Vaisseau détruit' : perfect ? 'Système détruit' : 'Impact confirmé';
+    else if (e.action === 'shot') f.message = pass ? (perfect ? 'Tir parfait' : 'Drone touché') : 'Tir manqué';
     if (pass && (perfect || e.importance > 0.7 || e.kind === 'portal'))
       this.vibrate(e.kind === 'portal' ? 26 : perfect ? 12 : 6);
   }
@@ -169,6 +225,11 @@ export class Pilot {
         if (this.auto && !this.shots.has(e)) this.shots.set(e, { t: e.time, quality: this.precision(e, e.time) });
         const shot = this.shots.get(e);
         if (!shot && t < e.time + this.window) break;
+        if (shot && e.hold && !this.auto) {
+          const until = shot.t + e.hold;
+          if (t < until && this.weaponDown && shot.release == null) break;
+          if ((shot.release ?? (this.weaponDown ? until : t)) < until - 0.035) shot.quality *= 0.3;
+        }
         this.judge(e, shot?.quality ?? 0, Math.max(e.time, shot?.t ?? e.time + this.window));
       } else if (e.kind === 'flow') {
         // Fixed musical samples, independent of RAF and rendering quality.
@@ -179,13 +240,19 @@ export class Pilot {
         if (t < e.end - 1e-7) break;
         this.judge(e, this.flowSum / this.flowStep, e.end);
         this.flowStep = this.flowSum = 0;
-      } else this.judge(e, this.precision(e, e.time), e.time);
+      } else {
+        const q = this.precision(e, e.time);
+        if (e.weapon === 'wave' && this.auto) this.shots.set(e, { t: e.time, quality: q });
+        if (e.weapon === 'wave' && !this.auto && !this.shots.has(e) && t < e.time + this.window) break;
+        this.judge(e, q, e.time);
+        if (e.weapon === 'wave' && !this.zen && this.shots.get(e)?.quality >= 0.36) f.score += 500;
+      }
       this.index++;
     }
     if (this.clock < t) this.clock = t;
     if (this.samples.length > 1) {
       let i = 0;
-      while (i + 1 < this.samples.length && this.samples[i + 1].t <= this.clock) i++;
+      while (i + 1 < this.samples.length && this.samples[i + 1].t <= this.clock - (this.chart.mix ? 0.65 : 0)) i++;
       if (i) this.samples.splice(0, i);
     }
     while (this.effects.length && this.effects[0].t < t - 1.6) this.effects.shift();

@@ -1,3 +1,6 @@
+import { instruments } from './cockpit.js';
+import { immersion } from './immersion.js';
+import { flightLine } from './aviation.js';
 import * as T from './three.js';
 import { city } from './pilot-city.js';
 import { ship, drone } from './pilot-fleet.js';
@@ -5,19 +8,7 @@ import { pilotTarget } from './pilot-chart.js';
 
 const smooth = T.MathUtils.smoothstep;
 const X = 6,
-  Y = -3.3,
-  speed = 14;
-function route(t) {
-  return {
-    x: 3.6 * Math.sin(0.63 * t) + 1.6 * Math.sin(t * 1.03),
-    y: 26 * smooth(t, 8, 22) + 1.8 * smooth(t, 0, 4) - 1.8,
-    z: -speed * t,
-  };
-}
-const point = (t, x = 0, y = 0) => {
-  const p = route(t);
-  return new T.Vector3(p.x + x * X, p.y + y * Y, p.z);
-};
+  Y = -3.3;
 const palette = [0x202849, 0x596788, 0x949fc1, 0x0b1025, 0x6dffff, 0xff354a, 0xffc674].map(c => new T.Color(c));
 
 // Split Blender's evaluated triangles into the lit hull and luminous inlays.
@@ -47,7 +38,7 @@ function structure([vertices, indices, materials]) {
 
 // A series of thick, banked tunnel sections, built once in world coordinates.
 // The open ends have structural depth. Only sections behind the camera are culled.
-function infrastructure(scene, chart) {
+function infrastructure(scene, chart, point) {
   const blocks = [],
     lamps = [];
   const place = (p, w, h, d, color, angle = 0, light = false) => {
@@ -114,7 +105,12 @@ function infrastructure(scene, chart) {
   }
 }
 
-export function flightWorld(surface, chart, color, data) {
+export function flightWorld(surface, chart, color, data, settings) {
+  const route = t => flightLine(t, settings.motion);
+  const point = (t, x = 0, y = 0) => {
+    const p = route(t);
+    return new T.Vector3(p.x + x * X, p.y + y * Y * Math.cos(p.pitch), p.z + y * Y * Math.sin(p.pitch));
+  };
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   const lite = document.getElementById('quality')?.value === 'lite' || localStorage.riftGraphics === 'lite';
@@ -138,7 +134,7 @@ export function flightWorld(surface, chart, color, data) {
     if (m.isMesh && !m.material.transparent) m.castShadow = true;
   });
   scene.add(hero);
-  infrastructure(scene, chart);
+  infrastructure(scene, chart, point);
   const models = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, structure(v)]));
   const box = new T.BoxGeometry();
   const materials = new Map();
@@ -150,6 +146,8 @@ export function flightWorld(surface, chart, color, data) {
     root.add(m);
     return m;
   }
+  const cockpit = instruments(models);
+  const updateFlight = immersion(scene, camera, models, bar, route, point, chart, lite);
   const segments = chart.events.map(e => {
     const g = new T.Group(),
       center = point(e.time, e.x, e.y),
@@ -217,12 +215,11 @@ export function flightWorld(surface, chart, color, data) {
         });
       };
     } else if (e.action === 'shot') {
-      const boss = e.time === 45.075;
-      const enemy = drone(boss);
+      const enemy = drone(e.weapon === 'burst');
       g.add(enemy);
       const locks = [-1, 1].map(s => bar(g, s, 0, 0.7, 0.42, 0.065, 0.09, 0xb0fffd));
       const escorts = [];
-      if (e.time < 26 || boss)
+      if (e.time < 26)
         for (const s of [-1, 1]) {
           const m = drone();
           m.scale.setScalar(0.52);
@@ -233,25 +230,49 @@ export function flightWorld(surface, chart, color, data) {
       update = (dt, t, game, beat) => {
         const shot = game.shots.get(e),
           age = t - Math.max(e.time, shot?.t ?? e.time);
-        const hit = shot?.quality >= 0.36 && age >= 0;
+        const hit = shot?.quality >= 0.36 && age >= (e.hold || 0);
         const recede = smooth(-dt, 0.16, 0.72);
-        g.position.z = center.z - 5 + Math.min(0, -dt * 2);
+        g.position.z = center.z - 6 - Math.max(0, -dt * 22);
         g.position.x = center.x + side * (4 * smooth(dt, 0.3, 2.25) + recede * 8);
         g.position.y = center.y + 1.4 * smooth(dt, 0.45, 1.8) + recede * 5;
         const aligned = game.precision(e, t) >= 0.36;
         locks.forEach((m, i) => {
           m.visible = dt < 1.12 && !hit;
-          m.position.x = (i ? 1 : -1) * ((boss ? 2.36 : 1.28) + smooth(dt, 0.05, 1.1) * 1.6);
+          m.position.x = (i ? 1 : -1) * (1.28 + smooth(dt, 0.05, 1.1) * 1.6);
           m.scale.y = aligned ? 0.14 : 0.05;
           m.material.color.setHex(aligned ? 0x79fff0 : 0xff9d55);
         });
         enemy.rotation.z = 0.24 * Math.sin(t * 5) * smooth(dt, 0.05, 1);
-        enemy.scale.setScalar((boss ? 2.45 : 1.24) * (hit ? 1 - smooth(age, 0, 0.22) : 1));
+        enemy.scale.setScalar(1.24 * (hit ? 1 - smooth(age, 0, 0.22) : 1));
         enemy.userData.animate(t, beat, 1 - smooth(dt, 0, 1.5));
         for (const m of escorts) {
           m.userData.animate(t, beat, 0);
           m.position.x = Math.sign(m.position.x) * (2.35 + smooth(-dt, 0, 0.48) * 6);
         }
+      };
+    }
+    if (e.action === 'fence' || e.action === 'bridge') {
+      const animate = update;
+      const mount = models.Cannon.clone();
+      const high = e.action === 'bridge';
+      const x = high ? 0 : -side * (rx + 1.15),
+        y = high ? ry + 1 : 0;
+      mount.position.set(x, y, 1);
+      mount.scale.setScalar(0.68);
+      g.add(mount);
+      const ray = bar(g, 0, 0, 1.27, high ? 17 : 0.09, high ? 0.09 : 12, 0.09, 0xff2649);
+      const aim = bar(g, 0, 0, 1.29, high ? 17 : 0.026, high ? 0.026 : 12, 0.03, 0xffb390);
+      update = (dt, ...args) => {
+        animate(dt, ...args);
+        const angle = high ? 0 : side * smooth(dt, 0, 1.35) * 1.44;
+        for (const m of [ray, aim]) {
+          m.position.x = high ? 0 : -side * rx;
+          m.position.y = high ? ry : 0;
+          m.rotation.z = angle;
+        }
+        aim.visible = dt > 0.22 && dt < 1.6;
+        ray.visible = dt <= 0.22 && dt > -0.1;
+        mount.position.z = 0.83 + smooth(dt, 0, 0.24) * 0.47;
       };
     }
     // A small beacon at the musical crossing, with no screen-space reticle.
@@ -307,10 +328,11 @@ export function flightWorld(surface, chart, color, data) {
       origin = point(t, game.vx, game.vy);
     const prior = game.chart.beats.findLast(b => b <= t) ?? -10;
     const beat = Math.exp(-8 * (t - prior));
-    district(t, beat);
+    district(t, beat, -path.z);
+    hero.visible = !game.cockpit;
     hero.position.copy(origin);
     hero.scale.setScalar(1.13 + energy.trance * 0.045);
-    hero.rotation.set(game.pitch + 0.075, 0, -game.bank);
+    hero.rotation.set(path.pitch + game.pitch + 0.075, game.bank * 0.23, -game.bank * 1.35);
     hero.userData.animate(t, beat, energy.power);
     const impact = game.effects.at(-1);
     const age = impact ? t - impact.t : 1;
@@ -319,9 +341,7 @@ export function flightWorld(surface, chart, color, data) {
     pulse.position.y += 1;
     pulse.color.setHex(impact?.pass ? 0x78edff : 0xff2244);
     pulse.intensity = (impact?.portal ? 120 : 48) * glow;
-    const chase = w < h ? 0.81 : 0.34;
-    camera.position.set(path.x + game.vx * X * chase, path.y + 1.88 + game.vy * Y * 0.35, path.z + 10);
-    camera.rotation.x = -0.055;
+    updateFlight(game, t, origin, w / h);
     sun.position.copy(origin).add(new T.Vector3(10, 21, 7));
     sun.target.position.copy(origin);
     laser.visible = flash.visible = false;
@@ -333,13 +353,19 @@ export function flightWorld(surface, chart, color, data) {
       const shot = game.shots.get(e);
       if (!shot) continue;
       const age = t - shot.t;
-      if (age >= 0 && age < 0.15) {
+      const beam = e.hold && (game.auto || game.weaponDown || shot.release > t);
+      const burst = e.weapon === 'burst' && age < 0.34 && age % 0.115 < 0.07;
+      if (e.weapon !== 'wave' && age >= 0 && (age < 0.105 || burst || (beam && age < e.hold))) {
         laser.visible = true;
-        laser.position.lerpVectors(origin, g.position, 0.5);
-        laser.scale.z = origin.distanceTo(g.position);
+        const muzzle = origin.clone();
+        muzzle.y -= 0.53;
+        muzzle.x += burst && age > 0.11 ? -0.81 : 0.81;
+        laser.scale.x = laser.scale.y = beam ? 0.22 : 0.084;
+        laser.position.lerpVectors(muzzle, g.position, 0.5);
+        laser.scale.z = muzzle.distanceTo(g.position);
         laser.lookAt(g.position);
       }
-      const a = t - Math.max(shot.t, e.time);
+      const a = t - Math.max(shot.t + (e.hold || 0), e.time);
       if (shot.quality >= 0.36 && a >= 0 && a < 0.4) {
         flash.visible = true;
         flash.position.copy(g.position);
@@ -349,6 +375,7 @@ export function flightWorld(surface, chart, color, data) {
       }
     }
     renderer.render(scene, camera);
+    cockpit.draw(renderer, game, t, w / h);
   }
   return {
     draw,
@@ -360,6 +387,7 @@ export function flightWorld(surface, chart, color, data) {
         if (m.isInstancedMesh) assets.add(m);
       });
       assets.forEach(m => m.dispose());
+      cockpit.dispose();
       sun.shadow.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

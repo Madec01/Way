@@ -2,6 +2,12 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V50 • PILOT Immersion
+
+[Vol sur Boss 1](https://madec01.github.io/Way/#pilot). Choisir **Vol libre** pour découvrir le cockpit et régler l’inertie sans obstacles, **Zen** pour suivre les passages sans score ou **Décoller** pour le combat. Le bouton en haut à gauche alterne entre cockpit et poursuite. Les figures douces sont sélectionnées au premier vol. Choisir **360°** avant le départ pour le tonneau et le looping intégral.
+
+Glisser pour piloter, éviter les lasers rouges et viser les balises dorées. Quand la jauge de tir devient blanche, toucher à droite ou appuyer sur Espace. Maintenir pour le rayon. En Accessible et Zen, le tir est automatique. La [fiche de vol](PILOT.md) détaille les systèmes et les tests.
+
 ### V49 • Deux voix sur Boss 1
 
 Le [mode classique](https://madec01.github.io/Way/#boss1) lit les huit partitions finales de [polyphony.json](tracks/boss1/polyphony.json). Le premier Flow reste celui de la V48. En Duo dès Normal, saisir le synthé à droite et frapper la percussion à gauche vers 22,49 s. Les deux pouces se libèrent avant le deuxième drop à 122,15 s. En Solo et en Accessible, les longs rubans restent isolés. Les anciens records restent dans le profil.

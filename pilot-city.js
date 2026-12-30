@@ -247,10 +247,10 @@ export function city(scene, route, lite=false) {
     groups.push({ mesh, start });
     scene.add(mesh);
   }
-  return (t, beat) => {
+  return (t, beat, distance) => {
     uniforms.clockTime.value = t;
     uniforms.dawn.value = T.MathUtils.smoothstep(t, 20.6, 22.72);
     uniforms.pulse.value = beat;
-    for (const { mesh, start } of groups) mesh.visible = !(t>10 && t<16) && start < t * 14 + (lite?121:160) && start + 72 > t * 14 - 12;
+    for (const { mesh, start } of groups) mesh.visible = !(t>10 && t<16) && start < distance + (lite?121:160) && start + 72 > distance - (t>45&&t<53?135:12);
   };
 }
