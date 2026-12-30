@@ -1,9 +1,10 @@
+import {resonate} from './resonators.js';
 import {rigMesh,poseRig} from './rig.js';
 import {motion,ease,ballet} from './cosmos-motion.js';
 
 let data,loading;
 export function loadCosmos(){
-  return loading??=Promise.all(['tides.json','iris83.json','iris83.bin','partners83.json','partners83.bin','reefs83.json','reefs83.bin'].map(async name=>{
+  return loading??=Promise.all(['tides.json','iris83.json','iris83.bin','partners83.json','partners83.bin','reefs83.json','reefs83.bin','chimes84.json','chimes84.bin','resonators.json'].map(async name=>{
     const r=await fetch('tracks/attraction2/'+name);
     if(!r.ok)throw Error(name);
     return name.endsWith('.bin')?r.arrayBuffer():r.json();
@@ -39,6 +40,10 @@ void main(){
  c+=vec3(.23,.18,.38)*pow(max(0.,1.-abs(tide+f*.08+.07)*2.),6.)*(.22+f)*(1.+bands.w);
  float streams=exp(-38.*abs(tide+.11*sin(p.x*7.+time*.47)+.06*cos(p.x*4.-time*.32)));
  c+=vec3(.61,.36,.19)*streams*(.19+bands.z*.32)*smoothstep(.06,.41,abs(p.x));
+ float crest=sin(14.*tide+3.*f+2.*abs(p.x));
+ c+=vec3(.43,.23,.55)*smoothstep(.06,.46,abs(p.x))*(
+   metal.x*aurora+metal.y*.48*exp(-abs(tide+.34)*14.)+
+   metal.z*.44*smoothstep(.86,1.,crest)*f);
  vec2 cell=p*70.+time*.08;
  c+=smoothstep(.962,1.,hash(floor(cell)))*max(0.,1.-length(fract(cell)-.5)*6.);
  vec2 drift=p*36.+vec2(time*.31,arc*2.+time*.09);
@@ -49,6 +54,7 @@ const vertex=head+`
 layout(location=0)in vec3 point;
 layout(location=1)in vec3 normal;
 layout(location=2)in vec3 part;
+uniform float voices[7];
 uniform vec4 joints[180],mount[14],angles[14];
 out vec3 N,P;
 out float deep,fade;
@@ -62,8 +68,12 @@ void main(){
  p.x*=a.y;N.x*=a.y;
  p*=root.w;
  float z=root.z-p.z;
- vec2 v=rot(camera.x)*(p.xy+root.xy);
+ // Gimbal keeps the two harps in view during a full roll.
+ float bank=carving==7.?sin(camera.x)*.085:camera.x;
+ vec2 v=rot(bank)*(p.xy+root.xy);
  flare=carving==2.&&abs(floor((part.y-1.)/4.)-metal.x)<.1?metal.y:0.;
+ if(carving==2.&&part.y>=1.)flare+=.67*voices[(int(part.y)-1)/4];
+ if(carving==7.)flare=max(0.,length(M[0])-1.)*2.7;
  deep=z;fade=a.z;surface=int(part.x);
  gl_Position=vec4(1.55*v.x*size.y/size.x,1.55*v.y+(.21+camera.z)*z,.999*z-.12,z);
 }`;
@@ -86,6 +96,9 @@ void main(){
  c+=vec3(1.,.58,.27)*flare*(.82+.15*fiber);
  c+=vec3(.6,.32,.5)*pow(1.-abs(n.z),4.)*.52;
  c*=.77+.22*smoothstep(-.4,.8,n.y);
+ if(carving==7.){
+   c+=base*.21+vec3(.58,.42,.23)*rim+vec3(.42,.51,.73)*flare;
+ }
  if(carving==3.)c+=vec3(.19,.084,.31)*(.81+.22*fiber)+rim*vec3(.26,.17,.39);
  if(carving==1.){
    c+=base*max(0.,n.z)*.36+vec3(.16,.095,.24)*rim;
@@ -127,12 +140,19 @@ void main(){
 }`;
 export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
  if(!data)return;
- const [score,models,bytes,partners,pbytes,reefs,rbytes]=data;
- const batches={iris83:rigMesh(gl,models,bytes),partners83:rigMesh(gl,partners,pbytes),reefs83:rigMesh(gl,reefs,rbytes)};
+ const [score,models,bytes,partners,pbytes,reefs,rbytes,harp,hbytes,events]=data;
+ const batches={harp:rigMesh(gl,harp,hbytes),iris83:rigMesh(gl,models,bytes),partners83:rigMesh(gl,partners,pbytes),reefs83:rigMesh(gl,reefs,rbytes)};
  const cloud=program(skyVertex,sky),u=program(vertex,fragment),veil=program(skyVertex,veilShader),wire=program(thread,glint),mask=exposures();
  return {dispose(){for(const batch of Object.values(batches))batch.dispose();for(const obj of [wire,u,cloud,veil])gl.deleteProgram(obj.p)},
  render(t,width,height,m,w,h){
  const s=motion(score,t),aspect=width/height,k=Math.min(1,aspect*.87),lod=m.compact?'Low':'';
+ const song=resonate(events,t,s.bass);
+ const voices=new Float32Array(7);
+ for(let i=0;i<7;i++){
+   voices[i]=song['key'+i]??0;
+   const key='sector'+i;
+   s[key]=Math.max(s[key]??0,.52*voices[i]);
+ }
  const stage=ballet(s,aspect,m.energy.steady);
  const light=Number(document.getElementById('cosmicLight')?.value??85)*.01;
  const dawn=.4+.53*ease(t,0,29)-.32*s.split+.11*s.bloom;
@@ -144,8 +164,9 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
  gl.uniform4f(p.camera,(m.energy.roll??0)+(m.energy.spin??0),dawn*(.55+.53*light),(m.energy.dive??0)*.26,pull);
  }
  gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clear(gl.DEPTH_BUFFER_BIT);
- prepare(cloud);gl.drawArrays(gl.TRIANGLES,0,3);
+ prepare(cloud);gl.uniform4f(cloud.metal,song.mist,song.breath,song.beat3??0,0);gl.drawArrays(gl.TRIANGLES,0,3);
  prepare(u);gl.enable(gl.DEPTH_TEST);
+ gl.uniform1fv(u.voices,voices);
  const sector=score.percussion.findLastIndex(time=>time<=t+.095);
  const id=sector<4?sector:sector-4;
  gl.uniform4f(u.metal,id,s['sector'+id]??0,0,0);
@@ -158,6 +179,14 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
    batch.place(x,y,z,scale,yaw,mirror);
    batch.draw(u,name+(['moon','pearl'].includes(name)?'Low':lod),channels,name==='crown'?2:name==='amethyst'?3:name==='aureole'?4:name==='blades'||name==='core'?1:stem==='reefs83'?6:0);
  }
+ // Paired nacre harps curve into the upper corners of the orbit.
+ const depth=8.3+.6*Math.sin(s.phase*.26);
+ const unit=depth*.153*Math.min(1,aspect*.87)*(.88+.12*s.synth+.08*s.bloom);
+ for(const side of [-1,1]){
+   batches.harp.place(side*aspect*depth*(.615+.02*s.tension),depth*(.031+.15*(1.-k)),depth,unit,
+     .14+.16*Math.sin(.63*s.phase+side),side,.83+.17*song.mist);
+ }
+ batches.harp.draw(u,'lyre'+lod,song,7);
  // Broken reefs and drifting clusters, batched by shape.
  for(const [name,arrivals] of Object.entries({
    reef:[2,16,24,44,73,82,109,128,134],shoal:[7,12,22,32,49,77,92,114,139,145,164],
