@@ -93,6 +93,18 @@ for frame in range(1,50,2):
             clip['frames'].append([round(x,5) for row in list(r.matrix_basis)[:3] for x in row])
 scene.frame_set(49)
 deps=bpy.context.evaluated_depsgraph_get()
+# Batch decimation before extraction to reuse one evaluated dependency graph.
+proxies={}
+if stem=='sanctuary':
+    for source in ['wheel','bird','titan','keystone','door','dome','court','belvedere','ruin','choirLoft','crypt','suspension']:
+        col,_,items=models[source]
+        for o,m,g in items:
+            if len(o.data.polygons)<=7:continue
+            tmp=bpy.data.objects.new('Simplify',o.data)
+            col.objects.link(tmp)
+            tmp.modifiers.new('Light','DECIMATE').ratio=.33
+            proxies[o]=tmp
+    deps.update()
 with (out/(stem+'.bin')).open('wb') as stream:
     exports=list(models)+[k+'Low' for k in lowModels]
     for name in exports:
@@ -105,6 +117,10 @@ with (out/(stem+'.bin')).open('wb') as stream:
         for o,m,g in objects:
             if low and o.name.startswith(("Bolt","Stud")):continue
             data=o.data if low else o.evaluated_get(deps).data
+            if low and stem=="sanctuary":
+                if o.name.startswith(('Cabochon','Stud','Bolt','Rivet')):continue
+                if source in ('court','belvedere','dome') and o.name.startswith('Crescent') and m==1:continue
+                if o in proxies:data=proxies[o].evaluated_get(deps).data
             data.calc_loop_triangles()
             for tri in data.loop_triangles:
                 for i in tri.vertices:
@@ -126,5 +142,6 @@ with (out/(stem+'.bin')).open('wb') as stream:
         for r in rigs:
             if not r.parent:r.parent=studio
 (out/(stem+'.json')).write_text(json.dumps(meta,separators=(',',':'))+'\n')
+if proxies:bpy.data.batch_remove(ids=list(proxies.values()))
 scene.frame_set(30)
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'art'/(stem+'.blend')),compress=True)
