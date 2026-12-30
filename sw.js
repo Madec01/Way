@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-78';
+const version = 'way-run-78.1';
 const files = [
   'player.js','player.css', 'cards/chrono.webm','cards/chrono.webp','cards/live.webm','cards/live.webp','cards/classic.webm','cards/classic.webp','cards/zen.webm','cards/zen.webp',
   'chrono/city.js','chrono/run.js','chrono/hero.js','chrono/sculpt.js','chrono/enemies.js',
@@ -95,7 +95,7 @@ async function download() {
 self.addEventListener('install', event => event.waitUntil(download()));
 // Activate early only after the player asks from the home screen.
 self.addEventListener('message', e => {
-  if (e.data === 'RIFT_VERSION') e.source?.postMessage({type:'RIFT_VERSION',version});
+  if (e.data === 'RIFT_VERSION') e.source?.postMessage({type:'RIFT_VERSION',version:version.split('.')[0]});
   if (e.data === 'WATCH_UPDATE' && e.source) {
     listeners.add(e.source);
     e.source.postMessage(progress);

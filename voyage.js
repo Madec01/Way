@@ -866,7 +866,10 @@ function create(canvas) {
     if (track !== previousTrack) last = -10;
     previousTrack = track;
     const dt = t - last;
-    if (dt >= 0 && dt < 0.014 && canvas.width > 0) return true;
+    // Atelier copies the WebGL buffer after every seek, even at identical times.
+    // A presented frame cannot be reused with preserveDrawingBuffer off.
+    const copyForMonitor = track === 'finalbattle' && m.energy.viewportWidth;
+    if (!copyForMonitor && dt >= 0 && dt < 0.014 && canvas.width > 0) return true;
     if (!m.menu && dt > 0.038 && dt < 0.5) slow++;
     else slow = Math.max(0, slow - 1);
     if (slow >= 10 && budget > 165000) {

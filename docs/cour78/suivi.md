@@ -38,3 +38,8 @@
 - **Validé · 12**. Les images des seuils, du silence et du final ont été calculées séparément des mesures. La version allégée conserve la hiérarchie des articulations. Les tests de recettes logiques et les images de référence ne mesurent pas la latence du doigt.
 
 - **Validé · 12.3**. [Parcours dans le navigateur local](visite.txt) avec 4,2 s de retard réseau ajouté sur le binaire, partie, pause, reprise, retour, Atelier et comparateur. Les nombres dans le journal sont les tailles des listes d’indices envoyées aux appels instanciés WebGL. [Partie](localplay.jpg), [16 s](local16.jpg), [75 s](local75.jpg), [115 s](local115.jpg), [150 s](local150.jpg), [194,248 s](local194.248.jpg), [223,81 s](local223.81.jpg), [233 s](local233.jpg), [243 s](local243.jpg), [comparateur](localgallery.jpg).
+
+## Contre-visite de la V78
+
+- **Validé · 13.4–5 sur la première publication**. [Déploiement 0ecd298](https://github.com/Madec01/Way/actions/runs/52811236564). Le jeu et les vidéos ont été servis et contrôlés. Le double accès au même instant dans le moniteur a fait apparaître un fond noir intermittent. La présentation de l’image WebGL pouvait vider le tampon avant la copie suivante.
+- **Validé · correctif en local**. Le moniteur de Final Battle Drop redessine le décor au même temps et le jeu conserve sa cadence habituelle. Les huit captures locales ci-dessus ont été reprises en répétant chaque position après 450 ms avec [ce test](settled.cjs). [Installation et mise à jour V76](sw78.json) et [migration depuis le premier déploiement V78](patch.json). Le cache de maintenance est way-run-78.1 et le numéro affiché reste V78. Le résultat de la contre-visite publique du correctif accompagne la livraison.

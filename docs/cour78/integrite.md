@@ -44,19 +44,19 @@ Dans le dossier de preuves avec Node, Playwright et Chromium /usr/bin/chromium, 
   {
     "update": false,
     "initial": [
-      "way-run-78"
+      "way-run-78.1"
     ],
     "current": [
-      "way-run-78"
+      "way-run-78.1"
     ],
     "sanctuary": [
       [
-        "precinct.js",
-        "ccb2389758bf05ae0b57c00b446aadbb6014ceae73fa0fd55475ac2947accf85"
-      ],
-      [
         "sanctuary.js",
         "024f7f40f4a4d733d746deac24203c38c842b5ca8a38e4506405f14458474940"
+      ],
+      [
+        "precinct.js",
+        "ccb2389758bf05ae0b57c00b446aadbb6014ceae73fa0fd55475ac2947accf85"
       ],
       [
         "tracks/finalbattle/sanctuary.json",
@@ -80,7 +80,7 @@ Dans le dossier de preuves avec Node, Playwright et Chromium /usr/bin/chromium, 
       "light": "40",
       "cam": "stable"
     },
-    "playing": "1.01279%",
+    "playing": "0.780654%",
     "errors": []
   },
   {
@@ -90,10 +90,10 @@ Dans le dossier de preuves avec Node, Playwright et Chromium /usr/bin/chromium, 
     ],
     "waiting": [
       "way-run-76",
-      "way-run-78"
+      "way-run-78.1"
     ],
     "current": [
-      "way-run-78"
+      "way-run-78.1"
     ],
     "sanctuary": [
       [
@@ -126,7 +126,7 @@ Dans le dossier de preuves avec Node, Playwright et Chromium /usr/bin/chromium, 
       "light": "40",
       "cam": "stable"
     },
-    "playing": "0.634255%",
+    "playing": "0.715974%",
     "errors": []
   }
 ]
@@ -151,7 +151,7 @@ Dans le dossier de preuves avec Node, Playwright et Chromium /usr/bin/chromium, 
         455,
         265
       ],
-      "progress": "0.919242%",
+      "progress": "0.552707%",
       "quality": "auto",
       "cam": "soft"
     },
@@ -167,7 +167,7 @@ Dans le dossier de preuves avec Node, Playwright et Chromium /usr/bin/chromium, 
         455,
         265
       ],
-      "progress": "0.189772%",
+      "progress": "0.130672%",
       "quality": "auto",
       "cam": "soft"
     },
@@ -180,7 +180,7 @@ Dans le dossier de preuves avec Node, Playwright et Chromium /usr/bin/chromium, 
         455,
         265
       ],
-      "progress": "0.0197698%",
+      "progress": "0.0142684%",
       "quality": "auto",
       "cam": "soft"
     },
@@ -196,7 +196,7 @@ Dans le dossier de preuves avec Node, Playwright et Chromium /usr/bin/chromium, 
         455,
         265
       ],
-      "progress": "0.333434%",
+      "progress": "0.133679%",
       "quality": "auto",
       "cam": "stable"
     },
@@ -210,37 +210,37 @@ Dans le dossier de preuves avec Node, Playwright et Chromium /usr/bin/chromium, 
           "t": 16.4,
           "w": 429,
           "h": 113,
-          "sha": "8b8e92c2ec5c22010768f1cd81029efe20cc18bf984536e1809a48b7715b7d51"
+          "sha": "c8113304bdb89cfbc5e2840f5d8b63732c88ad8100e980143b02dd67d88bccb0"
         },
         {
           "t": 150,
           "w": 429,
           "h": 113,
-          "sha": "de86efa4ae475bdb4025f876c398ced65d542cab71d06c6d241ee308f91704c0"
+          "sha": "e62fdd92856c169f1a385ac15ef2e6ff191923f1946bfa976571fc522d97b2dc"
         },
         {
           "t": 233,
           "w": 429,
           "h": 113,
-          "sha": "12d52a4f48660e08176a767d4015d99c829fecc2073c614c46a977e93921d500"
+          "sha": "a439dcc8722e5fe2eaeaa322d5ca00ac9577bcdb0e1d4c06ace830fd3e1a23e4"
         },
         {
           "t": 150,
           "w": 429,
           "h": 113,
-          "sha": "de86efa4ae475bdb4025f876c398ced65d542cab71d06c6d241ee308f91704c0"
+          "sha": "e62fdd92856c169f1a385ac15ef2e6ff191923f1946bfa976571fc522d97b2dc"
         },
         {
           "t": 223.808,
           "w": 429,
           "h": 113,
-          "sha": "f28a4879215088c3a3b3b228ddc43d2a1ce97da4239ebb5400d470d4031c4276"
+          "sha": "3a7da14b2c29654289e2b1f6d45bf632f9814e24d77ea93d399dc6f92193109a"
         },
         {
           "t": 233,
           "w": 429,
           "h": 113,
-          "sha": "12d52a4f48660e08176a767d4015d99c829fecc2073c614c46a977e93921d500"
+          "sha": "a439dcc8722e5fe2eaeaa322d5ca00ac9577bcdb0e1d4c06ace830fd3e1a23e4"
         }
       ]
     },
@@ -255,7 +255,7 @@ Dans le dossier de preuves avec Node, Playwright et Chromium /usr/bin/chromium, 
         455,
         265
       ],
-      "progress": "0.104027%",
+      "progress": "0.100022%",
       "quality": "auto",
       "cam": "off"
     },
@@ -268,7 +268,7 @@ Dans le dossier de preuves avec Node, Playwright et Chromium /usr/bin/chromium, 
         455,
         265
       ],
-      "progress": "0.0061024%",
+      "progress": "0.011831%",
       "quality": "lite",
       "cam": "soft"
     },
@@ -281,7 +281,7 @@ Dans le dossier de preuves avec Node, Playwright et Chromium /usr/bin/chromium, 
         455,
         265
       ],
-      "progress": "0.0016092%",
+      "progress": "0.0006257%",
       "quality": "auto",
       "cam": "soft"
     },
