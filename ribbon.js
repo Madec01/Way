@@ -1,12 +1,13 @@
 import { target } from './orbs.js';
 
+export const ribbonLook = (n, now) => Math.min(1.12, n.end - now);
 // Sample absolute chart positions, independently of contact and frame rate.
 // The raised chevron is a direction cue, never a second touch target.
 export function ribbon(w, h, n, t) {
   const now = Math.min(n.end, Math.max(n.time, t));
   const at = s => target(w, h, n, Math.min(n.end, Math.max(n.time, s)));
   const head = at(now);
-  const look = Math.min(1.12, n.end - now);
+  const look = ribbonLook(n, now);
   const future = Array.from({ length: 25 }, (_, i) => at(now + (i / 24) * look));
   const past = Array.from({ length: 13 }, (_, i) => at(now - i * 0.04));
   let tip = future.find(p => Math.hypot(p.x - head.x, p.y - head.y) > 0.62 * head.r) ?? future.at(-1);

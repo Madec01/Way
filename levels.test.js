@@ -306,3 +306,28 @@ test('V43 • a relay allows overlapping thumbs and a late lift without a second
  assert.equal(run.best,2);
  assert.equal(new Session([pair[0]]).notes[0].duet,'single');
 });
+
+test('Flow • smooth forward sweep on every built-in song, without altering timing or authored points', () => {
+  for (const [track, score] of Object.entries(lines)) {
+    const chart = JSON.parse(readFileSync('tracks/' + track + '/v30/normal.rift.json'));
+    const snapshot = JSON.stringify(chart.notes);
+    const { notes } = withLongFlows({ ...chart, soloNotes: chart.notes }, lines);
+    assert.equal(JSON.stringify(chart.notes), snapshot);
+    for (const { path } of score.lines) {
+      assert.ok(notes.some(n => n.kind === 'flow' && n.time === path[0][0]));
+      assert.ok(notes.some(n => n.kind === 'flow' && n.end === path.at(-1)[0]));
+    }
+    for (const n of notes.filter(n => n.kind === 'flow')) {
+      const direction = Math.sign(n.path.at(-1).y - n.path[0].y);
+      let lastSlope;
+      for (let i = 1; i < n.path.length; i++) {
+        const a = n.path[i-1], b = n.path[i];
+        assert.ok((b.y - a.y) * direction > 0);
+        const slope = (b.x - a.x) / (b.y - a.y);
+        assert.ok(Math.abs(slope) <= .361);
+        if (i > 1) assert.ok(Math.abs(slope - lastSlope) <= .421 * (b.time - n.path[i-2].time));
+        lastSlope = slope;
+      }
+    }
+  }
+});

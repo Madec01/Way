@@ -1,4 +1,4 @@
-import { ribbon } from './ribbon.js';
+import { ribbonLook } from './ribbon.js';
 import { chapterAt, itinerary, hues } from './itinerary.js';
 import { choreography, worlds } from './worlds.js';
 import { prepareWorld, voyage } from './voyage.js';
@@ -686,30 +686,45 @@ function flow(n, t, power) {
   const { r } = head;
   const lost = n.outside != null;
   const ink = lost ? '#ff8049' : trailInk('flow');
-  const { look, cue } = ribbon(W, H, n, t);
+  const look = ribbonLook(n, now);
   const release = n.end - t <= n.releaseWindow;
   const points = [];
   const length = clamp((n.end - now) / 0.66);
   const tail = new Path2D();
   const stripes = [new Path2D(), new Path2D()];
-  const contact = n.contact ?? head;
-  const u = head.x + (contact.x - head.x) * (1 - open);
-  const v = head.y + (contact.y - head.y) * (1 - open);
+  // The bright seam is the actual trajectory. Continue its tangent
+  // into a fading tail without turning back towards the vanishing point.
+  const u = head.x, v = head.y;
+  let cue;
+  const tip = target(W, H, n, now + look);
+  const back = target(W, H, n, now + look * .76);
+  const dx = tip.x - back.x, dy = tip.y - back.y;
+  const norm = Math.max(.001, Math.hypot(dx, dy));
+  const tx = dx / norm, ty = dy / norm;
   for (let i = 0; i <= 40; i++) {
     const f = i / 40;
-    // First 16 samples trace the actual next gesture. Only the distant
-    // part bends away into the tunnel, so the trail never splits.
-    const ahead = target(W, H, n, now + (look * i) / 16);
-    const far = clamp((i - 16) / 24);
-    const depth = ((1 - open) * f + open * far * far * (3 - 2 * far)) * length;
-    const bend = open * (1 - depth);
-    const x = u + (X - u) * depth + (ahead.x - head.x) * bend;
-    const y = v + (Y - v) * depth + (ahead.y - head.y) * bend;
+    const ahead = i < 16 ? target(W, H, n, now + look * i / 16) : tip;
+    const far = Math.max(0, (i - 16) / 24);
+    const extension = far * r * 2.25 * length;
+    const x = u + (ahead.x - u + tx * extension * (1 - .5 * far)) * open;
+    const y = v + (ahead.y - v + ty * extension) * open;
+    // Keep the chevron on the strand, clear of the finger, even when
+    // the stroke crosses the middle of the display.
+    if (!cue && i > 0 && Math.hypot(x - u, y - v) >= r * 1.38) {
+      const prev = points[i - 1];
+      const d = Math.hypot(prev.x - u, prev.y - v);
+      const f = (r * 1.38 - d) / (Math.hypot(x - u, y - v) - d);
+      cue = {
+        x: prev.x + f * (x - prev.x),
+        y: prev.y + f * (y - prev.y),
+        angle: Math.atan2(y - prev.y, x - prev.x),
+      };
+    }
     points.push({ x, y });
     tail.lineTo(x, y);
-    const spread = r * (reduced ? 0.32 : 0.32 + 0.09 * Math.sin(f * 13 - t * 5)) * (1 - f) * open;
-    stripes[0].lineTo(x, y - spread);
-    stripes[1].lineTo(x, y + spread);
+    const spread = r * (reduced ? .32 : .32 + .045 * Math.sin(f * 7 - t * 3)) * (1 - f) * open;
+    stripes[0].lineTo(x - ty * spread, y + tx * spread);
+    stripes[1].lineTo(x + ty * spread, y - tx * spread);
   }
   c.save();
   c.lineCap = 'round';
@@ -759,10 +774,11 @@ function flow(n, t, power) {
     c.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 16; i++) {
       const f = (i / 16 + age * 0.68) % 1;
-      const a = points[Math.floor(f * 40)];
+      const j = Math.floor(f * 40), mix = f * 40 - j;
+      const a = points[j], b = points[j + 1];
       const offset = Math.sin(i * 2.4 + age * 5) * r * 0.58 * (1 - f);
       c.globalAlpha = open * (1 - f);
-      glow(a.x, a.y + offset, r * 0.16, i % 2 ? '#9cfaff' : '#f6caff', 0.95);
+      glow(a.x + (b.x - a.x) * mix - ty * offset, a.y + (b.y - a.y) * mix + tx * offset, r * 0.16, i % 2 ? '#9cfaff' : '#f6caff', 0.95);
     }
     c.restore();
   }
