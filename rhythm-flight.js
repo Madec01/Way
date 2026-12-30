@@ -11,8 +11,8 @@ export class RhythmFlight {
     this.settings = settings;
     this.cockpit = settings.cockpit;
     this.motion = settings.motion ?? 1;
-    this.start = settings.edit?.start ?? 0;
-    this.end = settings.edit?.end ?? chart.duration;
+    this.start = settings.edit?.start ?? settings.labStart ?? 0;
+    this.end = settings.edit?.end ?? settings.labEnd ?? chart.duration;
     this.figures = settings.figures ? figures(chart, this.start, this.end) : [];
     this.tricks = 0;
     this.tick = Math.ceil(this.start * rate);
@@ -20,6 +20,8 @@ export class RhythmFlight {
     if (this.index < 0) this.index = chart.gates.length;
     this.first = this.index;
     const { x, y } = samplePath(chart.path, this.start);
+    this.cameraX = x;
+    this.cameraY = y;
     this.vx = x;
     this.vy = y;
     this.bank = this.pitch = this.peak = this.hits = this.perfect = this.tracking = this.samples = this.precision = 0;
@@ -38,9 +40,43 @@ export class RhythmFlight {
   resetInputs() {
     this.keys.clear();
     this.pointer = null;
+    this.stickX = this.stickY = 0;
     this.speedX = this.speedY = 0;
     this.x = this.vx;
     this.y = this.vy;
+  }
+  get joystick() {
+    return this.settings.profile === 'arcade' || this.settings.profile === 'assisted';
+  }
+  steer(dx, dy) {
+    const distance = Math.hypot(dx, dy);
+    // Keep the neutral point fixed, even when the thumb strays beyond full travel.
+    const u = Math.min(1, Math.max(0, distance - 2) / 48);
+    const gain = 4.25 * Math.pow((this.settings.sensitivity ?? 0.7) / 0.7, 0.45);
+    const speed = gain * u * (0.45 + 0.55 * u);
+    this.stickX = (speed * dx) / (distance || 1);
+    this.stickY = ((speed * dy) / (distance || 1)) * (this.settings.invert ? -1 : 1);
+  }
+  integrateStick(next, inertia) {
+    let x = this.stickX,
+      y = this.stickY;
+    const active = x !== 0 || y !== 0;
+    if (active && this.settings.profile === 'assisted' && !this.settings.free) {
+      // A small correction toward the approaching curve, never autopilot.
+      const aim = samplePath(this.chart.path, next + 0.12);
+      const dx = aim.x - this.vx,
+        dy = aim.y - this.vy;
+      const limit = Math.min(0.48, Math.hypot(x, y) * 0.28);
+      const gain = Math.min(2.6, limit / (Math.hypot(dx, dy) || 1));
+      x += dx * gain;
+      y += dy * gain;
+    }
+    const tau = 0.009 + inertia * (active ? 0.034 : 0.052);
+    const blend = 1 - Math.exp(-1 / (rate * tau));
+    this.speedX += (x / rate - this.speedX) * blend;
+    this.speedY += (y / rate - this.speedY) * blend;
+    this.x = this.vx = bound(this.vx + this.speedX);
+    this.y = this.vy = bound(this.vy + this.speedY);
   }
   perform(t) {
     const cue = this.figures.find(g => !g.played && Math.abs(g.time - t) <= 0.24);
@@ -58,6 +94,7 @@ export class RhythmFlight {
       return;
     }
     if (op === 'down' && this.pointer == null) {
+      if (this.joystick) this.advance(t);
       this.pointer = id;
       this.lastX = x;
       this.lastY = y;
@@ -65,6 +102,14 @@ export class RhythmFlight {
     }
     if (this.pointer !== id) return;
     this.advance(t);
+    if (this.joystick) {
+      if (op === 'move') this.steer(x - this.lastX, y - this.lastY);
+      else if (op === 'up' || op === 'cancel') {
+        this.pointer = null;
+        this.steer(0, 0);
+      }
+      return;
+    }
     if (op === 'move') {
       // Sliding dead zone. Move its centre only by the excess travel, so
       // tiny steps still accumulate into deliberate slow corrections.
@@ -133,30 +178,48 @@ export class RhythmFlight {
       }
       if (next > t) break;
       this.tick++;
-      if (this.keys.size) {
-        const k = (2.15 * (this.settings.sensitivity ?? 1)) / rate;
-        this.x = bound(this.x + k * (this.keys.has('ArrowRight') - this.keys.has('ArrowLeft')));
-        this.y = bound(
-          this.y + k * (this.keys.has('ArrowDown') - this.keys.has('ArrowUp')) * (this.settings.invert ? -1 : 1)
-        );
-      }
-      // Dampen fine steering more strongly than a sustained dash.
-      // Response depends on distance, never on the pointer event rate.
+      const priorX = this.vx,
+        priorY = this.vy;
       const inertia = this.settings.inertia ?? (this.settings.assist ? 0.65 : 0);
-      const errorToStick = Math.hypot(this.x - this.vx, this.y - this.vy);
-      const quick = Math.min(1, errorToStick / 0.12);
-      // A damped spring carries lateral momentum through a reversal.
-      // Integrate in fixed audio ticks. No lingering drift after release.
-      const tau = 0.01 + inertia * (0.046 - 0.026 * quick);
-      const k = 1 / (rate * tau);
-      const drag = Math.exp(-1.75 * k);
-      const pull = ((1 - drag) * k) / 1.75;
-      this.speedX = drag * this.speedX + pull * (this.x - this.vx);
-      this.speedY = drag * this.speedY + pull * (this.y - this.vy);
-      const dx = bound(this.vx + this.speedX) - this.vx,
-        dy = bound(this.vy + this.speedY) - this.vy;
-      this.vx += dx;
-      this.vy += dy;
+      if (this.joystick) {
+        if (this.keys.size || this.pointer === null)
+          this.steer(
+            50 * (this.keys.has('ArrowRight') - this.keys.has('ArrowLeft')),
+            50 * (this.keys.has('ArrowDown') - this.keys.has('ArrowUp'))
+          );
+        this.integrateStick(next, inertia);
+      } else {
+        if (this.keys.size) {
+          const k = (2.15 * (this.settings.sensitivity ?? 1)) / rate;
+          this.x = bound(this.x + k * (this.keys.has('ArrowRight') - this.keys.has('ArrowLeft')));
+          this.y = bound(
+            this.y + k * (this.keys.has('ArrowDown') - this.keys.has('ArrowUp')) * (this.settings.invert ? -1 : 1)
+          );
+        }
+        // Dampen fine steering more strongly than a sustained dash.
+        // Response depends on distance, never on the pointer event rate.
+
+        const errorToStick = Math.hypot(this.x - this.vx, this.y - this.vy);
+        const quick = Math.min(1, errorToStick / 0.12);
+        // A damped spring carries lateral momentum through a reversal.
+        // Integrate in fixed audio ticks. No lingering drift after release.
+        const tau = 0.01 + inertia * (0.046 - 0.026 * quick);
+        const k = 1 / (rate * tau);
+        const drag = Math.exp(-1.75 * k);
+        const pull = ((1 - drag) * k) / 1.75;
+        this.speedX = drag * this.speedX + pull * (this.x - this.vx);
+        this.speedY = drag * this.speedY + pull * (this.y - this.vy);
+        const dx = bound(this.vx + this.speedX) - this.vx,
+          dy = bound(this.vy + this.speedY) - this.vy;
+        this.vx += dx;
+        this.vy += dy;
+      }
+      const dx = this.vx - priorX,
+        dy = this.vy - priorY;
+      // Follow in local flight coordinates, never delay longitudinal progress.
+      const follow = 1 - Math.exp(-1 / (rate * 0.145));
+      this.cameraX += (this.vx - this.cameraX) * follow;
+      this.cameraY += (this.vy - this.cameraY) * follow;
       // Wings lead the lens. Build bank quickly, then ease out of a turn.
       // All three responses use the audio timeline, including between frames.
       const weight = 1 - inertia * Math.max(0, 1 - (Math.hypot(dx, dy) * rate) / 0.65);

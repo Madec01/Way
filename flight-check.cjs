@@ -42,6 +42,7 @@ const { chromium } = require('playwright');
           : orig.call(this);
       };
     });
+    await p.selectOption('#flightProfile', 'direct');
     await p.tap('#stageGo');
     await p.waitForSelector('#stagePause');
     await p.waitForFunction(() => window.g, null, { timeout: 25000 });
@@ -68,17 +69,15 @@ const { chromium } = require('playwright');
           fire('move');
           if (g.figures.some(q => !q.played && step >= q.time && step - q.time < 0.02)) {
             for (const type of ['down', 'up'])
-              document
-                .querySelector('#surface')
-                .dispatchEvent(
-                  new PointerEvent('pointer' + type, {
-                    clientX: 75,
-                    clientY: innerHeight * 0.72,
-                    pointerId: 6,
-                    pointerType: 'touch',
-                    bubbles: true,
-                  })
-                );
+              document.querySelector('#surface').dispatchEvent(
+                new PointerEvent('pointer' + type, {
+                  clientX: 75,
+                  clientY: innerHeight * 0.72,
+                  pointerId: 6,
+                  pointerType: 'touch',
+                  bubbles: true,
+                })
+              );
             if (g.pointer !== 5) throw Error('Pilotage interrompu');
           }
         }

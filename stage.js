@@ -7,6 +7,12 @@ import { liveMenu, LiveShow, performanceOptions } from './live-show.js';
 
 const $ = id => document.getElementById(id);
 const modes = { accessible: 'Accessible', normal: 'Normal', expert: 'Expert', rift: 'RIFT' };
+const profiles = { direct: 'Direct', arcade: 'Arcade', assisted: 'Assisté' };
+const hints = {
+  direct: 'Glisse pour déplacer le vaisseau. Relâche pour le stabiliser.',
+  arcade: 'Pose le pouce, puis décale-le pour virer. Maintiens pour continuer, relâche pour stabiliser.',
+  assisted: 'Même geste qu’en Arcade, avec une légère correction vers la courbe pendant le virage.',
+};
 const colors = ['#55efff', '#ff7ba6', '#ffd873', '#8bffac'];
 const get = (key, def) => localStorage.getItem('stage.' + key) ?? def;
 const put = (key, v) => localStorage.setItem('stage.' + key, v);
@@ -69,7 +75,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     return `<div class="steering">
      <label>Sensibilité <input id="flightSpeed" type="range" min="30" max="200" step="5"><output for="flightSpeed"></output></label>
      <label>Inertie <input id="flightInertia" type="range" min="0" max="100" step="5"><output for="flightInertia"></output></label>
-     <small>Baisse la sensibilité pour réduire la distance parcourue. Augmente l’inertie pour amortir les petits gestes.</small>
+     <small>La sensibilité règle la vitesse en joystick et la distance en Direct. L’inertie adoucit les virages.</small>
     </div>`;
   }
   function bindSteering() {
@@ -102,10 +108,16 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         'Rhythm Flight',
         `
       <div class="flightArt"><canvas id="shipDemo" width="520" height="196"></canvas><div><b>Boss 1</b><small>${edit ? 'Boucle Atelier' : '02:27 · MaDeC'}</small></div></div>
-      <p>Glisse à droite pour piloter. À gauche, touche quand la bille rejoint le cercle. Bleue pour un tonneau, dorée pour un looping.</p>
+      <p id="controlHint"></p>
       <div class="stageModes" ${edit ? 'hidden' : ''}>${Object.entries(modes)
         .map(([v, n]) => `<button data-flight="${v}">${n}</button>`)
         .join('')}</div>
+      <div class="flightSettings rig">
+      <label>Pilotage <select id="flightProfile">${Object.entries(profiles)
+        .map(([v, n]) => `<option value="${v}">${n}</option>`)
+        .join('')}</select></label>
+      ${edit ? '' : '<label>Laboratoire <select id="flightLab"><option value="">Vol complet</option><option value="drop">Drop · 15–35 s</option><option value="free">Libre · 15–35 s</option></select></label>'}
+      </div>
       <div class="flightSettings rig">
       <label><input id="figures" type="checkbox"> Figures</label><label>Vue <select id="view50"><option value="in">Cockpit</option><option value="out">Poursuite</option></select></label>
       <label><input id="guide" type="checkbox"> Trajectoire</label>
@@ -128,6 +140,32 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       };
       $('view50').value = get('view50', 'in');
       $('figures').checked = get('figures', '1') === '1';
+      const profile = $('flightProfile'),
+        lab = $('flightLab');
+      profile.value = get('profile60', 'arcade');
+      if (!profile.value) profile.value = 'arcade';
+      function explain() {
+        const free = lab?.value === 'free';
+        $('figures').disabled = $('guide').disabled = free;
+        $('figures').parentElement.style.display = $('guide').parentElement.style.display = free ? 'none' : '';
+        const hint = free && profile.value === 'assisted' ? hints.arcade : hints[profile.value];
+        text(
+          'controlHint',
+          hint +
+            (free
+              ? ' Vol sans obstacles ni aide.'
+              : $('figures').checked
+                ? ' Pilote à droite, tape les billes à gauche.'
+                : '')
+        );
+      }
+      profile.onchange = $('figures').onchange = explain;
+      if (lab)
+        lab.onchange = () => {
+          explain();
+          refresh();
+        };
+      explain();
       $('guide').checked = get('guide', '1') === '1';
       $('invert').checked = get('invert', '0') === '1';
       $('motion50').value = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -137,7 +175,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         const record = best(settings.difficulty);
         text(
           'flightBest',
-          edit
+          edit || lab?.value
             ? 'Sans record'
             : record
               ? record.grade + ' · ' + record.score.toLocaleString('fr-FR') + ' pts'
@@ -187,7 +225,16 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       for (const el of card.querySelectorAll('button:not(#stageClose),input,select')) el.disabled = true;
       await audio.resume();
       if (kind === 'pilot') {
-        settings.zen = zen;
+        settings.profile = $('flightProfile').value;
+        settings.lab = $('flightLab')?.value;
+        if (!settings.lab) put('profile60', settings.profile);
+        if (settings.lab) {
+          settings.labStart = 15;
+          settings.labEnd = 35;
+          settings.trials = {};
+          settings.free = settings.lab === 'free';
+        }
+        settings.zen = zen || settings.free;
         settings.figures = $('figures').checked;
         put('figures', +settings.figures);
         settings.cockpit = $('view50').value === 'in';
@@ -198,6 +245,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
         put('flightMotion56', settings.motion);
         put('invert', +settings.invert);
         put('guide', +settings.guide);
+        if (settings.free) settings.guide = settings.figures = false;
         put('paint', settings.color);
         if (!settings.edit) put('flightDiff', settings.difficulty);
         await boss();
@@ -217,7 +265,8 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
           throw Error('Master incompatible');
         const error = validateFlight(chart, chart.duration);
         if (error) throw Error(error);
-        duration = Math.min(settings.edit?.end ?? chart.duration, music.duration);
+        if (settings.free) chart = { ...chart, gates: [] };
+        duration = Math.min(settings.edit?.end ?? settings.labEnd ?? chart.duration, music.duration);
         world = flightWorld(canvas, chart, settings.color, structures, settings);
         if (!world) throw Error('Le vol nécessite WebGL 2.');
         ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -263,7 +312,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       game = new RhythmFlight(chart, { ...settings, vibrate: pulse });
       stats = { score: 0, combo: 0, power: 0, accuracy: 0 };
     } else show.restart($('stageTools'), { pause, seek, now: () => Math.max(0, songTime()) });
-    offset = game ? (settings.edit ? settings.edit.start : -2.4) : 0;
+    offset = game ? (settings.edit?.start ?? settings.labStart ?? -2.4) : 0;
     if (game) {
       world.draw(game, offset, innerWidth, innerHeight);
     }
@@ -292,7 +341,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     }
     status = 'running';
     frameTime = 0;
-    text('stageBrand', caption() + (game && settings.zen ? ' · ZEN' : ''));
+    text('stageBrand', (settings.lab ? profiles[settings.profile] : caption()) + (game && settings.zen ? ' · ZEN' : ''));
     if (document.hidden || audio.state !== 'running') pause();
     else frame();
   }
@@ -344,7 +393,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       if (end) title = settings.zen ? 'Vol terminé' : 'Arrivée';
       const q = stats.accuracy || 0;
       let high = best(settings.difficulty);
-      if (end && !settings.edit && !settings.zen && (!high || stats.score > high.score)) {
+      if (end && !settings.lab && !settings.edit && !settings.zen && (!high || stats.score > high.score)) {
         high = {
           score: stats.score,
           grade: grade(q),
@@ -375,9 +424,25 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
           ' · Fluidité ' +
           Math.round(100 * stats.fluidity) +
           ' %' +
-          '</div></div><p>Record de vol · ' +
-          (high?.score ?? 0).toLocaleString('fr-FR') +
-          '</p>';
+          '</div></div>';
+      if (!settings.lab && !settings.zen)
+        block += '<p>Record de vol · ' + (high?.score ?? 0).toLocaleString('fr-FR') + '</p>';
+      if (settings.lab) {
+        title = (end ? 'Bilan' : 'Pause') + ' · ' + profiles[settings.profile];
+
+        if (end) {
+          settings.trials[settings.profile] = settings.zen ? 'Essayé' : Math.round(q * 100) + ' %';
+          block +=
+            '<p>Relancer le même extrait avec un profil</p><div class="stageModes">' +
+            Object.entries(profiles)
+              .map(
+                ([id, name]) =>
+                  `<button data-try="${id}" aria-pressed="${id === settings.profile}">${name} ${settings.trials[id] ?? ''}</button>`
+              )
+              .join('') +
+            '</div>';
+        }
+      }
       if (settings.figures)
         block +=
           '<p>Figures · ' +
@@ -396,8 +461,23 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     if (game && !end) bindSteering();
     if (settings.edit) text('stageExit', 'Atelier');
     if (show) show.bindSummary();
+    if (game && settings.lab && end) {
+      for (const b of card.querySelectorAll('[data-try]'))
+        b.onclick = async () => {
+          settings.profile = b.dataset.try;
+          await audio.resume();
+          restart();
+        };
+      text('stageAgain', 'Garder ' + profiles[settings.profile]);
+    }
     $('stageExit').onclick = close;
     $('stageAgain').onclick = async () => {
+      if (game && settings.lab && end) {
+        put('profile60', settings.profile);
+        close();
+        options();
+        return;
+      }
       await audio.resume();
       restart();
     };
@@ -423,7 +503,8 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     frameTime = t;
     paceFrame(t);
     const position = Math.max(0, Math.min(t, duration));
-    $('stageProgress').firstElementChild.style.transform = 'scaleX(' + position / duration + ')';
+    $('stageProgress').firstElementChild.style.transform =
+      'scaleX(' + (position - (settings.labStart ?? 0)) / (duration - (settings.labStart ?? 0)) + ')';
     let energy;
     if (game) {
       stats = game.frame(t - inputDelay);

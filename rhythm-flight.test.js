@@ -199,3 +199,81 @@ for (const difficulty of Object.keys(book.charts)) {
     assert.equal(game.pointer, null);
   });
 }
+
+function joystick(profile = 'arcade', difficulty = 'normal') {
+  return new RhythmFlight(
+    { ...book, ...book.charts[difficulty] },
+    { profile, sensitivity: 0.7, inertia: 0.65, figures: true }
+  );
+}
+test('Joystick • held deflection, camera lag, braking, new neutral and inversion', () => {
+  const g = joystick();
+  const send = (op, x, y, t) => g.input(op, 4, x, y, t, 390, 844);
+  send('down', 260, 650, 0);
+  send('move', 283, 650, 0.05);
+  g.frame(0.2);
+  const first = g.vx;
+  assert.ok(first > 0 && g.cameraX < first);
+  g.frame(0.4);
+  assert.ok(g.vx > first * 2);
+  send('move', 260, 650, 0.4);
+  const before = g.vx;
+  g.frame(0.8);
+  assert.ok(g.vx > before && g.vx - before < 0.08);
+  send('up', 260, 650, 0.8);
+  send('down', 290, 700, 1);
+  g.settings.invert = true;
+  send('move', 290, 650, 1);
+  g.frame(1.1);
+  assert.ok(g.vy > 0.2);
+  send('up', 290, 650, 1.1);
+  g.frame(1.6);
+  const y = g.vy;
+  g.frame(2);
+  assert.ok(Math.abs(g.vy - y) < 0.00001);
+  assert.ok(Math.abs(g.cameraY - y) < 0.005);
+});
+test('Joystick • assisted neutral never flies alone, free flight never corrects', () => {
+  const a = joystick('assisted'),
+    b = joystick(),
+    c = joystick('assisted');
+  c.settings.free = true;
+  for (const g of [a, b, c]) {
+    g.input('down', 3, 300, 600, 0, 390, 844);
+    g.frame(15);
+    assert.equal(g.vx, 0);
+    assert.equal(g.vy, 0);
+    g.input('move', 3, 320, 600, 15, 390, 844);
+    g.frame(15.4);
+  }
+  assert.deepEqual([b.vx, b.vy], [c.vx, c.vy]);
+  assert.ok(Math.hypot(a.vx - b.vx, a.vy - b.vy) > 0.01);
+});
+for (const profile of ['arcade', 'assisted']) {
+  for (const difficulty of Object.keys(book.charts)) {
+    test('Stick • ' + profile + ' • ' + difficulty + ' • Boss 1, 50px at 30/60/120Hz', () => {
+      function run(fps) {
+        const g = joystick(profile, difficulty);
+        g.input('down', 1, 290, 630, 0, 390, 844);
+        for (let i = 0; i < g.end * 120; i++) {
+          const t = i / 120;
+          if (i % 2 === 0) {
+            g.advance(t); // Read the same physics tick before computing each synthetic thumb input.
+            const p = samplePath(g.chart.path, t + 0.067);
+            const dx = p.x - g.vx,
+              dy = p.y - g.vy;
+            const d = Math.hypot(dx, dy);
+            const travel = Math.min(50, d * 225);
+            g.input('move', 1, 290 + (travel * dx) / (d || 1), 630 + (travel * dy) / (d || 1), t, 390, 844);
+          }
+          if (i % (120 / fps) === 0) g.frame(t);
+        }
+        g.frame(g.end);
+        assert.ok(g.hits >= g.chart.gates.length * 0.97, g.hits + '/' + g.chart.gates.length);
+        return g.feedback;
+      }
+      assert.deepEqual(run(30), run(60));
+      assert.deepEqual(run(60), run(120));
+    });
+  }
+}

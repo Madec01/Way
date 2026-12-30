@@ -2,7 +2,11 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-### V59 • Rhythm Flight
+### V60 • Rhythm Flight
+
+Choisir **Arcade** pour diriger le vol avec un joystick invisible. Le point de contact sert de neutre. Un écart de 50 pixels donne la vitesse maximale. Maintenir le décalage pour continuer le virage et revenir au neutre ou lever le pouce pour freiner. **Assisté** ajoute une correction légère vers la courbe pendant le mouvement. **Direct** conserve le déplacement relatif de la V59.
+
+Dans **Laboratoire**, comparer les trois profils sur Boss 1 de 0:15 à 0:35. Le mode **Libre** retire les obstacles, les figures, le guidage et le score. **Drop** conserve le parcours de la difficulté choisie. Au bilan, toucher un autre profil pour rejouer ou choisir **Garder** pour mémoriser le dernier profil essayé. Les essais ne changent pas les records.
 
 Pouce droit pour piloter, pouce gauche pour les figures facultatives. Toucher la zone gauche (40 % de l’écran) quand la bille rejoint son socle, ou appuyer sur Espace. Bleu pour un tonneau, or pour un looping. Les figures chargent la résonance et sont comptées séparément. Désactiver Figures pour piloter sur tout l’écran.
 

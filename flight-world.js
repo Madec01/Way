@@ -290,6 +290,10 @@ export function flightWorld(surface, chart, color, data, settings) {
     const body = chase ? place(flightTime(chart.distance, -origin.z - 4.48), game.vx, game.vy) : origin;
     camera.position.copy(origin).lerp(body, chase);
     camera.position.y += 1.12 * chase;
+    // Allow some framing room for the hull, with less parallax inside the canopy.
+    const slack = game.motion * (0.095 + chase * 0.49);
+    camera.position.x += slack * Math.tanh((game.cameraX - game.vx) * 4);
+    camera.position.y -= slack * 0.72 * Math.tanh((game.cameraY - game.vy) * 4);
     if (hit && !hit.safe) camera.position.y += game.motion * glow * 0.095 * Math.sin(dt * 65);
     camera.rotation.set(
       path.pitch * 0.84 - (0.055 + 0.035 * chase) + flight.pitch,
