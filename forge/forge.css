@@ -1,0 +1,184 @@
+#home .launch {
+  grid-template-columns: 1fr 1.35fr 0.95fr 0.94fr 0.7fr 0.68fr;
+  gap: 4px;
+}
+#home .launch #forge {
+  border: 1px solid #ffc279;
+  background: linear-gradient(125deg, #442937, #291f3f);
+  color: #ffd590;
+  font:
+    bold italic clamp(11px, 3vw, 16px) Barlow,
+    sans-serif;
+  padding: 0;
+  min-width: 0;
+}
+#home .launch #free svg {
+  display: none;
+}
+#home .launch #sample {
+  padding: 0;
+}
+#foundry {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  background: #080b1b;
+  color: #f6eeff;
+  font:
+    16px Barlow,
+    sans-serif;
+  isolation: isolate;
+}
+#foundry canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#foundry button,
+#foundry select {
+  font:
+    700 15px Barlow,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  padding: 0.6em 0.95em;
+  background: #10152eed;
+  border: 1px solid #b6d2ff55;
+  color: white;
+  min-height: 42px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+#foundry button.ember,
+#foundry button:hover {
+  background: #ffce85;
+  color: #251525;
+}
+#foundry button:disabled {
+  opacity: 0.42;
+}
+#foundry .forgePanel {
+  max-height: 92dvh;
+  overflow: auto;
+  width: min(92vw, 570px);
+  border: 1px solid #e8ba8077;
+  padding: clamp(16px, 4vh, 30px);
+  background: linear-gradient(130deg, #17162cf5, #21152cee);
+  box-shadow: 0 12px 90px #070513bb;
+  border-radius: 20px;
+  text-align: center;
+}
+.forgePanel h2 {
+  font:
+    bold italic clamp(28px, 6vh, 44px) Barlow,
+    sans-serif;
+  margin: 8px 0;
+  color: #ffdfa8;
+}
+.forgePanel p {
+  font: 15px/1.4 system-ui;
+  margin: 12px 0;
+}
+.forgePanel small,
+.forgeTop {
+  color: #ffd792;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.forgePanel div,
+.forgeFoot div,
+.forgeTop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.forgeTop,
+.forgeFoot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  text-shadow: 0 1px 5px #000;
+}
+.forgeTop {
+  top: 0;
+  padding: 10px 4vw;
+  justify-content: space-between;
+  background: linear-gradient(#05071ad9, transparent);
+}
+#foundry .forgeTop select {
+  max-width: 45%;
+  text-overflow: ellipsis;
+}
+#foundry .forgeTop button,
+#foundry .forgeTop select,
+#foundry .forgeFoot button {
+  pointer-events: auto;
+}
+.forgeFoot {
+  bottom: 0;
+  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
+  text-align: center;
+  background: linear-gradient(transparent, #07071aee);
+}
+.forgeFoot strong {
+  font:
+    bold italic clamp(20px, 4.9vh, 32px) Barlow,
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffdb9a;
+}
+.forgeFoot span {
+  display: block;
+  color: white;
+  margin: 4px auto;
+  font: 14px system-ui;
+}
+.forgeFoot .heat {
+  background: #ffffff33;
+  width: min(240px, 62vw);
+  margin: 7px auto;
+  height: 5px;
+}
+.heat i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #74ffff;
+  box-shadow: 0 0 12px cyan;
+}
+@media (max-width: 500px) {
+  #foundry button {
+    padding: 0.52em;
+    font-size: 14px;
+  }
+  #foundry .forgeTop {
+    letter-spacing: 0.03em;
+  }
+  #home .launch button#pilot {
+    font-size: 10px;
+  }
+}
+@media (max-height: 430px) {
+  .forgePanel p {
+    font-size: 13px;
+    margin: 6px 0;
+  }
+  .forgeFoot span {
+    font-size: 12px;
+  }
+  .forgeFoot {
+    padding: 6px 0;
+  }
+  .forgeTop {
+    padding: 4px 3vw;
+  }
+}

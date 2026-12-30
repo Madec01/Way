@@ -2,6 +2,19 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V63 • FORGE
+
+[Le Cœur du titan](https://madec01.github.io/Way/#forge) se construit sur le master entier de Boss 1. En Normal, touche lorsque les cinq premières roues rejoignent leur empreinte. Glisse dans la direction indiquée pour orienter ou déployer une pièce. Maintiens pendant la soudure jusqu’à ce que la jauge se remplisse. Les deux activations majeures arrivent à 22,49 s et 122,15 s. En RIFT, les doubles verrous demandent un contact de chaque côté et les soudures peuvent être accompagnées de frappes.
+
+Pendant les deux pauses de construction, balaie à gauche ou à droite pour choisir le métal puis le cristal. Une œuvre avec au moins dix gestes parfaits débloque l’or rose et le jade par balayage vers le haut aux parties suivantes. La galerie est locale au navigateur. Elle conserve les choix et la qualité de chaque pièce. On peut tourner, zoomer, comparer deux réalisations, télécharger une photo PNG et rejouer la construction en musique.
+
+Les maillages et courbes d’animation proviennent du [fichier Blender](forge/Titan.blend). Pour les régénérer avec Blender 4.3.2, lancer `blender -b --factory-startup -P offline/forge-blender.py`. Ajouter `-- --quick` pour conserver le rendu Cycles de la chambre extérieure. Three.js assemble et anime les pièces, la couronne mobile et les bras en 3D devant cette image fixe. Les mouvements mécaniques sont chorégraphiés, sans simulation de corps rigides. Les temps et sources musicales sont éditables dans `forge/score.js`. Les enveloppes des instruments proviennent de l’analyse de Boss 1. Aucun stem supplémentaire à charger.
+
+Tests avec `npm test`, puis `node forge-check.cjs http://localhost:4211/` avec le site servi sur ce port, Chromium et Playwright. Le second contrôle accélère l’horloge de test pour traverser le morceau.
+
+![Pose de la deuxième roue](docs/forge-start.jpg)
+![Déploiement argent et améthyste](docs/forge-wings.jpg)
+
 ### V62 • Chronofall
 
 [Les toits du temps](https://madec01.github.io/Way/#chrono) propose les trente premières secondes du master de Boss 1, avec 23 gestes et un record indépendant. En paysage, toucher à gauche pour sauter, maintenir sur la longue arche, toucher à droite pour frapper, balayer vers le bas pour glisser ou vers la droite pour traverser une barrière. Au drop de 22,49 s, toucher les deux côtés ensemble. Au clavier, utiliser Espace, J, ↓, → et K.

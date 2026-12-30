@@ -1,6 +1,7 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-62';
+const version = 'way-run-63';
 const files = [
+  'forge/vault.jpg','forge/titan.json','forge/forge.css','forge/titan.js','forge/score.js','forge/studio.js',
   'chrono/city.js','chrono/run.js','chrono/hero.js','chrono/sculpt.js','chrono/enemies.js',
   'flight-tricks.js','flight-editor.js','tracks/boss1/deck-bands.json','flight-physics.js','flight-path.js','rhythm-flight.js','flight-course.js','tracks/boss1/flight.json',
   'boss-pulse.js',
