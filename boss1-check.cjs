@@ -17,11 +17,11 @@ const { chromium } = require('playwright'),
     await p.goto((process.argv[2] || 'http://127.0.0.1:4211/') + '#boss1');
     await p.waitForSelector('#start:enabled');
     assert.equal(await p.textContent('#best'), '');
-    const book = require('./tracks/boss1/arrangements.json');
+    const book = require('./tracks/boss1/polyphony.json');
     const { withLongFlows } = await import('./long-flows.js');
     for (const [difficulty, page] of Object.entries(book.charts)) {
       book.charts[difficulty] = withLongFlows(
-        { ...page, track: 'boss1', difficulty, audio: { sha256: book.sha256 } },
+        { ...page, edition: book.edition, track: 'boss1', difficulty, audio: { sha256: book.sha256 } },
         require('./flow-lines.json')
       );
     }
@@ -57,16 +57,16 @@ const { chromium } = require('playwright'),
     }
     await check('sample', book.charts.rift.soloNotes.filter(n => n.end <= 30).length);
     await check('learn', 22);
-    await check('zen', 303);
-    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-48'));
+    await check('zen', book.charts.rift.soloNotes.length);
+    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-49'));
     await p.context().setOffline(true);
     await p.reload();
     await p.waitForSelector('#start:enabled');
     await observe();
     await chart('normal', false);
-    await check('start', 171);
+    await check('start', book.charts.normal.notes.length);
     assert.deepEqual(errors, []);
-    console.log('Boss 1 V44 online/offline OK');
+    console.log('Boss 1 V49 online/offline OK');
   } finally {
     await b.close();
   }

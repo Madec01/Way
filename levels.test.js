@@ -142,6 +142,7 @@ test('Boss 1 • guided Duo uses real attacks and a musical resonance',()=>{
 function simulate(chart, fps, solo, hand, expected) {
   const size = { width: 844, height: 390 };
   const run = new Session(chart.notes, () => {}, chart.difficulty, solo, null, hand);
+  if (chart.edition === 49) fitThumbs(run.notes, .87);
   const actions = [];
   for (const n of run.notes) {
     const point = t => target(size.width, size.height, n, t);
@@ -331,3 +332,49 @@ test('Flow • smooth forward sweep on every built-in song, without altering tim
     }
   }
 });
+
+// V49 is already orchestrated. Replay the actual phone targets at every difficulty.
+import { fitThumbs } from './boss-pulse.js';
+const voices = JSON.parse(readFileSync('tracks/boss1/polyphony.json'));
+for (const difficulty of Object.keys(voices.charts)) {
+  const level = bossArrangement(voyage,voices,difficulty);
+  for (const solo of [false,true]) {
+    const notes = solo ? level.soloNotes : level.notes;
+    const label='V49 '+difficulty+(solo?' Solo':' Duo');
+    test(label+' • intro, sources, drops and independent voices',()=>{
+      assert.equal(validateNotes(notes,level.audio.duration,difficulty,level.bpm),'');
+      assert.equal(withLongFlows(level,lines)[solo?'soloNotes':'notes'],notes);
+      assert.ok(notes.every(n=>n.instrument && n.sourceId && n.stemId));
+      const intro=ns=>ns.find(n=>n.time===4.4685);
+      const old=withLongFlows(bossArrangement(voyage,book,difficulty),lines);
+      const first=intro(notes);
+      assert.equal(first.side,-1);
+      assert.equal(first.end,8.3756);
+      assert.deepEqual(first.path.map(({time,x,y})=>({time,x,y})),intro(solo?old.soloNotes:old.notes).path);
+      for(const time of [22.49,122.15]){
+        const count=notes.filter(n=>n.kind==='tap'&&n.time===time).length;
+        assert.equal(count,difficulty==='accessible'||(!solo&&time===22.49)?1:2);
+      }
+      const flows=notes.filter(n=>n.duet);
+      const accompaniments=notes.filter(n=>!n.duet&&flows.some(f=>n.time>f.time&&n.time<f.end));
+      if (solo || difficulty==='accessible')assert.equal(accompaniments.length,0);
+      else assert.ok(accompaniments.length>=({normal:15,expert:24,rift:35})[difficulty]);
+      const finale=flows.at(-1).path.map(p=>p.x);
+      assert.ok(Math.max(...finale)-Math.min(...finale)>.047);
+      for(const n of flows){
+        const dir=Math.sign(n.path.at(-1).y-n.path[0].y);
+        for(let i=1;i<n.path.length;i++){
+          const a=n.path[i-1],b=n.path[i];
+          assert.ok((b.y-a.y)*dir>0);
+          assert.ok(Math.abs(b.x-a.x)<.09*(b.time-a.time));
+        }
+      }
+    });
+    for(const hand of solo?[0,'quad',-1,1]:[0,'quad']){
+      for(const fps of [30,60,120]) test(label+' • '+hand+' • '+fps+' fps',()=>{
+        const expected=Number(hand)?new Session(notes,undefined,difficulty,true,null,hand).notes.length:notes.length;
+        simulate({...level,notes},fps,solo,hand,expected);
+      });
+    }
+  }
+}

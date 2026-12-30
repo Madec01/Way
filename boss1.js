@@ -4,7 +4,7 @@ export function bossArrangement(world, book, difficulty) {
   if (
     world.track !== 'boss1' ||
     world.variant !== 'voyage' ||
-    book.edition !== 42 ||
+    ![42,49].includes(book.edition) ||
     book.sha256 !== world.audio.sha256 ||
     !Array.isArray(page?.notes) ||
     !Array.isArray(page.soloNotes)

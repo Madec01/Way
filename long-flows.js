@@ -1,6 +1,6 @@
 // The vertical sweep always advances. Musical bends steer its tangent
 // instead of forcing the thumb to retrace a previous stroke.
-function sweep(path) {
+export function sweep(path) {
   const first = path[0], last = path.at(-1);
   const duration = last[0] - first[0];
   const span = Math.min(.408, duration * .194);
@@ -35,6 +35,7 @@ function sweep(path) {
 
 // Merge only into built-in arrangements. Never rewrite a player project.
 export function longFlows(chart, book, solo = false) {
+  if (chart.edition === 49) return solo ? chart.soloNotes : chart.notes;
   const score = book[chart.track];
   if (!score || score.sha !== chart.audio.sha256) throw Error('Trajectoires incompatibles');
   const advanced = !solo && ['expert', 'rift'].includes(chart.difficulty);

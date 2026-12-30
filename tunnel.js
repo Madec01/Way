@@ -730,9 +730,21 @@ function flow(n, t, power) {
   c.save();
   c.lineCap = 'round';
   c.lineJoin = 'round';
+  // Expressive envelope affects only the ink. The contact radius is unchanged.
+  let expression = 0;
+  if (!reduced && Array.isArray(n.ribbonAccents)) {
+    const j = n.path.findIndex(p => p.time >= now);
+    const a = n.path[Math.max(0, j - 1)], b = n.path[Math.max(0, j)];
+    const force = (a.force ?? 0) + ((b.force ?? 0) - (a.force ?? 0)) * (now - a.time) / (b.time - a.time || 1);
+    const accent = n.ribbonAccents.some(f => {
+      const age = now - n.time - f * (n.end - n.time);
+      return age >= 0 && age < .11;
+    });
+    expression = clamp(force + (accent ? .45 : 0));
+  }
   function paint(path, width, color) {
     c.strokeStyle = color;
-    c.lineWidth = r * width;
+    c.lineWidth = r * width * (1 + expression * .23);
     c.stroke(path);
   }
   const end = points.at(-1);
@@ -754,7 +766,7 @@ function flow(n, t, power) {
   for (let i = 1; i <= 16; i++) seam.lineTo(points[i].x, points[i].y);
   paint(seam, 0.44, '#39137db0');
   paint(seam, 0.29, '#c986ff');
-  paint(seam, 0.105, 'white');
+  paint(seam, 0.105 + .11 * expression, 'white');
   if (cue && !release) {
     c.save();
     c.translate(cue.x, cue.y);

@@ -125,6 +125,13 @@ export class Haptics {
       this.lastTurn = t;
       return [9, 16, 6];
     }
+    if (held?.kind === 'flow' && held.quality > .4 && Array.isArray(held.ribbonAccents)) {
+      if (held.ribbonAccents.some(u => {
+        const at = held.time + u * (held.end - held.time);
+        return at > from && at <= t;
+      })) return 14;
+      if (held.ribbonAccents.length) return;
+    }
     if (!held || !this.beats.some(b => b > from && b <= t)) return;
     if (held.kind === 'hold') return 9;
     if (held.quality > 0.4) return Math.round(5 + (11 * (t - held.time)) / (held.end - held.time));

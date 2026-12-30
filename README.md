@@ -2,6 +2,30 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V49 • Deux voix sur Boss 1
+
+Le [mode classique](https://madec01.github.io/Way/#boss1) lit les huit partitions finales de [polyphony.json](tracks/boss1/polyphony.json). Le premier Flow reste celui de la V48. En Duo dès Normal, saisir le synthé à droite et frapper la percussion à gauche vers 22,49 s. Les deux pouces se libèrent avant le deuxième drop à 122,15 s. En Solo et en Accessible, les longs rubans restent isolés. Les anciens records restent dans le profil.
+
+| Difficulté | Duo | Flow Solo | Frappes superposées aux huit phrases en Duo |
+|---|---:|---:|---:|
+| Accessible | 73 | 73 | 0 |
+| Normal | 203 | 174 | 18 |
+| Expert | 329 | 272 | 32 |
+| RIFT | 392 | 320 | 46 |
+
+Le dernier chiffre compte les gestes indépendants strictement à l’intérieur des rubans, une seule fois par frappe. Les vibrations intégrées au ruban ne comptent pas comme gestes.
+
+#### Principes pour les futurs morceaux
+
+1. Repérer les accents à protéger et les phrases emblématiques sur la carte temporelle du master. Réserver les mains nécessaires avant de placer les accompagnements. Laisser de la place aux relâchements.
+2. Choisir une voix par main. Conserver les motifs courts compatibles, puis doser les réponses de l’instrument libre selon la difficulté. En Solo, faire entendre les accents à travers la lumière et le toucher du ruban.
+3. Dériver les courbes de la hauteur et la vitesse du phrasé. Limiter la vitesse latérale et éviter les demi-tours. Protéger les passages déjà approuvés par un test de trajectoire.
+4. Conserver la provenance des gestes. Vérifier la faisabilité et tester chaque arrangement sur le morceau complet. Livrer la partition terminée sans remplacer à nouveau les gestes sur le téléphone.
+
+Pour reproduire Boss 1, lancer depuis la racine avec Node 24 `node offline/polyphony.mjs /chemin/prive/Boss1-stems-midi.analysis.json`. Le plan, les instruments, les bornes et les exceptions de drops sont spécifiques à ce titre. Les fichiers d’analyse privés restent hors du dépôt. Chaque geste référence son instrument, sa piste et son événement. Pour les doubles manuels, le champ `cue` signale une attribution déduite des attaques voisines dans une fenêtre de 43 ms. L’Atelier affiche l’instrument du geste sélectionné. Les enveloppes `force` et les positions relatives `ribbonAccents` pilotent le rendu et le retour tactile.
+
+Vérifications avec `npm test`, puis `node boss1-check.cjs` et `node flow-duo-check.cjs` contre un serveur local sur le port 4211.
+
 ### V48 • Résonance de la cité
 
 Dans [Boss 1](https://madec01.github.io/Way/#boss1), ouvrir **Réglages → Boss 1 · Résonance**. Choisir la portée du pouce, la réaction lumineuse et la rotation. La caméra globale stable ou fixe reste prioritaire. En 360°, les longs Flow peuvent faire tourner la ville si les mouvements tactiles sont réglés à 50 % ou plus. Les cibles restent fixes par rapport à l’écran.

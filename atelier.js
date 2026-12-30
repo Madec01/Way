@@ -430,7 +430,7 @@ export function atelier({
           : (dirty ? 'Modifications non enregistrées' : 'Prêt') +
             (locks.length ? ' · ' + locks.length + ' verrou(s)' : '') +
             (comparison.length ? ' · Comparaison en pointillés · ' + comparison.length + ' gestes' : '') +
-            (selected ? ' · ' + round(selected.time) + ' s' + (low(selected) ? ' · Confiance faible' : '') : '')),
+            (selected ? ' · ' + round(selected.time) + ' s' + (selected.instrument ? ' · ' + selected.instrument : '') + (low(selected) ? ' · Confiance faible' : '') : '')),
       !!warning
     );
     draw();

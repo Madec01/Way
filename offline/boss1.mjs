@@ -1,13 +1,14 @@
 // Run from the repository root with the private, aligned MP3 + MIDI analysis.
 // Publish only playable gestures. Voyage already carries the master lighting.
 import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { arrange } from '../arrange.js';
 import { validateNotes } from '../atelier.js';
 const read = f => JSON.parse(fs.readFileSync(f));
 const root = 'tracks/boss1/',
-  master = read(root + 'voyage.rift.json'),
-  analysis = read(process.argv[2]);
+  master = read(root + 'voyage.rift.json');
+export function motifsFromStems(analysis, preserveSources = true) {
 assert.equal(analysis.audio.sha256, master.audio.sha256);
 const modes = ['accessible', 'normal', 'expert', 'rift'];
 const byTime = (a, b) => a.time - b.time;
@@ -164,11 +165,11 @@ for (const [rank, difficulty] of modes.entries()) {
       }
       if (n.kind === 'cut' && !n.double && rank >= 2 && hits.some(h => h.name === 'keyboard' && near(h, n) < 0.055))
         n.direction = n.side < 0 ? 'down-left' : 'down-right';
-      for (const k of Object.keys(n)) if (!['time', 'end', 'kind', 'path', 'direction', 'side'].includes(k)) delete n[k];
+      for (const k of Object.keys(n)) if (!(preserveSources && k === 'sourceId') && !['time', 'end', 'kind', 'path', 'direction', 'side'].includes(k)) delete n[k];
     }
     assert.equal(validateNotes(notes, master.audio.duration, difficulty, master.bpm), '');
     chart[solo ? 'soloNotes' : 'notes'] = notes;
-    console.log(
+    if (!preserveSources) console.log(
       difficulty,
       solo,
       notes.length,
@@ -178,4 +179,9 @@ for (const [rank, difficulty] of modes.entries()) {
     );
   }
 }
-fs.writeFileSync(root + 'arrangements.json', JSON.stringify(out) + '\n');
+return out;
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const clean = motifsFromStems(read(process.argv[2]), false);
+  fs.writeFileSync(root + 'arrangements.json', JSON.stringify(clean) + '\n');
+}
