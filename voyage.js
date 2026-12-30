@@ -1,3 +1,4 @@
+import {loadCosmos,cosmosMesh} from './cosmos.js';
 import {loadMetropolis,orchestraMesh,skylineVertex,skylineFragment} from './metropolis.js';
 import {exposures,veilShader} from './precinct.js';
 import {loadSanctuary,sacredVertex,sacredFragment,sanctuaryMesh} from './sanctuary.js';
@@ -785,7 +786,7 @@ function create(canvas) {
     gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(i, i ? 4 : 3, gl.FLOAT, false, 28, i ? 12 : 0);
   }
-  let municipal, veil, mask, temple, artwork, band, instruments, statues, sculpt, active,
+  let sea, municipal, veil, mask, temple, artwork, band, instruments, statues, sculpt, active,
     count,
     sections,
     plants,
@@ -867,9 +868,18 @@ function create(canvas) {
       }
     }
     const orchestra=track==='boss1' && band && !m.menu;
+    const ocean=track==='attraction2'&&m.energy.cosmos&&!m.menu&&!m.energy.fixed;
+    if(!ocean&&sea){sea.dispose();sea=null;last=-10}
+    if(ocean&&!sea){
+      loadCosmos();
+      sea=cosmosMesh(gl,program,skyVertex,veilShader,exposures);
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      if(!sea)return false;
+      last=-10;
+    }
     if (m.prepare) return !!band;
     // The civic pass draws its own indexed meshes.
-    if (!(civic && band) && active !== world) {
+    if (!ocean && !(civic && band) && active !== world) {
       const vertices = meshFor(world.id);
       const districts = itinerary(track).map(([, , type], i) => district(type, i));
       districts.push(garden(world.id));
@@ -893,7 +903,7 @@ function create(canvas) {
     const dt = t - last;
     // Atelier copies the WebGL buffer after every seek, even at identical times.
     // A presented frame cannot be reused with preserveDrawingBuffer off.
-    const copyForMonitor = (track === 'finalbattle'||civic) && m.energy.viewportWidth;
+    const copyForMonitor = (track === 'finalbattle'||civic||ocean) && m.energy.viewportWidth;
     if (!copyForMonitor && dt >= 0 && dt < 0.014 && canvas.width > 0) return true;
     if (!m.menu && dt > 0.038 && dt < 0.5) slow++;
     else slow = Math.max(0, slow - 1);
@@ -904,7 +914,7 @@ function create(canvas) {
     const scale = Math.min(devicePixelRatio, 1.35, Math.sqrt((m.compact ? 112000 : m.menu ? 155000 : budget) / (w * h)));
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
-    const bloom = !m.compact && budget > 275000;
+    const bloom = !ocean && !m.compact && budget > 275000;
     gl.bindFramebuffer(gl.FRAMEBUFFER, bloom ? target : null);
     if (canvas.width !== width || canvas.height !== height || last === -10) {
       canvas.width = width;
@@ -919,6 +929,7 @@ function create(canvas) {
       }
     }
     last = t;
+    if(ocean){sea.render(t,width,height,m,w,h);return true}
     const { open, burst, distance } = flight(t, beats, fx, world);
     const { steady, fixed } = m.energy;
     const trance = m.energy.trance ?? 0;

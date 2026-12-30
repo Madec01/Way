@@ -1,3 +1,4 @@
+import {loadCosmos} from './cosmos.js';
 import {loadMetropolis} from "./metropolis.js";
 import { loadSanctuary, prepareCourt } from './sanctuary.js';
 import { loadCity } from './city.js';
@@ -378,7 +379,7 @@ function feedback(note, time, value) {
   $('score').textContent = fmt(session.points);
   $('combo').textContent = session.combo ? session.combo + ' ×' : '';
 }
-for (const key of ['soundDepth', 'motionDepth', 'sacredLight']) {
+for (const key of ['soundDepth', 'motionDepth', 'sacredLight', 'cosmicLight']) {
   const slider = $(key);
   slider.value = localStorage.getItem('rift.' + key) ?? slider.value;
   slider.oninput = () => {
@@ -488,6 +489,7 @@ function previewTunnel(chart, notes, t) {
     power: 0,
     extra: 0,
     viewportHeight: height,
+    cosmos: chart.track === 'attraction2',
     solarChoir: chart.track === 'finalbattle',
     symphony: chart.track === 'boss1',
     viewportWidth: width,
@@ -800,7 +802,9 @@ async function start(resume = false) {
     ghost = null;
     $('ghost').hidden = true;
   }
-  prepareGame(resume, !freeMode && !draft && !take && current.track === 'boss1' && !current.clips);
+  const cosmos=current.track==='attraction2'&&!freeMode&&!take&&!zen&&!draft&&$('quality').value!=='lite'&&$('autoMotion').value!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(cosmos)await loadCosmos();
+  prepareGame(resume, !freeMode && !draft && !take && current.track === 'boss1' && !current.clips, cosmos);
   fusion = !freeMode && (!draft || draft.sample);
   document.body.classList.toggle('zen', zen);
   if (!resume) {
@@ -1236,6 +1240,7 @@ function frame() {
   (stage ?? power).fixedStage = excerpt?.stage ?? 0;
   const scene = level.clips ? sceneAt(level.clips, lastDraw) : null;
   const world = scene?.clip.level ?? level;
+  (stage ?? power).cosmos = world.track === 'attraction2' && !zen && !take && !freeMode && !draft && !scene;
   (stage ?? power).solarChoir = world.track === 'finalbattle' && !zen && !take && !freeMode && !scene;
   (stage ?? power).symphony = world.track === 'boss1' && !take && (!draft || !!scene);
   if (scene) (stage ?? power).scene = { ...scene, hybrid: level.mode === 'fusion' };

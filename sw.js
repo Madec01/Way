@@ -1,6 +1,8 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-82';
+const version = 'way-run-83';
 const files = [
+  'cosmos.js','cosmos-motion.js','tracks/attraction2/tides.json',
+  ...['iris83','partners83','reefs83'].flatMap(n=>['json','bin'].map(e=>'tracks/attraction2/'+n+'.'+e)),
   'solar.js','tracks/finalbattle/solar.json','tracks/finalbattle/solar.bin',
   'ensemble.js','accents.js',
   'player.js','player.css', 'cards/chrono.webm','cards/chrono.webp','cards/live.webm','cards/live.webp','cards/classic.webm','cards/classic.webp','cards/zen.webm','cards/zen.webp',

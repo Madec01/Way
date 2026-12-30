@@ -84,7 +84,7 @@ export function paceFrame(t) {
   if (slowFrames >= 6) panoramaOnly = true;
 }
 
-export function prepareGame(resume = false, symphony = false) {
+export function prepareGame(resume = false, symphony = false, cosmos = false) {
   lastSongFrame = undefined;
   slowFrames = 0;
   if (!resume) panoramaOnly = false;
@@ -92,6 +92,8 @@ export function prepareGame(resume = false, symphony = false) {
     prepared = true;
     prepareWorld();
   }
+  if(cosmos && prepared && document.getElementById('quality').value !== 'lite')
+    voyage('attraction2',0,0,0,null,null,{prepare:true,energy:{cosmos:true}});
   if (symphony && prepared && document.getElementById('quality').value !== 'lite') {
     // Upload the articulated city before Web Audio schedules the countdown.
     voyage('boss1', 0, 0, 0, null, null, { prepare: true, energy: { symphony: true } });
@@ -337,7 +339,8 @@ function skyline(lights, t, energy) {
 function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
   reflective = false;
   const m = music(t, beats, fx);
-  m.foreground=track==="finalbattle"||energy.symphony?notes:null;
+  if(track==="attraction2"&&!m.side)m.side=1;
+  m.foreground=energy.cosmos||track==="finalbattle"||energy.symphony?notes:null;
   m.energy = energy;
 
   const chapter = energy.fixed ? (energy.fixedStage ?? 0) : chapterAt(track, t, beats, fx);
@@ -408,7 +411,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
     m.silence = 0;
   }
   // Retain perspective on slow devices, dropping ornamental meshes first.
-  m.compact = panoramaOnly && (track === 'finalbattle' || track === 'boss1') && !energy.fixed;
+  m.compact = panoramaOnly && (energy.cosmos || track === 'finalbattle' || track === 'boss1') && !energy.fixed;
   if (
     !preview &&
     (!panoramaOnly || m.compact) &&
@@ -422,6 +425,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
       reflectedAt = t;
     }
     c.clearRect(0, 0, W, H);
+    if(energy.cosmos&&!energy.fixed)return;
     const tint = c.createLinearGradient(0, 0, 0, H);
     tint.addColorStop(0, '#000419c4');
     tint.addColorStop(0.33, '#01051a0a');
