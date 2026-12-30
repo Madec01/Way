@@ -2,6 +2,16 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V82 • Flow à deux pouces et traversée rapide de Boss 1
+
+Pendant un Flow, la caméra garde le mouvement du pouce qui trace. Le Tap de l’autre main conserve son score et son effet local sans impulsion supplémentaire. Suivre la traîne jusqu’à son terme suffit, sauf si une coupe finale est indiquée. Un léger écart en fin de geste ou une sortie anticipée peuvent rapporter une partie des points. Un simple maintien immobile ne suffit plus sur une courbe mobile.
+
+[Comparaison vidéo de Boss 1](https://madec01.github.io/Way/docs/Boss1-V82.mp4) · V81 en haut, V82 en bas. Trois extraits du moteur calculés à 16 images/s, à 4, 33 et 65 secondes. Le parcours 3D passe de 440 à 1 351 unités de longueur environ. La caméra ralentit à l’approche des monuments uniques. Les notes et le parcours sonore gardent les mêmes horaires.
+
+Le test `node flow-benchmark.mjs` nécessite le commit V81 en local. Il rejoue chaque Flow Normal sans coupe finale des trois titres séparément, en Duo et Quad, portrait et paysage. Sur ces 160 simulations à 60 Hz, le suivi au centre réussit 160 fois dans les deux versions. Avec 140 ms de retard et un écart vertical de 68 % du rayon, on passe de 128 à 160 réussites. Avec une sortie 220 ms en avance, on passe de 0 à 152 réussites, avec crédit partiel selon la précision. Immobile, on passe de 20 à 0. Ce sont des trajectoires synthétiques, pas des taux de réussite de joueurs.
+
+Pour rejouer les interactions à deux doigts dans Chromium avec Playwright, servir le dépôt puis lancer `node flow-comfort-check.cjs http://localhost:4282/` en adaptant le port. Le contrôle utilise les événements tactiles simulés et une horloge Web Audio pilotée sur les trois vrais morceaux.
+
 ### V81 • Final Battle Drop, Le Chœur des Titans
 
 En Classique, la procession rejoint les gradins du Grand Chœur et le sanctuaire du titan. Les voix et les accents graves animent séparément les mâchoires et les cous jusqu’au dernier accord. Les sections V78 et V76 décrivent les versions historiques.

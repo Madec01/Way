@@ -222,6 +222,10 @@ const modes = {
   expert: { catch: 0.135, window: 0.135, radius: 1, degrees: 26, coverage: 0.8 },
 };
 const eps = 1e-8;
+// The fitted mobile ribbon can coast across its last fraction. Authored
+// Slice exits and stationary Holds retain their explicit release judgement.
+const thumbOffsets = [-.18, -.09, .09, .15], standardOffsets = [-.105, .075];
+const assistedFlow = n => n.thumb && n.kind === 'flow' && !n.finishDirection;
 const longNote = n => n.kind === 'hold' || n.kind === 'flow';
 
 // Keep the authored chart intact. Only the playable copy gets breathing room.
@@ -416,7 +420,9 @@ export class Session {
       coverage: 1,
       total: 0,
       count: 0,
-      releaseWindow: this.mode.window,
+      releaseWindow: assistedFlow(n)
+        ? Math.max(this.mode.window, Math.min(this.mode.window + .085, (n.end - n.time) * .2))
+        : this.mode.window,
       sliced: false,
       stroke: null,
     });
@@ -462,12 +468,12 @@ export class Session {
     let gap = Math.hypot(x - p.x, y - p.y);
     // A soft corridor follows the same authored curve, never the initial touch.
     if (n.kind === 'flow' && gap > p.r * 0.4) {
-      for (const dt of [-0.105, 0.075]) {
+      for (const dt of n.thumb ? thumbOffsets : standardOffsets) {
         const nearby = target(n.w, n.h, n, t + dt);
         gap = Math.min(gap, Math.hypot(x - nearby.x, y - nearby.y) + 0.16 * p.r);
       }
     }
-    const d = Math.min(gap, Math.hypot(x - n.x, y - n.y) + (1 - settle) * gap) / (p.r * (n.solo ? 1.65 : this.mode.radius) * (n.thumb ? 1.1 : 1));
+    const d = Math.min(gap, Math.hypot(x - n.x, y - n.y) + (1 - settle) * gap) / (p.r * (n.solo ? 1.65 : this.mode.radius) * (n.thumb ? 1.28 : 1));
     return Math.max(0, Math.min(1, (1 - d) / 0.65));
   }
 
@@ -493,7 +499,9 @@ export class Session {
     const span = Math.min(0.08, t - n.last);
     for (let at = start + n.count / 120; at < until; at = start + n.count / 120) {
       const f = span > 0 ? Math.max(0, 1 - (t - at) / span) : 0;
-      n.total += this.quality(n, at, n.px + f * (x - n.px), n.py + f * (y - n.py));
+      const sample = this.quality(n, at, n.px + f * (x - n.px), n.py + f * (y - n.py));
+      if (sample >= .5) n.lastOnPath = at;
+      n.total += sample;
       n.count++;
     }
     if (n.count) n.coverage = n.total / n.count;
@@ -504,6 +512,7 @@ export class Session {
     if (!n || t < n.last) return;
     if (longNote(n)) {
       this.integrate(n, t, x, y);
+      if (n.thumb && !n.traced && Math.hypot(x - n.x, y - n.y) >= n.radius * .2) n.traced = true;
       n.px = x;
       n.py = y;
       this.track(n, t);
@@ -562,7 +571,22 @@ export class Session {
     n.releaseTime = t;
     if (t - n.down < 0.4 * (n.end - n.time)) return this.judge(n, t, 0, 'early');
     if (!exit) return this.judge(n, t, 0, t < n.end ? 'early' : 'late');
-    if (n.coverage < (n.solo ? 0.5 : this.mode.coverage) || (!n.quality && !n.sliced)) return this.judge(n, t, 0, 'outside');
+    // A forgiving corridor should not turn a moving ribbon into a Hold.
+    // Exempt stationary or tiny authored contours.
+    if (assistedFlow(n) && !n.traced && n.w) {
+      const start = target(n.w, n.h, n, n.time);
+      for (const point of n.path) {
+        const p = target(n.w, n.h, n, point.time);
+        if (Math.hypot(p.x - start.x, p.y - start.y) > start.r * .5)
+          return this.judge(n, t, 0, 'outside');
+      }
+    }
+    // A thumb can slip off the luminous tip while the other hand strikes.
+    // Look at the last good audio-time sample, independent of render cadence.
+    const slip = assistedFlow(n) && !n.quality && n.coverage >= .75 && t - n.lastOnPath <= .15;
+    if (n.coverage < (n.solo ? 0.5 : this.mode.coverage) || (!n.quality && !n.sliced && !slip))
+      return this.judge(n, t, 0, 'outside');
+    if (slip) exit = Math.min(exit, .6);
     const trace = n.coverage > 0.965 ? 1 : n.coverage;
     const value = 0.25 * this.attack(n.down - n.time) + 0.5 * trace + 0.25 * exit;
     this.judge(n, t, value);
@@ -571,6 +595,7 @@ export class Session {
   release(id, t) {
     const n = this.notes.find(a => !a.done && a.id === id);
     if (!n) return;
+    if (assistedFlow(n)) t = Math.min(t, n.end);
     const releaseLead = n.solo ? .30 : n.duet === 'pass' ? .18 : n.releaseWindow;
     const reconnect = n.thumb && t < n.end - releaseLead;
     if (!longNote(n) || (n.finishDirection && !reconnect)) return this.judge(n, t, 0, 'slice');
@@ -587,7 +612,8 @@ export class Session {
     // The sending thumb can lift just before the handoff or stay down.
     // The receiving thumb must still land independently on its own beat.
     const forgiving = (n.solo && t >= n.end - .3) || (n.duet === 'pass' && t >= n.end - .18);
-    this.finish(n, t, forgiving ? 1 : this.timing(n.offset));
+    const grace = assistedFlow(n) && t >= n.end - n.releaseWindow ? .45 : 0;
+    this.finish(n, t, forgiving ? 1 : this.timing(n.offset) || grace);
   }
 
   tick(t) {
@@ -600,7 +626,7 @@ export class Session {
           if (t > n.detached + 0.2) this.judge(n, t, 0, 'early');
           continue;
         }
-        if ((n.solo || n.duet === 'pass') && t >= n.end) {
+        if ((assistedFlow(n) || n.solo || n.duet === 'pass') && t >= n.end) {
           this.release(n.id, n.end);
           continue;
         }

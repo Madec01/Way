@@ -121,6 +121,39 @@ for(const [x,y,z,a,r] of [[-36,-3,26,.1,1.1],[35,-4,45,.4,1.15],[-39,4,91,-.45,1
  [-3,-11,451,.12,.55],[22,-6,490,.44,1.27],[-8,-5,498,-.22,1.41],[0,-7,526,.25,1.42]])
   set('blocks',x,y,z,a,r,14*r,5);
 for(const p of plots)if(p.kind==='canal')p.span=25;
+// Extend the railway itself. Tile complete blocks in world space, not screen space.
+// Landmarks stay unique. Cross the conductor once and leave the dais clear.
+const routes=[
+  [-Infinity,0,1],[0,42,5],[42,86,1],[86,150,4],
+  [150,264,3],[264,366,3],[366,402,1],[402,450,4],[450,Infinity,1]
+];
+export function railwayDistance(s){
+  if(s<0)return s;
+  let d=0;
+  for(let i=1;i<routes.length;i++){
+    const [a,b,n]=routes[i];
+    // Ensure continuous velocity across districts. Speed increases in the
+    // extra spans, easing down over the unique monuments at full scale.
+    if(s<=b){
+      if(n===1)return d+s-a;
+      const u=(s-a)/(b-a);
+      const blend=.105;
+      const integral=x=>x*x/(2*blend);
+      const run=u<blend?integral(u):u>1-blend?1-blend-integral(1-u):u-blend*.5;
+      return d+s-a+(b-a)*(n-1)*run/(1-blend);
+    }
+    d+=n*(b-a);
+  }
+}
+export const express=[];
+for(const p of plots){
+  const [a,b,n]=routes.find(([a,b])=>p.z>=a&&p.z<b);
+  for(let j=0;j<n;j++){
+    if(p.pass===8&&j!==1)continue;
+    const z=p.z<0?p.z:railwayDistance(a)+p.z-a+j*(b-a);
+    express.push({...p,z,original:p.z});
+  }
+}
 const clay=false;
 export const skylineVertex=cityVertex.replace('out vec3 N,P;', 'out vec3 N,P; uniform vec4 metro;').replace('depth=base.z-p.z;', 'depth=(base.z-p.z)*metro.x;');
 export const skylineFragment=`
@@ -200,7 +233,7 @@ export function orchestraMesh(gl){
   const [models,bytes,score,motion]=loaded;
   const rig=rigMesh(gl,models,bytes);
   const groups=new Map();
-  for(const p of plots){
+  for(const p of express){
     const key=p.kind+(p.pass===8?p.z:'')+((p.pass===1||p.pass===2)?Math.sign(p.x):0);
     if(!groups.has(key))groups.set(key,[]);
     groups.get(key).push(p);
@@ -224,7 +257,7 @@ export function orchestraMesh(gl){
       }
       if(nearest===Infinity||kind!=='director'&&nearest>=far)continue;
       const response=pass===2?.33+.67*(x>0?s.answer:1-s.answer):1;
-      const state=pass===8?{...s,tram:ramp(t,list[0].z===174?46:list[0].z===306?89:131,list[0].z===174?58:list[0].z===306?101:144)}:pass===2?{...s,slide:s.slide*response,key1:s.key1*response,key2:s.key2*response,key3:s.key3*response}:
+      const state=pass===8?{...s,tram:ramp(t,list[0].original===174?46:list[0].original===306?89:131,list[0].original===174?58:list[0].original===306?101:144)}:pass===2?{...s,slide:s.slide*response,key1:s.key1*response,key2:s.key2*response,key3:s.key3*response}:
         pass===1&&x<0?{...s,coil:left.coil,bass:left.bass}:s;
       gl.uniform4f(u.pose,state.coil,s.hammer,s.impact,compact?1:0);
       gl.uniform4f(u.pipes,s.brass*response,s.slide,0,0);
@@ -244,5 +277,10 @@ export function orchestraMesh(gl){
     }
     gl.disable(gl.BLEND);gl.bindVertexArray(null);
   }
-  return {render,dispose:rig.dispose,at:(t,steady,live)=>({...performanceAt(score,motion,t,steady,live),live})};
+  return {render,dispose:rig.dispose,at:(t,steady,live)=>{
+    const state=performanceAt(score,motion,t,steady,live);
+    state.distance=railwayDistance(state.distance);
+    state.live=live;
+    return state;
+  }};
 }

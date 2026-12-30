@@ -1609,7 +1609,7 @@ export function render(
       const age = t - b.time;
       if (!b.hit || age < 0 || age > 0.45) continue;
       if (b.note.resonant) resonance = age;
-      if (b.note.value === 1) impact = Math.max(impact, clamp(1 - age / 0.28) ** 2);
+      if (!b.accompaniment && b.note.value === 1) impact = Math.max(impact, clamp(1 - age / 0.28) ** 2);
     }
     energy = { ...energy, impact, resonance };
   }

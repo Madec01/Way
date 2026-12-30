@@ -319,13 +319,17 @@ function feedback(note, time, value) {
   const now = songTime();
   // Expired notes still count, but never stack stale flashes after a stalled frame.
   if (!hit && (zen || (note.reason === 'miss' && time - note.expires > 0.12))) return;
-  bursts.push({ note, time: now - Number($('visual').value) / 1000, hit });
-  if(hit)bossPulse?.hit(note,bursts.at(-1).time);
+  // The tap keeps its score and local light, without a second camera or haptic impulse.
+  const accompaniment = note.kind === 'tap' && session.notes.some(
+    n => n.kind === 'flow' && !n.done && n.id != null && n.side !== note.side
+  );
+  bursts.push({ note, time: now - Number($('visual').value) / 1000, hit, accompaniment });
+  if(hit && !accompaniment)bossPulse?.hit(note,bursts.at(-1).time);
   if (hit && note.kind === 'tap' && Math.abs(note.offset) < 0.32) {
     samples.push(note.offset * 1000 + Number($('delay').value));
   }
   hintUntil = now + 0.48;
-  if (hit) {
+  if (hit && !accompaniment) {
     const paired = bursts.some(
       b => b.hit && b.note.side !== note.side && Math.abs(b.note.time - note.time) < 0.035 && b.note !== note
     );

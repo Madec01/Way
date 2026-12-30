@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-81';
+const version = 'way-run-82';
 const files = [
   'solar.js','tracks/finalbattle/solar.json','tracks/finalbattle/solar.bin',
   'ensemble.js','accents.js',
