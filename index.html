@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="stage.css" />
     <link rel="stylesheet" href="update.css" />
     <link rel="stylesheet" href="player.css" />
+    <link rel="stylesheet" href="guide.css" />
   </head>
   <body>
     <dialog id="studioIdent" aria-label="MaDeC Games présente RIFT">
@@ -27,6 +28,17 @@
       <button id="introSkip" type="button">Passer ⟫</button>
     </dialog>
     <script src="ident.js"></script>
+    <dialog id="welcome" aria-labelledby="guideTitle">
+      <div id="guideArt" aria-hidden="true"></div>
+      <div class="guidePanel">
+        <div class="guideBar"><strong id="guideStep"></strong><button id="leaveGuide">Passer</button></div>
+        <h2 id="guideTitle"></h2>
+        <div id="guideChoices"></div>
+        <p id="guideCopy" aria-live="polite"></p>
+        <div class="guideBar"><button id="guideBack" aria-label="Retour">←</button><button id="guideNext">Continuer</button></div>
+      </div>
+    </dialog>
+    <script defer src="guide.js"></script>
     <canvas id="voyage" aria-hidden="true"></canvas>
     <canvas id="field" aria-label="Orbes rythmiques"></canvas>
     <header>
@@ -292,6 +304,7 @@
     </dialog>
     <dialog id="settings">
       <h2>Réglages</h2>
+      <button id="replayGuide">Revoir le guide de RIFT</button>
       <div class="row"><button id="install">Installer</button><button id="update">Mettre à jour</button></div>
       <label>Écart avec mon fantôme<input id="showGhost" type="checkbox" checked></label>
       <label>Graphismes <select id="quality"><option value="auto">3D adaptative</option><option value="lite">Décor léger</option></select></label>

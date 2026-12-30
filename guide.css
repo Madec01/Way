@@ -1,0 +1,44 @@
+#welcome[open]{display:grid;grid-template-columns:1fr;position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,420px);height:fit-content;max-height:96dvh;max-width:none;overflow:auto;overscroll-behavior:contain;color:#fff;background:#090e25;border:1px solid #b4ceff40;border-radius:26px;font:16px/1.35 Barlow,sans-serif;letter-spacing:normal;text-align:left}
+#welcome::backdrop{background:#01041af2}
+#welcome .guidePanel{padding:16px 21px 22px;display:grid;gap:12px;min-width:0}
+#welcome h2{color:white;font:700 clamp(23px,6vw,32px)/1.06 Barlow,sans-serif;margin:0;text-align:left;text-transform:none;letter-spacing:0}
+#welcome p{font:500 16px/1.4 Barlow,sans-serif;margin:0;color:#d4defc;min-height:4.2em;letter-spacing:0;text-transform:none}
+#welcome .guideBar,#guideChoices{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#guideChoices:empty{display:none}
+#welcome strong{font:700 13px Barlow,sans-serif;letter-spacing:.14em;color:#a6d9fc}
+#welcome button{width:auto;min-width:0;min-height:42px;padding:8px 10px;color:#c2d2ef;background:#1a213e;border:0;border-radius:12px;font:600 15px Barlow,sans-serif;text-transform:none;letter-spacing:0}
+#welcome #guideBack{width:44px;font-size:22px}
+#welcome #guideNext{flex:1;background:#9af7ff;color:#092341;font-size:17px}
+#welcome #leaveGuide{background:none}
+#welcome #guideChoices button{flex:auto;font-size:14px;padding:6px}
+#welcome button[aria-pressed=true]{color:white;background:#583e98;box-shadow:inset 0 0 0 1px #bc9cff}
+#guideArt{display:grid;place-items:center;overflow:hidden;height:clamp(115px,29dvh,225px);position:relative;background:radial-gradient(ellipse at 50% 70%,#39266b,#0d193c 58%,#070820);color:#abfaff}
+#guideArt :is(svg,video){position:absolute;width:100%;height:100%;object-fit:contain}
+#guideArt video{object-fit:cover}
+#guideArt .waves{opacity:.42;transform-origin:center;animation:sonar84 2s infinite}
+@keyframes sonar84{to{transform:scale(1.5);opacity:0}}
+.demo{color:#56ceff}.demo.g1{color:#ff355a}.demo.g2{color:#ffca53}.demo.g3{color:#cd85ff}
+.demo .orb{transform-origin:160px 99px;filter:drop-shadow(0 0 10px currentColor);animation:land84 2.6s infinite}
+.demo .finger{animation:press84 2.6s infinite}
+.demo.g1 .finger{animation-name:slice84}
+.demo.g3 .finger{animation-name:follow84}
+.demo .trace{opacity:.56}
+.demo .gauge{stroke-dasharray:100;animation:hold84 2.6s infinite}
+@keyframes land84{0%{transform:translateY(-64px) scale(.3);opacity:0}35%,80%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes press84{0%,24%,94%{opacity:0;transform:translateY(25px)}35%,80%{opacity:1;transform:none}}
+.g0 .finger{animation-name:tap84}
+@keyframes tap84{0%,24%,54%,100%{opacity:0;transform:translateY(25px)}35%,42%{opacity:1;transform:none}}
+@keyframes slice84{0%,22%{opacity:0;transform:translate(-57px,57px)}29%,52%{opacity:1}58%,100%{opacity:0;transform:translate(62px,-62px)}}
+@keyframes hold84{0%,35%{stroke-dashoffset:100}82%,100%{stroke-dashoffset:0}}
+@keyframes follow84{0%,26%{opacity:0}35%{opacity:1;transform:none}57%{transform:translate(47px,-43px)}72%{transform:translate(88px,-46px)}86%,100%{transform:translate(111px,-65px);opacity:0}}
+.scope{width:58%;aspect-ratio:1.5;position:relative;transform:rotate(-9deg);animation:bank84 3s ease-in-out infinite alternate}
+.scope.immersive{animation:turn84 8s linear infinite}
+.scope.stable,.scope.off{animation:none;transform:none}
+.scope i{position:absolute;inset:0;border-radius:32%;border:2px solid #c59afa;box-shadow:0 0 12px #61ddff55;animation:fly84 3s linear infinite;transform:scale(.3)}
+.scope i:nth-child(2){animation-delay:-.5s}.scope i:nth-child(3){animation-delay:-1s}.scope i:nth-child(4){animation-delay:-1.5s}.scope i:nth-child(5){animation-delay:-2s}.scope i:nth-child(6){animation-delay:-2.5s}
+.scope.off i{animation-play-state:paused}
+@keyframes bank84{to{transform:rotate(9deg)}}@keyframes turn84{to{transform:rotate(351deg)}}@keyframes fly84{from{transform:scale(.2);opacity:0}55%{opacity:1}to{transform:scale(2);opacity:0}}
+@media(orientation:landscape) and (max-height:600px){
+#welcome[open]{width:min(96vw,800px);grid-template-columns:37% 63%}#guideArt{height:auto}#welcome .guidePanel{padding:10px 16px;gap:7px}#welcome p{font-size:15px}#welcome h2{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){#guideArt *{animation:none!important}.scope i:nth-child(2){transform:scale(.65)}.scope i:nth-child(3){transform:scale(1)}}

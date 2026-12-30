@@ -151,7 +151,7 @@ Le fichier [atlas.blend](art/atlas.blend) contient une travée et ses instances.
 
 L’intro dure quatre mesures (7,68 s). Le logo RIFT arrive sur la reprise des basses à 3,84 s. Si la lecture automatique est bloquée, choisir **Avec le son**. Le bouton **Passer** reste accessible dès le début.
 
-Musique de l’intro — [Liquid Flame](https://opengameart.org/content/liquid-flame) par Of Far Different Nature, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Extrait du MP3 original de 149,760 à 157,440 s, niveau réduit de 2 dB et fondus d’entrée et de sortie. La licence concerne cet extrait musical uniquement.
+Musique de l’intro V84 — [Slampe – Synthwave House](https://opengameart.org/content/slampe-synthwave-house) de Fupi, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Extrait de 67,450 à 75,871 s, −4 dB et fondus. La licence concerne ce morceau uniquement.
 
 Sur la pochette centrale, maintenir 320 ms pour écouter, relâcher pour arrêter. Le bouton Préécoute permet toujours de lancer les 15 secondes en mains libres. Si le navigateur débloque le son seulement au relâchement, toucher la pochette pour arrêter cet extrait.
 

@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-83';
+const version = 'way-run-84';
 const files = [
   'cosmos.js','cosmos-motion.js','tracks/attraction2/tides.json',
   ...['iris83','partners83','reefs83'].flatMap(n=>['json','bin'].map(e=>'tracks/attraction2/'+n+'.'+e)),
@@ -42,7 +42,7 @@ const files = [
   'sky-boss1.webp',
 
   'shelf.css',
-  'shelf.js','ident.js','liquid-flame.mp3',
+  'shelf.js','ident.js','sl-amethyst.mp3','guide.js','guide.css',
   'rift.js','lesson.js',
   'resonance.js',
   'atelier.js',

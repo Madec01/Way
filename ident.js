@@ -6,9 +6,9 @@
   const sound = document.getElementById('introSound');
   const music = new Audio();
   music.preload = 'none';
-  music.src = 'liquid-flame.mp3';
-  // Liquid Flame • 149.760–157.440 s, four bars at 125 BPM.
-  const beat = 480, drop = 8 * beat, end = 16 * beat;
+  music.src = 'sl-amethyst.mp3';
+  // Slampe · Fupi, CC0 · 67.450–75.871 s, 114 BPM.
+  const beat = 60000/114, drop = 8 * beat, end = 16 * beat;
   const peaks = [drop, ...Array.from({length:7}, (_,i) => drop + (i+1)*beat)];
 
   const canvas = document.getElementById('identArt');

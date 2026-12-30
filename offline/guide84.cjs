@@ -1,0 +1,19 @@
+const {chromium}=require('playwright'),assert=require('node:assert');
+(async()=>{let b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--autoplay-policy=no-user-gesture-required','--enable-unsafe-swiftshader']});try{
+for(const [width,height] of [[390,844],[568,320],[320,568]]){
+const p=await b.newPage({viewport:{width,height},hasTouch:true,serviceWorkers:'block'});p.on('pageerror',console.error);
+await p.goto(process.env.BASE||'http://localhost:4684/',{waitUntil:'domcontentloaded'});
+if(width!==390)await p.tap('#introSkip');
+await p.waitForSelector('#welcome[open]');
+for(let i=0;i<4;i++){
+ if(i===2)await p.tap('#guideChoices button:last-child');
+ if(i===3)await p.tap('#guideChoices button:nth-child(2)');
+ await p.waitForTimeout(380);if(process.env.CAPTURE)await p.screenshot({path:width+'-'+i+'.jpg'});
+ console.log(width,i,await p.locator('#welcome').evaluate(e=>[e.scrollHeight,e.clientHeight,e.scrollWidth,e.clientWidth]));
+ await p.tap('#guideNext');
+}
+assert.equal(await p.inputValue('#autoMotion'),'stable');assert.equal(await p.inputValue('#pauseMotion'),'stable');
+await p.reload();await p.waitForTimeout(300);assert.equal(await p.locator('#welcome[open]').count(),0);
+await p.tap('#options');await p.tap('#replayGuide');await p.tap('#leaveGuide');await p.close();
+}
+}finally{await b.close()}})()
