@@ -21,7 +21,7 @@ let energy,
   trance,
   haptics;
 const trails = new Map();
-import { atelier } from './atelier.js';
+import { atelier, keepLive } from './atelier.js';
 import { outputTime, settings, suggestDelay } from './sync.js';
 let draft, openStudio;
 import { Clock } from './audio.js';
@@ -447,6 +447,13 @@ const takeMusic = () => projectSource?.music ?? buffer;
 const takeKey = () => 'rift.take.' + takeLevel().audio.sha256;
 function openRecorder(source) {
   projectSource = source;
+  $('captureOptions').hidden = !source;
+  $('repeatPass').checked = false;
+  if (source) {
+    $('captureLayer').replaceChildren(...source.chart.studio.layers.map(l => new Option(l.name, l.id)));
+    $('captureLayer').value = source.chart.studio.active;
+    $('captureMode').value = 'variant';
+  }
   shelf.stop();
   const level = takeLevel();
   savedTake = null;
@@ -464,17 +471,28 @@ function exportTake() {
     const rebuilt = new Take({ ...level, difficulty: chart.difficulty, bpm: liveMap.grid.bpm }, chart.take.delayMs);
     rebuilt.strokes = chart.take.strokes;
     chart = rebuilt.chart();
+    if (savedTake?.take.id) chart.take.id = savedTake.take.id;
   }
   return annotated({ ...chart, beats: level.beats }, liveMap);
 }
 $('takeMap').onclick = () => {
-  tools.open(exportTake(), takeMusic(), liveMap, take ? frozen : (projectSource?.cursor ?? 0), (map, ok) => {
-    liveMap = map;
-    if (take) take.base.bpm = map.grid.bpm;
-    if (savedTake) savedTake = exportTake();
-    takeMenu(!!take && state === 'pause');
-    if (!ok) $('takeStatus').textContent = 'Stockage plein. Télécharge ce fichier avant de quitter.';
-  });
+  tools.open(
+    {
+      ...exportTake(),
+      detectedBeats: takeLevel().detectedBeats ?? takeLevel().beats,
+      studio: projectSource ? { sources: projectSource.chart.studio.sources } : undefined,
+    },
+    takeMusic(),
+    liveMap,
+    take ? frozen : (projectSource?.cursor ?? 0),
+    (map, ok) => {
+      liveMap = map;
+      if (take) take.base.bpm = map.grid.bpm;
+      if (savedTake) savedTake = exportTake();
+      takeMenu(!!take && state === 'pause');
+      if (!ok) $('takeStatus').textContent = 'Stockage plein. Télécharge ce fichier avant de quitter.';
+    }
+  );
 };
 function showTimeline(on) {
   document.body.classList.toggle('recording', on);
@@ -536,14 +554,17 @@ $('createTake').onclick = () => openRecorder(null);
 async function beginTake(resume) {
   if (
     !resume &&
+    !projectSource &&
     savedTake &&
-    !confirm('La nouvelle prise remplacera la précédente dès la première pause avec des gestes. Continuer ?')
+    !savedTake.take?.id &&
+    !confirm('Télécharge la prise V2 avant de la remplacer. Continuer ?')
   )
     return;
   await audio.resume();
   if (!resume) {
     take = new Take({ ...takeLevel(), bpm: liveMap.grid.bpm }, Number($('delay').value));
-    frozen = (projectSource?.cursor ?? 0) - 1.5;
+    take.id = crypto.randomUUID();
+    frozen = (projectSource ? ($('repeatPass').checked ? projectSource.start : projectSource.cursor) : 0) - 1.5;
   }
   $('recorder').close();
   $('home').hidden = $('apps').hidden = $('power').hidden = $('ghost').hidden = true;
@@ -566,6 +587,12 @@ function pauseTake(end) {
   storeMap(takeLevel(), liveMap);
   if (take.strokes.length) {
     savedTake = annotated(take.chart(), liveMap);
+    savedTake.take.id = take.id;
+    if (projectSource) projectSource.archive(savedTake);
+    else
+      keepLive(savedTake).catch(() => {
+        $('takeStatus').textContent = 'Archive indisponible. Télécharge la prise avant de quitter.';
+      });
     try {
       localStorage.setItem(takeKey(), JSON.stringify(savedTake));
       unsaved = false;
@@ -589,9 +616,14 @@ function closeTake(testing = false) {
 }
 $('takeClose').onclick = () => closeTake();
 $('takeToStudio').onclick = () => {
-  if (!projectSource || !confirm('Remplacer les gestes du projet par cette prise ?')) return;
+  if (!projectSource) return;
   const result = exportTake();
-  projectSource.replace(result);
+  try {
+    projectSource.replace(result, $('captureMode').value, $('captureLayer').value);
+  } catch (e) {
+    $('takeStatus').textContent = e.message;
+    return;
+  }
   closeTake();
 };
 $('recorder').oncancel = e => {
@@ -622,7 +654,7 @@ $('takePlay').onclick = () => {
   start();
 };
 function recordTouch(type, e) {
-  if (state !== 'play') return;
+  if (state !== 'play' || (projectSource && $('repeatPass').checked && heard(e.timeStamp) < projectSource.start)) return;
   const rect = board.getBoundingClientRect();
   const stroke = take.input(
     type,
@@ -643,9 +675,22 @@ function recordTouch(type, e) {
   }
 }
 function drawTake(t) {
+  if (projectSource && $('repeatPass').checked && t >= projectSource.end) {
+    take.stop(projectSource.end);
+    if (take.strokes.length) {
+      savedTake = annotated(take.chart(), liveMap);
+      savedTake.take.id = take.id;
+      projectSource.archive(savedTake);
+    }
+    take = new Take({ ...takeLevel(), bpm: liveMap.grid.bpm }, Number($('delay').value));
+    take.id = crypto.randomUUID();
+    liveSeek(projectSource.start - 1.5);
+    return;
+  }
+  const cue = projectSource && $('repeatPass').checked ? projectSource.start : 0;
   if (t >= takeMusic().duration) return panel(true);
   $('score').textContent = '● ' + take.strokes.length;
-  $('hint').textContent = t < 0 ? 'Prépare-toi · ' + Math.min(3, Math.ceil(-t * 2)) : 'REC · ' + clockLabel(t);
+  $('hint').textContent = t < cue ? 'Prépare-toi · ' + Math.min(3, Math.ceil((cue - t) * 2)) : 'REC · ' + clockLabel(t);
   if (t >= hintUntil) $('verdict').textContent = '';
   $('fill').style.width = Math.max(0, (t / takeMusic().duration) * 100) + '%';
   const height = board.clientHeight;

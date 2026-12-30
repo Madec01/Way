@@ -2,6 +2,12 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V40 • Atelier V3
+
+[Guide de création](ATELIER-V3.md) · [Analyse locale des stems et MIDI](offline/STEMS.md)
+
+Superposer les prises, comparer les corrections et décliner le projet en quatre difficultés, à deux mains ou en Solo. Le master seul reste utilisable.
+
 ### V39 • Atelier V2
 
 Dans **Atelier**, déplace le curseur de la forme d’onde pour prévisualiser le tunnel et les billes du niveau. **Pistes** agrandit la chronologie. **Prise live** ouvre la prise en direct au curseur avec 1,5 s d’élan. La barre du haut permet de revenir dans le morceau. Rejouer un passage ajoute une couche de gestes, les prises brutes restent disponibles dans le fichier.

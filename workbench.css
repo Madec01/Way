@@ -1,0 +1,222 @@
+#rack,
+.benchLine,
+#captureOptions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#studio .desk {
+  display: flex;
+  flex-direction: column;
+}
+#studio .desk > .row {
+  width: 100%;
+}
+#studio .desk > .library {
+  order: -2;
+}
+#rack {
+  order: -1;
+  flex-wrap: nowrap;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-bottom: 5px;
+}
+#rack > * {
+  flex: none;
+}
+#rack #activeLayer {
+  color: #8ffff7;
+  max-width: 175px;
+}
+#rack #layerPanel,
+#rack #fixPanel,
+#trackBoard [aria-pressed='true'] {
+  color: #8ffff7;
+  border-color: #64e5f4;
+}
+#rack #arrangePanel {
+  color: #e1c4ff;
+  border-color: #9c65e5;
+}
+#workbench {
+  max-width: 97vw;
+  width: 930px;
+  max-height: 94dvh;
+  text-align: left;
+  background: linear-gradient(140deg, #142c53, #091427 58%);
+  color-scheme: dark;
+  overflow: auto;
+}
+#workbench h2 {
+  flex: 1;
+  margin: 0;
+  font: italic 24px Barlow;
+}
+#workbench h3 {
+  margin: 18px 0 7px;
+  color: #99ecff;
+  font-size: 15px;
+}
+#workbench .benchLine {
+  padding: 9px 0;
+  border-bottom: 1px solid #293d5d;
+}
+#workbench > .benchLine {
+  position: sticky;
+  top: -1.35em;
+  z-index: 2;
+  background: #102441;
+}
+#workbench p,
+#workbench small,
+#workbench label,
+#captureOptions label {
+  font: 13px/1.5 system-ui;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #b7d4ee;
+  overflow-wrap: anywhere;
+}
+#benchInfo {
+  color: #ffd78a !important;
+}
+#workbench p {
+  margin: 6px 0;
+}
+#workbench :is(button, input, select),
+#captureOptions select {
+  font: 600 13px system-ui;
+  letter-spacing: 0;
+  text-transform: none;
+  min-height: 36px;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #10284b;
+  border: 1px solid #40628b;
+  color: white;
+  user-select: text;
+}
+#workbench :is(button, select) {
+  cursor: pointer;
+  max-width: 205px;
+}
+#workbench input[type='text'] {
+  width: 152px;
+}
+#workbench input[type='number'] {
+  width: 82px;
+}
+#workbench input[type='checkbox'] {
+  width: 21px;
+}
+#workbench [aria-pressed='true'] {
+  background: #134a58;
+  border-color: #78ffef;
+  color: #9ffff4;
+}
+#workbench .benchLine span {
+  flex: 1;
+  min-width: 100px;
+  font: 14px system-ui;
+  text-transform: none;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+#layerWave {
+  width: 100%;
+  display: block;
+  position: static;
+  background: #071324;
+  touch-action: pan-y;
+}
+#captureOptions {
+  margin-top: 8px;
+  justify-content: center;
+}
+#studio #trackBoard {
+  margin-top: 8px;
+}
+#studio .desk > * {
+  flex-shrink: 0;
+  min-width: 0;
+}
+@media (max-height: 540px) {
+  #studio.monitoring #rack button,
+  #studio.monitoring #rack select {
+    font-size: 12px;
+    padding: 4px 8px;
+    min-height: 29px;
+  }
+  #studio.monitoring #monitor {
+    height: clamp(115px, calc(64dvh - 144px), 260px);
+  }
+  #studio.monitoring #wave {
+    height: clamp(100px, 30dvh, 158px);
+  }
+}
+@media (max-width: 600px) {
+  #workbench {
+    padding: 12px;
+  }
+  #workbench > .benchLine {
+    top: -12px;
+  }
+  #studio #rack button {
+    min-height: 36px;
+    padding: 6px;
+  }
+  #studio .desk > .library {
+    margin-bottom: 5px;
+  }
+}
+#rack #fixPanel.suggested {
+  color: #071322;
+  background: #76f6ea;
+}
+#studio #trackBoard {
+  border-inline: 1px solid #28465c;
+}
+#studio #trackBoard .row {
+  padding-inline: 6px;
+}
+#studio #trackBoard canvas {
+  border-block: 1px solid #244467;
+}
+#studio:not(.monitoring) #wave {
+  height: clamp(142px, 25vh, 226px);
+}
+@media (max-height: 540px) {
+  #studio:not(.monitoring) .row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 4px;
+    scrollbar-width: none;
+    padding-block: 2px;
+    margin: 0;
+  }
+  #studio:not(.monitoring) .row > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  #studio:not(.monitoring) .row button,
+  #studio:not(.monitoring) .row select,
+  #studio:not(.monitoring) .row input:not([type='checkbox']) {
+    min-height: 28px;
+    padding: 3px 6px;
+    font-size: 12px;
+  }
+  #studio:not(.monitoring) #rack button,
+  #studio:not(.monitoring) #rack select {
+    font-size: 12px;
+    padding: 4px 8px;
+    min-height: 29px;
+  }
+  #studio:not(.monitoring) #wave {
+    height: 118px;
+  }
+}

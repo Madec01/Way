@@ -10,3 +10,10 @@ node_modules/
 *.m4a
 __pycache__/
 *.blend1
+# Atelier V3 — sources de travail privées
+tracks/*/stems/
+tracks/*/midi/
+tracks/*/source-manifest.json
+tracks/*/stems.analysis.json
+*.mid
+*.midi

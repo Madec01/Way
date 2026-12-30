@@ -344,10 +344,77 @@ body.recording {
     height: 28dvh;
   }
 }
-@media(max-width:600px) and (orientation:portrait){
-  #studio.monitoring .row{margin-bottom:4px;padding-block:2px;gap:4px}
-  #studio.monitoring .row button,#studio.monitoring .row select,#studio.monitoring .row input:not([type=checkbox]){min-height:33px;padding:4px 6px;font-size:12px}
-  #studio.monitoring #meta{font-size:10px}
-  #studio.monitoring #wave{height:25dvh;min-height:152px}
-  #studio.monitoring #monitor{height:26dvh}
+@media (max-width: 600px) and (orientation: portrait) {
+  #studio.monitoring .row {
+    margin-bottom: 4px;
+    padding-block: 2px;
+    gap: 4px;
+  }
+  #studio.monitoring .row button,
+  #studio.monitoring .row select,
+  #studio.monitoring .row input:not([type='checkbox']) {
+    min-height: 33px;
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+  #studio.monitoring #meta {
+    font-size: 10px;
+  }
+  #studio.monitoring #wave {
+    height: 25dvh;
+    min-height: 152px;
+  }
+  #studio.monitoring #monitor {
+    height: 26dvh;
+  }
+}
+
+/* V3 • intentions, tempo segments and transport */
+#conductor #intentions {
+  margin-top: 9px;
+  padding: 6px 10px 9px;
+  border-radius: 9px;
+  background: #0c1932;
+  border: 1px solid #2e456a;
+}
+#conductor #intentions summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: #86fff1;
+  font: 600 13px system-ui;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#conductor button:disabled {
+  opacity: 0.46;
+}
+#conductor :is(#momentSource, #tempoSegment) {
+  max-width: min(230px, 58vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#conductor :is(#markerNext, #markerPrev) {
+  min-width: 38px;
+}
+#conductor #momentsPane .mapRow p {
+  flex: 1;
+  min-width: 130px;
+  margin: 0;
+}
+#conductor .mapTop {
+  position: sticky;
+  top: -1px;
+  margin-top: -1px;
+  z-index: 1;
+  background: #10233f;
+  box-shadow: 0 0 0 6px #10233f;
+}
+@media (max-width: 520px) {
+  #conductor #loopCount {
+    margin-left: auto;
+  }
+  #conductor #mapMeter,
+  #conductor #mapUnit {
+    padding-inline: 5px;
+  }
 }

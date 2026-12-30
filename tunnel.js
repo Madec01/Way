@@ -1442,6 +1442,10 @@ export function render(
   }
   portal(local, beats, fx, preview, spectrum, track, energy);
   if (energy.scene?.gate) gateway(energy.scene, energy.fixed || reduced);
+  else {
+    const cue=fx.find(e=>e.type==='portal'&&t>=e.time-1.6&&t<e.time+.65);
+    if(cue)gateway({gate:{},age:t-cue.time},energy.fixed||reduced);
+  }
   if (!energy.steady) rush(t, Math.max(energy.power, clamp(((energy.trance ?? 0) - 0.66) * 3)));
   if (preview) {
     c.save();

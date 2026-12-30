@@ -1,4 +1,21 @@
-import { musicMap, ms, tapFit, kinds, colors, metronome, annotated, addMoment, storeMap } from './music-map.js';
+import {
+  beatGrid,
+  detectedBeats,
+  measureLoop,
+  tempoAt,
+  lowerBound,
+  gestures,
+  effects,
+  musicMap,
+  ms,
+  tapFit,
+  kinds,
+  colors,
+  metronome,
+  annotated,
+  addMoment,
+  storeMap,
+} from './music-map.js';
 const $ = id => document.getElementById(id);
 const fmt = t => Math.floor(t / 60) + ':' + (t % 60).toFixed(2).padStart(5, '0');
 const clamp = (t, max) => Math.min(max, Math.max(0, t));
@@ -17,7 +34,9 @@ export function timeline(canvas, buffer, map) {
     peakCache.set(buffer, peaks);
   }
   const span = Math.min(9, duration);
-  let left = 0;
+  let left = 0,
+    cachedGrid,
+    guide;
   const c = canvas.getContext('2d');
   function draw(t, strokes = []) {
     const w = canvas.clientWidth,
@@ -33,15 +52,25 @@ export function timeline(canvas, buffer, map) {
     c.fillRect(0, 0, w, h);
     left = clamp(t - span * 0.35, duration - span);
     const x = s => ((s - left) * w) / span;
-    const { bpm, anchor, meter } = map.grid;
-    const period = 60 / bpm;
+    if (cachedGrid !== map.grid) {
+      cachedGrid = map.grid;
+      guide = beatGrid(map.grid, duration);
+      guide.strong = new Set(guide.measures);
+    }
     c.font = '11px monospace';
-    for (let i = Math.ceil((left - anchor) / period); ; i++) {
-      const s = anchor + i * period;
+    for (let i = lowerBound(guide.beats, left); i < guide.beats.length; i++) {
+      const s = guide.beats[i];
       if (s > left + span) break;
-      c.fillStyle = i % meter ? '#233657' : '#6275ab';
+      c.fillStyle = guide.strong.has(s) ? '#859bd5' : '#253c63';
       c.fillRect(x(s), 0, 1, h);
     }
+    if (map.grid.method !== 'detected')
+      for (const s of map.grid.segments ?? []) {
+        if (s.time < left || s.time > left + span) continue;
+        c.fillStyle = '#ffe275';
+        c.fillRect(x(s.time), 0, 2, h);
+        c.fillText(s.bpm + ' · ' + s.meter + '/' + s.unit, x(s.time) + 3, h - 4);
+      }
     for (let i = Math.floor(left * 140); i < Math.ceil((left + span) * 140); i++) {
       const amp = (peaks[i] || 0) * (h - 23) * 0.46;
       c.fillStyle = i / 140 < t ? '#54eff0' : '#8387db';
@@ -64,12 +93,27 @@ export function timeline(canvas, buffer, map) {
       c.fillStyle = colors[m.kind];
       c.fillRect(x(m.time), 14, 2, h - 15);
       c.fillRect(x(m.time), 14, Math.max(6, x(m.end) - x(m.time)), 4);
+      if (m.end > m.time) c.fillRect(x(m.end) - 2, 14, 2, 10);
+      if (m.locked) c.fillRect(x(m.time), h - 4, Math.max(6, x(m.end) - x(m.time)), 3);
     }
     c.fillStyle = '#fff';
     c.fillRect(x(t) - 1, 0, 2, h);
   }
   return {
     draw,
+    onMark(e) {
+      const seconds = left + (span * (e.clientX - canvas.getBoundingClientRect().left)) / canvas.clientWidth;
+      const radius = (14 * span) / canvas.clientWidth;
+      let hit,
+        best = radius;
+      for (const m of map.moments) {
+        const d = Math.min(Math.abs(m.time - seconds), Math.abs(m.end - seconds));
+        if (d > best) continue;
+        best = d;
+        hit = { m, resize: m.time !== m.end && Math.abs(m.end - seconds) < Math.abs(m.time - seconds) };
+      }
+      return hit;
+    },
     at: e => clamp(left + (span * (e.clientX - canvas.getBoundingClientRect().left)) / canvas.clientWidth, duration),
   };
 }
@@ -108,8 +152,20 @@ export function conductor({ audio, clock, songTime, heard }) {
   const modal = $('conductor'),
     click = metronome(audio, clock);
   const settings = { enabled: localStorage.riftClick === 'yes', volume: Number(localStorage.riftClickVolume ?? 42) };
-  for (let i = 2; i <= 12; i++) $('mapMeter').add(new Option(i, i));
+  for (let i = 1; i <= 16; i++) $('mapMeter').add(new Option(i, i));
   for (const [k, name] of Object.entries(kinds)) $('markerType').add(new Option(name, k));
+  for (const [id, choices, empty] of [
+    ['momentGesture', gestures, 'Libre'],
+    ['momentForbid', gestures, 'Aucun'],
+    ['momentEffect', effects, 'Auto'],
+  ]) {
+    $(id).add(new Option(empty, ''));
+    for (const [key, value] of Object.entries(choices)) $(id).add(new Option(value, key));
+  }
+  let detected = [],
+    original,
+    segment = -1,
+    drag;
   let playing = false,
     frame,
     position = 0,
@@ -130,6 +186,17 @@ export function conductor({ audio, clock, songTime, heard }) {
     if (playing && settings.enabled) click.start(map.grid, duration(), settings.volume, loop);
   }
   function draw() {
+    const current = tempoAt(map.grid, position);
+    const summaryText =
+      Number(current.bpm.toFixed(2)) +
+      ' BPM · ' +
+      current.meter +
+      '/' +
+      (current.unit ?? 4) +
+      ' · ' +
+      map.moments.length +
+      ' repère(s)';
+    if ($('mapSummary').textContent !== summaryText) $('mapSummary').textContent = summaryText;
     $('mapTime').textContent = fmt(position);
     $('mapSeek').value = position;
     wave.draw(position, base.take?.strokes);
@@ -179,61 +246,159 @@ export function conductor({ audio, clock, songTime, heard }) {
     if (modal.open) start();
   };
   $('mapSeek').oninput = e => seek(+e.target.value);
-  $('mapWave').onpointerdown = e => seek(wave.at(e));
+  $('mapWave').onpointerdown = e => {
+    if (e.button !== 0 || drag) return;
+    const hit = !$('momentsPane').hidden && wave.onMark(e);
+    if (!hit) return seek(wave.at(e));
+    stop();
+    select(hit.m);
+    if (hit.m.locked) return;
+    $('mapWave').setPointerCapture(e.pointerId);
+    drag = { ...hit, id: e.pointerId, x: wave.at(e), time: hit.m.time, end: hit.m.end };
+  };
+  $('mapWave').onpointermove = e => {
+    if (drag?.id !== e.pointerId) return;
+    const delta = wave.at(e) - drag.x;
+    const { m, time, end, resize } = drag;
+    if (resize) m.end = Math.max(time, clamp(ms(end + delta), duration()));
+    else {
+      m.time = clamp(ms(time + delta), duration() - (end - time));
+      m.end = Math.min(duration(), ms(m.time + end - time));
+    }
+    $('markerStart').value = m.time;
+    $('markerEnd').value = m.end;
+    draw();
+  };
+  $('mapWave').onlostpointercapture = e => {
+    if (drag?.id !== e.pointerId) return;
+    map.moments.sort((a, b) => a.time - b.time);
+    select(drag.m);
+    drag = null;
+  };
   $('mapBack').onclick = () => seek(position - 5);
   $('mapNext').onclick = () => seek(position + 5);
   $('mapLoop').onclick = () => {
     if (loop) return seek(position);
-    const bar = (60 * map.grid.meter) / map.grid.bpm;
-    const a = map.grid.anchor + Math.floor((position - map.grid.anchor) / bar) * bar;
-    const left = clamp(a, Math.max(0, duration() - 0.25));
-    loop = { start: left, end: Math.min(duration(), left + 4 * bar) };
-    position = left;
+    loop = measureLoop(map.grid, duration(), position, +$('loopCount').value);
+    position = loop.start;
     $('mapLoop').setAttribute('aria-pressed', 'true');
     if (playing) start();
     else draw();
   };
+  $('loopCount').onchange = () => {
+    if (!loop) return;
+    loop = null;
+    $('mapLoop').click();
+  };
+  function targetGrid() {
+    if (segment < 0) return map.grid;
+    const part = map.grid.segments[segment];
+    return { ...part, anchor: part.time };
+  }
   function summary() {
-    $('mapSummary').textContent = Number(map.grid.bpm.toFixed(2)) + ' BPM · ' + map.moments.length + ' repère(s)';
     $('momentsTab').textContent = '02　Moments · ' + map.moments.length;
     draw();
   }
   function fields() {
-    $('mapBpm').value = Number(map.grid.bpm.toFixed(2));
-    $('mapMeter').value = map.grid.meter;
-    $('mapAnchor').value = ms(map.grid.anchor);
+    const target = targetGrid(),
+      measured = map.grid.method === 'detected';
+    $('mapBpm').value = Number(target.bpm.toFixed(2));
+    $('mapMeter').value = target.meter;
+    $('mapUnit').value = target.unit ?? 4;
+    $('mapAnchor').value = ms(target.anchor);
     $('mapClick').checked = settings.enabled;
     $('mapVolume').value = settings.volume;
-    $('tapAdvice').textContent =
-      map.grid.method === 'estimate'
-        ? 'Estimation. Lance l’écoute et tape au moins 4 temps réguliers en commençant sur un premier temps.'
-        : 'Grille manuelle · Le premier temps de chaque mesure est accentué.';
+    $('mapDetected').disabled = detected.length < 2;
+    $('mapDetected').setAttribute('aria-pressed', measured);
+    $('tempoSegment').replaceChildren(
+      new Option('Début du morceau', '-1'),
+      ...(map.grid.segments ?? []).map(
+        (s, i) => new Option(fmt(s.time) + ' · ' + s.bpm + ' · ' + s.meter + '/' + s.unit, String(i))
+      )
+    );
+    $('tempoSegment').value = segment;
+    $('segmentDelete').hidden = segment < 0;
+    for (const id of ['tempoSegment', 'segmentAdd', 'mapBpm', 'mapHalf', 'mapDouble', 'tapTempo']) $(id).disabled = measured;
+    $('tapAdvice').textContent = measured
+      ? 'Battements réels · Le repère fixe l’accent. Désactive ce mode pour reprendre les segments manuels.'
+      : map.grid.method === 'estimate'
+        ? 'Estimation. Tape au moins 4 pulsations en commençant sur le premier temps. Chaque segment démarre une mesure.'
+        : 'Chaque segment démarre une mesure. Le BPM compte les pulsations indiquées par la signature.';
     summary();
   }
-  function change(values) {
-    taps = [];
-    map.grid = musicMap(base, { grid: { ...map.grid, ...values, method: 'manual' } }).grid;
+  function updateGrid(grid, at) {
+    map.grid = musicMap(base, { grid }).grid;
+    segment = at == null ? -1 : (map.grid.segments ?? []).findIndex(s => s.time === at);
     if (loop) seek(position);
     fields();
     sync();
   }
+  function change(values, method = 'manual', keepTaps = false) {
+    if (!keepTaps) taps = [];
+    if (document.activeElement === $('mapBpm') && $('mapBpm').valueAsNumber > 0)
+      values = { bpm: $('mapBpm').valueAsNumber, ...values };
+    if (document.activeElement === $('mapAnchor') && $('mapAnchor').valueAsNumber >= 0)
+      values = { anchor: $('mapAnchor').valueAsNumber, ...values };
+    const grid = map.grid;
+    if (segment < 0) {
+      updateGrid({ ...grid, ...values, method: grid.method === 'detected' ? 'detected' : method });
+      return;
+    }
+    const selected = grid.segments[segment];
+    const time = values.anchor ?? selected.time;
+    if (time <= 0 || time >= duration() || grid.segments.some(s => s !== selected && Math.abs(s.time - time) < 0.001)) {
+      fields();
+      $('tapAdvice').textContent = 'Choisis une position libre à l’intérieur du morceau.';
+      return;
+    }
+    updateGrid({ ...grid, segments: grid.segments.map(s => (s === selected ? { ...s, ...values, time } : s)) }, time);
+  }
+  $('tempoSegment').onchange = e => {
+    segment = +e.target.value;
+    seek(segment < 0 ? 0 : targetGrid().anchor);
+    fields();
+  };
+  $('segmentAdd').onclick = () => {
+    const time = ms(position);
+    const grid = map.grid;
+    if (time <= 0 || time >= duration() || grid.segments?.some(s => Math.abs(s.time - time) < 0.001)) {
+      $('tapAdvice').textContent = 'Déplace le curseur vers le début du nouveau segment.';
+      return;
+    }
+    const { bpm, meter, unit } = tempoAt(grid, time);
+    taps = [];
+    updateGrid({ ...grid, method: 'manual', segments: [...(grid.segments ?? []), { time, bpm, meter, unit }] }, time);
+  };
+  $('segmentDelete').onclick = () => {
+    if (segment < 0) return;
+    taps = [];
+    updateGrid({ ...map.grid, segments: map.grid.segments.filter((_, i) => i !== segment) });
+  };
+  $('mapDetected').onclick = () => {
+    taps = [];
+    const grid = map.grid;
+    updateGrid(grid.method === 'detected' ? { ...grid, method: 'manual' } : { ...grid, method: 'detected', detected });
+  };
   $('mapBpm').onchange = e => change({ bpm: +e.target.value });
   $('mapMeter').onchange = e => change({ meter: +e.target.value });
+  $('mapUnit').onchange = e => change({ unit: +e.target.value });
   $('mapAnchor').onchange = e => change({ anchor: +e.target.value });
-  $('mapHalf').onclick = () => change({ bpm: map.grid.bpm / 2 });
-  $('mapDouble').onclick = () => change({ bpm: map.grid.bpm * 2 });
-  $('mapEarly').onclick = () => change({ anchor: ms(map.grid.anchor - 0.01) });
-  $('mapLate').onclick = () => change({ anchor: ms(map.grid.anchor + 0.01) });
+  $('mapHalf').onclick = () => change({ bpm: targetGrid().bpm / 2 });
+  $('mapDouble').onclick = () => change({ bpm: targetGrid().bpm * 2 });
+  $('mapEarly').onclick = () => change({ anchor: ms(targetGrid().anchor - 0.01) });
+  $('mapLate').onclick = () => change({ anchor: ms(targetGrid().anchor + 0.01) });
   $('mapPin').onpointerdown = e => change({ anchor: ms(time(e)) });
   $('mapPin').onclick = e => {
     if (e.detail === 0) change({ anchor: ms(position) });
   };
   $('mapReset').onclick = () => {
+    if (
+      map.grid.segments?.length &&
+      !confirm('Réinitialiser la grille de tempo et supprimer les segments de ce brouillon ?')
+    )
+      return;
     taps = [];
-    map.grid = musicMap(base, {}).grid;
-    seek(position);
-    fields();
-    sync();
+    updateGrid(original);
   };
   $('mapClick').onchange = e => {
     settings.enabled = e.target.checked;
@@ -254,15 +419,11 @@ export function conductor({ audio, clock, songTime, heard }) {
     if (loop) seek(position);
     const t = time(e);
     if (t - taps.at(-1) > 2.1 || t < taps.at(-1)) taps = [];
-    if (taps.length >= 32) taps.splice(0, map.grid.meter);
+    if (taps.length >= 32) taps.splice(0, targetGrid().meter);
     if (t - taps.at(-1) < 0.15) return;
     taps.push(t);
-    const fit = tapFit(taps, map.grid);
-    if (fit) {
-      map.grid = fit;
-      fields();
-      sync();
-    }
+    const fit = tapFit(taps, targetGrid());
+    if (fit) change({ anchor: fit.anchor, bpm: fit.bpm }, 'tap', true);
     $('tapAdvice').textContent =
       taps.length + ' frappes · ' + (fit ? fit.bpm + ' BPM · continue pour affiner' : 'continue en rythme…');
   };
@@ -275,6 +436,7 @@ export function conductor({ audio, clock, songTime, heard }) {
   $('tempoTab').onclick = () => tab(false);
   $('momentsTab').onclick = () => tab(true);
   function select(m) {
+    if (chosen !== m) $('intentions').open = false;
     chosen = m;
     $('markerForm').hidden = !m;
     if (m) {
@@ -283,12 +445,31 @@ export function conductor({ audio, clock, songTime, heard }) {
       $('markerEnd').value = m.end;
       $('markerText').value = m.label;
       $('markerPower').value = m.importance;
+      if (m.sourceId && ![...$('momentSource').options].some(o => o.value === m.sourceId))
+        $('momentSource').add(new Option('Source absente · ' + m.sourceId, m.sourceId));
+      $('momentSource').value = m.sourceId ?? '';
+      $('momentSide').value = m.side ?? 0;
+      $('momentGesture').value = m.gesture ?? '';
+      $('momentForbid').value = m.forbid ?? '';
+      $('momentEffect').value = m.effect ?? '';
+      $('momentIntensity').value = Number.isFinite(m.intensity) ? Math.round(m.intensity * 100) : '';
+      $('momentExclusive').checked = !!m.exclusive;
+      $('momentLocked').checked = !!m.locked;
+      for (const el of $('markerForm').querySelectorAll('input,select,#markerDelete'))
+        el.disabled = !!m.locked && el.id !== 'momentLocked';
     }
     $('mapList').replaceChildren(
       ...map.moments.map(item => {
         const b = document.createElement('button');
         b.textContent =
-          fmt(item.time) + (item.end > item.time ? ' – ' + fmt(item.end) : '') + '　' + kinds[item.kind] + '　' + item.label;
+          (item.locked ? '🔒 ' : '') +
+          fmt(item.time) +
+          (item.end > item.time ? ' – ' + fmt(item.end) : '') +
+          '　' +
+          kinds[item.kind] +
+          '　' +
+          item.label +
+          (item.gesture ? ' · ' + gestures[item.gesture] : '');
         b.style.borderLeft = '4px solid ' + colors[item.kind];
         b.setAttribute('aria-pressed', item === m);
         b.onclick = () => {
@@ -298,14 +479,57 @@ export function conductor({ audio, clock, songTime, heard }) {
         return b;
       })
     );
+    $('markerPrev').disabled = $('markerNext').disabled = !map.moments.length;
     summary();
   }
-  markerPads($('mapPads'), Object.keys(kinds), time, (k, t, end) => select(addMoment(map, k, t, end, duration())));
-  for (const id of ['markerType', 'markerStart', 'markerEnd', 'markerText', 'markerPower'])
+  function adjacent(d) {
+    if (!map.moments.length) return;
+    const list = map.moments;
+    const idx = list.indexOf(chosen);
+    const m =
+      idx >= 0
+        ? list[(idx + d + list.length) % list.length]
+        : d > 0
+          ? (list.find(m => m.time > position) ?? list[0])
+          : (list.findLast(m => m.time < position) ?? list.at(-1));
+    select(m);
+    seek(m.time);
+  }
+  $('markerPrev').onclick = () => adjacent(-1);
+  $('markerNext').onclick = () => adjacent(1);
+  markerPads($('mapPads'), Object.keys(kinds), time, (k, t, end) =>
+    select(addMoment(map, k, t, loop && end < t ? loop.end : end, duration()))
+  );
+  for (const id of [
+    'markerType',
+    'markerStart',
+    'markerEnd',
+    'markerText',
+    'markerPower',
+    'momentSource',
+    'momentGesture',
+    'momentSide',
+    'momentForbid',
+    'momentEffect',
+    'momentIntensity',
+    'momentExclusive',
+    'momentLocked',
+  ])
     $(id).onchange = () => {
       const t = clamp(+$('markerStart').value, duration());
       const end = chosen.time === chosen.end && id === 'markerStart' ? t : clamp(+$('markerEnd').value, duration());
+      if ($('momentGesture').value === $('momentForbid').value)
+        $(id === 'momentForbid' ? 'momentGesture' : 'momentForbid').value = '';
+      if ($('momentIntensity').value === '') delete chosen.intensity;
+      else chosen.intensity = clamp(+$('momentIntensity').value, 100) / 100;
       Object.assign(chosen, {
+        sourceId: $('momentSource').value,
+        side: +$('momentSide').value,
+        gesture: $('momentGesture').value,
+        forbid: $('momentForbid').value,
+        effect: $('momentEffect').value,
+        exclusive: $('momentExclusive').checked,
+        locked: $('momentLocked').checked,
         kind: $('markerType').value,
         time: t,
         end: Math.max(t, end),
@@ -356,7 +580,34 @@ export function conductor({ audio, clock, songTime, heard }) {
   function open(level, music, initial, at, done) {
     base = level;
     buffer = music;
-    map = structuredClone(initial);
+    map = musicMap(level, initial);
+    segment = -1;
+    drag = null;
+    detected = map.grid.detected ?? detectedBeats(level);
+    original = musicMap({ ...level, beats: detected }, {}).grid;
+    const sources = level.studio?.sources ?? [];
+    const roles = {
+      master: 'Master',
+      drums: 'Batterie',
+      kick: 'Kick',
+      snare: 'Caisse claire',
+      hat: 'Charleston',
+      bass: 'Basse',
+      lead: 'Mélodie principale',
+      secondary: 'Mélodie secondaire',
+      chords: 'Accords',
+      pads: 'Nappes',
+      fx: 'Effets',
+    };
+    const roleGroup = document.createElement('optgroup');
+    roleGroup.label = 'Rôles musicaux';
+    for (const [role, label] of Object.entries(roles))
+      if (!sources.some(s => s.id === role)) roleGroup.append(new Option(label, role));
+    $('momentSource').replaceChildren(
+      new Option('Toutes', ''),
+      ...sources.map(s => new Option((s.instrument || s.role) + ' · ' + s.id, s.id)),
+      roleGroup
+    );
     apply = done;
     taps = [];
     loop = null;

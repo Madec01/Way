@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="progression.css" />
     <link rel="stylesheet" href="mix.css" />
     <link rel="stylesheet" href="conductor.css" />
+    <link rel="stylesheet" href="workbench.css" />
   </head>
   <body>
     <canvas id="voyage" aria-hidden="true"></canvas>
@@ -97,12 +98,16 @@
     <div id="liveTrack" hidden><canvas id="liveWave" aria-label="Onde et repères du morceau"></canvas><input id="liveSeek" type="range" min="0" step=".001" aria-label="Position de la prise"></div>
     <div id="quickMarks" hidden aria-label="Repères en direct"></div>
     <dialog id="conductor" aria-labelledby="mapHeading">
-      <div class="mapTop"><div><small>RIFT　 /　 ATELIER V2</small><h2 id="mapHeading">Tempo et moments</h2></div>
+      <div class="mapTop"><div><small>RIFT　 /　 ATELIER V3</small><h2 id="mapHeading">Tempo et moments</h2></div>
         <button id="mapApply">✓ Appliquer</button></div>
       <div class="mapTransport">
         <button id="mapPlay">▶ Écouter</button><output id="mapTime"></output>
         <button id="mapBack">− 5 s</button><button id="mapNext">+ 5 s</button>
-        <button id="mapLoop" aria-pressed="false">↻ 4 mesures</button>
+        <select id="loopCount" aria-label="Nombre de mesures en boucle">
+          <option value="1">1 mesure</option><option value="2">2 mesures</option><option value="4" selected>4 mesures</option>
+          <option value="8">8 mesures</option><option value="16">16 mesures</option>
+        </select>
+        <button id="mapLoop" aria-pressed="false">↻ Boucle</button>
       </div>
       <canvas id="mapWave" aria-label="Forme d’onde, mesures, moments et position"></canvas>
       <input id="mapSeek" type="range" min="0" step=".001" aria-label="Position dans le morceau">
@@ -112,7 +117,8 @@
           <button id="tapTempo">TAP BPM</button>
           <label>BPM<input id="mapBpm" type="number" min="30" max="300" step=".01"></label>
           <button id="mapHalf">÷ 2</button><button id="mapDouble">× 2</button>
-          <label>Temps / mesure<select id="mapMeter"></select></label>
+          <label>Mesure<select id="mapMeter" aria-label="Temps par mesure"></select>/<select id="mapUnit" aria-label="Unité de pulsation">
+            <option>2</option><option>4</option><option>8</option><option>16</option></select></label>
         </div>
         <div class="mapRow">
           <button id="mapPin">Premier temps ici</button>
@@ -124,11 +130,20 @@
           <input id="mapVolume" type="range" min="0" max="100" aria-label="Volume du métronome">
           <button id="mapReset">Estimation initiale</button>
         </div>
+        <div class="mapRow">
+          <button id="mapDetected" aria-pressed="false">Battements détectés</button>
+          <select id="tempoSegment" aria-label="Segment de tempo"></select>
+          <button id="segmentAdd">+ Segment ici</button><button id="segmentDelete" hidden>Supprimer le segment</button>
+        </div>
         <p id="tapAdvice" role="status"></p>
       </div>
       <div id="momentsPane" hidden>
         <div id="mapPads"></div>
-        <p>Touche pour marquer un instant. Maintiens pour délimiter un passage.</p>
+        <div class="mapRow">
+          <button id="markerPrev" aria-label="Moment précédent">◀</button>
+          <button id="markerNext" aria-label="Moment suivant">▶</button>
+          <p>Maintiens pour un passage. Glisse un repère sur l’onde pour le déplacer.</p>
+        </div>
         <div id="markerForm" hidden>
           <div class="mapRow">
             <label>Type<select id="markerType"></select></label>
@@ -138,6 +153,23 @@
           </div>
           <div class="mapRow"><input id="markerText" maxlength="120" placeholder="Instrument, intention, geste souhaité…" aria-label="Détail du moment">
             <button id="markerCue">▶ Réécouter</button><button id="markerDelete">Supprimer</button></div>
+          <details id="intentions">
+            <summary>Intention musicale et verrouillage</summary>
+            <div class="mapRow">
+              <label>Source<select id="momentSource"></select></label>
+              <label>Main<select id="momentSide">
+                <option value="0">Libre</option><option value="-1">Gauche</option><option value="1">Droite</option>
+              </select></label>
+              <label>Geste<select id="momentGesture"></select></label>
+              <label>Interdit<select id="momentForbid"></select></label>
+            </div>
+            <div class="mapRow">
+              <label>Intensité (%)<input type="number" min="0" max="100" step="1" placeholder="Auto" id="momentIntensity"></label>
+              <label>Décor<select id="momentEffect"></select></label>
+              <label><input id="momentExclusive" type="checkbox"> Exclusif</label>
+              <label><input id="momentLocked" type="checkbox"> Verrouiller le passage</label>
+            </div>
+          </details>
         </div>
         <div id="mapList"></div>
       </div>
@@ -149,6 +181,11 @@
       <p id="takeHelp">Joue librement à deux pouces dans le tunnel. Touche pour une bille, balaie pour une coupe, maintiens pour un Hold ou dessine un Flow. Mets en pause pour télécharger.</p>
       <button id="takeMap">Tempo et moments</button>
       <button id="takeResume" class="primary" hidden>Reprendre</button>
+      <div id="captureOptions" hidden>
+        <label>Destination <select id="captureLayer"></select></label>
+        <label>Prise <select id="captureMode"><option value="variant">Nouvelle variante</option><option value="add">Ajouter à la piste</option><option value="range">Remplacer A–B</option><option value="left">Gauche A–B</option><option value="right">Droite A–B</option></select></label>
+        <label><input id="repeatPass" type="checkbox"> Répéter A–B avec décompte</label>
+      </div>
       <button id="takeStart" class="primary">● Enregistrer</button>
       <div id="takeTools" hidden>
         <button id="takeSave">↓ Télécharger la prise</button>
@@ -222,8 +259,14 @@
     </dialog>
     <dialog id="studio" class="monitoring">
       <div class="desk">
+        <div id="rack" aria-label="Outils du studio">
+          <button id="layerPanel">＋ Pistes</button><select id="activeLayer" aria-label="Piste éditée"></select>
+          <button id="sourcePanel">Sources</button><button id="profilePanel">Règles</button>
+          <button id="fixPanel">Corriger</button><button id="arrangePanel">Arranger</button>
+          <button id="versionPanel">Versions</button><button id="undoTop" aria-label="Annuler">↶</button><button id="redo" aria-label="Rétablir">↷</button>
+        </div>
         <div class="row library">
-          <button id="back">‹ Accueil</button><b>RIFT <i>/</i> Atelier V2</b>
+          <button id="back">‹ Accueil</button><b>RIFT <i>/</i> Atelier V3</b>
           <select id="projects" aria-label="Niveaux sauvegardés"></select>
           <button id="audioFile">+ Audio</button>
           <input hidden id="audioInput" type="file" accept="audio/*,.wav,.mp3" />
@@ -240,6 +283,7 @@
           <span class="stretch"></span>
           <select id="compare" aria-label="Comparer avec">
             <option value="">Comparer…</option>
+            <option value="review">Prise ou correction</option>
             <option value="generated">Génération</option>
             <option value="manual">Référence manuelle</option>
           </select>
@@ -262,6 +306,10 @@
           <button id="zoomOut" aria-label="Dézoomer">−</button><button id="zoomIn" aria-label="Zoomer">+</button>
         </div>
         <canvas id="wave" aria-label="Chronologie du morceau et pistes des deux mains"></canvas>
+        <div id="trackBoard" hidden>
+          <div class="row"><button id="selectMany">Sélection multiple</button><button id="selectRegion">Tout A–B</button><button id="shiftBack">−10 ms</button><button id="shiftFwd">+10 ms</button><button id="deleteMany">Supprimer</button><span id="selectionCount"></span></div>
+          <canvas id="layerWave" aria-label="Pistes de gestes et sources musicales"></canvas>
+        </div>
         <input type="range" id="scrub" min="0" step=".001" aria-label="Position dans le morceau" />
         <canvas id="monitor" aria-label="Aperçu du tunnel au curseur"></canvas>
         <div class="row editTools">
@@ -305,7 +353,7 @@
           <button id="measure">Mesure</button><button id="phrase">Phrase</button><button id="sectionRange">Section</button>
           <button id="allRange">Tout</button>
           <button id="lock">Verrouiller A–B</button>
-          <button id="generate">Régénérer A–B</button>
+          <button id="generate">Arranger A–B</button>
           <span class="stretch"></span>
           <button id="clear">Vider A–B</button><button id="undo">Annuler</button>
         </div>

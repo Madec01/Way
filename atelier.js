@@ -1,3 +1,18 @@
+import {
+  active,
+  archive,
+  place,
+  createStudio,
+  snapshot,
+  restore,
+  mixNotes,
+  verifyStudio,
+  protectedNote,
+  barriers,
+  audible,
+} from './layers.js';
+import { monitorSources, audioRate } from './source-rack.js';
+import { workbench, trackView } from './workbench.js';
 import { musicMap, loadMap, beatGrid, colors, annotated } from './music-map.js';
 import { normalizeNote } from './orbs.js';
 const $ = id => document.getElementById(id);
@@ -9,17 +24,12 @@ const difficulties = ['accessible', 'normal', 'expert', 'rift'];
 const clone = structuredClone;
 const low = n => Number.isFinite(n.confidence) && n.confidence < 0.6;
 const overlaps = (n, a, b) => n.time < b && (n.end > a || n.time >= a);
-const locked = (n, locks) => locks.some(l => overlaps(n, l.time, l.end));
+
 const inRange = (n, a, b) => n.time >= a && n.time < b && n.end <= b;
 const isLong = n => ['flow', 'hold'].includes(n.kind);
 const sideColor = side => (side < 0 ? '#67ede8' : '#c094ff');
-export const interval = (n, difficulty, bpm) => {
-  // A hold occupies the thumb until release. Leave extra travel after a ribbon
-  // or a slash, and more recovery beats on the introductory chart.
-  const beats = { accessible: 0.82, normal: 0.66, expert: 0.48, rift: 0.42 }[difficulty] ?? 0.66;
-  const minimum = { accessible: 0.32, normal: 0.24, expert: 0.18, rift: 0.18 }[difficulty] ?? 0.24;
-  return clamp((beats * 60) / (bpm || 120), minimum, 0.47) + (n.kind === 'cut' ? 0.035 : isLong(n) ? 0.055 : 0);
-};
+import { interval } from './recovery.js';
+export { interval };
 export function validateNotes(notes, duration, difficulty = 'normal', bpm = 130, checkSpacing = true) {
   const previous = new Map();
   for (const n of notes) {
@@ -74,8 +84,10 @@ export function validateNotes(notes, duration, difficulty = 'normal', bpm = 130,
   return '';
 }
 async function identity(f, buffer) {
-  const digest = await crypto.subtle.digest('SHA-256', await f.arrayBuffer());
+  const bytes = await f.arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
   return {
+    sampleRate: audioRate(bytes),
     sha256: Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join(''),
     duration: buffer.duration,
   };
@@ -134,6 +146,11 @@ async function storage(id, value) {
   } finally {
     db.close();
   }
+}
+export function keepLive(chart) {
+  if (!chart?.take?.id) return Promise.resolve();
+  const id = 'Live · ' + chart.track + ' · ' + chart.take.id.slice(0, 8);
+  return storage(id, { data: clone(chart) });
 }
 export function atelier({
   tools,
@@ -201,6 +218,170 @@ export function atelier({
         message(e.message || 'Opération impossible.', true);
       }
     };
+  let studio,
+    redo = [],
+    autoTimer,
+    sequence = 0,
+    comparisonPreview = false;
+  const monitors = monitorSources(audio, clock);
+  const allLocks = () => barriers(locks, base?.musicMap?.moments);
+  const guarded = n => !!active(studio)?.locked || protectedNote(n, allLocks());
+  const combined = () => mixNotes(studio);
+  const state = () => ({
+    s: studio,
+    base,
+    music,
+    left,
+    start: a,
+    end: b,
+    duration: music.duration,
+    bpm: marks.bpm || base.bpm || 120,
+    difficulty: difficulty(),
+    locks: allLocks(),
+    moments: base.musicMap?.moments ?? [],
+    sources: studio.sources,
+    marks,
+    otherNotes: mixNotes(studio, active(studio)),
+    profiles: [...studio.profiles, ...active(studio).profiles],
+  });
+  const api = {
+    audio,
+    state,
+    stop,
+    seek,
+    draw,
+    data,
+    message,
+    focus,
+    mutate,
+    sourceGrid: grid =>
+      applyMap(musicMap({ ...base, beats: marks.beats }, { ...mapForProject(), grid: { ...grid, method: 'manual' } })),
+    check: (list, d = difficulty()) => validateNotes(list, music.duration, d, marks.bpm),
+    compare: list => {
+      comparison = clone(list);
+      comparisonPreview = true;
+      $('compare').value = 'review';
+      status();
+    },
+    preview: (list, final) => test(true, list, final),
+    versions: async () => (await storage()).filter(id => id.startsWith('↺ ' + studio.id.slice(0, 8))),
+    saveVersion: () => saveLocal('↺ ' + studio.id.slice(0, 8) + ' · ' + new Date().toISOString()),
+    restoreVersion: async id => {
+      if (!confirm('Restaurer cette version ? Une copie de travail sera conservée.')) return;
+      await api.saveVersion();
+      await loadVersion(id);
+    },
+  };
+  const tracks = trackView(api);
+  workbench(api);
+  function focus(l) {
+    stop();
+    studio.active = l.id;
+    notes = l.notes;
+    comparison = [];
+    comparisonPreview = false;
+    tracks.clear();
+    select(null);
+    status();
+  }
+  $('activeLayer').onchange = e => focus(studio.layers.find(l => l.id === e.target.value));
+  function mutate(fn) {
+    stop();
+    remember();
+    try {
+      fn();
+    } catch (e) {
+      history.pop();
+      throw e;
+    }
+    notes = active(studio).notes;
+    tracks.clear();
+    comparisonPreview = false;
+    select(null);
+    status();
+  }
+  function saveLocal(id) {
+    const value = { file, data: clone(data()), analysis: file ? marks : undefined, automatic: file ? automatic : undefined };
+    return storage(id, value).then(() => {
+      if (dialog.open) list();
+    });
+  }
+  function flush() {
+    if (!autoTimer) return;
+    clearTimeout(autoTimer);
+    autoTimer = null;
+    if (dirty)
+      saveLocal('Auto · ' + studio.id.slice(0, 8) + ' · ' + base.track).catch(() =>
+        message('Sauvegarde locale impossible. Exporte ton projet.', true)
+      );
+  }
+  window.addEventListener('pagehide', flush);
+  function scheduleSave() {
+    clearTimeout(autoTimer);
+    const epoch = sequence;
+    autoTimer = setTimeout(() => {
+      autoTimer = null;
+      if (sequence !== epoch || !dirty) return;
+      saveLocal('Auto · ' + studio.id.slice(0, 8) + ' · ' + base.track).catch(() =>
+        message('Sauvegarde locale impossible. Exporte ton projet.', true)
+      );
+    }, 650);
+  }
+  async function loadVersion(id) {
+    const saved = await storage(id);
+    if (!saved.file && (saved.data.track || 'boss1') !== level().track) await choose(saved.data.track || 'boss1');
+    const buffer = saved.file ? await audio.decodeAudioData(await saved.file.arrayBuffer()) : original();
+    await prepare(buffer, saved.file, saved.data, id, saved.analysis, saved.automatic);
+    previousTrack = level().track;
+    await list();
+  }
+  function capture() {
+    return snapshot(studio, locks, base.musicMap);
+  }
+  function rewind(stack, next) {
+    if (!stack.length) return;
+    stop();
+    next.push(capture());
+    const frame = stack.pop();
+    studio = restore(studio, frame);
+    locks = frame.locks;
+    if (frame.map) applyMap(frame.map);
+    else {
+      delete base.musicMap;
+      Object.assign(marks, originalGrid);
+    }
+    dirty = true;
+    focus(active(studio));
+  }
+  $('undoTop').onclick = $('undo').onclick = () => rewind(history, redo);
+  $('redo').onclick = () => rewind(redo, history);
+  dialog.addEventListener('keydown', e => {
+    if (e.target.matches('input,select,textarea') || e.altKey) return;
+    const mod = e.ctrlKey || e.metaKey;
+    const target = mod
+      ? e.code === 'KeyZ'
+        ? e.shiftKey
+          ? 'redo'
+          : 'undo'
+        : e.code === 'KeyY'
+          ? 'redo'
+          : e.code === 'KeyS'
+            ? 'save'
+            : null
+      : {
+          Space: 'playback',
+          ArrowLeft: 'earlier',
+          ArrowRight: 'later',
+          Delete: 'remove',
+          KeyA: 'markA',
+          KeyB: 'markB',
+          KeyL: 'loop',
+        }[e.code];
+    if (target) {
+      e.preventDefault();
+      $(target).click();
+    }
+  });
   function controls() {
     const type = $('kind').value,
       flow = type === 'trace';
@@ -211,7 +392,7 @@ export function atelier({
   }
   function select(n) {
     selected = n;
-    for (const k of ['editNote', 'copy', 'remove']) $(k).disabled = !n || locked(n, locks);
+    for (const k of ['editNote', 'copy', 'remove']) $(k).disabled = !n || guarded(n);
     if (n) {
       $('kind').value = n.kind === 'flow' ? 'trace' : n.kind;
       $('side').value = n.side;
@@ -223,7 +404,13 @@ export function atelier({
     controls();
   }
   function status() {
-    const warning = issue(notes);
+    if (!studio) return;
+    const warning = issue(combined());
+    $('activeLayer').replaceChildren(...studio.layers.map(l => new Option((l.locked ? '▣ ' : '') + l.name, l.id)));
+    $('activeLayer').value = studio.active;
+    $('redo').disabled = !redo.length;
+    $('undoTop').disabled = !history.length;
+    if (dirty) scheduleSave();
     $('meta').textContent =
       notes.length +
       ' gestes · ' +
@@ -238,7 +425,7 @@ export function atelier({
     $('lock').textContent = overlap ? 'Déverrouiller A–B' : 'Verrouiller A–B';
     message(
       warning ||
-        (selected && locked(selected, locks)
+        (selected && guarded(selected)
           ? 'Geste verrouillé.'
           : (dirty ? 'Modifications non enregistrées' : 'Prêt') +
             (locks.length ? ' · ' + locks.length + ' verrou(s)' : '') +
@@ -251,6 +438,7 @@ export function atelier({
   let lastPreview = -Infinity;
   $('toggleMonitor').onclick = () => {
     const active = dialog.classList.toggle('monitoring');
+    $('trackBoard').hidden = active;
     $('toggleMonitor').textContent = active ? 'Pistes' : 'Tunnel';
     $('toggleMonitor').setAttribute('aria-pressed', active);
     draw();
@@ -414,8 +602,9 @@ export function atelier({
     );
     if (dialog.classList.contains('monitoring') && base && (!playing || performance.now() - lastPreview > 33)) {
       lastPreview = performance.now();
-      previewTunnel({ ...base, beats: marks.beats }, notes, cursor);
+      previewTunnel({ ...base, beats: marks.beats, fx: effects() }, comparisonPreview ? comparison : combined(), cursor);
     }
+    tracks.draw(studio, left, zoom, cursor);
     $('scrub').value = cursor;
     if (document.activeElement !== $('at')) $('at').value = round(cursor);
   }
@@ -453,7 +642,7 @@ export function atelier({
     const hz = 16000,
       buffer = audio.createBuffer(1, Math.ceil(music.duration * hz), hz);
     const pcm = buffer.getChannelData(0);
-    for (const n of notes) {
+    for (const n of comparisonPreview ? comparison : combined()) {
       const ix = Math.round(n.time * hz);
       for (let i = 0; i < 520 && ix + i < pcm.length; i++)
         pcm[ix + i] += 0.21 * Math.sin((2 * Math.PI * (n.side < 0 ? 920 : 1330) * i) / hz) * Math.exp(-i / 118);
@@ -478,6 +667,7 @@ export function atelier({
       cursor = position(songTime());
       clock.pause();
     }
+    monitors.stop();
     playing = false;
     recording.clear();
     cancelAnimationFrame(frame);
@@ -501,6 +691,7 @@ export function atelier({
     if ($('loop').checked && (cursor < a || cursor >= b)) cursor = a;
     clock.play(music, cursor);
     setLoop(clock.source);
+    monitors.play(studio.sources, cursor, $('loop').checked ? { start: a, end: b } : null);
     playing = true;
     listen();
     $('playback').textContent = 'Ⅱ Pause';
@@ -510,28 +701,20 @@ export function atelier({
   $('clicks').onchange = listen;
   $('loop').onchange = stop;
   function remember() {
-    history.push(clone({ notes, locks }));
+    redo = [];
+    history.push(capture());
     if (history.length > 40) history.shift();
     dirty = true;
   }
   function change(list, n = null) {
+    if (active(studio).locked) return message('Piste verrouillée.', true);
     remember();
-    notes = list.sort(sort);
+    active(studio).notes = notes = list.sort(sort);
     const t = cursor;
     select(n);
     if (playing) cursor = t;
     status();
   }
-  $('undo').onclick = () => {
-    if (!history.length) return;
-    stop();
-    const prev = history.pop();
-    notes = prev.notes;
-    locks = prev.locks;
-    dirty = true;
-    select(null);
-    status();
-  };
   function defaultPath(side) {
     return Array.from({ length: 17 }, (_, i) => {
       const u = i / 16;
@@ -645,20 +828,20 @@ export function atelier({
       n.path = timedPath(path.length > 1 ? path : defaultPath(side), time, end);
       if ($('gestureDirection').value) n.finishDirection = $('gestureDirection').value;
     }
-    if (locked(n, locks) || (replace && locked(replace, locks))) return message('Passage verrouillé.', true);
+    if (guarded(n) || (replace && guarded(replace))) return message('Passage verrouillé.', true);
     const warning = issue([n]);
     if (warning) return message(warning, true);
     change([...notes.filter(item => item !== replace), n], n);
   }
   $('add').onclick = () => put(Number($('at').value), Number($('side').value));
   $('editNote').onclick = () => put(Number($('at').value), Number($('side').value), selected);
-  $('remove').onclick = () => change(notes.filter(n => n !== selected));
+  $('remove').onclick = () => selected && !guarded(selected) && change(notes.filter(n => n !== selected));
   $('copy').onclick = () => {
     const n = clone(selected),
       time = snap(n.end + 0.5);
     retime(n, time, round(time + n.end - n.time));
     delete n.id;
-    if (n.end > music.duration || locked(n, locks)) return message('Pas de place après le geste.', true);
+    if (n.end > music.duration || guarded(n)) return message('Pas de place après le geste.', true);
     change([...notes, n], n);
   };
   for (const side of [-1, 1]) {
@@ -714,7 +897,7 @@ export function atelier({
       if (!selected) return seek(round(cursor + delta));
       const time = round(selected.time + delta),
         end = round(selected.end + delta);
-      if (time < 0 || end > music.duration || locked(selected, locks) || locked({ time, end }, locks))
+      if (time < 0 || end > music.duration || guarded(selected) || guarded({ time, end }))
         return message('Déplacement impossible.', true);
       remember();
       retime(selected, time, end);
@@ -756,11 +939,11 @@ export function atelier({
     let t = snap(drag.origin + ((e.clientX - drag.x) * zoom) / (wave.clientWidth - margin));
     const n = drag.hit;
     if (n) {
-      if (locked(n, locks)) return;
+      if (guarded(n)) return;
       if (!drag.tail) t = Math.min(t, music.duration - drag.span);
       const time = drag.tail ? n.time : t,
         end = drag.tail ? t : round(t + drag.span);
-      if (end < time + (n.kind === 'flow' ? 0.449 : n.kind === 'hold' ? 0.249 : 0) || locked({ time, end }, locks)) return;
+      if (end < time + (n.kind === 'flow' ? 0.449 : n.kind === 'hold' ? 0.249 : 0) || guarded({ time, end })) return;
       if (!drag.moved) remember();
       drag.moved = true;
       retime(n, time, end);
@@ -820,34 +1003,10 @@ export function atelier({
     select(selected);
     status();
   };
-  const kept = () => notes.filter(n => !inRange(n, a, b) || locked(n, locks));
+  const kept = () => notes.filter(n => !inRange(n, a, b) || guarded(n));
   $('clear').onclick = () => {
     stop();
     change(kept());
-  };
-  $('generate').onclick = () => {
-    stop();
-    if (!automatic.length) return message('Importe une analyse ou une partition générée.', true);
-    const result = kept();
-    let count = 0,
-      skipped = 0;
-    for (const n of automatic) {
-      if (!inRange(n, a, b) || locked(n, locks)) continue;
-      const conflict = result.some(
-        prev =>
-          prev.side === n.side &&
-          n.time < prev.end + interval(prev, difficulty(), marks.bpm) - 0.001 &&
-          prev.time < n.end + interval(n, difficulty(), marks.bpm) - 0.001
-      );
-      if (conflict) skipped++;
-      else {
-        result.push(clone(n));
-        count++;
-      }
-    }
-    if (!count) return message('Aucun geste à régénérer dans la zone libre.', true);
-    change(result);
-    message(count + ' gestes restaurés · ' + skipped + ' conflits évités · Passages verrouillés conservés.');
   };
   // An imported analysis already contains the time grid. Use it directly;
   // no decoding or melody detection is needed to revoice a local track.
@@ -944,6 +1103,7 @@ export function atelier({
   $('editMap').onclick = () => {
     stop();
     tools.open(data(), music, mapForProject(), cursor, (map, ok, at) => {
+      remember();
       applyMap(map);
       cursor = at;
       dirty = true;
@@ -954,38 +1114,79 @@ export function atelier({
   $('liveStudio').onclick = () => {
     stop();
     const initial = mapForProject();
-    let replaced = false;
+    let placed = false;
     dialog.close();
     openRecorder({
       chart: { ...data(), musicMap: initial },
-      cursor,
+      cursor: $('loop').checked ? a : cursor,
       music,
-      replace: result => {
-        base.take = result.take;
-        replaced = true;
-        notes = result.notes.map(normalizeNote);
-        locks = [];
-        history = [];
-        select(null);
+      start: a,
+      end: b,
+      archive: result => {
+        archive(studio, result);
         dirty = true;
+        scheduleSave();
+      },
+      replace: (result, mode, id) => {
+        const raw = archive(studio, result);
+        const dest = studio.layers.find(l => l.id === id) ?? active(studio);
+        const previous = studio.active;
+        remember();
+        try {
+          studio.active = dest.id;
+          place(studio, raw, mode, barriers(locks, result.musicMap?.moments), a, b);
+          notes = active(studio).notes;
+          if (mode === 'variant') {
+            for (const item of studio.layers) item.solo = false;
+            active(studio).enabled = true;
+            active(studio).solo = true;
+          }
+          placed = true;
+          select(null);
+          dirty = true;
+        } catch (e) {
+          studio.active = previous;
+          history.pop();
+          throw e;
+        }
       },
       back: map => {
         dialog.showModal();
-        if (JSON.stringify(map) !== JSON.stringify(initial) || replaced) {
+        if (JSON.stringify(map) !== JSON.stringify(initial)) {
           applyMap(map);
           dirty = true;
         }
+        tracks.clear();
+        comparisonPreview = false;
         status();
+        if (placed) {
+          message('Prise intégrée · Corriger pour rapprocher les gestes des sources.');
+          $('fixPanel').classList.add('suggested');
+        }
       },
     });
   };
   function setChart(chart, id) {
+    sequence++;
+    clearTimeout(autoTimer);
+    autoTimer = null;
     base = { version: 2, track: file ? 'local' : level().track, audio: id, fx: [], ...chart };
     base.audio = id;
+    if (chart.studio?.masterFx) base.fx = chart.studio.masterFx;
+    if (!base.bpm) base.bpm = marks.bpm || 120;
     if (chart.musicMap) base.musicMap = musicMap(base);
     if (originalGrid.beats && marks.beats !== originalGrid.beats && marks === gridOwner) Object.assign(marks, originalGrid);
     rememberGrid();
     notes = (chart.notes || []).map(normalizeNote).sort(sort);
+    studio = chart.studio ? verifyStudio(clone(chart.studio), music.duration, validateNotes) : createStudio(chart, notes);
+    studio.masterFx = base.fx;
+    delete base.studio;
+    delete base.soloNotes;
+    delete base.take;
+    notes = active(studio).notes;
+    redo = [];
+    tracks.clear();
+    comparisonPreview = false;
     locks = clone(chart.locks || []);
     history = [];
     dirty = false;
@@ -1010,12 +1211,13 @@ export function atelier({
     stop();
     const id = source ? await identity(source, buffer) : level().audio;
     if (chart.version === 2) verify(chart.audio, id);
+    if (chart.studio) verifyStudio(chart.studio, buffer.duration, validateNotes);
     const newPeaks = buffer === music ? peaks : peaksOf(buffer);
     music = buffer;
     file = source;
     project = key;
     peaks = newPeaks;
-    marks = cleanAnalysis(offline || { beats: chart.beats });
+    marks = cleanAnalysis(offline || { beats: chart.detectedBeats ?? chart.beats, bpm: chart.bpm });
     setChart(chart, id);
     automatic = storedAuto || (file ? suggestions() : level().notes.map(normalizeNote));
     if (file) return;
@@ -1035,13 +1237,19 @@ export function atelier({
       message('Analyse indisponible · ' + e.message, true);
     }
   }
+  function effects() {
+    return [...(base.fx ?? []), ...audible(studio).flatMap(l => l.fx || [])].sort(sort);
+  }
   function data() {
     return annotated(
       {
         ...base,
         version: 2,
         name: $('name').value.trim() || 'Sans titre',
-        notes: notes.map(note => {
+        studio,
+        fx: effects(),
+        detectedBeats: base.detectedBeats ?? originalGrid.beats,
+        notes: combined().map(note => {
           const item = { source: 'manual', confidence: 1, ...note };
           if (item.kind !== 'flow') delete item.path;
           return item;
@@ -1055,8 +1263,14 @@ export function atelier({
   }
   $('name').oninput = () => {
     dirty = true;
+    scheduleSave();
   };
-  const proceed = () => !dirty || confirm('Quitter ce niveau sans enregistrer les changements ?');
+  const proceed = () => {
+    if (!dirty) return true;
+    if (!confirm('Quitter ce niveau et conserver la copie locale ?')) return false;
+    flush();
+    return true;
+  };
   async function list() {
     const sel = $('projects');
     sel.replaceChildren(new Option(level().name + ' · original', ''));
@@ -1069,19 +1283,21 @@ export function atelier({
     $('projects').value = project;
     if (id === project || !proceed()) return;
     if (!id) await prepare(original(), null, level(), '');
-    else {
-      const saved = await storage(id);
-      if (!saved.file && (saved.data.track || 'boss1') !== level().track) await choose(saved.data.track || 'boss1');
-      const buffer = saved.file ? await audio.decodeAudioData(await saved.file.arrayBuffer()) : original();
-      await prepare(buffer, saved.file, saved.data, id, saved.analysis, saved.automatic);
-      previousTrack = level().track;
-    }
+    else await loadVersion(id);
     await list();
   });
   $('studioLevel').onchange = guard(async () => {
     const diff = difficulty();
-    if (file) {
-      automatic = suggestions();
+    if (
+      project ||
+      base.musicMap ||
+      file ||
+      studio.layers.length > 1 ||
+      studio.takes.length ||
+      studio.sources.length ||
+      dirty
+    ) {
+      if (file) automatic = suggestions();
       dirty = true;
       status();
       return;
@@ -1098,6 +1314,12 @@ export function atelier({
   });
   $('compare').onchange = guard(async () => {
     const type = $('compare').value;
+    if (type === 'review') {
+      comparisonPreview = !!comparison.length;
+      status();
+      return;
+    }
+    comparisonPreview = false;
     comparison = [];
     if (type === 'generated') comparison = automatic;
     if (type === 'manual') {
@@ -1144,13 +1366,26 @@ export function atelier({
     e.target.value = '';
     if (!f) return;
     const obj = JSON.parse(await f.text());
+    if (obj.musicMap && !obj.notes) {
+      verify(obj.audio, base.audio);
+      remember();
+      applyMap(musicMap(base, obj.musicMap));
+      status();
+      return;
+    }
     const list = parse(obj, base.audio);
-    if (dirty && notes.length && !confirm('Remplacer les gestes et les verrous non enregistrés par cette partition ?'))
+    if (obj.studio) verifyStudio(obj.studio, music.duration, validateNotes);
+    if (
+      dirty &&
+      studio.layers.length &&
+      !confirm('Remplacer les gestes et les verrous non enregistrés par cette partition ?')
+    )
       return;
     stop();
     const auto = file
       ? list
       : (await generated(difficulties.includes(obj.difficulty) ? obj.difficulty : difficulty())).notes.map(normalizeNote);
+    flush();
     setChart({ ...obj, notes: list }, base.audio);
     if (!obj.musicMap && obj.beats?.length && obj.beats.every(Number.isFinite))
       marks.beats = obj.beats.slice().sort((a, b) => a - b);
@@ -1178,16 +1413,17 @@ export function atelier({
     status();
     message('Analyse importée · ' + marks.notes.length + ' notes · ' + marks.accents.length + ' accents.');
   });
-  function test(whole) {
+  function test(whole, list = comparisonPreview ? comparison : combined(), final) {
     stop();
     const from = whole ? 0 : $('loop').checked ? a : cursor;
     const to = whole ? music.duration : $('loop').checked ? b : Math.min(music.duration, from + 12);
-    const group = notes.filter(n => n.time >= from - 0.002 && n.time < to);
-    const warning = issue(group);
+    const group = list.filter(n => n.time >= from - 0.002 && n.time < to);
+    const warning = api.check(group, final?.difficulty);
     if (warning || !group.length) return message(warning || 'Aucun geste dans ce passage.', true);
     dialog.close();
     launch({
       ...data(),
+      ...final,
       sample: false,
       music,
       notes: clone(group),
@@ -1198,7 +1434,10 @@ export function atelier({
   $('whole').onclick = () => test(true);
   $('test').onclick = () => test(false);
   $('back').onclick = () => dialog.close();
-  dialog.onclose = stop;
+  dialog.onclose = () => {
+    stop();
+    flush();
+  };
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && dialog.open) stop();
   });

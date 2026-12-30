@@ -1,4 +1,4 @@
-import { interval } from './atelier.js';
+import { interval } from './recovery.js';
 import { directionAngle } from './orbs.js';
 const clamp = v => Math.min(1, Math.max(0, v));
 const round = v => Math.round(v * 100000) / 100000;
