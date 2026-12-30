@@ -142,7 +142,7 @@ test('Boss 1 • guided Duo uses real attacks and a musical resonance',()=>{
 function simulate(chart, fps, solo, hand, expected) {
   const size = { width: 844, height: 390 };
   const run = new Session(chart.notes, () => {}, chart.difficulty, solo, null, hand);
-  if ([49,51,66].includes(chart.edition)) fitThumbs(run.notes, .87);
+  if ([49,51,66,69].includes(chart.edition)) fitThumbs(run.notes, .87);
   const actions = [];
   for (const n of run.notes) {
     const point = t => target(size.width, size.height, n, t);
@@ -447,5 +447,33 @@ for (const mode of ['accessible', 'normal', 'expert', 'rift', 'voyage','orbit'])
       for (const [fps, hand] of [[30, 0], [60, 'quad'], [120, 0]])
         simulate({ ...level, notes }, fps, label === 'solo', hand, notes.length);
     });
+  }
+}
+
+import { instrumentalArrangement } from './boss1.js';
+for (const id of ['boss1','attraction2','finalbattle']) {
+  const read = name => JSON.parse(readFileSync('tracks/'+id+'/'+name+'.json'));
+  const world = read('voyage.rift'), book = read('voices');
+  for (const key of ['notes','soloNotes']) {
+    let count = 0;
+    for (const mode of ['accessible','normal','expert','rift','voyage']) {
+      const level = instrumentalArrangement(world,book,mode);
+      const notes = level[key];
+      const previous = count;
+      count = notes.length;
+      test('V69 '+id+' '+key+' '+mode, () => {
+        if(mode!=='voyage')assert.ok(notes.length>previous);
+        assert.equal(validateNotes(notes,level.audio.duration,level.difficulty,level.bpm),'');
+        for(const f of level.fx.filter(f=>f.type==='drop'))
+          assert.ok(notes.some(n=>Math.abs(f.time-n.time)<.04));
+        if(id==='boss1') assert.equal(notes.find(n=>n.kind==='flow').time,4.4685);
+        const short=notes.filter(n=>['tap','cut'].includes(n.kind));
+        assert.ok(short.filter(n=>n.midiId).length>short.length*.6);
+        const start={boss1:43,attraction2:125,finalbattle:183}[id];
+        assert.ok(short.filter(n=>n.time>=start&&n.time<start+8&&n.motif).length>=4);
+        for(const [fps,hand] of [[30,'0'],[60,'quad'],[120,'0']])
+          simulate({...level,notes},fps,key==='soloNotes',hand,notes.length);
+      });
+    }
   }
 }

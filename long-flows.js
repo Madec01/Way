@@ -35,7 +35,7 @@ export function sweep(path) {
 
 // Merge only into built-in arrangements. Never rewrite a player project.
 export function longFlows(chart, book, solo = false) {
-  if (chart.edition === 49 || chart.edition === 51) return solo ? chart.soloNotes : chart.notes;
+  if (chart.edition === 69 || chart.edition === 49 || chart.edition === 51) return solo ? chart.soloNotes : chart.notes;
   const score = book[chart.track];
   if (!score || score.sha !== chart.audio.sha256) throw Error('Trajectoires incompatibles');
   const advanced = !solo && ['expert', 'rift'].includes(chart.difficulty);

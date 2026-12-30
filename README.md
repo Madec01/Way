@@ -2,6 +2,12 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V69 • Interprétation musicale
+
+[Boss 1](https://madec01.github.io/Way/#voyage) · [Attraction 2](https://madec01.github.io/Way/#attraction2-voyage) · [Final Battle Drop](https://madec01.github.io/Way/#finalbattle-voyage)
+
+Les quatre difficultés et Voyage ont chacune une partition Duo et une partition Flow Solo. Les nouveaux records sont séparés des anciens, consultables dans Profil. La version V69 conserve les rubans préparés précédemment et recompose les frappes et coupes autour des instruments. Voir le [rapport musical](V69.md) pour les choix de phrasé, la méthode et les limites.
+
 ### V67 • Accueil MaDeC Games
 
 La sélection principale, le Mix et les défis utilisent les trois morceaux avec stems et MIDI déjà traités. Les autres morceaux restent dans le dépôt avec leurs partitions. Pour changer de titre, balayer la pochette ou toucher une pochette voisine. L’introduction est réservée à la première ouverture de la session et peut être passée. Un accès direct au morceau ouvre le jeu sans introduction.

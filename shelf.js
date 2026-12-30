@@ -29,7 +29,7 @@ export function saveRun(key, grade, combo, notes) {
   return award(before, all, { key, combo }, daily(tracks));
 }
 
-const currentEdition = (id, mode) => id === 'boss1' && ['accessible','normal','expert','rift'].includes(mode) ? 'v51' : 'v43';
+const currentEdition = () => 'v69';
 function medals(all) {
   const mode = $('difficulty').value;
   // The profile keeps old grades, while the shelf shows the active arrangement.
@@ -127,7 +127,7 @@ function profile(launch) {
   tracks.forEach((id, i) => {
     const name = $('song').options[i].text;
     const records = [];
-    for (const edition of ['v51', 'v49', 'v43', 'v42', 'v32', 'v30', 'v2'])
+    for (const edition of ['v69', 'v51', 'v49', 'v43', 'v42', 'v32', 'v30', 'v2'])
       for (const mode in names)
         for (const [suffix, label] of [
           ['', 'Complet'],

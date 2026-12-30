@@ -9,7 +9,7 @@ let ghost;
 import { setupMixer } from './mixer.js';
 import { sceneAt } from './setlist.js';
 import {withLongFlows, longFlows} from './long-flows.js';
-import { bossArrangement } from './boss1.js';
+import { bossArrangement, instrumentalArrangement } from './boss1.js';
 import { lesson, instruction } from './lesson.js';
 import { itinerary, routeTimes } from './itinerary.js';
 import { freestyle } from './resonance.js';
@@ -102,14 +102,12 @@ async function read(path, id = current.track, signal) {
 const hasVoyage = id => id === 'boss1' || id === 'finalbattle' || id === 'attraction2';
 async function generated(mode, id = current.track, music = buffer, sha = current.audio.sha256) {
   if (!(mode === 'voyage' && hasVoyage(id)) && !['accessible', 'normal', 'expert', 'rift', 'reference'].includes(mode)) throw Error('Difficulté inconnue');
-  if (id === 'boss1' && !['reference', 'voyage'].includes(mode)) {
-    const [world, book] = await Promise.all([
-      generated('voyage', id, music, sha),
-      read('flow51.json', id).then(r => r.json()),
-    ]);
-    return bossArrangement(world, book, mode);
-  }
-  const level = await (await read((['reference','voyage'].includes(mode) ? '' : 'v30/') + mode + '.rift.json', id)).json();
+  const orchestrated = hasVoyage(id) && mode !== 'reference';
+  const file = orchestrated ? 'voyage' : mode === 'reference' ? mode : 'v30/' + mode;
+  const [level, book] = await Promise.all([
+    read(file + '.rift.json', id).then(r => r.json()),
+    orchestrated ? read('voices.json', id).then(r => r.json()) : null,
+  ]);
   if (
     level.version !== 2 ||
     level.track !== id ||
@@ -117,13 +115,7 @@ async function generated(mode, id = current.track, music = buffer, sha = current
     Math.abs(level.audio.duration - music.duration) > 0.1
   )
     throw Error('Audio et partition incompatibles');
-  if (id === 'attraction2' && mode !== 'voyage') {
-    const book = await (await read('performance.json', id)).json();
-    if (book.master !== sha || !book.pages[mode]) throw Error('Partition Attraction 2 incompatible');
-    Object.assign(level, book.pages[mode], { edition: 65 });
-    level.spectrum.instruments = book.lights;
-  }
-  return level;
+  return book ? instrumentalArrangement(level, book, mode) : level;
 }
 let lines;
 async function loadTrack(id, signal) {
@@ -144,12 +136,7 @@ async function loadTrack(id, signal) {
     signal?.throwIfAborted();
   }
   const mode = select.value === 'voyage' && !hasVoyage(id) ? 'normal' : select.value;
-  if (id === 'attraction2' || id === 'finalbattle') return { level: await generated(mode, id, music, sha), music };
-  if (id === 'boss1') {
-    const level = await generated(mode, id, music, sha);
-    if (mode === 'voyage') level.soloNotes = level.notes;
-    return { level: withLongFlows(level, lines), music };
-  }
+  if (hasVoyage(id)) return { level: await generated(mode, id, music, sha), music };
   const [level, arrangement] = await Promise.all([
     generated(mode, id, music, sha),
     read('solo/' + mode + '.rift.json', id).then(r => r.json()),
@@ -250,7 +237,7 @@ hand.onchange = () => {
 };
 hand.onchange();
 const record = () =>
-  (current.edition === 51 ? 'way.rift.v51.' : 'way.rift.v43.') +
+  (current.edition === 69 ? 'way.rift.v69.' : current.edition === 51 ? 'way.rift.v51.' : 'way.rift.v43.') +
   current.track +
   '.' +
   (current.variant || current.difficulty) +
