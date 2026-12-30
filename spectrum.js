@@ -14,6 +14,7 @@ export const palette = {
   mywork: ['#2effbd', '#ffde73'],
   desert3: ['#ffb443', '#ff7966'],
   attraction2: ['#ffe2ba', '#9c87ff'],
+  finalbattle: ['#ff335e','#ffca66'],
   evi6: ['#ff705a', '#ffc987'],
   zen: ['#67ffe4', '#b69bff'],
   '28012022': ['#b490ff', '#62eaff']

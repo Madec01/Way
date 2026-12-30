@@ -1231,8 +1231,8 @@ export function atelier({
     if (file) return;
     try {
       const owner = studio;
-      if (base.track === 'attraction2' && !chart.studio && !owner.sources.length) {
-        const response = await fetch('tracks/attraction2/instruments.json');
+      if (['attraction2','finalbattle'].includes(base.track) && !chart.studio && !owner.sources.length) {
+        const response = await fetch('tracks/'+base.track+'/instruments.json');
         if (response.ok) {
           const report = await response.json();
           if (studio !== owner || project !== key || file) return;
@@ -1311,7 +1311,7 @@ export function atelier({
       file ||
       studio.layers.length > 1 ||
       studio.takes.length ||
-      (studio.sources.length && base.track !== 'attraction2') ||
+      (studio.sources.length && !['attraction2','finalbattle'].includes(base.track)) ||
       dirty
     ) {
       if (file) automatic = suggestions();

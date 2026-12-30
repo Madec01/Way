@@ -9,6 +9,8 @@ export function liveMenu(level) {
     '<b id="stageTrack"></b><p>' +
     (level.track === 'boss1'
       ? '6 groupes instrumentaux · 12,4 Mo à la première écoute. Mix reconstitué, niveau plus doux que le master.'
+      : level.track === 'finalbattle'
+        ? 'Six groupes · Choisis le ZIP Stems original ou les onze MP3. Sans fichiers, le master reste jouable en trois bandes.</p><label class="importLive">Mes 11 stems<input hidden id="localMix" type="file" multiple accept=".mp3,.zip"></label><p id="localCount">'
       : level.track === 'attraction2'
         ? 'Cinq instruments · Choisis le ZIP Stems original ou les cinq MP3. Sans fichiers, le master reste jouable en trois bandes.</p><label class="importLive">Mes 5 stems<input hidden id="localMix" type="file" multiple accept=".mp3,.zip"></label><p id="localCount">'
       : 'Master filtré · Graves, médiums et aigus. Aucun instrument séparé.') +
@@ -24,7 +26,7 @@ export function performanceOptions(level) {
     rec = $('liveRec'),
     status = $('stageStatus');
   const picker = $('localMix');
-  if (picker) picker.onchange = () => $('localCount').textContent = picker.files[0]?.name.toLowerCase().endsWith('.zip') ? 'Archive locale sélectionnée' : picker.files.length + ' / 5 pistes locales';
+  if (picker) picker.onchange = () => $('localCount').textContent = picker.files[0]?.name.toLowerCase().endsWith('.zip') ? 'Archive locale sélectionnée' : picker.files.length + ' / ' + (level.track==='finalbattle'?11:5) + ' pistes locales';
   const key = library(level);
   for (const k of Object.keys(localStorage)
     .filter(k => k.startsWith(key))

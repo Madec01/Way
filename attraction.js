@@ -10,6 +10,7 @@ export async function alignAttraction(bytes, rate = 32000) {
   return offline.startRendering();
 }
 export async function personalPack(level, files, progress, signal) {
+  if(level.track==='finalbattle') return battlePack(level,files,progress,signal);
   files = await expandAttraction(files);
   const raw = await fetch('tracks/attraction2/instruments.json', { signal });
   const data = await raw.json();
@@ -64,4 +65,55 @@ async function digest(bytes) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join(
     ''
   );
+}
+
+// Standard ZIP export. Whitelist the original archive before trusting its directory.
+export async function expandBattle(files) {
+  if (files.length !== 1 || !/\.zip$/i.test(files[0].name)) return files;
+  const zip = files[0];
+  if (zip.size > 42000000 || await digest(await zip.arrayBuffer()) !== 'cbd7a99c37bbb035ecee1b1ba814c68249f46d6099a90540d6efec88209dc364')
+    throw Error('Choisis le ZIP Stems original de Final Battle Drop ou ses onze MP3.');
+  const bytes = await zip.arrayBuffer(), v = new DataView(bytes), parts = [];
+  let ptr = v.getUint32(bytes.byteLength-6,true);
+  for (let i=0;i<v.getUint16(bytes.byteLength-12,true);i++) {
+    const length=v.getUint16(ptr+28,true);
+    const name=new TextDecoder().decode(bytes.slice(ptr+46,ptr+46+length));
+    if (/\.mp3$/i.test(name)) {
+      const offset=v.getUint32(ptr+42,true);
+      const start=offset+30+v.getUint16(offset+26,true)+v.getUint16(offset+28,true);
+      let stream=zip.slice(start,start+v.getUint32(ptr+20,true)).stream();
+      if(v.getUint16(ptr+10,true)===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'));
+      parts.push(new File([await new Response(stream).blob()],name,{type:'audio/mpeg'}));
+    }
+    ptr+=46+length+v.getUint16(ptr+30,true)+v.getUint16(ptr+32,true);
+  }
+  return parts;
+}
+
+async function battlePack(level,files,progress,signal) {
+  files=await expandBattle(files);
+  const data=await (await fetch('tracks/finalbattle/instruments.json',{signal})).json();
+  if(files.length!==11||data.audio.sha256!==level.audio.sha256)throw Error('Sélectionne les onze MP3 de Final Battle Drop.');
+  const groups=[
+    ['drums','Batterie',['drums']],['bass','Basse',['bass']],['lead','Synthé',['synth','keyboard']],
+    ['keys','Cuivres',['brass','percussion']],['strings','Cordes',['strings','woodwinds']],['air','Chœurs',['vocals','backing-vocals','fx']]
+  ].map(([id,name,ids])=>({id,name,ids,clips:[]}));
+  const seen=new Set(), decoder=new OfflineAudioContext(2,1,24000);
+  for(const file of files){
+    signal?.throwIfAborted();
+    const bytes=await file.arrayBuffer(), sha=await digest(bytes);
+    const source=data.sources.find(s=>!s.midi&&s.sha256===sha);
+    const group=groups.find(g=>g.ids.includes(source?.id));
+    if(!group||seen.has(sha))throw Error('Piste inconnue ou en double · '+file.name);
+    seen.add(sha);
+    progress(seen.size+'/11 · '+source.instrument);
+    const buffer=await decoder.decodeAudioData(bytes);
+    const dest=group.clips[0]?.buffer;
+    if(!dest)group.clips.push({buffer,start:0});
+    else for(let c=0;c<dest.numberOfChannels;c++){
+      const target=dest.getChannelData(c),input=buffer.getChannelData(c);
+      for(let j=0;j<input.length;j++)target[j]+=input[j];
+    }
+  }
+  return {groups,gain:.68,sampleRate:48000,signature:data.audio.sha256+'.personal66'};
 }

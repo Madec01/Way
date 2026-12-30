@@ -99,8 +99,9 @@ async function read(path, id = current.track, signal) {
   if (!r.ok) throw Error(path);
   return r;
 }
+const hasVoyage = id => id === 'boss1' || id === 'finalbattle' || id === 'attraction2';
 async function generated(mode, id = current.track, music = buffer, sha = current.audio.sha256) {
-  if (!(mode === 'voyage' && id === 'boss1') && !['accessible', 'normal', 'expert', 'rift', 'reference'].includes(mode)) throw Error('Difficulté inconnue');
+  if (!(mode === 'voyage' && hasVoyage(id)) && !['accessible', 'normal', 'expert', 'rift', 'reference'].includes(mode)) throw Error('Difficulté inconnue');
   if (id === 'boss1' && !['reference', 'voyage'].includes(mode)) {
     const [world, book] = await Promise.all([
       generated('voyage', id, music, sha),
@@ -116,7 +117,7 @@ async function generated(mode, id = current.track, music = buffer, sha = current
     Math.abs(level.audio.duration - music.duration) > 0.1
   )
     throw Error('Audio et partition incompatibles');
-  if (id === 'attraction2') {
+  if (id === 'attraction2' && mode !== 'voyage') {
     const book = await (await read('performance.json', id)).json();
     if (book.master !== sha || !book.pages[mode]) throw Error('Partition Attraction 2 incompatible');
     Object.assign(level, book.pages[mode], { edition: 65 });
@@ -140,8 +141,8 @@ async function loadTrack(id, signal) {
     ).join('');
     music = await audio.decodeAudioData(bytes);
   }
-  const mode = select.value === 'voyage' && id !== 'boss1' ? 'normal' : select.value;
-  if (id === 'attraction2') return { level: await generated(mode, id, music, sha), music };
+  const mode = select.value === 'voyage' && !hasVoyage(id) ? 'normal' : select.value;
+  if (id === 'attraction2' || id === 'finalbattle') return { level: await generated(mode, id, music, sha), music };
   if (id === 'boss1') {
     const level = await generated(mode, id, music, sha);
     if (mode === 'voyage') level.soloNotes = level.notes;
@@ -186,7 +187,7 @@ async function choose(id) {
     buffer = music;
     localStorage.riftSong = song.value = id;
     localStorage.riftMode = select.value = level.variant || level.difficulty;
-    document.querySelector('[data-mode="voyage"]').hidden = id !== 'boss1';
+    document.querySelector('[data-mode="voyage"]').hidden = !hasVoyage(id);
     $('metadata').textContent =
       Math.round(level.bpm) +
       ' BPM　 /　 ' +
@@ -287,7 +288,7 @@ function pulse(duration) {
   navigator.vibrate(Array.isArray(duration) ? duration.map(length) : length(duration));
 }
 function showBest() {
-  $('bossSettings').hidden=current.track!=='boss1';
+  $('bossSettings').hidden=!hasVoyage(current.track);
   shelf.update(current, buffer, record());
 }
 function feedback(note, time, value) {
@@ -809,7 +810,7 @@ async function start(resume = false) {
       energy,
       draft?.lesson ? '0' : !draft || draft.sample ? hand.value : 0
     );
-    bossPulse=fusion && level.track==='boss1' ? new BossPulse() : null;
+    bossPulse=fusion && hasVoyage(level.track) ? new BossPulse() : null;
     if(bossPulse){
       fitThumbs(session.notes,{short:.63,normal:.87,wide:1.04}[$('thumbSpan').value]);
       // A drop already played with a long ribbon gets one roll, not two.
@@ -1223,10 +1224,11 @@ try {
     ? localStorage.riftMode
     : 'normal';
   try {
-    const direct = ['#attraction2', '#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
-    if (direct && location.hash !== '#voyage') select.value = 'normal';
+    const battle = ['#finalbattle','#finalbattle-voyage'].includes(location.hash);
+    const direct = battle || ['#attraction2','#attraction2-voyage', '#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
+    if (direct && !['#voyage','#attraction2-voyage','#finalbattle-voyage'].includes(location.hash)) select.value = 'normal';
     else if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
-    await choose(location.hash === '#attraction2' ? 'attraction2' : direct ? 'boss1' : localStorage.riftSong || 'boss1');
+    await choose(battle ? 'finalbattle' : location.hash.startsWith('#attraction2') ? 'attraction2' : direct ? 'boss1' : localStorage.riftSong || 'boss1');
     if (direct && !['#chrono','#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   } catch {
     if (select.value === 'voyage') select.value = 'normal';

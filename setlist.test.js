@@ -8,7 +8,7 @@ import { Session } from './orbs.js';
 function level(id, mode, solo) {
   const read = path => JSON.parse(readFileSync('tracks/' + id + '/' + path + '/' + mode + '.rift.json'));
   const chart = read('v30');
-  if (solo) chart.notes = read('solo').notes;
+  if (solo) chart.notes = chart.soloNotes ?? read('solo').notes;
   chart.music = chart.audio;
   return chart;
 }
@@ -25,7 +25,7 @@ for (const difficulty of ['accessible', 'normal', 'expert', 'rift'])
     test('Mix · ' + difficulty + ' · solo ' + solo, () => {
       const all = Object.keys(worlds).map(id => level(id, difficulty, solo));
       for (let i = 0; i < all.length; i++) {
-        const trio = [all[i], all[(i + 1) % 8], all[(i + 2) % 8]];
+        const trio = [all[i], all[(i + 1) % all.length], all[(i + 2) % all.length]];
         for (const mode of ['voyage', 'fusion']) {
           const set = arrange(trio, mode);
           assert.equal(set.clips.length, mode === 'voyage' ? 3 : 9);

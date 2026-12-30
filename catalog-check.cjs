@@ -21,7 +21,7 @@ const assert = require('node:assert/strict');
     await p.reload();
     await p.waitForSelector('#song:enabled');
     const titles = await p.locator('#song option').evaluateAll(options => options.map(o => o.value));
-    assert.equal(titles.length, 8);
+    assert.equal(titles.length, 9);
     const selection = process.env.NEW_ONLY ? titles.slice(4) : [...titles.slice(1), titles[0]];
     for (const id of selection) {
       await p.tap('#covers button:nth-child(' + (titles.indexOf(id) + 1) + ')');

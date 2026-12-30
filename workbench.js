@@ -210,7 +210,7 @@ export function workbench(api) {
     const add = el('input');
     add.type = 'file';
     add.accept = 'audio/*,.wav,.mp3,.mid,.midi,.json';
-    if(base.track==='attraction2')add.accept+=',.zip';
+    if(['attraction2','finalbattle'].includes(base.track))add.accept+=',.zip';
     add.multiple = true;
     add.id = 'sourceFiles';
     const master = base.audio;
@@ -235,6 +235,8 @@ export function workbench(api) {
       add.disabled = true;
       try {
         if(base.track==='attraction2') files=await (await import('./attraction.js')).expandAttraction(files);
+        if(base.track==='finalbattle') files=await (await import('./attraction.js')).expandBattle(files);
+        const decoder=base.track==='finalbattle'?new OfflineAudioContext(2,1,24000):api.audio;
         let next = [...s.sources],
           grid;
         for (const file of files.sort((a, b) => Number(/\.json$/i.test(a.name)) - Number(/\.json$/i.test(b.name)))) {
@@ -245,7 +247,7 @@ export function workbench(api) {
             grid = report.grid;
             continue;
           }
-          const src = await inspectSource(api.audio, music, file, next);
+          const src = await inspectSource(decoder, music, file, next);
           const match = next.find(item => item.sha256 === src.sha256);
           if (!match) next.push(src);
           else next[next.indexOf(match)] = { ...src, ...match, match: src.match };

@@ -3,7 +3,7 @@ import { Session } from './orbs.js';
 import { band } from './spectrum.js';
 const $ = id => document.getElementById(id);
 const tracks = Array.from($('song').options, option => option.value);
-const themes = ['#69f5ff', '#ffac63', '#61ffdf', '#ceb0ff', '#ffd777', '#ffd6aa', '#ff9988', '#95ffed'];
+const themes = ['#69f5ff', '#ffac63', '#61ffdf', '#ceb0ff', '#ffd777', '#ffd6aa', '#ff9988', '#95ffed', '#ffbc55'];
 const offsets = [18, 48, 85, 33];
 const pos = i => (i % 2 ? '100%' : '0%') + ' ' + (i > 1 ? '100%' : '0%');
 const artwork = i => 'url(tracks/' + tracks[i] + '/cover.webp)';
@@ -320,7 +320,7 @@ export function library(audio, clock, onDaily) {
     if (changed) $('home').style.setProperty('--sky', index >= 4 ? artwork(index) : 'url(sky-' + tracks[index] + '.webp)');
     $('home').style.setProperty('--accent', themes[index]);
     $('trackIndex').textContent = 'Piste ' + String(index + 1).padStart(2, '0') + ' / ' + String(tracks.length).padStart(2, '0');
-    $('trackTitle').textContent = chart.name;
+    $('trackTitle').textContent = chart.variant === 'voyage' ? chart.name.split(' · ')[0] : chart.name;
     $('trackTitle').classList.toggle('long', chart.name.length >= 12);
     const high = Number(localStorage.getItem(key)),
       grade = stats()[key]?.grade;

@@ -20,6 +20,7 @@ float echoLight(float d){
  float wave=response.y<0.?0.:exp(-abs(d-160.*response.y)*.21)*(1.-smoothstep(.26,.44,response.y));
  return wave*.75+response.x*.21*exp(-abs(d)*.045);
 }
+uniform float battle;
 uniform float torsion, chapter, streak, pull;
 float storm(){return smoothstep(0.,1.,chapter)-smoothstep(1.,2.,chapter);}
 float ruins(){return smoothstep(1.,2.,chapter)-smoothstep(2.,3.,chapter);}
@@ -64,7 +65,7 @@ void main(){
   float r=length(p);
   vec3 col=vec3(.009,.013,.054);
   float neb=mist(p*vec2(3.2,6.)+vec2(time*.013,0.));
-  float height=world==3?.115:.064;
+  float height=battle>.5?.191:(world==3?.115:.064);
   vec2 q=p-vec2(0.,height);
   float radius=(world==3?.115:.09)+.055*opening+movement*.004*beat;
   float d=length(q)/radius;
@@ -90,6 +91,17 @@ void main(){
     col=mix(col,core*1.35,1.-smoothstep(.975,1.,d));
     if(world==1) col+=sun*pow(neb,2.)*.88;
     col+=vec3(.27,.12,.17)*smoothstep(.41,.78,neb)*exp(-abs(p.y)*3.);
+  }
+  if(battle>.5){
+    // Split corona. The choral envelope opens the seam.
+    float seam=abs(q.y-.49*q.x+.017*sin(q.x*29.+time*.45));
+    float edge=.008+.026*bands.z+.084*burst;
+    col=mix(col,vec3(.061,.014,.132)+mainColor*.18*neb,1.-smoothstep(.88,.96,d));
+    col+=accent*exp(-abs(d-.961)*48.)*(.46+.76*bands.x);
+    col+=accent*exp(-abs(seam-edge)*125.)*(1.-smoothstep(.85,1.3,d))*(.33+bands.z);
+    col*=.32+.68*smoothstep(0.,edge,seam);
+    float shaft=abs(fract(p.x*11.+.5)-.5);
+    col+=mainColor*exp(-shaft*18.)*exp(-abs(p.y)*7.)*(.19+bands.y*.61);
   }
   // Five phases, from the native horizon to a night sky.
   if(world==4) {
@@ -179,7 +191,34 @@ void main(){
     col=mix(col,surface,tide*(1.-smoothstep(.228,.232,rad)));
     col+=tide*mainColor*.004/(abs(rad-.23)+.006);
     col+=tide*stars*.68;
+    if(world==5){
+      // Front arc crosses the planet. Its far half is occulted by the disc.
+      vec2 orbit=roll(.32+movement*.08*sin(.24*time))*v;
+      float radius=length(orbit*vec2(1.,3.7));
+      float phase=atan(orbit.y*3.7,orbit.x);
+      float rim=.38+.026*movement*bands.x+.11*opening;
+      float visible=max(step(orbit.y,0.),smoothstep(.226,.233,rad));
+      float trace=.004/(.008+abs(radius-rim))+.0015/(.005+abs(radius-rim-.055));
+      float sparks=pow(.5+.5*cos(phase*6.-time*2.7),10.);
+      col+=visible*trace*mix(accent,mainColor,sparks)*(.26+.75*tide+.68*bands.y+sparks*(beat+bands.z));
+    }
     col+=climax()*accent*.32*pow(.5+.5*cos(31.*atan(p.y,p.x)-time*.7+11.*r),13.)*exp(-2.*r);
+  }
+  if(battle>.5){
+    // A choir of gold pipes, with a split down the nave on each release.
+    float ax=abs(p.x)-opening*.054;
+    float cell=ax*35.;
+    float index=floor(cell);
+    float face=abs(fract(cell)-.5);
+    float arch=abs(ax-.32);
+    float roof=.01+.17*exp(-abs(ax)*14.)+.11*exp(-arch*27.)+.092*hash(vec2(index,42.));
+    float cap=roof-.10*face;
+    float silhouette=(1.-smoothstep(cap-.003,cap,p.y))*step(.0,ax);
+    float windows=(1.-smoothstep(.06,.22,face))*smoothstep(-.04,.08,p.y)*step(p.y,roof-.042);
+    float glint=exp(-abs(cap-p.y)*240.);
+    vec3 stone=vec3(.039,.012,.082)+mainColor*.19*(.6-face)+accent*(.36*glint+windows*(.33+.63*bands.z));
+    col=mix(col*.72,stone,silhouette);
+    col+=accent*.25*exp(-abs(p.y-.01)*19.)*(.44+beat);
   }
   if(world==0 && chapter<2.){
     vec2 rain=vec2(p.x*270.+p.y*43.,p.y*8.+time*3.1);
@@ -336,8 +375,13 @@ void main(){
     }
     if(world==7) p.y+=.55*sin(time*.8+local.z*.09)+movement*bands.y*.35;
     if(world==6) p.y+=movement*bands.x*.48+opening*6.;
+    if(battle>.5){
+      p.x+=sign(p.x)*movement*(.5*bands.y+1.6*burst);
+      light*=1.+.45*beat+.54*bands.z;
+    }
     if(world==3 || world==5){
       p.y*=1.+movement*ruins()*.65;
+      if(world==5){p*=1.+movement*(.052*bands.x+.12*burst);light*=1.+.5*bands.y+.35*beat;}
       float angle=world==5 ? -time*.18+data.x*.08726646 : time*.11+data.x*.065;
       p=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*p;
       p*=1.+opening*1.3;
@@ -527,6 +571,10 @@ void main(){
     col=mix(col,clouds,finale()*.78);
   }
   if(world==1)col=mix(col,mainColor*(.18+.36*n)+accent*reflection*.45,ruins()+finale());
+  if(battle>.5){
+    float river=abs(x+sin(y*.19)*.72+.35*n);
+    col=col*.49+(.21+bands.x*.22+burst*.32)*accent*exp(-river*.82)*(.6+h);
+  }
   col+=cityWave(abs(y))*(mainColor+accent)*.41;
   col+=echoLight(abs(y))*(mainColor+col);
   if(world==0){
@@ -605,7 +653,7 @@ function create(canvas) {
     const names = [
       'camera',
       'response',
-      'cityPulse',
+      'cityPulse', 'battle',
       'pull',
       'torsion',
       'chapter',
@@ -729,6 +777,7 @@ function create(canvas) {
       gl.uniform2f(u.response, m.energy.impact ?? 0, m.energy.resonance ?? -1);
       gl.uniform1f(u.pull, m.energy.pull ?? 0);
       gl.uniform1i(u.world, world.id);
+      gl.uniform1f(u.battle, track === 'finalbattle' ? 1 : 0);
       gl.uniform2f(u.camera, (m.energy.roll ?? 0) + (m.energy.spin ?? 0), m.energy.dive ?? 0);
       gl.uniform1f(u.chapter, chapter);
       gl.uniform1f(u.streak, trance);

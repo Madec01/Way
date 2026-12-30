@@ -142,7 +142,7 @@ test('Boss 1 • guided Duo uses real attacks and a musical resonance',()=>{
 function simulate(chart, fps, solo, hand, expected) {
   const size = { width: 844, height: 390 };
   const run = new Session(chart.notes, () => {}, chart.difficulty, solo, null, hand);
-  if ([49,51].includes(chart.edition)) fitThumbs(run.notes, .87);
+  if ([49,51,66].includes(chart.edition)) fitThumbs(run.notes, .87);
   const actions = [];
   for (const n of run.notes) {
     const point = t => target(size.width, size.height, n, t);
@@ -434,5 +434,18 @@ for (const difficulty of Object.keys(relaxed.charts)) {
         simulate({...level,notes},fps,solo,hand,Number(hand)?run.notes.length:notes.length);
       });
     }
+  }
+}
+
+for (const mode of ['accessible', 'normal', 'expert', 'rift', 'voyage','orbit']) {
+  const title = mode === 'voyage' ? mode : 'v30/' + mode;
+  const level = JSON.parse(readFileSync(mode==='orbit'?'tracks/attraction2/voyage.rift.json':'tracks/finalbattle/' + title + '.rift.json'));
+  for (const [label, notes] of [['solo', level.soloNotes], ['duo', level.notes]]) {
+    test('Voyages V66 • ' + mode + ' • ' + label, () => {
+      assert.equal(validateNotes(notes, level.audio.duration, level.difficulty, level.bpm), '');
+      for (const f of level.fx.filter(f => f.type === 'drop')) assert.ok(notes.some(n => n.time === f.time));
+      for (const [fps, hand] of [[30, 0], [60, 'quad'], [120, 0]])
+        simulate({ ...level, notes }, fps, label === 'solo', hand, notes.length);
+    });
   }
 }

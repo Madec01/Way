@@ -565,7 +565,7 @@ body:has(#home:not([hidden])) header {
     gap: 1.6vh;
   }
   #home #covers button {
-    width: min(9.8vw, 5.6vh);
+    width: min(8.7vw, 5.6vh);
   }
   #home .record button {
     width: 40px;

@@ -149,7 +149,7 @@ function split(ctx, voice, tracks) {
 }
 
 export async function loadLive(ctx, level, masterBuffer, progress = () => {}, destination = ctx.destination, signal, files = []) {
-  const pack = level.track === 'attraction2' && files.length
+  const pack = ['attraction2','finalbattle'].includes(level.track) && files.length
     ? await (await import('./attraction.js')).personalPack(level,files,progress,signal)
     : level.track === 'boss1' ? await unpack(level, progress, signal) : null;
   const groups = (pack?.groups ?? bands).map(({ id, name }) => ({ id, name }));

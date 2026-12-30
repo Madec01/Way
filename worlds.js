@@ -5,6 +5,7 @@ const TAU = Math.PI * 2;
 export const worlds = {
   desert3: { id: 4, colors: ['#ff8842', '#ffdc74'], speed: 12 },
   attraction2: { id: 5, colors: ['#ac8aff', '#ffe3b5'], speed: 11 },
+  finalbattle: { id: 6, colors: ['#ff335e', '#ffca66'], speed: 15 },
   evi6: { id: 6, colors: ['#ff453d', '#ffcd88'], speed: 14 },
   zen: { id: 7, colors: ['#46ffce', '#9baaff'], speed: 7 },
   boss1: { id: 0, colors: ['#22eaff', '#ff285b'], speed: 13 },

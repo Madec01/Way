@@ -2,6 +2,14 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V66 • Deux nouveaux Voyages
+
+[Final Battle Drop](https://madec01.github.io/Way/#finalbattle) propose quatre difficultés avec des arrangements Solo et Duo. [Voyage sur Final Battle Drop](https://madec01.github.io/Way/#finalbattle-voyage) traverse cinq tableaux, de la Veillée des cendres à l’Éclipse impériale. Six enveloppes à 20 Hz pilotent les lumières et les ouvertures. [Voyage sur Attraction 2](https://madec01.github.io/Way/#attraction2-voyage) fait alterner nappes tenues, Flow en miroir, relais et frappes sur les trois drops. Les anneaux réagissent aux instruments.
+
+Dans LIVE, **Mes 11 stems** accepte l’archive Stems originale de Final Battle Drop ou ses onze MP3 ensemble. Ils sont vérifiés et regroupés localement en six pupitres, décodés à 24 kHz pour limiter la mémoire. Le mix reconstitué peut différer du master. Sans import, LIVE utilise les trois bandes du master. L’Atelier lit les événements dérivés des stems et des MIDI. Les fichiers sources privés ne sont pas inclus.
+
+Pour reconstruire les Voyages, lancer `node offline/orbit.mjs` et, avec les onze MP3 extraits et le rapport privé `stems.analysis.json` produit par `offline/stems.py`, `python offline/finalbattle.py /chemin/prive`. Le script vérifie l’empreinte du master et utilise FFmpeg et NumPy.
+
 ### V65 • Attraction 2
 
 [Jouer à Attraction 2](https://madec01.github.io/Way/#attraction2). Les quatre difficultés proposent chacune un arrangement Duo et un Solo. Les attaques des stems et les notes MIDI affinent les frappes et la forme des Flow. Cinq enveloppes instrumentales échantillonnées à 20 Hz animent le décor. Le master reste inchangé.
