@@ -6,6 +6,7 @@ import { Ghost } from './ghost.js';
 let ghost;
 import { setupMixer } from './mixer.js';
 import { sceneAt } from './setlist.js';
+import { bossArrangement } from './boss1.js';
 import { lesson, instruction } from './lesson.js';
 import { itinerary, routeTimes } from './itinerary.js';
 import { freestyle } from './resonance.js';
@@ -91,6 +92,13 @@ async function read(path, id = current.track, signal) {
 }
 async function generated(mode, id = current.track, music = buffer, sha = current.audio.sha256) {
   if (!(mode === 'voyage' && id === 'boss1') && !['accessible', 'normal', 'expert', 'rift', 'reference'].includes(mode)) throw Error('Difficulté inconnue');
+  if (id === 'boss1' && !['reference', 'voyage'].includes(mode)) {
+    const [world, book] = await Promise.all([
+      generated('voyage', id, music, sha),
+      read('arrangements.json', id).then(r => r.json()),
+    ]);
+    return bossArrangement(world, book, mode);
+  }
   const level = await (await read((['reference','voyage'].includes(mode) ? '' : 'v30/') + mode + '.rift.json', id)).json();
   if (
     level.version !== 2 ||
@@ -112,9 +120,9 @@ async function loadTrack(id, signal) {
     music = await audio.decodeAudioData(bytes);
   }
   const mode = select.value === 'voyage' && id !== 'boss1' ? 'normal' : select.value;
-  if (mode === 'voyage') {
+  if (id === 'boss1') {
     const level = await generated(mode, id, music, sha);
-    level.soloNotes = level.notes;
+    if (mode === 'voyage') level.soloNotes = level.notes;
     return { level, music };
   }
   const [level, arrangement] = await Promise.all([
@@ -203,7 +211,7 @@ hand.onchange = () => {
 };
 hand.onchange();
 const record = () =>
-  (solo.checked || ['expert', 'rift'].includes(current.difficulty) ? 'way.rift.v32.' : 'way.rift.v30.') +
+  (current.edition === 42 ? 'way.rift.v42.' : solo.checked || ['expert', 'rift'].includes(current.difficulty) ? 'way.rift.v32.' : 'way.rift.v30.') +
   current.track +
   '.' +
   (current.variant || current.difficulty) +
@@ -391,7 +399,7 @@ function locationTitle(level, t) {
     return;
   }
   if (level.lesson) {
-    const text = instruction(t);
+    const text = instruction(t, level.edition);
     if (node.textContent !== text) node.textContent = text;
     node.hidden = !text;
     node.style.opacity = 1;
@@ -1157,8 +1165,9 @@ try {
     ? localStorage.riftMode
     : 'normal';
   try {
-    const direct = location.hash === '#voyage';
-    if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
+    const direct = ['#boss1', '#voyage'].includes(location.hash);
+    if (location.hash === '#boss1') select.value = 'normal';
+    else if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
     await choose(direct ? 'boss1' : localStorage.riftSong || 'boss1');
     if (direct) history.replaceState(null, '', location.pathname + location.search);
   } catch {
@@ -1208,8 +1217,8 @@ try {
   };
   $('sample').onclick = async () => {
     await audio.resume();
-    const clip = current.variant === 'voyage' ? current : await generated('reference');
-    draft = { ...clip, notes: clip.notes.filter(n => n.end <= 30), sample: true, start: 0, end: 30, music: buffer };
+    const clip = current;
+    draft = { ...clip, notes: (solo.checked ? clip.soloNotes : clip.notes).filter(n => n.end <= 30), sample: true, start: 0, end: 30, music: buffer };
     start();
   };
   openStudio = atelier({

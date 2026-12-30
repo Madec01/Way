@@ -11,8 +11,19 @@ const sequence = [
   [30.74, 'Suis le ruban sans lever le doigt', 31.696],
   [35.66, 'À toi de jouer', 37.688, 38.612, 39.536, 40.92, 42.415, 43.69],
 ];
+const stems = [
+  [0, 'Touche la sphère au centre du cercle', 2.235, 2.873],
+  [3.1, 'Garde le doigt sur l’anneau doré', 4.067],
+  [5.95, 'Pose le doigt puis suis le ruban', 7.303],
+  [9, 'Touche les sphères sur les accents', 11.539, 12.619, 14.255, 15.367, 16.771, 18.361],
+  [19.25, 'Touche les deux sphères ensemble', 22.489],
+  [23, 'Touche les sphères bleues', 25.463, 26.613, 27.997, 29.157],
+  [30, 'Perle blanche · maintiens puis relâche', 31.735],
+  [34, 'Tranche dans le sens de la flèche', 37.691, 39.999],
+  [40.3, 'À toi de jouer', 41.383, 42.307, 43.691],
+];
 export function lesson(chart, music) {
-  const times = new Set(sequence.flatMap(([, , ...notes]) => notes));
+  const times = new Set((chart.edition === 42 ? stems : sequence).flatMap(([, , ...notes]) => notes));
   const notes = chart.notes.filter(n => times.has(n.time)).map(({ finishDirection, finalAccent, ...n }) => n);
   return {
     ...chart,
@@ -26,6 +37,6 @@ export function lesson(chart, music) {
     difficulty: 'accessible',
   };
 }
-export function instruction(t) {
-  return sequence.findLast(([start]) => t >= start)?.[1] ?? '';
+export function instruction(t, edition) {
+  return (edition === 42 ? stems : sequence).findLast(([start]) => t >= start)?.[1] ?? '';
 }

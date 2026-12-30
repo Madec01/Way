@@ -40,7 +40,7 @@ const assert = require('node:assert/strict');
       if (process.env.CAPTURE) await p.screenshot({ path: process.env.CAPTURE + '/' + name + '.png' });
     };
     await shot('approche', 1.72);
-    await shot('impact', 2.2299);
+    await shot('impact', 2.235);
     const cdp = await p.context().newCDPSession(p);
     const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y, id: 1 }] : [] });
     await touch('touchStart', 169, 269);

@@ -2,6 +2,21 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V42 • Boss 1
+
+[Ouvrir Boss 1 en Normal](https://madec01.github.io/Way/#boss1). Le choix de la difficulté charge la nouvelle chorégraphie. **Flow solo** réserve les deux pouces pendant le tracé. En mode une main, le jeu adapte la piste Solo au côté choisi.
+
+| Difficulté | Duo et Quad | Flow solo |
+| --- | ---: | ---: |
+| Accessible | 100 | 102 |
+| Normal | 254 | 251 |
+| Expert | 440 | 416 |
+| RIFT | 512 | 492 |
+
+Les variantes Solo répondent aux phrases par des gestes avant ou après le ruban. Le nombre de gestes peut donc augmenter. Les records des anciennes partitions restent dans le profil. Voyage conserve ses scores. L’extrait suit la sélection et le tutoriel utilise des passages de Normal.
+
+Pour reproduire les arrangements, utiliser `node offline/boss1.mjs /chemin/prive/Boss1-stems-midi.analysis.json` avec l’analyse combinée et calée de Boss 1. Seul le fichier de gestes `tracks/boss1/arrangements.json` est produit. Le master, les lumières et les effets proviennent du niveau Voyage.
+
 ### V41 • Boss 1 — Voyage
 
 [Ouvrir Voyage](https://madec01.github.io/Way/#voyage) ou sélectionner **Voyage** sur la fiche Boss 1. Cette variante utilise la précision Normal et possède ses propres records. Elle propose 298 gestes en Duo et Quad, 216 à une main. Le bouton **Normal** retrouve la partition précédente. Le master reste identique. Les six courbes de lumière et la partition suffisent au jeu.

@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
         return connect.call(this, node, ...args);
       };
       window.direct = [];
-      window.beat = 2.2299;
+      window.beat = 2.235;
       AudioBufferSourceNode.prototype.start = function (...args) {
         if (this.buffer.duration > 140 && args.length === 2) {
           const out = edges.get(this);

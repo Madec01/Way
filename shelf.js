@@ -31,6 +31,11 @@ export function saveRun(key, grade, combo, notes) {
 
 function medals(all) {
   const mode = $('difficulty').value;
+  // The profile keeps old grades, while the shelf shows the active arrangement.
+  all = Object.fromEntries(Object.entries(all).filter(([key]) => {
+    const [, , version, track, difficulty] = key.split('.');
+    return track !== 'boss1' || difficulty === 'voyage' || version === 'v42';
+  }));
   for (const [i, button] of [...$('covers').children].entries()) {
     const rank = medal(all, tracks[i], mode);
     const label = $('song').options[i].text;
@@ -121,7 +126,7 @@ function profile(launch) {
   tracks.forEach((id, i) => {
     const name = $('song').options[i].text;
     const records = [];
-    for (const edition of ['v32', 'v30', 'v2'])
+    for (const edition of ['v42', 'v32', 'v30', 'v2'])
       for (const mode in names)
         for (const [suffix, label] of [
           ['', 'Complet'],
@@ -135,6 +140,7 @@ function profile(launch) {
           const points = Number(localStorage.getItem(key));
           if (points || all[key])
             records.push([
+              (id === 'boss1' && mode !== 'voyage' && edition !== 'v42' ? 'Archive · ' : '') +
               (edition === 'v2'
                 ? 'V29 · '
                 : edition === 'v30' && (suffix.includes('solo') || suffix.includes('hand') || mode === 'expert' || mode === 'rift')

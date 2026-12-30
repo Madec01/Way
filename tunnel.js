@@ -485,7 +485,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy) {
       }
     }
 
-  if (m.kick) {
+  if (m.kick && m.step !== undefined) {
     // A floor reflection fans out towards the player on each kick.
     const step = Math.sqrt(m.step);
     c.save();

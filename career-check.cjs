@@ -40,7 +40,7 @@ const assert = require('node:assert/strict');
     await p.waitForSelector('#pause');
     const hitFirst = async () => {
       await p.evaluate(() => {
-        window.beat = 2.2299;
+        window.beat = 2.235;
       });
       await p.waitForFunction(() => parseFloat(document.getElementById('fill').style.width) > 1);
       await p.touchscreen.tap(111, 275);

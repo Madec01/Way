@@ -204,3 +204,41 @@ for (const hand of ['quad', 0, -1, 1]) {
     });
   }
 }
+
+import { bossArrangement } from './boss1.js';
+const book = JSON.parse(readFileSync('tracks/boss1/arrangements.json'));
+test('V42 • private data, mismatched masters and incomplete books', () => {
+  assert.doesNotMatch(JSON.stringify(book), /studio|sourceId|stemId|pitch|instrument|\.mid\b|\.mp3\b/);
+  assert.throws(() => bossArrangement(voyage, {...book, sha256:'other'}, 'normal'));
+  assert.throws(() => bossArrangement(voyage, book, 'unknown'));
+});
+test('V42 • guided hits and resonance follow the new timeline', () => {
+  const guide=lesson(bossArrangement(voyage, book, 'normal'));
+  const run = new Session(guide.notes,undefined,'accessible');
+  markResonance(run.notes,guide.fx);
+  assert.equal(run.notes.length,22);
+  assert.equal(run.notes.filter(n=>n.time===22.489).length,2);
+  assert.equal(run.notes.find(n=>n.resonant)?.time,31.735);
+  assert.ok(instruction(31.735,42).includes('Perle'));
+  simulate(guide,60,false,0,22);
+});
+for (const difficulty of ['accessible','normal','expert','rift']) {
+  const level=bossArrangement(voyage,book,difficulty);
+  for (const solo of [false,true]) {
+    const notes=solo?level.soloNotes:level.notes;
+    const label='V42 '+difficulty+(solo?' solo':' duo');
+    test(label+' • hands, release and phrase spacing',()=>{
+      assert.equal(validateNotes(notes,level.audio.duration,difficulty,level.bpm),'');
+      assert.ok(notes.some(n=>n.kind==='flow'));
+      if(solo)assert.equal(new Session(notes,undefined,difficulty,true).notes.length,notes.length);
+      if(difficulty==='accessible')assert.ok(notes.every((n,i)=>!i||n.time>notes[i-1].end));
+      if(difficulty==='rift')assert.ok(notes.some((n,i)=>n.kind==='cut'&&notes[i-1]?.kind==='cut'&&notes[i-1].time===n.time));
+    });
+    for(const hand of solo?[0,'quad',-1,1]:[0,'quad']){
+      for(const fps of [30,60,120])test(label+' • '+hand+' • '+fps+' fps',()=>{
+        const expected=Number(hand)?new Session(notes,undefined,difficulty,true,null,hand).notes.length:notes.length;
+        simulate({...level,notes},fps,solo,hand,expected);
+      });
+    }
+  }
+}

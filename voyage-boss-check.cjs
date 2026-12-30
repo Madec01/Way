@@ -24,7 +24,7 @@ const { chromium } = require('playwright'),
     await shot('phone');
     await p.setViewportSize({ width: 844, height: 390 });
     await p.tap('[data-mode=normal]');
-    await ready(185);
+    await ready(251);
     await p.tap('[data-mode=voyage]');
     await ready(298);
     await p.tap('#start');
@@ -37,7 +37,7 @@ const { chromium } = require('playwright'),
     await p.waitForSelector('#studio[open]');
     console.log(await p.inputValue('#name'));
     await p.tap('#back');
-    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-41'));
+    await p.waitForFunction(async () => navigator.serviceWorker.controller && (await caches.keys()).includes('way-run-42'));
     await p.context().setOffline(true);
     await p.reload();
     await ready(298);
