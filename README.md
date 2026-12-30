@@ -2,43 +2,32 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
-### V54 • PILOT, double pilotage
+### V55 • Rhythm Flight
 
-[Essayer les 30 premières secondes de Boss 1](https://madec01.github.io/Way/#dual) ou ouvrir **PILOT → Double pilotage**. Le cockpit complet et le vol en poursuite restent accessibles depuis PILOT.
+[Décoller sur Boss 1](https://madec01.github.io/Way/#flight) · [Ouvrir l’Atelier](https://madec01.github.io/Way/#atelier)
 
-![Maintien du turbo et virage dans le tunnel](docs/cockpit/dual-turbo.jpg)
+Sélectionner **FLIGHT** sur l’accueil. Glisser un doigt dans n’importe quelle direction. Lever le doigt stabilise le vaisseau et permet de replacer le pouce. Les flèches du clavier et la souris fonctionnent aussi. La caméra peut changer à tout moment. Essayer Poursuite pour voir les ailes, Cockpit pour se glisser dans les passages. Les tirs sont automatiques. Zen désactive le classement.
 
-De gauche à droite, maintenir le **turbo** doré, guider le **manche d’altitude** verticalement ou en diagonale, glisser horizontalement sur le **manche de virage** et toucher le **tir** bleu quand la bille rejoint le bouton. Le réglage Gaucher inverse les deux postes.
+![Sortie du tunnel à 22,49 secondes](docs/flight/drop.jpg)
 
-Les manches restent utilisables entre les phrases. Revenir au centre pour enchaîner un Flow en gardant le pouce posé ou relâcher pour laisser le manche se recentrer. Le vol reste assisté, avec contrôle du décalage, de l’altitude et de l’inclinaison autour de la trajectoire musicale. L’accélération visuelle ne change pas la lecture du master.
+[Tunnel](docs/flight/tunnel.jpg) · [Poursuite](docs/flight/spires.jpg) · [Portrait](docs/flight/portrait.jpg) · [Atelier](docs/flight/atelier.jpg)
 
-En Normal, suivre les deux rubans ensemble à 9,53 s. À 18,78 s, maintenir le turbo pendant la fin du virage puis tirer sur le drop à 22,49 s. Accessible sépare les gestes. Les quatre partitions comportent respectivement 10, 17, 23 et 28 commandes. Les records sont propres à ce parcours.
+**Parcours.** Le master dure 147,45 secondes. Les onze sections passent des tours aux tunnels et aux gorges, jusqu’à l’ascension finale. Les deux ouvertures à 22,49 et 122,15 secondes suivent les drops. Le guide ajoute deux filets lumineux. Il se coupe dans le menu. L’horizon stable supprime le roulis de la caméra. Régler la sensibilité, le lissage et l’inversion verticale dans Réglages de vol.
 
-[Deux manches en action](docs/cockpit/dual-flow.jpg) · [Portrait](docs/cockpit/dual-portrait.jpg) · [Modèle animé Blender](assets/pilot/Dual.blend)
+| Difficulté | Passages | Anticipation du guide |
+|---|---:|---:|
+| Accessible | 66 | 3 s |
+| Normal | 80 | 2,85 s |
+| Expert | 125 | 2,7 s |
+| RIFT | 147 | 2,55 s |
 
-Pour reconstruire les commandes et les partitions, lancer depuis la racine du dépôt avec Blender 4.3 et le fichier d’analyse privé. Le test Chromium utilise des gestes simulés et une horloge contrôlée.
+**Construction.** Exécuter `node offline/flight.mjs /chemin/prive/Boss1-stems-midi.analysis.json` depuis la racine avec Node 24 pour reproduire [flight.json](tracks/boss1/flight.json) et les registres MIDI agrégés de l’Atelier. Le générateur utilise l’analyse du master et les phrases instrumentales, leurs hauteurs, tenues et attaques. Les figures et les changements de quartier sont composés pour Boss 1. Le vol charge uniquement le master et les données de parcours. Les sources de travail restent privées.
 
-```sh
-blender -b --factory-startup -P offline/deck-blender.py -- --dual
-node offline/dual.mjs /chemin/prive/Boss1-stems-midi.analysis.json
-node --test dual.test.js deck-world.test.js
-DUAL=1 node deck-check.cjs https://madec01.github.io/Way/
-```
+**Pilotage.** Les coordonnées locales vont de −1 à 1, Y positif vers le bas. [La même courbe](flight-path.js) sert à l’affichage, au jugement et à l’édition. Le moteur intercale les franchissements aux instants exacts du master parmi les échantillons de suivi à 120 Hz. Le rayon est la tolérance du centre du vaisseau. Les volumes, la courbe et le dégagement des ailes sont testés séparément. Un Perfect demande un écart inférieur ou égal à 41 % du rayon. Le bilan pondère les passages à 75 % et le suivi à 25 %. Les séries augmentent le score. Les anciens records restent archivés.
 
-### V52 • PILOT, Cockpit musical
+**Création.** Avec Boss 1 sélectionné, ouvrir Atelier → Rhythm Flight. Choisir la difficulté et la plage de travail. Modifier une courbe, un passage ou un effet puis appliquer. « Suivre ce MIDI » ajuste les points existants à partir du registre choisi. Les verrous protègent aussi les raccords des courbes. Boucle 3D joue les modifications locales sans établir de record. Exporter les quatre vols ensemble pour partager le JSON. Les modifications restent dans ce navigateur et n’affectent pas le niveau officiel.
 
-[Décoller sur Boss 1](https://madec01.github.io/Way/#cockpit) ou choisir **PILOT → Cockpit musical**. Le vol complet dure 2 min 27 s. **Apprendre** lance 33 secondes de démonstration jouable. WebGL 2 requis. Le vol Immersion de 60 secondes et sa vue extérieure restent dans le menu PILOT.
-
-![Contrôle du manche pendant la première phrase](docs/cockpit/flow.jpg)
-
-- **Bleu** — toucher quand le cercle blanc rejoint le bord. La visée est automatique.
-- **Rouge** — partir de la commande et glisser dans le sens de la flèche. La coupe est jugée dès le franchissement du seuil.
-- **Violet** — poser le doigt sur le départ et tracer le ruban vers la flèche. La partie jouée blanchit. Après une interruption, reprendre au bout de la partie éclairée.
-- **Or** — maintenir la puissance ou le frein jusqu’au remplissage. Le vol reste calé sur le master.
-
-Le choix **Un pouce** sélectionne une orchestration dédiée. **Gaucher** échange les deux postes. Les réglages de taille et de hauteur déplacent ensemble les mécanismes 3D et les zones tactiles. Les records sont distincts par difficulté et par arrangement. Le tutoriel et les essais de l’Atelier ne comptent pas.
-
-[Premier drop](docs/cockpit/drop.jpg) · [Tunnel en portrait](docs/cockpit/portrait.jpg) · [Atelier](docs/cockpit/atelier.png) · [Fabrication et validation](COCKPIT.md)
+**Vérification.** Lancer `npm test`, puis `python3 -m http.server 4211` et dans un autre terminal `node flight-check.cjs` avec Chromium et Playwright. Ce dernier contrôle injecte un doigt simulé sur une horloge pilotée pour parcourir le niveau entier. Il vérifie aussi la reprise, les deux caméras, le changement de format et le record. Il ne mesure pas les performances d’un téléphone réel. Le vol nécessite WebGL 2.
 
 ### V51 • Boss 1, Flow à quatre directions
 
@@ -47,12 +36,6 @@ La flèche sur la bille violette indique le mouvement à venir, même en mode un
 En Duo ou Quad, dès Normal avec Flow Solo désactivé, les deux pouces descendent ensemble à 22,48 s, remontent à 98,11 s et redescendent à 133,22 s. À 36,73 s, commencer avec le pouce droit vers la gauche, puis reprendre avec le gauche à 39,74 s. Le trajet inverse commence à 80,14 s. En Accessible et Flow Solo, chaque traîne se joue avec un seul pouce.
 
 Pour reconstruire la partition à partir des arrangements instrumentaux V49 conservés, exécuter `node offline/flow51.mjs` à la racine. Les records V51 sont séparés des précédents.
-
-### V50 • PILOT Immersion
-
-[Vol sur Boss 1](https://madec01.github.io/Way/#pilot). Choisir **Vol libre** pour découvrir le cockpit et régler l’inertie sans obstacles, **Zen** pour suivre les passages sans score ou **Décoller** pour le combat. Le bouton en haut à gauche alterne entre cockpit et poursuite. Les figures douces sont sélectionnées au premier vol. Choisir **360°** avant le départ pour le tonneau et le looping intégral.
-
-Glisser pour piloter, éviter les lasers rouges et viser les balises dorées. Quand la jauge de tir devient blanche, toucher à droite ou appuyer sur Espace. Maintenir pour le rayon. En Accessible et Zen, le tir est automatique. La [fiche de vol](PILOT.md) détaille les systèmes et les tests.
 
 ### V49 • Deux voix sur Boss 1
 
@@ -86,19 +69,7 @@ Suivre la traîne dans la moitié basse. En cas de perte de contact, retoucher l
 
 Tests locaux avec un serveur HTTP sur le port 4211 et Chromium installé dans /usr/bin/chromium. Lancer `npm test`, `node boss-pulse-check.cjs` et `node flow-duo-check.cjs`.
 
-### V47 • PILOT, Ciel de braise
-
-[Décoller sur Boss 1](https://madec01.github.io/Way/#pilot). En paysage, garder un doigt sur l’écran pour piloter. Suivre les éclats dorés, contourner les pylônes par la gauche ou la droite, passer sous les ponts et rester entre les rails turquoise. Une fois le drone aligné, taper avec le deuxième doigt au signal **TIR**. Au clavier, utiliser les flèches et la barre d’espace. En Accessible et en Zen le tir est automatique après alignement.
-
-La minute de Boss 1 est le seul parcours de cette édition. La [scène Three.js](flight-world.js) charge les [maillages Blender](assets/pilot/Boss1.blend) exportés en JSON. Le mode léger allège les géométries et les ombres. Sur navigateur sans WebGL 2, le parcours classique V46 reste disponible avec ses records distincts. [Parcours et fabrication](PILOT.md).
-
-### V44 • PILOT et LIVE
-
-[Vol inaugural](https://madec01.github.io/Way/#pilot) · [Scène libre](https://madec01.github.io/Way/#live) · [Installer ou mettre à jour](https://madec01.github.io/Way/install.html)
-
-**PILOT** traverse les 60 premières secondes de Boss 1. Choisir la coque, la sensibilité et éventuellement l’aide de voie. Glisser depuis une zone libre de l’écran, à la souris ou avec un doigt. Reposer le doigt pour gagner de la place. Au clavier, utiliser les flèches ou ZQSD et P pour la pause. Passer au centre des ouvertures, suivre le ruban cyan et viser le portail à 22,49 s. Une collision casse le combo. La musique continue jusqu’à l’arrivée.
-
-Les quatre difficultés partagent la même composition. Le profil sépare les records de vol avec et sans aide des scores RIFT. Le vol Zen ignore le score. La [partition de vol](PILOT.md) prépare une future édition dans l’Atelier. Elle est indépendante des billes et utilise les repères du même master.
+### LIVE
 
 **LIVE** remplace Freestyle. Pour Boss 1, l’ouverture de la scène télécharge à la demande les [six groupes publics](LIVE-AUDIO.md) issus de dix exports. Les nombres en secondes sur les cristaux annoncent les premières entrées. Le mix reconstruit est environ 3,2 dB plus doux que le master. L’appareil peut le garder hors ligne après le premier chargement, dans la limite du cache disponible. Les autres morceaux proposent trois bandes du master clairement identifiées.
 
@@ -108,7 +79,7 @@ Les quatre difficultés partagent la même composition. Le profil sépare les re
 - Cocher « Enregistrer » avant d’entrer, puis mettre en pause et choisir « Garder la prise » ou « Exporter JSON ». Après un retour en arrière, le premier nouveau geste remplace la suite de la prise en cours. Les prises déjà sauvegardées restent disponibles dans le sélecteur de mix.
 - Pour rejouer, sélectionner une prise ou importer son JSON depuis la scène du même morceau. Les fichiers contiennent uniquement la signature et les commandes horodatées. Le relief visuel et les mouvements sont dérivés des commandes et des niveaux audio en respectant les préférences locales. « Mix initial » permet de reprendre la main.
 
-**Validation locale** avec Node, Chromium et Playwright. Servir le dépôt avec `python3 -m http.server 4211`, lancer `npm test`, puis séparément `node pilot-check.cjs` (vol en temps réel, commandes simulées), `node live-audio-check.cjs`, `node stage-check.cjs` (export, lecture hors ligne, changement de morceau) et `node boss1-check.cjs`. Un argument URL terminé par / permet de vérifier la publication.
+Pour vérifier les commandes et les performances enregistrées sur la scène LIVE, lancer `node stage-check.cjs`.
 
 ### V43 • Flow duo
 

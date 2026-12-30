@@ -153,7 +153,7 @@ export function keepLive(chart) {
   return storage(id, { data: clone(chart) });
 }
 export function atelier({
-  playDeck,
+  playFlight,
   tools,
   openRecorder,
   previewTunnel,
@@ -275,12 +275,12 @@ export function atelier({
   };
   const tracks = trackView(api);
   workbench(api);
-  $("cockpitPanel").onclick=guard(async()=>{
-    if(file||level().track!=="boss1")return message("Sélectionne Boss 1 pour le cockpit musical.",true);
+  $("flightPanel").onclick=guard(async()=>{
+    if(file||level().track!=="boss1")return message("Sélectionne Boss 1 pour Rhythm Flight.",true);
     stop();
-    const {deckEditor}=await import("./deck-editor.js");
+    const {flightEditor}=await import("./flight-editor.js");
     const start=$("loop").checked?a:Math.min(cursor,music.duration-1);
-    await deckEditor({audio:level().audio,start,end:$("loop").checked?b:Math.min(start+14,music.duration),difficulty:difficulty()||"normal",studio:dialog,play:playDeck});
+    await flightEditor({audio:level().audio,start,end:$("loop").checked?b:Math.min(start+14,music.duration),difficulty:difficulty()||"normal",studio:dialog,play:playFlight});
   });
   function focus(l) {
     stop();

@@ -166,16 +166,23 @@
     height: 290px;
   }
 }
-#cabinEdit{width:min(96vw,800px);background:#10182c;color:white;border:1px solid #49577a;border-radius:16px;padding:12px;max-height:96dvh;overflow:auto}
-#cabinEdit::backdrop{background:#010414dd}
-#cabinEdit :is(div,form){display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
-#cabinEdit :is(button,input,select){background:#233555;color:white;border:1px solid #466186;min-height:36px;border-radius:8px;padding:4px 8px;max-width:100%}
-#cabinEdit input[type=number]{width:90px}
-#cabinEdit #cab-testDeck{background:#ffd287;color:#112039}
-#cabinEdit canvas{width:100%;background:#070e20;touch-action:none;border-radius:8px}
-#cabinEdit #cab-path{width:min(460px,100%);background:#301e50}
-#cabinEdit p{color:#ffdc91;margin:5px 0}
-#cabinEdit :is(button,select){width:auto;flex:0 1 auto;font-size:13px;margin:0}
-#cabinEdit #cab-score{height:clamp(128px,30dvh,215px)}
-#cabinEdit label{font-size:13px}
-#cabinEdit :disabled{opacity:.5}
+#flightEdit{width:min(97vw,960px);background:#10182c;color:white;border:1px solid #49577a;border-radius:16px;padding:12px;max-height:96dvh;overflow:auto;overscroll-behavior:contain}
+#flightEdit::backdrop{background:#010414dd}
+#flightEdit div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+#flightEdit :is(button,input,select){background:#233555;color:white;border:1px solid #466186;min-height:40px;border-radius:8px;padding:4px 8px;max-width:100%;margin:0;width:auto;font-size:13px}
+#flightEdit input{width:83px}
+#flightEdit :is(#flt-test,#flt-apply){background:#ffd287;color:#112039}
+#flightEdit canvas{width:100%;background:#070e20;touch-action:none;border-radius:8px;height:clamp(168px,30dvh,244px)}
+#flightEdit p{color:#ffdc91;margin:5px 0;font-size:14px}
+#flightEdit label{font-size:13px}
+#flightEdit :disabled{opacity:.5}
+#flightEdit article{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin:6px 0}
+#flightEdit b{letter-spacing:.08em;font-size:14px;margin-right:auto}
+#flightEdit small{color:#abcef3;font-size:12px}
+@media (max-width:620px){
+  #flightEdit article{grid-template-columns:1fr}
+  #flightEdit #flt-road{height:121px}
+  #flightEdit{padding:7px}
+}
+#flightEdit small{letter-spacing:.025em;text-transform:none;font-family:system-ui;display:block;margin:6px 0}
+#flightEdit #flt-score{touch-action:pan-y}

@@ -1,11 +1,10 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-54';
+const version = 'way-run-55';
 const files = [
-  'dual-pods.js','tracks/boss1/dual.json',
-  'deck-editor.js','tracks/boss1/deck-bands.json','deck.js','deck-guide.js','deck-world.js','deck-pods.js','tracks/boss1/deck.json',
+  'flight-editor.js','tracks/boss1/deck-bands.json','flight-path.js','rhythm-flight.js','flight-course.js','tracks/boss1/flight.json',
   'boss-pulse.js',
-  'flight-world.js','aviation.js','immersion.js','cockpit.js','tracks/boss1/flight-mix.json','three.js','pilot-city.js','pilot-fleet.js','assets/pilot/structures.json','assets/pilot/structures-lite.json',
-  'stage.js','stage.css','pilot.js','pilot-art.js','pilot-ship.js','pilot-chart.js','tracks/boss1/pilot.json','live-show.js','live-audio.js',
+  'flight-world.js','cockpit.js','three.js','pilot-city.js','pilot-fleet.js','assets/pilot/structures.json','assets/pilot/structures-lite.json',
+  'stage.js','stage.css','pilot-ship.js','live-show.js','live-audio.js',
   './',
   'tracks/boss1.json',
   'tracks/boss1/music.mp3',

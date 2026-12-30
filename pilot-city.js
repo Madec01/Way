@@ -150,8 +150,14 @@ void main() {
 }
 `;
 
-export function city(scene, route, lite=false, deck=false) {
-  const uniforms = { clockTime: { value: 0 }, dawn: { value: 0 }, pulse: { value: 0 }, crest: {value:-99}, aurora: {value:0} };
+export function city(scene, route, lite = false) {
+  const uniforms = {
+    clockTime: { value: 0 },
+    dawn: { value: 0 },
+    pulse: { value: 0 },
+    crest: { value: -99 },
+    aurora: { value: 0 },
+  };
   const sky = new T.Mesh(
     new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
@@ -190,7 +196,7 @@ export function city(scene, route, lite=false, deck=false) {
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const groups = [];
   const transform = new T.Matrix4();
-  for (let sector = -1; sector < (deck ? 32 : 15); sector++) {
+  for (let sector = -1; sector < 32; sector++) {
     const parts = [];
     const block = (x, y, z, w, h, d, id, type) => parts.push([x, y, z, w, h, d, id, type]);
     const start = sector * 72;
@@ -215,15 +221,15 @@ export function city(scene, route, lite=false, deck=false) {
             if (row > 1 && rand() > 0.64) top += rand() * 26;
             if (t > 32 && t < 46 && rand() > 0.39) top += 23;
             if (t > 54) top += 13;
-            if (deck && t > 73 && t < 107) top *= row===0 ? .24 : .54;
-            if (deck && t > 122 && t < 130) top *= .56;
+            if (t > 73 && t < 107) top *= row === 0 ? 0.24 : 0.54;
+            if (t > 122 && t < 130) top *= 0.56;
           }
-          if(lite && row>2)continue;
+          if (lite && row > 2) continue;
           block(x, (top - 9) / 2, z, w, top + 9, d, id, 0);
           block(x, top + 0.19, z, w + 0.42, 0.38, d + 0.42, id, 1);
           const upper = 1 + rand() * 4;
           block(x, top + upper / 2, z, w * 0.69, upper, d * 0.69, id, 0);
-          if (row < (lite?1:2)) {
+          if (row < (lite ? 1 : 2)) {
             block(x, top + upper + 0.045, z, w * 0.72, 0.09, d * 0.72, id, 2);
             block(x - w * 0.18, top + upper + 0.52, z, w * 0.23, 1, d * 0.42, id, 1);
             if (id > 0.35) {
@@ -260,14 +266,14 @@ export function city(scene, route, lite=false, deck=false) {
   return (t, beat, distance, resonance) => {
     uniforms.clockTime.value = t;
     uniforms.dawn.value = T.MathUtils.smoothstep(t, 20.6, 22.72);
-    if(deck) {
-      const ramp=T.MathUtils.smoothstep;
-      uniforms.dawn.value *= 1-.95*ramp(t,54,76)+.95*ramp(t,119,123);
-      uniforms.aurora.value = ramp(t,72,81.52)-ramp(t,101,109);
-      const age = t - (resonance?.findLast(at=>at<=t) ?? -10);
-      uniforms.crest.value = age < 1.8 ? age*91 : -99;
+    {
+      const ramp = T.MathUtils.smoothstep;
+      uniforms.dawn.value *= 1 - 0.95 * ramp(t, 54, 76) + 0.95 * ramp(t, 119, 123);
+      uniforms.aurora.value = ramp(t, 72, 81.52) - ramp(t, 101, 109);
+      const age = t - (resonance?.findLast(at => at <= t) ?? -10);
+      uniforms.crest.value = age < 1.8 ? age * 91 : -99;
     }
     uniforms.pulse.value = beat;
-    for (const { mesh, start } of groups) mesh.visible = (deck || !(t>10 && t<16)) && start < distance + (lite?121:160) && start + 72 > distance - (!deck&&t>45&&t<53?135:12);
+    for (const { mesh, start } of groups) mesh.visible = start < distance + (lite ? 121 : 160) && start + 72 > distance - 12;
   };
 }

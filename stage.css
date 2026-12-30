@@ -332,28 +332,8 @@
   vertical-align: middle;
 }
 #stage .rig, #stageCard .rig {flex-wrap:wrap}
-#lag50 {width:clamp(64px,14vw,132px);accent-color:#ffc082}
 #stage #switchView{position:absolute;left:3%;top:54px;font:italic 600 12px Barlow;min-height:32px;background:#06132890}
-#stage #cannon{
- position:absolute;right:max(5%,env(safe-area-inset-right));bottom:max(9%,env(safe-area-inset-bottom));
- height:clamp(76px,22vmin,119px);aspect-ratio:1;border:1px solid var(--beam);border-radius:50%;
- color:var(--beam);box-shadow:0 0 22px #00d9ff44;background:conic-gradient(var(--beam) var(--charge),#061a3577 0);
- padding:4px;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent
-}
-#cannon span{display:grid;place-items:center;height:100%;border-radius:50%;background:radial-gradient(#172244f5,#061022);box-shadow:inset 0 0 12px currentColor;font:italic 800 clamp(13px,3.8vmin,18px) Barlow}
-#cannon:active span{background:#38607f}
 #stage[data-mode=pilot] #stageToast{bottom:12%;max-width:48%;white-space:normal;text-align:center}
 #stageCard:has(.rig) .stageActions{flex-wrap:wrap}
 #stage.cockpit #stageToast{bottom:auto;top:12%;font-size:clamp(12px,3.3vmin,16px)}
-#stage.cockpit #cannon{bottom:max(2%,env(safe-area-inset-bottom));right:2.6%;height:clamp(66px,19vmin,114px);border-radius:24%}
-#stage.cockpit #cannon span{border-radius:19%;font-size:clamp(12px,3vmin,18px)}
-@media(orientation:portrait){
- #stage.cockpit #cannon{bottom:22%}
-}
-#stageCard .deckLink{width:100%;margin-bottom:8px;color:#ffddac;border-color:#ffc88288;background:linear-gradient(100deg,#723b57,#28233f);font-weight:800}
-.deckIntro{padding:10px 12px;border-radius:12px;background:linear-gradient(120deg,#223058,#261335);font-size:.92em}
-.deckIntro div{display:flex;flex-wrap:wrap;gap:7px 14px;font-weight:bold;color:#68dfff}
-.deckIntro span:nth-child(2){color:#ff8793}.deckIntro span:nth-child(3){color:#d2a3ff}.deckIntro span:last-child{color:#ffcf77}
 #stageCard summary{cursor:pointer;padding:10px 0;color:#bebde5;font-size:.95em}
-#stageCard #deckBest{margin:0;color:#ffddab}
-#stageCard:has(#deckSolo) .stageActions{flex-wrap:wrap}

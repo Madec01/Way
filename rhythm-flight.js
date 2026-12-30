@@ -1,0 +1,123 @@
+import { samplePath } from './flight-path.js';
+
+const bound = x => Math.max(-1, Math.min(1, x));
+const rate = 120;
+
+export class RhythmFlight {
+  constructor(chart, settings = {}) {
+    this.chart = chart;
+    this.settings = settings;
+    this.cockpit = settings.cockpit;
+    this.motion = settings.motion ?? 0.45;
+    this.start = settings.edit?.start ?? 0;
+    this.end = settings.edit?.end ?? chart.duration;
+    this.tick = Math.ceil(this.start * rate);
+    this.index = chart.gates.findIndex(g => g.time >= this.start);
+    if (this.index < 0) this.index = chart.gates.length;
+    this.first = this.index;
+    const { x, y } = samplePath(chart.path, this.start);
+    this.vx = x;
+    this.vy = y;
+    this.bank = this.pitch = this.peak = this.hits = this.perfect = this.tracking = this.samples = this.precision = 0;
+    this.segment = this.count = 0;
+    this.effects = [];
+    this.feedback = { accuracy: 0, combo: 0, power: 0, score: 0, fluidity: 0, progress: 0 };
+    this.keys = new Set();
+    this.resetInputs();
+  }
+  resetInputs() {
+    this.keys.clear();
+    this.pointer = null;
+    this.x = this.vx;
+    this.y = this.vy;
+  }
+  input(op, id, x, y, t, w, h) {
+    if (op === 'down' && this.pointer == null) {
+      this.pointer = id;
+      this.lastX = x;
+      this.lastY = y;
+      return;
+    }
+    if (this.pointer !== id) return;
+    this.advance(t);
+    if (op === 'move') {
+      // Anchor every displacement to the previous touch. At the edge the
+      // next inward motion always works, even after a long outward stroke.
+      const k = (this.settings.sensitivity ?? 1) / (0.206 * Math.min(w, h));
+      this.x = bound(this.x + (x - this.lastX) * k);
+      this.y = bound(this.y + (y - this.lastY) * k * (this.settings.invert ? -1 : 1));
+      this.lastX = x;
+      this.lastY = y;
+    } else if (op === 'up' || op === 'cancel') this.resetInputs();
+  }
+  key(code, down, t) {
+    this.advance(t);
+    if (down) this.keys.add(code);
+    else this.keys.delete(code);
+  }
+  cross(gate) {
+    const distance = Math.hypot(this.vx - gate.x, this.vy - gate.y) / gate.r;
+    const pass = distance <= 1,
+      perfect = distance <= 0.41;
+    const f = this.feedback;
+    const line = this.count ? this.segment / this.count : 1;
+    this.segment = this.count = 0;
+    this.precision += perfect ? 1 : pass ? 1 - 0.56 * (distance - 0.41) : 0;
+    if (pass) this.hits++;
+    if (perfect) this.perfect++;
+    f.combo = pass ? f.combo + 1 : 0;
+    this.peak = Math.max(f.combo, this.peak);
+    f.power = Math.max(0, Math.min(1, f.power + (perfect ? 0.14 : pass ? 0.06 : -0.18)));
+    f.score += Math.round(((perfect ? 750 : pass ? 450 : 0) + 250 * line) * (1 + 0.025 * Math.min(20, f.combo)));
+    this.effects.push({ t: gate.time, x: this.vx, y: this.vy, pass, perfect, combo: f.combo, gate });
+    if (!this.settings.zen) this.settings.vibrate?.(perfect ? 13 : pass ? 5 : 21);
+  }
+  advance(songTime) {
+    const t = Math.min(songTime, this.end);
+    const { gates, path, radius, duration } = this.chart;
+    const f = this.feedback;
+    // Merge continuous tracking ticks and exact gate timestamps, including
+    // during skipped frames. An input never changes a previous crossing.
+    while (true) {
+      const g = gates[this.index];
+      const next = this.tick / rate;
+      if (g && g.time <= t && g.time < next) {
+        this.index++;
+        this.cross(g);
+        continue;
+      }
+      if (next > t) break;
+      this.tick++;
+      if (this.keys.size) {
+        const k = (2.15 * (this.settings.sensitivity ?? 1)) / rate;
+        this.x = bound(this.x + k * (this.keys.has('ArrowRight') - this.keys.has('ArrowLeft')));
+        this.y = bound(
+          this.y + k * (this.keys.has('ArrowDown') - this.keys.has('ArrowUp')) * (this.settings.invert ? -1 : 1)
+        );
+      }
+      const smooth = this.settings.assist ? 0.195 : 0.43;
+      const dx = (this.x - this.vx) * smooth,
+        dy = (this.y - this.vy) * smooth;
+      this.vx += dx;
+      this.vy += dy;
+      this.bank += (bound(dx * rate * 0.55) * 0.43 - this.bank) * 0.086;
+      this.pitch += (bound(dy * rate * 0.55) * 0.22 - this.pitch) * 0.086;
+      const p = samplePath(path, next);
+      const error = Math.hypot(p.x - this.vx, p.y - this.vy) / radius;
+      const q = Math.max(0, Math.min(1, 1.3 - error));
+      this.segment += q;
+      this.count++;
+      this.tracking += q;
+      this.samples++;
+    }
+    while (this.effects.length && this.effects[0].t < t - 1.6) this.effects.shift();
+    f.fluidity = this.tracking / Math.max(1, this.samples);
+    f.accuracy =
+      this.index > this.first ? (0.75 * this.precision) / (this.index - this.first) + 0.25 * f.fluidity : f.fluidity;
+    f.progress = Math.max(0, t / duration);
+    return f;
+  }
+  frame(t) {
+    return this.advance(t);
+  }
+}
