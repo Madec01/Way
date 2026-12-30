@@ -5,7 +5,7 @@ import {poseRig} from './rig.js';
 import {cityPose,route,district} from './city.js';
 
 const read=file=>readFileSync('tracks/boss1/'+file);
-const models=JSON.parse(read('city.json')), bytes=read('city.bin');
+const models=JSON.parse(read('bays.json')), bytes=read('bays.bin');
 const score=JSON.parse(read('orchestra.json')), curves=JSON.parse(read('city-motion.json'));
 const pose=t=>cityPose(score,curves,t);
 function bounds(name,x=0,z=0,a=0,r=1){

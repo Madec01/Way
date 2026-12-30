@@ -1,3 +1,4 @@
+import {loadMetropolis,orchestraMesh,skylineVertex,skylineFragment} from './metropolis.js';
 import {exposures,veilShader} from './precinct.js';
 import {loadSanctuary,sacredVertex,sacredFragment,sanctuaryMesh} from './sanctuary.js';
 import {cityVertex,cityFragment,cityMesh,loadCity} from './city.js';
@@ -89,6 +90,20 @@ void main(){
   float r=length(p);
   vec3 col=vec3(.009,.013,.054);
   float neb=mist(p*vec2(3.2,6.)+vec2(time*.013,0.));
+  if(battle==3.){
+    float horizon=exp(-abs(p.y-.01)*4.5);
+    float dawn=electric.w;
+    float bridge=smoothstep(124.,159.,travel)*(1.-smoothstep(230.,264.,travel));
+    vec3 nite=mix(vec3(.016,.03,.095),vec3(.096,.174,.26),bridge);
+    vec3 sky=mix(nite,vec3(.325,.16,.312),dawn);
+    float cloud=mist(p*vec2(4.,17.)+vec2(time*.03,0.));
+    sky+=horizon*mix(vec3(.103,.222,.327),vec3(.758,.49,.204),dawn)*(.61+neb*.55);
+    sky+=smoothstep(.31,.77,cloud)*vec3(.16,.10,.079)*(.57+dawn);
+    float disc=length(p-vec2(-.19,.086));
+    sky+=dawn*vec3(1.,.53,.24)*(.38*(1.-smoothstep(.062,.065,disc))+.44*exp(-disc*6.));
+    if(p.y<0.)sky*=.086+.91*exp(p.y*8.);
+    color=vec4(sky,1.);return;
+  }
   float height=battle>.5?.191:(world==3?.115:.064);
   vec2 q=p-vec2(0.,height);
   float radius=(world==3?.115:.09)+.055*opening+movement*.004*beat;
@@ -731,7 +746,7 @@ function create(canvas) {
       );
     }
     const names = [
-      'shade','joints','angles','mount','carving','metal','voices','sacred',
+      'metro','shade','joints','angles','mount','carving','metal','voices','sacred',
       'pose', 'orchestraSpan', 'pipes', 'gate', 'camera',
       'response',
       'cityPulse', 'battle','electric',
@@ -770,7 +785,7 @@ function create(canvas) {
     gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(i, i ? 4 : 3, gl.FLOAT, false, 28, i ? 12 : 0);
   }
-  let veil, mask, temple, artwork, band, instruments, statues, sculpt, active,
+  let municipal, veil, mask, temple, artwork, band, instruments, statues, sculpt, active,
     count,
     sections,
     plants,
@@ -781,6 +796,12 @@ function create(canvas) {
   return (track, t, w, h, beats, fx, m, mid, high) => {
     if (gl.isContextLost()) return false;
     const world = worlds[track] ?? worlds.boss1;
+    const civic=track==='boss1'&&!!m.energy.symphony&&!m.menu;
+    if(band&&(track!=='boss1'||municipal!==civic)){
+      band.dispose();gl.deleteProgram(instruments.p);
+      if(municipal){gl.deleteProgram(veil.p);veil=mask=undefined}
+      band=instruments=undefined;last=-10;
+    }
     const choir = track === 'finalbattle';
     if(!choir && statues){
       statues.dispose();
@@ -828,12 +849,14 @@ function create(canvas) {
     }
     const nave = choir && statues;
     if(track==='boss1' && band===undefined){
+      municipal=civic;
       try{
-        loadCity();
-        band=cityMesh(gl);
+        if(civic)loadMetropolis();else loadCity();
+        band=civic?orchestraMesh(gl):cityMesh(gl);
         if(band){
           const common='#version 300 es\n'+uniforms;
-          instruments=program(common+cityVertex,common+cityFragment);
+          instruments=civic?program(common+skylineVertex,common+skylineFragment):program(common+cityVertex,common+cityFragment);
+          if(civic){veil=program(skyVertex,veilShader);mask=exposures()}
         }
       }catch(error){
         band=null;
@@ -844,7 +867,9 @@ function create(canvas) {
       }
     }
     const orchestra=track==='boss1' && band && !m.menu;
-    if (active !== world) {
+    if (m.prepare) return !!band;
+    // The civic pass draws its own indexed meshes.
+    if (!(civic && band) && active !== world) {
       const vertices = meshFor(world.id);
       const districts = itinerary(track).map(([, , type], i) => district(type, i));
       districts.push(garden(world.id));
@@ -868,7 +893,7 @@ function create(canvas) {
     const dt = t - last;
     // Atelier copies the WebGL buffer after every seek, even at identical times.
     // A presented frame cannot be reused with preserveDrawingBuffer off.
-    const copyForMonitor = track === 'finalbattle' && m.energy.viewportWidth;
+    const copyForMonitor = (track === 'finalbattle'||civic) && m.energy.viewportWidth;
     if (!copyForMonitor && dt >= 0 && dt < 0.014 && canvas.width > 0) return true;
     if (!m.menu && dt > 0.038 && dt < 0.5) slow++;
     else slow = Math.max(0, slow - 1);
@@ -920,8 +945,8 @@ function create(canvas) {
     const fracture = city?.waves.findLast(w => w.kind === 'cut' && w.collision);
     const split = fracture && !fixed && !steady ? city.strength *
       Math.sin(Math.PI * Math.min(1, Math.max(0, (city.t - fracture.time) / .54))) ** 2 : 0;
-    for (const u of hall ? [sky, artwork] : orchestra ? [sky, ground, instruments] : nave ? [sky, ground, geometry, sculpt] : [sky, ground, geometry]) {
-      if (u === ground || u === artwork) {
+    for (const u of hall ? [sky, artwork] : orchestra ? civic ? [sky,instruments]:[sky, ground, instruments] : nave ? [sky, ground, geometry, sculpt] : [sky, ground, geometry]) {
+      if (u === ground || u === artwork || u===instruments) {
         gl.enable(gl.DEPTH_TEST);
         if (world.id === 3) continue;
       }
@@ -932,7 +957,7 @@ function create(canvas) {
       gl.uniform2f(u.response, m.energy.impact ?? 0, m.energy.resonance ?? -1);
       gl.uniform1f(u.pull, m.energy.pull ?? 0);
       gl.uniform1i(u.world, world.id);
-      gl.uniform1f(u.battle, hall ? 2 : track === 'finalbattle' ? 1 : 0);
+      gl.uniform1f(u.battle, civic&&band ? 3 : hall ? 2 : track === 'finalbattle' ? 1 : 0);
       gl.uniform1f(u.orchestraSpan, orchestra ? Math.min(1.38,Math.max(.69,width/height*.74)) : 0);
       gl.uniform4f(u.electric,urban?.age??-1,urban?.force??0,urban?.charge??0,urban?.sunrise??0);
       gl.uniform2f(u.camera, (m.energy.roll ?? 0) + (m.energy.spin ?? 0), m.energy.dive ?? 0);
@@ -985,7 +1010,7 @@ function create(canvas) {
           if (length) gl.drawArrays(gl.TRIANGLES, first, length);
         }
     }
-    if(hall && m.foreground?.length){
+    if((hall||civic&&band) && m.foreground?.length){
       gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);

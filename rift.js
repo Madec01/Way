@@ -1,3 +1,4 @@
+import {loadMetropolis} from "./metropolis.js";
 import { loadSanctuary } from './sanctuary.js';
 import { loadCity } from './city.js';
 import { loadSentinels } from './sentinels.js';
@@ -123,7 +124,7 @@ async function generated(mode, id = current.track, music = buffer, sha = current
 let lines;
 async function loadTrack(id, signal) {
   if (id === 'finalbattle') {loadSentinels();loadSanctuary()}
-  if (id === 'boss1') loadCity();
+  if (id === 'boss1') { loadCity(); loadMetropolis(); }
   if (!lines) {
     const response = await fetch('flow-lines.json', {signal});
     if (!response.ok) throw Error('Trajectoires indisponibles');
@@ -141,6 +142,7 @@ async function loadTrack(id, signal) {
     signal?.throwIfAborted();
   }
   const mode = select.value === 'voyage' && !hasVoyage(id) ? 'normal' : select.value;
+  if (id === 'boss1') await loadMetropolis();
   if (hasVoyage(id)) return { level: await generated(mode, id, music, sha), music };
   const [level, arrangement] = await Promise.all([
     generated(mode, id, music, sha),
@@ -477,6 +479,7 @@ function previewTunnel(chart, notes, t) {
     power: 0,
     extra: 0,
     viewportHeight: height,
+    symphony: chart.track === 'boss1',
     viewportWidth: width,
   });
   if (dest.width !== board.width || dest.height !== board.height) {
@@ -787,7 +790,7 @@ async function start(resume = false) {
     ghost = null;
     $('ghost').hidden = true;
   }
-  prepareGame(resume);
+  prepareGame(resume, !freeMode && !zen && !draft && !take && current.track === 'boss1' && !current.clips);
   fusion = !freeMode && (!draft || draft.sample);
   document.body.classList.toggle('zen', zen);
   if (!resume) {
@@ -1221,6 +1224,7 @@ function frame() {
   }
   (stage ?? power).trance = depth;
   (stage ?? power).fixedStage = excerpt?.stage ?? 0;
+  (stage ?? power).symphony = level.track === "boss1" && !zen && !draft && !take && !level.clips;
   const scene = level.clips ? sceneAt(level.clips, lastDraw) : null;
   const world = scene?.clip.level ?? level;
   if (scene) (stage ?? power).scene = { ...scene, hybrid: level.mode === 'fusion' };

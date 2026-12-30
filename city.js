@@ -6,7 +6,7 @@ import { rigMesh } from './rig.js';
 
 let assets,loading;
 export function loadCity(){
-  return loading ??= Promise.all(['city.json','city.bin','orchestra.json','city-motion.json'].map(async file=>{
+  return loading ??= Promise.all(['bays.json','bays.bin','orchestra.json','city-motion.json'].map(async file=>{
     const r=await fetch('tracks/boss1/'+file);
     if(!r.ok)throw Error(file);
     return file.endsWith('.bin')?r.arrayBuffer():r.json();
@@ -147,7 +147,7 @@ void main(){
 export function cityMesh(gl){
   if(!assets)return;
   const [models,bytes,score,motion]=assets;
-  const {place,draw}=rigMesh(gl,models,bytes);
+  const {place,draw,dispose}=rigMesh(gl,models,bytes);
   const names=['tower','horn','bridge','reactor','spire','lock'];
   function render(u,s,t,compact){
     const first=Math.floor((s.distance+8)/16);
@@ -199,5 +199,5 @@ export function cityMesh(gl){
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
   }
-  return {render,at:(t,steady,live)=>cityPose(score,motion,t,steady,live)};
+  return {render,dispose,at:(t,steady,live)=>cityPose(score,motion,t,steady,live)};
 }

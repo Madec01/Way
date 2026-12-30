@@ -2,6 +2,21 @@
 
 [Jouer](https://madec01.github.io/Way/) · [Atelier](https://madec01.github.io/Way/#atelier) · [Réglages](https://madec01.github.io/Way/#reglages) · [Installer et mettre à jour](https://madec01.github.io/Way/install.html)
 
+### V79 • Boss 1, Orphéon
+
+[Jouer à Boss 1](https://madec01.github.io/Way/#boss1) · [Comparer les cinq tableaux et regarder les traversées](https://madec01.github.io/Way/docs/city79/) · [Dossier de fabrication et preuves](docs/city79/README.md) · [Mesures](docs/city79/mesures.md)
+
+Sélectionner **Classique**, **3D adaptative**, **Caméra douce**. À 22,490 s, les conduits de la rue débouchent sur la place. À 51 s commence le pont des percussions. Dans la chambre mécanique à partir de 88,890 s, les turbines s’écartent et la porte se lève à 122,150 s. La caméra passe sous le bras du Maestro à 131,600 s. Décocher la réduction de mouvement pour la traversée 3D. La caméra fixe conserve le premier tableau.
+
+La chaîne Orphéon reconstruit [la scène Blender](art/city.blend) et les deux fichiers city du décor. Le plan de 94 implantations et les pilotes des animations sont dans [metropolis.js](metropolis.js). Depuis la racine avec Blender 4.3.2 et Node 22 ou plus récent, lancer
+
+```sh
+blender -b -t 3 --python-exit-code 1 -P offline/city-blender.py -- "$PWD"
+blender -b art/city.blend -t 3 --python-exit-code 1 -P offline/city-verify.py -- "$PWD"
+node --test city*.test.js orchestra.test.js
+npm test
+```
+
 ### V78 • Final Battle Drop, la Cour solaire
 
 [Jouer](https://madec01.github.io/Way/#finalbattle) · [Comparer V76 et V78](https://madec01.github.io/Way/docs/cour78/) · [Voir la dernière phrase](docs/cour78/titan.mp4) · [Fabrication et recette](docs/cour78/README.md)
@@ -10,7 +25,7 @@ Choisir **Classique**, **3D adaptative** et **Caméra douce**. Le nouveau décor
 
 ### V77 • Boss 1, la Cité symphonique
 
-[Jouer à Boss 1](https://madec01.github.io/Way/#boss1) · [Voir le pont et les deux drops](docs/city.mp4) · [Ouvrir les modules Blender](art/city.blend)
+[Jouer à Boss 1](https://madec01.github.io/Way/#boss1) · [Voir le pont et les deux drops](docs/city.mp4) · [Ouvrir les modules Blender V77](https://github.com/Madec01/Way/blob/59c75c4/art/city.blend)
 
 Choisir **Classique** et **3D adaptative**. La vidéo monte trois extraits du master avec les notes Normal en prévisualisation, à 20 images/s. La caméra fixe conserve le premier tableau. Le mouvement réduit raccourcit les distances entre quartiers tout en conservant les deux rendez-vous du master.
 
@@ -24,7 +39,7 @@ Choisir **Classique** et **3D adaptative**. La vidéo monte trois extraits du ma
 
 #### Reconstruire le décor
 
-Depuis la racine, avec Blender 4.3.2 et la bibliothèque V75 `art/orchestra.blend`, lancer `blender -b -t 3 -P offline/city-blender.py -- "$PWD"`. Le script regroupe les pièces dans `art/city.blend`, échantillonne les transformations locales et produit `tracks/boss1/city.bin` et `city.json`. Les modules sont séparés dans la scène de travail. Le plan d’implantation en travées de 16 mètres, les variantes miroir, les éclairages et le niveau de détail sont dans `city.js`.
+Pour reconstruire uniquement les anciennes travées V77 avec Blender 4.3.2 et la bibliothèque V75 `art/orchestra.blend`, lancer `blender -b -t 3 --python-exit-code 1 -P offline/bays-blender.py -- "$PWD"`. Le script écrit `art/bays.blend`, `tracks/boss1/bays.bin` et `bays.json`. Les modules sont séparés dans la scène de travail. Le plan d’implantation en travées de 16 mètres, les variantes miroir, les éclairages et le niveau de détail sont dans `city.js`.
 
 Le jeu lit les 127 attaques graves, les percussions et les commandes des cuivres de `orchestra.json`. Les signaux complémentaires à 25 Hz sont déjà fournis dans `city-motion.json`. Leur reconstruction facultative nécessite les sources privées de Boss 1, FFmpeg, NumPy et SciPy. Lancer `python offline/city-score.py DOSSIER_STEMS Boss1-stems-midi.analysis.json`. Aucun fichier audio individuel supplémentaire à télécharger en jeu.
 

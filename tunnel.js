@@ -83,13 +83,17 @@ export function paceFrame(t) {
   if (slowFrames >= 6) panoramaOnly = true;
 }
 
-export function prepareGame(resume = false) {
+export function prepareGame(resume = false, symphony = false) {
   lastSongFrame = undefined;
   slowFrames = 0;
   if (!resume) panoramaOnly = false;
   if (!prepared && !reduced && document.getElementById('quality').value !== 'lite') {
     prepared = true;
     prepareWorld();
+  }
+  if (symphony && prepared && document.getElementById('quality').value !== 'lite') {
+    // Upload the articulated city before Web Audio schedules the countdown.
+    voyage('boss1', 0, 0, 0, null, null, { prepare: true, energy: { symphony: true } });
   }
 }
 export const ready = Promise.all([bg.decode(), orb.decode()]).then(() => {
@@ -332,7 +336,7 @@ function skyline(lights, t, energy) {
 function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
   reflective = false;
   const m = music(t, beats, fx);
-  if(track==="finalbattle") m.foreground=notes;
+  m.foreground=track==="finalbattle"||energy.symphony?notes:null;
   m.energy = energy;
 
   const chapter = energy.fixed ? (energy.fixedStage ?? 0) : chapterAt(track, t, beats, fx);
@@ -428,7 +432,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
       c.fillStyle = 'rgba(1,4,24,' + 0.52 * m.silence + ')';
       c.fillRect(0, 0, W, H);
     }
-    const veil = track === 'finalbattle' && !energy.fixed
+    const veil = energy.symphony ? .075 : track === 'finalbattle' && !energy.fixed
       ? .19 * Number(document.getElementById('sacredLight')?.value ?? 85) / 100 : 1;
     if (m.impact) glow(X, Y, V * 0.91, secondary, m.impact * 0.63*veil);
     if (m.snare) glow(X + m.side * W * 0.4, H * 0.3, V * 0.42, secondary, m.snare * 0.64*veil);
@@ -1606,7 +1610,7 @@ export function render(
     energy.pull = clamp(1 + energy.scene.age / 1.6) ** 2;
   }
   portal(local, beats, fx, preview, spectrum, track, energy, notes);
-  if (!preview && spectrum?.lights && !energy.fixed && !energy.pilot) skyline(spectrum.lights, local, energy);
+  if (!preview && !energy.symphony && spectrum?.lights && !energy.fixed && !energy.pilot) skyline(spectrum.lights, local, energy);
   if (energy.pilot || energy.live) return;
   if(energy.boss)pulseCity(c,W,H,t,energy.boss,energy.trance,reduced);
   if (energy.scene?.gate) gateway(energy.scene, energy.fixed || reduced);
