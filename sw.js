@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-108';
+const version = 'way-run-109';
 const pulseMaster='assets/entrance/first-pulse.mp3';
 const optional=[pulseMaster,'assets/entrance/first-pulse-motion.json'];
 const files = [
@@ -182,7 +182,7 @@ const hashes={
   "pulse-cache.js": "QSN9uVSl1iEIz6+RPZy7mpFI7khK2nKWrKCvRHHsGbw=",
   "pulse-menu.js": "QR1EBUC63aTZw4vPRQx6YJBQpNgHYQ3dNNu8abwQ1tc=",
   "recovery.js": "PwoV5GIf5N9O9KKhEBekdb+nN9tiprUBIJUeo6CYXcM=",
-  "release.js": "8Iv84XQXBVKW9eXXy4mf9wN7/2jwijAAazvitLz7vKo=",
+  "release.js": "aV5JJJd/hgWIkDg2CvzzmdLfnxlE7h24q08mTDmHGp4=",
   "resonance.js": "HuoMpA86jGoJmWxftdfeGW94kxTgzuTTDE76gHClzNc=",
   "resonators.js": "MHhNYgLG2FAzsxy23GO/NXF8/lCC+ZMDfPy/aLi/Ikk=",
   "rhythm-flight.js": "/bLwW/KSusGON0at8qi8ezSJCJB9D7rk/GMavG4tLn0=",
@@ -437,7 +437,7 @@ const hashes={
   "tracks/myboy/bald-female-head.webp": "IWg291b63VQUFqd2vu4zWH3Uf8ugEoBlkn7PJm3GZdc=",
   "tracks/myboy/banks105.json": "ZQZT7XnnrJko2s1SYW3F92gCPASgT2l9DXKgqJ5ENkY=",
   "tracks/myboy/basalt.webp": "gNni6IfA1cw/weBcC+nYMvatDVMvaPYNPJLGXEKvf30=",
-  "tracks/myboy/cover.webp": "ltxiTcbUIzyKbZ57woMj2r15sxmWI3BnkuZhh6aTT7w=",
+  "tracks/myboy/cover.webp": "F+WbrYJ4U+WbgUtL/CynesdwO/ZUgjEA2S/i69E0+UE=",
   "tracks/myboy/crust.json": "d4h9vfnwMLAP/1AHRJmg2+9hedGFUxlAitwqMF9W6rU=",
   "tracks/myboy/divas100.bin": "u3ZZoFXO1XV5UlMo1OjSedJaW4v7YVf9H0R6eFJT3hk=",
   "tracks/myboy/divas100.json": "urNjFxrfMw36I8UUGIWC0hFpJdTvSMBjfrE71GklVpg=",
