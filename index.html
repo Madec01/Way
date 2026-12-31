@@ -24,8 +24,11 @@
   <body>
     <dialog id="studioIdent" aria-label="MaDeC Games présente RIFT">
       <canvas id="identArt" aria-hidden="true"></canvas>
-      <button id="introSound" type="button" hidden>▶ Avec le son</button>
-      <button id="introSkip" type="button">Passer ⟫</button>
+      <p id="preparing" role="status">Préparation du jeu…</p>
+      <span id="loadingR" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><path d="M14 48 21 16H42Q54 16 49 29Q47 35 40 36L46 48H35L28 34 29 30H37Q42 30 41 25L39 24H29L24 48Z"/></svg></span>
+      <button id="enterRift" type="button">Appuyer pour entrer</button>
+      <button id="introSound" type="button" hidden>Activer le son</button>
+      <button id="introSkip" type="button">Passer ›</button>
     </dialog>
     <dialog id="headphones" aria-labelledby="headphoneAdvice">
       <div>
@@ -38,6 +41,7 @@
         <p id="headphoneAdvice">Pour une meilleure expérience, <br>joue au casque.</p>
       </div>
     </dialog>
+    <script src="entrance-sound.js"></script>
     <script src="ident.js"></script>
     <dialog id="welcome" aria-labelledby="guideTitle">
       <div id="guideArt" aria-hidden="true"></div>
@@ -332,7 +336,7 @@
       </details>
       <label>Aide visuelle <select id="guidance"><option value="numbers">Chiffres et cercles</option><option value="rings">Cercles seuls</option><option value="pulse">Billes seules</option></select></label>
       <div id="settingsBody"></div>
-      <label>Piano du menu et de l’intro <input type="checkbox" id="pianoEnabled" checked></label>
+      <label>Son de l’intro et du chargement <input type="checkbox" id="pianoEnabled" checked></label>
       <label>Volume de la musique <input type="range" min="0" max="100" id="volume" /></label>
       <button id="calibrate">Calibrer au toucher</button>
       <p id="advice">Utilise le casque ou le haut-parleur prévu pour jouer.</p>
@@ -458,8 +462,6 @@
       </div>
     </dialog>
     <dialog id="app-dialog"></dialog>
-    <audio id="menuPiano" src="aria.mp3" preload="none" loop></audio>
-    <script src="menu-piano.js"></script>
     <script type="module" src="app-actions.js"></script>
     <script type="module" src="rift.js"></script>
   </body>

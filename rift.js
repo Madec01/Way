@@ -1386,3 +1386,5 @@ try {
   $('start').onclick = () => location.reload();
 }
 $('start').disabled = false;
+
+document.dispatchEvent(new Event('rift-home-ready'));

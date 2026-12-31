@@ -288,7 +288,10 @@ async function startup(){
     if(!applying)finish('Ouverture de RIFT · '+release);
   };
   skip.onclick=()=>finish('Ouverture de RIFT · '+release);
-  panel.showModal();
+  // The opening owns the screen on a normal launch. Deep links and
+  // same-session reloads keep the standalone update dialog.
+  const entrance=document.getElementById('studioIdent');
+  if(!entrance.open) panel.showModal();
   status.textContent='Recherche de mises à jour…';
   paint(1);
   timeout(8000);
@@ -329,8 +332,13 @@ async function startup(){
       if(version!==release){
         if(sessionStorage.riftReloadTarget===version)return finish('Rechargement nécessaire · '+version);
         sessionStorage.riftReloadTarget=version;
+        if(entrance.open)sessionStorage.riftResumeTunnel='1';
         clearTimeout(timer);
         clearTimeout(slow);
+        if(entrance.open && entrance.dataset.phase==='studio'){
+          await Promise.race([new Promise(resolve=>entrance.addEventListener('tunnel',resolve,{once:true})),
+                              new Promise(resolve=>setTimeout(resolve,4500))]);
+        }
         location.reload();
         return;
       }

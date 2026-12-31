@@ -3,7 +3,7 @@ const { chromium } = require('playwright'),
 (async () => {
   const browser = await chromium.launch({
     executablePath: '/usr/bin/chromium',
-    args: ['--autoplay-policy=user-gesture-required'],
+    args: ['--autoplay-policy=document-user-activation-required'],
   });
   try {
     const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -13,24 +13,26 @@ const { chromium } = require('playwright'),
       console.log(e.message);
     });
     await p.addInitScript(() => {
-      const play = HTMLMediaElement.prototype.play;
-      HTMLMediaElement.prototype.play = function () {
-        window.clip = this;
-        return play.call(this);
+      window.contexts=[];
+      window.AudioContext=class extends AudioContext {
+        constructor(...args){super(...args);contexts.push(this)}
       };
     });
     await p.goto(process.argv[2] || 'http://localhost:4142/', { waitUntil: 'commit' });
-    await p.waitForSelector('#introSound:visible', { timeout: 6000 });
-    await p.tap('#introSound');
-    await p.waitForFunction(() => window.clip?.currentTime > 0.08 && !window.clip.paused);
-    const duration = await p.evaluate(()=>clip.duration);
-    assert.ok(Math.abs(duration-7.68)<.06);
-    await p.waitForFunction(()=>clip.currentTime>7.05 && document.querySelector('#studioIdent').open);
-    console.log('Audio enabled',duration);
-    await p.waitForSelector('#studioIdent', { state: 'hidden' });
+    await p.waitForSelector('#studioIdent[data-phase=studio]');
+    if(await p.isVisible('#introSound'))await p.tap('#introSound');
+    await p.waitForFunction(()=>contexts.some(c=>c.state==='running'));
+    await p.waitForSelector('#studioIdent[data-phase=loading] #loadingR:visible');
+    assert.ok(await p.isVisible('#preparing'));
+    await p.waitForSelector('#enterRift:visible');
+    await p.waitForFunction(()=>contexts[0].state==='closed');
+    await p.setViewportSize({width:844,height:390});
+    await p.waitForTimeout(1700);
+    await p.tap('#enterRift');
+    await p.tap('#headphones');
+    await p.setViewportSize({width:390,height:844});
     await p.waitForSelector('#start:enabled');
-    assert.equal(await p.locator('#replayIdent').count(),0);
-    await p.waitForFunction(() => clip.paused);
+    console.log('Title + advice OK');
     const box = await p.locator('#cover').boundingBox();
     const c = await p.context().newCDPSession(p);
     const touch = async (type, dx = 0) =>
@@ -64,8 +66,10 @@ const { chromium } = require('playwright'),
     await p.context().setOffline(true);
     await p.evaluate(() => sessionStorage.removeItem('riftIdent'));
     await p.reload();
-    await p.tap('#introSound');
-    await p.waitForFunction(() => window.clip?.currentTime > 0.1 && !clip.paused);
+    await p.tap('#introSkip');
+    await p.waitForSelector('#loadingR:visible');
+    await p.tap('#enterRift');
+    await p.tap('#headphones');
     console.log('Offline OK');
     assert.deepEqual(errors, []);
   } finally {
