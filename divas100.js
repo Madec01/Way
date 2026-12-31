@@ -1,4 +1,4 @@
-// Les Voix de la caldeira • Mint CC0 portraits, custom bodies and motion. See docs/myboy/V102.md.
+// Les Voix de la caldeira • Mint CC0 portraits and hair, custom bodies and motion. See docs/myboy/V102.md.
 import * as T from './three.js';
 const clamp = x => Math.max(0, Math.min(x, 1));
 function rise(t, a, b) {
@@ -34,7 +34,7 @@ function mesh(read, spec, count, tris, index, winds = 0) {
   const fiber=new Float32Array(count*3);
   for(let n=0;n<spec.cards[index];n++){
     const idx=read(2)*3;
-    fiber[idx]=read();fiber[idx+1]=read()/255;fiber[idx+2]=read()+1;
+    fiber[idx]=(read(2)&65535)/65535;fiber[idx+1]=(read(2)&65535)/65535;fiber[idx+2]=1;
   }
   for(let n=0;n<spec.uvcounts[index];n++){
     const idx=read(2)*3;
@@ -63,26 +63,26 @@ function mesh(read, spec, count, tris, index, winds = 0) {
   const singing={value:0};
   mat.onBeforeCompile=shader=>{
     shader.uniforms.portrait={value:spec.maps[index]};
+    shader.uniforms.locks={value:spec.maps[index+3]};
+    shader.uniforms.tint={value:new T.Vector3(...[[.43,.57,.97],[1.26,.94,.62],[.32,.56,1.15]][index])};
     shader.uniforms.singing=singing;
     shader.vertexShader='attribute vec3 fiber;varying vec3 lockUV;varying vec4 faceCoord;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nlockUV=fiber;faceCoord=vec4(position,skinWeight.y);');
-    shader.fragmentShader='uniform sampler2D portrait;uniform float singing;varying vec4 faceCoord;varying vec3 lockUV;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    shader.fragmentShader='uniform vec3 tint;uniform sampler2D locks;uniform sampler2D portrait;uniform float singing;varying vec4 faceCoord;varying vec3 lockUV;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       if(lockUV.z<-.5){
         vec3 face=texture2D(portrait,lockUV.xy).rgb;
         float lip=1.-smoothstep(.19,.42,abs(faceCoord.x));
         float opening=1.-smoothstep(.04,.31,abs(faceCoord.w-.48));
         vec3 enamel=mix(vec3(.048,.005,.008),vec3(.49,.328,.271),1.-smoothstep(.28,.35,faceCoord.w));
+        float roots=smoothstep(8.13,8.48,faceCoord.y-1.32*smoothstep(-.58,.91,faceCoord.z));
+        face=mix(face,vec3(.014,.009,.012)*tint,roots);
         diffuseColor.rgb=mix(face,enamel,lip*opening*smoothstep(.04,.54,singing)*smoothstep(.81,1.,faceCoord.z));
       }
       if(lockUV.z>.5){
-        float drift=sin(lockUV.y*9.+lockUV.z)*lockUV.y*.15;
-        float u=lockUV.x+drift;
-        float strand=fract(sin(floor(u*43.)+lockUV.z*27.)*174.313);
-        float taper=abs(u-.5)*2.+.24*lockUV.y;
-        if(taper>.79+.21*strand||strand<.048)discard;
-        diffuseColor.rgb*=.49+.82*strand;
-        diffuseColor.rgb+=vec3(.11,.065,.044)*pow(.5+.5*cos(lockUV.y*13.+u+.16*lockUV.z),9.)*strand;
-      }`);
+        vec3 hair=texture2D(locks,lockUV.xy).rgb;
+        float value=dot(hair,vec3(.46,.42,.12));
+        diffuseColor.rgb=mix(vec3(value),hair,tint.x>.9?.82:.13)*tint*1.35;
+      }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif(lockUV.z>.5)roughnessFactor=.65;');
   };
   const body = new T.SkinnedMesh(geo, mat),
     bones = [],
@@ -219,10 +219,10 @@ function pose({ body, parts: b, singing }, i, t, s, clips, waves) {
       const curl=whip(last,j*5+k)+whip(next,j*5+k);
       const orbit=solo*Math.sin((t-lag-119+i*.25)*Math.PI*2/1.34);
       const breeze=(alive+.08)*(1-rest)*(.034+.048*s.fine+.046*s.guitar)*Math.sin(4*t-j-k*.69);
-      const swing=(front?-1.03:1)*curl+.27*orbit+(j===0?.34:.09)*arch;
+      const swing=(front?-.65:1)*curl+.27*orbit+(j===0?.34:.09)*arch;
       const spread=axis(6,lag);
       turn('veil'+j+k,
-        swing*[.78,.65,.31,.14,.08][k]+breeze,
+        swing*[.64,.54,.30,.15,.07][k]+breeze,
         k<2?roll*.13:0,
         side*(spread*.13+Math.abs(curl)*.043)+breeze-roll*.093+.19*orbit);
     }
@@ -240,7 +240,7 @@ export async function createDivas(lite = false) {
     p += n;
     return n === 2 ? view.getInt16(p - 2, true) : view.getUint8(p - 1);
   }
-  spec.maps=await Promise.all(spec.portraits.map(async name=>{
+  spec.maps=await Promise.all([...spec.portraits,...spec.styles].map(async name=>{
     if(typeof document==='undefined')return null;
     const map=await new T.TextureLoader().loadAsync('tracks/myboy/'+name+'.webp');
     map.colorSpace=T.SRGBColorSpace;

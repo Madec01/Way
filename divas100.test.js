@@ -19,7 +19,15 @@ for(const lite of [false,true])test('Caldeira • articulated '+(lite?'mobile':'
       if(fiber.getZ(i)===-1){
         portrait++;
         assert.ok(fiber.getX(i)>=0 && fiber.getX(i)<=1 && fiber.getY(i)>=0 && fiber.getY(i)<=1);
-      }else if(fiber.getZ(i)>0) hair++;
+      }else if(fiber.getZ(i)>0){
+        hair++;
+        assert.ok(fiber.getX(i)>=0 && fiber.getX(i)<=1 && fiber.getY(i)>=0 && fiber.getY(i)<=1);
+        if(body.geometry.attributes.position.getY(i)>9.04){
+          const {skinIndex,skinWeight}=body.geometry.attributes;
+          assert.equal(body.skeleton.bones[skinIndex.getX(i)].name,'head');
+          assert.equal(skinWeight.getX(i),1);
+        }
+      }
     }
     assert.ok(portrait>1000 && hair>1000);
     assert.equal(body.skeleton.bones.filter(b=>b.name.startsWith('veil')).length,60);
