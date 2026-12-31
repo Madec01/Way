@@ -1,4 +1,4 @@
-import {cameraMode,barrelWorld} from './barrel.js';
+import {cameraMode,barrelWorld,ribbonCues} from './barrel.js';
 import {loadCosmos} from './cosmos.js';
 import {loadMetropolis} from "./metropolis.js";
 import { loadSanctuary, prepareCourt } from './sanctuary.js';
@@ -486,7 +486,9 @@ function previewTunnel(chart, notes, t) {
     } else visible.push(n);
   }
   const track = chart.track === 'local' ? 'boss1' : chart.track;
-  render(t, visible, [], false, chart.beats ?? [], chart.fx ?? [], chart.spectrum, track, {
+  const fx=chart.fx ?? [];
+  const cues=barrelWorld(track) && camera.value==='immersive' ? ribbonCues(notes,fx) : fx;
+  render(t, visible, [], false, chart.beats ?? [], cues, chart.spectrum, track, {
     power: 0,
     extra: 0,
     viewportHeight: height,
@@ -840,8 +842,11 @@ async function start(resume = false) {
     if(bossPulse){
       fitThumbs(session.notes,{short:.63,normal:.87,wide:1.04}[$('thumbSpan').value]);
       // A drop already played with a long ribbon gets one roll, not two.
-      const flows=session.notes.filter(n=>barrelWorld(level.track)?n.kind==='flow' && n.end-n.time>=2.55:n.thumb && n.end-n.time>=3.2);
-      bossPulse.motionFx=level.fx.map(f=>f.type==='drop' && flows.some(n=>f.time>=n.time-6 && f.time<n.end) ? {...f,ribbonRoll:true}:f);
+      if(barrelWorld(level.track)) bossPulse.motionFx=ribbonCues(session.notes,level.fx);
+      else {
+        const flows=session.notes.filter(n=>n.thumb && n.end-n.time>=3.2);
+        bossPulse.motionFx=level.fx.map(f=>f.type==='drop' && flows.some(n=>f.time>=n.time-6 && f.time<n.end) ? {...f,ribbonRoll:true}:f);
+      }
     }
     if (!draft || draft.sample) markResonance(session.notes, level.fx);
     session.zen = zen;

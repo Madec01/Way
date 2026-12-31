@@ -21,3 +21,12 @@ export function cameraMode(global,local){
   if(global==='immersive'||global==='off'||global==='stable')return global;
   return local && local!=='auto'?local:global;
 }
+
+// Both the Atelier and the player use the full chart to reserve the drop.
+// A preview only sends nearby heads to the rasterizer, which is too late
+// to decide whether to start a second turn.
+export function ribbonCues(notes,fx){
+  const flows=notes.filter(n=>n.kind==='flow' && n.end-n.time>=2.55);
+  return fx.map(f=>f.type==='drop' && flows.some(n=>f.time>=n.time-6 && f.time<n.end)
+    ? {...f,ribbonRoll:true} : f);
+}

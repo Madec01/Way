@@ -28,3 +28,12 @@ test('Two thumbs launch one turn, frame sampling and seeking agree',()=>{
   const twins=[1,-1].map(side=>({...note,side,duet:'twin'}));
   for(const t of [4,2,5.9,3,4,4.7,6])assert.equal(ribbonAngle(twins,t),ribbonAngle(twins.slice(0,1),t));
 });
+import {ribbonCues} from './barrel.js';
+test('Atelier and live playback reserve one rotation without writing to the original score',()=>{
+  const fx=[{type:'drop',time:2},{type:'drop',time:15},{type:'accent',time:3}];
+  const next=ribbonCues([note],fx);
+  assert.equal(next[0].ribbonRoll,true);
+  assert.strictEqual(next[1],fx[1]);
+  assert.strictEqual(next[2],fx[2]);
+  assert.equal(fx[0].ribbonRoll,undefined);
+});
