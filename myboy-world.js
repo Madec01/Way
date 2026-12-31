@@ -1,3 +1,4 @@
+import {danceStage,danceCamera} from './dance113.js';
 import {geology} from './geology105.js';
 import {sites} from './route105.js';
 import * as T from './three.js';
@@ -11,12 +12,17 @@ export async function makeWorld(film, lite, query = new URLSearchParams()) {
     camera = new T.PerspectiveCamera(48, 1, 0.08, 165);
   scene.background = new T.Color(0x151d34);
   scene.fog = new T.FogExp2(0x29304d, 0.013);
+  const basin=new T.Group();
+  scene.add(basin);
   const [data, divas, volcano, terrain, rocks] = await Promise.all([
     fetch('tracks/myboy/sync.json').then(r => r.json()),
     query.has('mountainOnly') ? null : import('./singers112.js').then(m => m.createDivas(lite)),
     createVolcano(lite),
-    landscape(scene, lite), geology(scene,lite),
+    landscape(basin, lite), geology(basin,lite),
   ]);
+  // The sky and volcano stay on the horizon as the floor descends.
+  scene.add(...basin.children.filter(o=>o.geometry?.type==='SphereGeometry' && o.renderOrder===-3));
+  const stage=divas && danceStage(scene,basin,divas.actors);
   const score = createScore(data);
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   volcano.mountain.position.set(5,-6,-54);
@@ -60,6 +66,7 @@ export async function makeWorld(film, lite, query = new URLSearchParams()) {
       camera.zoom=1/(1+.24*close+.39*spin);
       camera.updateProjectionMatrix();
     }else if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
+    danceCamera(camera,shot,aspect,mode);
     camera.rotateZ(turn);
     const cue = calderaCue(t);
     const { blast, front, aurora } = cue;
@@ -87,6 +94,12 @@ export async function makeWorld(film, lite, query = new URLSearchParams()) {
       divas.actors[1].position.y=1-11*(1-smooth(42.7,45.1,t));
       divas.actors[2].position.y=3-12*(1-smooth(63.3,65.85,t));
       divas.update(Number(query.get('pose')??t), reduced?.matches?'off':mode);
+    }
+    if(stage){
+      const dance=stage(t,s,gain);
+      fill.intensity+=dance*.94;
+      edge.intensity+=dance*.84;
+      rim.intensity+=dance*1.6*gain;
     }
     web.render(scene, camera);
     return s;

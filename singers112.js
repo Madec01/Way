@@ -43,16 +43,23 @@ export async function loadTrio(THREE, loader, baseURL, lite=false) {
     mixer.update(0);
     const rest=bones.map(o=>o.quaternion.clone());
     const full=bones.map(o=>o.quaternion.clone());
+    const hips=bones.find(o=>o.name==='root');
+    const quietPosition=hips.position.clone(),livePosition=hips.position.clone();
     let last=-1;
     function set(t,mode){
       const amount=mode==='off'?.24:mode==='soft'?.56:1;
       // The mixer skips writes on repeated samples. Restore its unblended pose.
       if(last!==1 && last!==-1)for(let i=0;i<bones.length;i++)bones[i].quaternion.copy(full[i]);
+      if(last!==1 && last!==-1)hips.position.copy(livePosition);
       action.time=Math.min(clip.duration,Math.max(0,t));
       mixer.update(0);
       if(amount!==1)for(let i=0;i<bones.length;i++){
         full[i].copy(bones[i].quaternion);
         bones[i].quaternion.slerp(rest[i],1-amount);
+      }
+      if(amount!==1){
+        livePosition.copy(hips.position);
+        hips.position.lerp(quietPosition,1-amount);
       }
       last=amount;
     }

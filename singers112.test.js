@@ -12,6 +12,8 @@ for(const lite of [true,false])test('My Boy • '+(lite?'Lite':'HD')+' • absol
   const bytes=await readFile(new URL(url));
   const result=await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'');
   assert.deepEqual(result.animations.map(a=>a.name),['MyBoy']);
+  assert.equal(result.animations[0].tracks.length,178);
+  assert.ok(result.animations[0].tracks.some(t=>t.name==='root.position'));
   return result;
  }},new URL('./tracks/myboy/models/',import.meta.url),lite);
  assert.equal(files.length,3);
@@ -31,15 +33,26 @@ for(const lite of [true,false])test('My Boy • '+(lite?'Lite':'HD')+' • absol
    });
    assert.equal(hair,128);assert.equal(bones,203);assert.equal(expressions.length,4);
    assert.ok([...rotations,...expressions].every(Number.isFinite));
-   return {rotations,expressions};
+   return {rotations,expressions,hips:actor.getObjectByName('root').position.toArray()};
   });
  };
+ const rest=pose(10),live=pose(101);
+ for(const [mode,weight] of [['soft',.56],['off',.24]]){
+  const reduced=pose(101,mode);
+  for(let i=0;i<3;i++){
+   const quiet=new T.Vector3().fromArray(rest[i].hips);
+   const full=new T.Vector3().fromArray(live[i].hips);
+   assert.ok(quiet.distanceTo(full)>.001);
+   assert.ok(quiet.lerp(full,weight).distanceTo(new T.Vector3().fromArray(reduced[i].hips))<1e-6);
+  }
+  assert.deepEqual(reduced,pose(101,mode));
+ }
  const first=pose(12);
  trio.actors[1].visible=false;
  const next=pose(33.2);
  assert.deepEqual(first[1],next[1]);assert.notDeepEqual(first[0],next[0]);
  trio.actors[1].visible=true;
- for(const t of [32.71,75.85,108.21,162.14,198,202.56]){
+ for(const t of [32.71,75.85,86.64,94.73,97.42,99,102,105,108.21,111,162.14,198,202.56]){
   const normal=pose(t);
   assert.deepEqual(pose(t),normal);
   pose(10);assert.deepEqual(pose(t),normal);
