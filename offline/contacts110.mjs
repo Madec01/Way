@@ -60,3 +60,18 @@ if(process.argv.includes('--bake')){
   fs.closeSync(out)
  }
 }
+
+// Both wrist centres must flank the ring in the shared carrier frame
+// throughout the transfer, also if the timeline is sampled backwards.
+for (const hz of [30,60,120]) {
+ for(let i=0;i<=Math.floor(.19*hz);i++){
+  const t=185.55-i/hz
+  for(const [index,sign,yaw] of [[0,1,.36],[1,-1,-.39]]){
+   const actor=robots[index]
+   actor.pose(t,score(t))
+   actor.group.rotation.y=yaw
+   const grip=actor.hand(sign).applyQuaternion(actor.group.quaternion)
+   assert(Math.abs(grip.x-sign*.81)<1e-6&&Math.abs(grip.y-1.24)<1e-6&&Math.abs(grip.z-.32)<1e-6)
+  }
+ }
+}

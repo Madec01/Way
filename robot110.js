@@ -167,7 +167,10 @@ export async function createRobot(i,lite){
   const tap=(!i?hit(30.43)+hit(30.73)+hit(32.65)+hit(32.94)+hit(186.94)+hit(187.37)+win(3.51,6.7)*kick+win(13.02,13.47,.05)*abs(sin(t*29)):0)+sig*(smooth(1-cycle/.38)+smooth(1-abs(cycle-.58)/.32))
   const slide=(!i?hit(30.22,.19)*.36+hit(32,.36)*.38+hit(34.67,.43):0)+sig*smooth(1-abs(cycle-2.95)/.9)
   const greet=watch?0:big?win(73.57,74.33):win(72.68,74.24)
-  const give=watch?0:win(74.02,74.82)+win(184.57,186.44,.55)
+  const give=watch?0:win(74.02,74.82)
+  // Place both grippers on opposite edges of the washer, in deck space.
+  // Cargo offers it first, then keeps his grip until Étincelle has closed his.
+  const offer=big?win(184.16,186.39,.76):win(184.63,186.72,.63)
   const pick=big?hit(74.075,.28):0
   const balance=!i?win(65.48,68.8,.37):0
   const bye=watch?0:win(big?111.28:110.8,big?112:111.52)+win(170.59,171.27)
@@ -234,6 +237,10 @@ export async function createRobot(i,lite){
     p.lerp(V(e*.53,.11,.45),pick)
     p.lerp(V(e*.41,hy+.43,.5),sig)
     p.y+=tap*.106+shoulder*.19
+    if(offer&&!watch){
+     const reach=V(.81*e,1.24,.32).applyAxisAngle(Y,big?.39:-.36)
+     p.lerp(reach.multiplyScalar(1/scale),offer)
+    }
    }else p.lerp(V(e*.56+.15*sin(t*19),hy+.91,.29),bye)
    const elbow=V(e*.56,-.63,-.69)
    foot.rotation.set(0,.12*e,0)
@@ -253,6 +260,7 @@ export async function createRobot(i,lite){
    solve(m['thigh'+n],m['shin'+n],socket,ankle,knee,leg)
    solve(m['arm'+n],m['piston'+n],shoulderJoint,p,elbow,.31)
    hand.rotation.set(front?.87*tap:0,0,e*(front?-.31*greet:.41*bye))
+   if(front&&!watch)hand.rotation.z-=e*offer*1.22
    for(const g of ['index','grip']){
     const digit=m[g+n]
     digit.position.set(g==='index'?.046:-.046,.044,0)

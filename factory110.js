@@ -65,6 +65,9 @@ async function machinery(scene,lite,source,cast,web){
  const clamp=ring(hero.group.parent,nickel,.145,.041,0,0,0);
  const tether=add(hero.group.parent,new T.CylinderGeometry(.032,.032,1,8),dark);
  const washer=ring(scene,new T.MeshPhongMaterial({color:0xffae46,emissive:0x924408}),.14,.047,0,0,0);
+ washer.name='Rondelle';
+ ring(washer,nickel,.108,.011,0,0,.03);
+ const rim=ring(washer,orange,.15,.009,0,0,.05);
  const shutter=group(big.group.parent);
  box(shutter,metal,0,1.37,1.39,2.1,2.96,.14);
  for(let j=0;j<9;j++)box(shutter,j===5?blue:nickel,0,.2+j*.31,1.47,2,.034,.035);
@@ -130,7 +133,7 @@ async function machinery(scene,lite,source,cast,web){
   const away=win(t,98,105,109.62,111.7);
   const approach=win(t,0,6,29,33)*m;
   const close=win(t,69,72,74,75);
-  const dist=m===0?5.8/Math.pow(width,.83):(3.76-.83*approach+.9*duo+.97*battle+.32*sin(t*.71)*m+away*6+.68*win(t,150,156,179,183)-.88*end+1.26*win(t,74.9,77.4,82.5,85.6))/Math.pow(width,.83);
+  const dist=m===0?5.8/Math.pow(width,.83):(3.76-.83*approach+.9*duo+.97*battle+.32*sin(t*.71)*m+away*6+.68*win(t,150,156,179,183)-1.37*end+1.26*win(t,74.9,77.4,82.5,85.6))/Math.pow(width,.83);
   const rail=z-dist;
   sideLight.position.set(-1.6,2.3,rail+1.22);
   sideLight.intensity=s.glow*(.35+ease(t,2.1,3.4)*(2.1+1.7*s.kick+1.24*energy));
@@ -179,10 +182,13 @@ async function machinery(scene,lite,source,cast,web){
   tether.position.set(0,3.8+3*release,-.33);tether.scale.y=5.5;
   washer.visible=t>=21.6&&(t<25||t>=67.98);
   if(washer.visible){
-   const roll=ease(t,21.6,25),pick=ease(t,73.94,74.075),give=ease(t,185.1,185.55);
+   const roll=ease(t,21.6,25),pick=ease(t,73.94,74.075),give=ease(t,185.36,185.55);
    washer.position.set(l-.65+roll*2.08+duo*.19,.16+.94*(1-roll),rail+.5);
-   if(pick>0)washer.position.lerp(at(big,-1),pick);
-   if(give>0)washer.position.lerp(at(hero,1),give);
+   // Both targets coincide throughout the exchange. No free flight.
+   const show=win(t,184.16,184.92,186.09,186.72);
+   if(pick>0)washer.position.lerp(at(big,-1).add(V(-.2*show,0,.1*(1-show))),pick);
+   if(give>0)washer.position.lerp(at(hero,1).add(V(.2*show,0,.1*(1-show))),give);
+   rim.scale.setScalar(1+.12*win(t,185.45,185.55,185.66,186));
    washer.rotation.set(.36*pick,.41,roll*18+pick*3+give*2);
   }
   const open=ease(t,171.319,173.24);
@@ -193,7 +199,7 @@ async function machinery(scene,lite,source,cast,web){
   ball.scale.setScalar(.29+.94*open);ball.position.set(0,3.39+.24*open+3*(1-ease(t,148,150)),rail-2);
   spot.position.copy(ball.position);spot.intensity=ball.visible?s.glow*(open?6+4*s.kick:1.6):0;
   ranks(t,s,rail);
-  const focus=lead*.79+.45*(answer-take);
+  const focus=lead*.79+.45*(answer-take)-.6*ease(t,186,187.25);
   cam.position.set(.35*sin(t*.57)*m,1.55+.24*sin(.5*t)*m,z);
   cam.fov=52+m*(9*away+4*battle);
   cam.lookAt(focus*m,.91+.08*duo*m,rail);cam.rotateZ(turn);
@@ -235,6 +241,11 @@ async function chorus(scene,source,lite){
   const dance=(1-freeze)*(1-ease(t,183.36,183.7));
   const spin=s.motion*PI*(ease(t,111.928,126.86)+.5*ease(t,141.66,152.815)-ease(t,156.492,170.86));
   const reveal=ease(t,152.815,156.492);
+   // Echo Étincelle’s two taps, shoulder lock and delayed shoe slide.
+   const phrase=win(t,156.492,156.72,163.63,163.9)+win(t,172.5,172.74,174.98,175.2)+win(t,178.7,178.93,183.48,183.7);
+   const cycle=((s.beat-.21)%4+4)%4;
+   const hit=(centre,span)=>phrase*(1-ease(Math.abs(cycle-centre),0,span));
+   const finger=hit(0,.38)+hit(.58,.32),shoulder=hit(1.6,.48),slide=hit(2.95,.9);
   batch.count=far.count=0;
   for(const {start,tier,angle,delay,n:id} of bays){
    if(t<start-3)break;
@@ -244,11 +255,6 @@ async function chorus(scene,source,lite){
    const active=ease(t,start+delay,start+delay+.43)*dance;
    const a=angle+spin+tier*.14*reveal,rad=(near?3.5:5.4)-tier*.09;
    const wave=(s.beat-(t<156||t>163.9?delay*1.6+tier*.26:0))*PI;
-   // Echo Étincelle’s two taps, shoulder lock and delayed shoe slide.
-   const phrase=win(t,156.492,156.72,163.63,163.9)+win(t,172.5,172.74,174.98,175.2)+win(t,178.7,178.93,183.48,183.7);
-   const cycle=((s.beat-.21)%4+4)%4;
-   const hit=(centre,span)=>phrase*(1-ease(Math.abs(cycle-centre),0,span));
-   const finger=hit(0,.38)+hit(.58,.32),shoulder=hit(1.6,.48),slide=hit(2.95,.9);
    const step=sin(wave)*active*(1-phrase),jolt=Math.max(0,sin(wave*2))*active;
    const scale=near?.92:.78;
    // The first pairs overtake the gondola on the spiral to the outside ring.
@@ -257,21 +263,22 @@ async function chorus(scene,source,lite){
    root.position.set(sin(a)*(rad+pass),1.3-cos(a)*(rad+pass),rail+pass*14-(near?3.1:5+tier*1.73)-9*(1-ease(t,start-3,start))+.4*sin(a*2));
    root.rotation.z=a;root.updateMatrix();
    const shell=id%3===0?6:0,light=3+id%3;
-   part(1,0,-.12,0,1.79,.24,1.33);
+   const distant=layer===far;
+   if(!distant)part(1,0,-.12,0,1.79,.24,1.33);
    part(light,0,-.1,.69,1.54,.034,.02);
    if(waking<1)part(1,0,1+2.35*waking,.53,1.51,2.09,.12);
    if(!waking)continue;
    const hip=.77+.072*jolt,lean=.16*step-.1*slide;
    part(shell,lean,hip+.2,0,.53,.52,.33,-lean);
-   part(2,lean,hip+.2,.19,.31,.25,.07);
+   if(!distant)part(2,lean,hip+.2,.19,.31,.25,.07);
    part(light,lean,hip+.2,.24,.14,.12,.02);
    part(shell,lean*1.5,hip+.73-.19*(1-waking),0,.64,.47,.45,-lean);
-   part(2,lean*1.5,hip+.73,.19,.58,.32,.13,-lean);
+   if(!distant)part(2,lean*1.5,hip+.73,.19,.58,.32,.13,-lean);
    part(t>185&&sin(id*.2+8*t)>.67?2:light,lean*1.5,hip+.73,.27,.39,.082,.02,-lean);
    for(const side of [-1,1]){
     const kick=Math.max(0,side*step),x=side*.19+.16*step+(side>0?.23*slide:0);
     part(1,x,hip*.5+kick*.1,0,.19,hip-kick*.2,.2,-.18*step);
-    part(shell,x+.06*step,.1+kick*.2,.06,.24,.18,.38);
+    if(!distant)part(shell,x+.06*step,.1+kick*.2,.06,.24,.18,.38);
     const v=side*step*(id%2&&t>163.9?-1:1)+(side>0?.52*shoulder:0);
     part(shell,lean+side*.4,hip+.21+v*.17,0,.18,.48,.21,side*(.4+v));
     part(light,lean+side*(.51+.1*v),hip+.22+v*.44+(side>0?.19*phrase+.1*finger:0),.13,.2,.29,.26,side*v);
@@ -280,7 +287,13 @@ async function chorus(scene,source,lite){
   }
   for(const mesh of [batch,far]){
    mesh.visible=mesh.count>0;
-   if(mesh.visible){mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true}
+   if(mesh.visible){
+    for(const attr of [mesh.instanceMatrix,mesh.instanceColor]){
+     attr.clearUpdateRanges();
+     attr.addUpdateRange(0,mesh.count*attr.itemSize);
+     attr.needsUpdate=true;
+    }
+   }
   }
  };
 }
@@ -289,7 +302,9 @@ export async function backdrop(lite){
  const {web,draw}=await stage(canvas,lite);
  let last=-Infinity;
  return (ctx,w,h,t,mode,limited,monitor,turn)=>{
-  const scale=Math.min(1.45,Math.sqrt((lite||limited?190000:510000)/(w*h)));
+  // Lower only the background resolution when the stands fill up.
+  const budget=lite||limited?(t>=139.56?135000:190000):510000;
+  const scale=Math.min(1.45,Math.sqrt(budget/(w*h)));
   const W=Math.round(w*scale),H=Math.round(h*scale);
   ctx.clearRect(0,0,w,h);
   if(canvas.width!==W||canvas.height!==H)web.setSize(W,H,false);

@@ -1,4 +1,4 @@
-# Robotic Dance Battle · V110 locale
+# Robotic Dance Battle · V110
 
 Dans Jouer ou Musiques, choisir Robotic Dance Battle. Le lien local /#roboticdancebattle lance la sélection Normal et /#roboticdancebattle-voyage ouvre Voyage. Pour la version courte, choisir Final. Le master démarre alors à 110,068 s. La première action est à 111,928 s.
 
@@ -29,7 +29,7 @@ Le duo pivote sur ses supports, les rangées se réveillent en canon, puis les d
 
 - Le test de la PWA utilise Chromium en portrait 390 × 844 avec toucher simulé, sélection depuis Musiques, score, pause, reprise et rechargement hors connexion après ouverture du titre. Des contrôles par images ont aussi été faits en paysage, en caméra fixe et en rotation immersive. Les captures vidéo utilisent la scène de jeu et Session, avec temps injecté à 18 images/s, audio du master et superposition des notes. Elles ont été assemblées avant la dernière simplification des figurants. Elles ne mesurent pas la cadence réelle. Les comparaisons de danse sont des rendus de travail.
 - Le visionnage a porté sur des images extraites à plusieurs instants des séquences. Ni visionnage humain intégral en temps réel, ni écoute au casque, ni mesure sur téléphone Android. La fluidité de la foule est à confirmer.
-- Le contrôle des silhouettes et des appuis reste partiel. Les personnages principaux se déplacent sur des nacelles qui accompagnent souvent la caméra. Le passage de la rondelle sous le volet reste suggéré hors champ. Le projecteur et la boule sont stylisés. Les figurants partagent des cycles de gestes simplifiés. Le mouvement des mains pendant la remise de la rondelle et la prise de poids de Cargo méritent encore une passe. Les détails de mise en scène ne sont donc pas tous validés.
+- Le contrôle des silhouettes et des appuis reste partiel. Les personnages principaux se déplacent sur des nacelles qui accompagnent souvent la caméra. Le passage de la rondelle sous le volet reste suggéré hors champ. Le projecteur et la boule sont stylisés. Les figurants partagent des cycles de gestes simplifiés. La prise de poids de Cargo mérite encore une passe. Les détails de mise en scène ne sont donc pas tous validés.
 
 ## Reproduire les contrôles
 
@@ -43,4 +43,14 @@ Depuis la racine du dépôt, servir le jeu avec python3 -m http.server 4798 --bi
     node offline/review110.cjs 4798 /tmp/frames 576x324 play 0 188.8 18
     node offline/review110.cjs 4798 /tmp/mesures 780x390 bench
 
-Version de travail privée. Aucun déploiement GitHub Pages.
+## Passe de publication
+
+[Ouvrir le morceau dans RIFT](https://madec01.github.io/Way/#roboticdancebattle)
+
+![La rondelle entre les deux pinces à la fin de la battle](Transmission.jpg)
+
+Cargo avance le bras avant Étincelle. Entre 185,36 et 185,55 secondes, les deux pinces sont sur les côtés opposés de la rondelle. Le test offline/contacts110.mjs vérifie les pivots à 30, 60 et 120 Hz. Les trois personnages ont été réexportés dans Choregraphie.blend.
+
+Les gradins distants utilisent moins de surfaces. Le budget du fond en qualité légère passe à 135 000 pixels à partir de 139,56 s, sans toucher à la résolution de la couche des notes. Le relevé publication.json donne 21,3 i/s vers 158 s et 22,1 i/s vers 179 s sur la même machine de rendu logiciel. Le test ne permet pas de confirmer 60 i/s sur Android.
+
+Le master, la conduite musicale, les modèles et les partitions sont dans le dépôt. Les archives de stems et de MIDI restent privées.
