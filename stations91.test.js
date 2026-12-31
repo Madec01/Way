@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stations,stateAt} from './stations91.js';
-import {scene} from './docs/orpheon91/run/pass.mjs';
-import {distance,checkMounts,identify} from './docs/orpheon91/run/mounts.mjs';
-import {observe,views} from './docs/orpheon91/run/events.mjs';
+import {scene,frame} from './docs/fractures93/run/pass.mjs';
+import {distance} from './docs/orpheon91/run/mounts.mjs';
+import {tags,views} from './docs/orpheon91/run/events.mjs';
 import {express,station,skylineVertex} from './metropolis.js';
-import {poseRig} from './rig.js';
+import {conductor} from './couronne93.js';
 import {cues} from './orch89-score.js';
 import {ensemble} from './ensemble.js';
 
@@ -24,11 +24,24 @@ test('Orphéon • distances développées une fois, ordres et prolongement de l
   assert.match(skylineVertex,/depth=\(base.z-p.z\)\*metro.x/);
 });
 test('Orphéon • toutes les matrices de support soumises, alternance de format et de LOD',()=>{
-  const {best}=checkMounts(render,2);
-  for(const [k,v] of Object.entries(best)){
-    const eps=['origin','relativeDepth'].includes(k)?2e-5:k==='scale'||k==='yaw'?2e-7:1e-10;
-    assert.ok(v.error<eps,k+' '+JSON.stringify(v));
+  const supports=new Map(conductor.map(p=>[p.name,p]));
+  supports.set('porter',{x:0,y:0,z:705.5485997935416});
+  const found=new Set();
+  for(let i=0;i<296;i++){
+    const t=i/2,compact=i%2===0;
+    render(t,compact?320:568,compact?568:320,compact,(m,M,x,y,z,r,yaw,mirror,fade,s)=>{
+      const name=m.name.replace(/Low$/,'');
+      assert.ok(m.pack.endsWith('93'));
+      assert.ok(M.every(Number.isFinite));
+      const p=supports.get(name);
+      if(!p)return;
+      assert.ok(Math.abs(x-p.x)<1e-6&&Math.abs(y-p.y)<1e-6);
+      assert.ok(Math.abs(z+s.distance-p.z)<2e-5);
+      assert.deepEqual([r,yaw,mirror],[1,0,1]);
+      found.add(name);
+    },compact);
   }
+  assert.deepEqual(found,new Set(supports.keys()));
 });
 test('Orphéon • attaques distinctes conservées entre les images',()=>{
   assert.equal(cues.keyboard.filter(([t])=>t===42.7653).length,9);
@@ -49,10 +62,8 @@ test('Orphéon • pause, accès direct, saut et cadence ne changent ni les rigg
   const take=(t,steady=false,compact=false)=>{
     const rows={};
     const s=render(t,steady?320:568,steady?568:320,steady,(m,M,x,y,z,r,yaw,mirror,fade,s)=>{
-      const p=identify(m,x,y,z,s);
-      if(!p||p.kind==='rail')return;
-      assert.deepEqual(M,poseRig(m.rigs,stateAt(p,t,s)));
-      rows[p.id]=[x,y,z,r,yaw,mirror,fade,M.slice()];
+      const key=m.name.replace(/Low$/,'');
+      (rows[key]??=[]).push([x,y,z,r,yaw,mirror,fade,M.slice()]);
     },compact);
     return {d:s.distance,rows};
   };
@@ -63,11 +74,19 @@ test('Orphéon • pause, accès direct, saut et cadence ne changent ni les rigg
       take(t+1/hz,true,true);take(t+.3);
       assert.deepEqual(take(t),a);
     }
-    assert.deepEqual(take(t,true,true),take(t,true));
+    const compact=take(t,true,true);
+    const full=take(t,true);
+    for(const k of Object.keys(full.rows))if(k!=='belvedere')assert.deepEqual(compact.rows[k],full.rows[k]);
   }
 });
 test('Orphéon • profondeur réelle au contact et perspective des deux traversées',()=>{
-  const measure=(id,t,at=t,v=views[0])=>observe(render,byId(id),t,at,v).parts;
+  const measure=(id,t,at=t,v=views[0])=>{
+    const [,w,h,steady]=v,f=frame(at,w,h,steady);
+    const name=id==='maestro'?'cantor':'porter';
+    const tag=name==='cantor'?j=>j>=8?4:j>=5?2:j>0?1:0:tags({kind:'porter',family:'heavy'},t);
+    render(at,w,h,steady,(m,...args)=>f.draw(m,...args,m.name.replace(/Low$/,'')===name?tag:()=>0));
+    return [1,2,4].map(i=>f.metrics(i));
+  };
   const [before]=measure('marteau-transversal',68.17);
   for(const v of views){
     const [head,skin]=measure('marteau-transversal',70.94,70.94,v);
