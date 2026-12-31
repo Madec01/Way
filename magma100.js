@@ -1,0 +1,331 @@
+// Caldeira • Y-up conversion and authored keyframes from offline/magma100.py
+import * as T from './three.js';
+const { sin, cos } = Math;
+const smooth = (a, b, t) => T.MathUtils.smoothstep(t, a, b);
+const noise = `
+float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n(vec2 p){
+ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+`;
+const vertexShader = `
+varying vec2 v;varying vec3 p;
+void main(){
+ v=uv;p=position;
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+}`;
+function molten() {
+  return new T.ShaderMaterial({
+    side: T.DoubleSide,
+    vertexShader,
+    uniforms: { t: { value: 0 }, heat: { value: 0 }, reach: { value: 0 } },
+    fragmentShader: `
+    varying vec2 v;varying vec3 p; uniform float heat,t,reach;
+    ${noise}
+    void main(){
+      float flow=n(vec2(v.x*1.6,v.y*29.-t*1.4)+p.x*.4);
+      float vein=smoothstep(.04,.44,1.-abs(v.x-.5)*2.);
+      float intensity=clamp(.65+flow*.63-abs(v.x-.5)*.8,0.,1.3);
+      if(v.y>reach+.024*flow || vein<.01)discard;
+      vec3 c=mix(vec3(.015,.006,.009),vec3(1.3,.085,.003),min(1.,heat*intensity*vein));
+      c+=vec3(.39,.58,.13)*max(0.,heat*intensity-.65)*vein;
+      gl_FragColor=vec4(c,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  });
+}
+
+function eruption(mountain, lite) {
+  // Incandescent turbulent column and overlapping inclined spires
+  const fire = new T.Group();
+  mountain.add(fire);
+  fire.position.y = 14.85;
+  const body = new T.CylinderGeometry(0.68, 1, 1, lite ? 13 : 23, lite ? 15 : 32, 1, true);
+  body.translate(0, 0.5, 0);
+  const material = new T.ShaderMaterial({
+    uniforms: { t: { value: 0 }, heat: { value: 1 } },
+    vertexShader: `
+    uniform float t;varying vec3 p;varying float side;
+    ${noise}
+    void main(){
+      p=position;
+      float y=p.y;
+      float w=.78+.44*n(vec2(1.35*p.x+y*3.,y*9.-t*2.9))+.16*sin(y*13.-t);
+      p.xz*=w;
+      p.x+=.24*sin(y*5.+t*.6)*y;
+      p.y+=y*y*.24*sin(9.*p.x+8.*p.z+t*3.);
+      side=abs(dot(normalize(normalMatrix*normal),vec3(0.,0.,1.)));
+      gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(p,1.);
+    }`,
+    fragmentShader: `
+    uniform float t,heat; varying vec3 p;varying float side;
+    ${noise}
+    void main(){
+      vec2 uv=vec2(p.x*4.+p.y*2.,p.y*6.-t*3.);
+      float a=n(uv)+.43*n(uv*2.3)+.21*n(uv*5.7);
+      float glow=max(.03,side*.6+a*.68-.74*p.y);
+      vec3 c=mix(vec3(.09,.008,.003),vec3(1.6,.15,.003),smoothstep(.15,.83,glow));
+      c+=vec3(1.6,1.3,.44)*smoothstep(.9,1.65,glow);
+      gl_FragColor=vec4(c*heat,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  });
+  const spires = new T.InstancedMesh(body, material, lite ? 5 : 10);
+  spires.frustumCulled = false;
+  fire.add(spires);
+  for (let i = 0; i < spires.count; i++) {
+    const m = new T.Object3D(),
+      a = i * 2.4,
+      w = i ? 0.22 + sin(i * 78) * 0.11 : 1;
+    m.position.set(i ? cos(a) * 0.69 : 0, 0, i ? sin(a) * 0.69 : 0);
+    m.rotation.set(i ? sin(a) * 0.47 : 0, 0, i ? cos(a) * 0.54 : 0);
+    m.scale.set(w, i ? 0.72 + 0.19 * cos(i * 67) : 1, w);
+    m.updateMatrix();
+    spires.setMatrixAt(i, m.matrix);
+  }
+  // Thin fiery cinders carried into the cloud, cooling over their ballistic arc.
+  const sparks = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshBasicMaterial(), lite ? 68 : 190);
+  sparks.frustumCulled = false;
+  sparks.position.y = 15;
+  mountain.add(sparks);
+  const c = new T.Color();
+  const geo = new T.IcosahedronGeometry(1, lite ? 1 : 3);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i);
+    const r = 1 + 0.13 * sin(x * 7 + y * 4) * cos(z * 7) + 0.09 * sin(z * 9 + y * 7);
+    p.setXYZ(i, r * x, r * y, r * z);
+  }
+  geo.computeVertexNormals();
+  const cloudMat = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { heat: { value: 0 }, at: { value: 0 } },
+    vertexShader: `
+      varying vec3 p; varying float l; varying float age; varying float rim;
+      void main(){
+       p=position;
+       vec3 N=normalize(mat3(instanceMatrix)*position);
+       rim=abs((normalMatrix*N).z);
+       l=.5+.5*dot(N,normalize(vec3(-.6,.6,.4)));
+       age=instanceMatrix[3].y*.05;
+       gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      varying vec3 p; varying float l; varying float age; varying float rim;uniform float heat,at;
+      ${noise}
+      void main(){
+       vec2 pos=(p.xy+vec2(.4,.1)*p.z)*1.9-vec2(.01,.08)*at;
+       float w=.52*n(pos*2.)+.28*n(pos*4.1)+.14*n(pos*9.3)+.07*n(pos*18.6);
+       float d=w*.83+l*.53;
+       float alpha=smoothstep(.35,1.18,rim*.9+.77*w)*.87;
+       vec3 c=mix(vec3(.009,.009,.023),vec3(.15,.175,.24),d*d);
+       c+=vec3(.74,.12,.021)*heat*max(.15,1.-age)*max(.09,.87-p.y)*d;
+       c+=vec3(.27,.118,.053)*heat*pow(max(0.,1.-rim),2.)*d;
+       gl_FragColor=vec4(c,alpha);
+       #include <tonemapping_fragment>
+       #include <colorspace_fragment>
+      }`,
+  });
+  const clouds = new T.InstancedMesh(geo, cloudMat, lite ? 20 : 43);
+  clouds.frustumCulled = false;
+  clouds.position.set(0, 14.4, -1.7);
+  mountain.add(clouds);
+  const o = new T.Object3D();
+  return (t, s) => {
+    const rupture = smooth(162.6, 164.1, t),
+      release = smooth(183.8, 189.13, t);
+    const power = rupture * (1 - release);
+    const scale = power * (0.57 + 0.35 * smooth(164, 173, t) + 0.08 * s.bass);
+    fire.visible = s.fire !== false && power > 0;
+    fire.scale.set(3.35 * power, 17 * scale, 2.4 * power);
+    material.uniforms.t.value = t;
+    material.uniforms.heat.value = 0.76 + 0.24 * s.pressure;
+    cloudMat.uniforms.heat.value = power;
+    cloudMat.uniforms.at.value = t;
+    const h =
+      (0.32 + 0.52 * smooth(32.7, 40, t) + 0.42 * smooth(75.85, 84, t) + 2.32 * rupture) *
+      (1 - 0.55 * smooth(187, 202, t));
+    clouds.visible = s.fire !== false;
+    for (let i = 0; i < clouds.count; i++) {
+      const a = i * 2.39,
+        q = (i / clouds.count + t * 0.095) % 1,
+        w = h * (0.25 + q * 0.9) * (0.88 + 0.21 * sin(a * 22)) * Math.min(1, (1 - q) * 6, q * 7);
+      o.scale.set(w * 1.28, w, w);
+      o.position.set(h * (q * cos(a + t * 0.3) * 1.95 + q * q * 1.29), q * h * 6.4, h * (q * sin(a) * 1.29 - 0.6));
+      o.rotation.set(a, q * 3, t * 0.11);
+      o.updateMatrix();
+      clouds.setMatrixAt(i, o.matrix);
+    }
+    clouds.instanceMatrix.needsUpdate = true;
+    sparks.visible = s.fire !== false && t > 162.74 && t < 191.73;
+    if (sparks.visible) {
+      for (let i = 0; i < sparks.count; i++) {
+        const a = i * 19.751,
+          d = 1.84 + 0.75 * sin(5.5 * i),
+          f = (t - 162.74) / d - i / sparks.count;
+        const u = f - Math.floor(f),
+          shot = t - u * d;
+        const airborne = shot > 162.74 && shot < 189.13;
+        const r = (0.044 + 0.024 * cos(i * 4.1)) * Math.min(1, u * 7, (1 - u) * 7);
+        const speed = 4.4 + sin(i * 7.2) * 2.1,
+          peak = 7.6 + cos(i * 8.15) * 4.12;
+        o.position.set(cos(a) * speed * u * d, 4 * u * (1 - u) * peak - 3 * u, sin(a) * speed * u * d);
+        o.scale.setScalar(airborne ? r : 0);
+        o.scale.y *= 1 + Math.abs(1 - 2 * u) * 2;
+        o.rotation.set(0, -a, (u - 0.5) * 1.6);
+        o.updateMatrix();
+        sparks.setMatrixAt(i, o.matrix);
+        sparks.setColorAt(i, c.setRGB(1.7 * (1 - u * u), 0.48 * (1 - u) ** 2, 0.09 * (1 - u) ** 4));
+      }
+      sparks.instanceMatrix.needsUpdate = sparks.instanceColor.needsUpdate = true;
+    }
+  };
+}
+function pose(mesh, frames, t) {
+  if (frames.length === 1) return;
+  let i = 1;
+  while (i < frames.length - 1 && frames[i][0] < t) i++;
+  const a = frames[i - 1],
+    b = frames[i],
+    f = smooth(a[0], b[0], t);
+  const at = k => a[k] + (b[k] - a[k]) * f;
+  mesh.position.set(at(1), at(2), at(3));
+  mesh.rotation.set(at(4), at(5), at(6), 'YZX');
+}
+export async function createVolcano(lite = false) {
+  const [meta, data] = await Promise.all(
+    ['json', 'bin'].map(async ext => {
+      const r = await fetch('tracks/myboy/magma.' + ext);
+      if (!r.ok) throw Error('My Boy • ' + ext);
+      return ext === 'json' ? r.json() : r.arrayBuffer();
+    })
+  );
+  const mountain = new T.Group(),
+    reader = new DataView(data),
+    animated = [],
+    lava = [];
+  const heat = { value: 0 },
+    at = { value: 0 };
+  const basalt = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.78,
+    metalness: 0.1,
+    flatShading: true,
+    side: T.DoubleSide,
+  });
+  basalt.onBeforeCompile = shader => {
+    shader.uniforms.flame = heat;
+    shader.uniforms.at = at;
+    shader.vertexShader =
+      'varying vec3 ridge;\n' +
+      shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nridge=position;');
+    shader.fragmentShader =
+      'varying vec3 ridge;uniform float flame,at;\n' +
+      noise +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      vec2 uvRock=ridge.xz*1.52+vec2(.1,1.3)*ridge.y;
+      float quartz=n(uvRock)+.26*n(uvRock*2.9)+.13*n(uvRock*8.42);
+      float vein=(1.-smoothstep(.0,.03,abs(quartz-.53)));
+      float bands=n(ridge.xy*vec2(4.,.56)+ridge.z*.4+quartz*.7);
+      float magma=smoothstep(.03,1.,flame*1.2);
+      outgoingLight*=.31+.52*quartz+.77*bands;
+      outgoingLight+=vec3(.11,.026,.008)*magma*(.18+vein)*(.42+bands);
+      outgoingLight+=vec3(.23,.054,.008)*smoothstep(8.,16.,ridge.y)*flame*max(.0,.91-bands);
+      outgoingLight+=vec3(.23,.028,.002)*(1.-smoothstep(.1,1.62,abs(ridge.y+ridge.z*.32-8.-.5*quartz)))*smoothstep(156.,163.,at);
+      #include <opaque_fragment>`
+      );
+  };
+  // Merge the 21 slabs into one dynamic draw. Their Blender pivots stay independent.
+  const slabs = [];
+  let offset = 0;
+  for (const [name, count, tris, clip] of meta) {
+    const g = new T.BufferGeometry(),
+      positions = new Float32Array(count * 3);
+    const hot = /Laves|Fente|Lac/.test(name);
+    const attr = new Float32Array(count * (hot ? 2 : 3));
+    for (let i = 0; i < count; i++, offset += 8) {
+      for (let j = 0; j < 3; j++) positions[i * 3 + j] = reader.getInt16(offset + j * 2, true) / 920;
+      const a = reader.getUint8(offset + 6) / 255;
+      if (hot) {
+        attr[2 * i] = a;
+        attr[2 * i + 1] = reader.getUint8(offset + 7) / 255;
+      } else {
+        attr[3 * i] = 0.11 * a;
+        attr[3 * i + 1] = 0.168 * a;
+        attr[3 * i + 2] = 0.31 * a;
+      }
+    }
+    g.setIndex(new T.BufferAttribute(new Uint16Array(data, offset, tris * 3), 1));
+    offset += tris * 6;
+    g.setAttribute('position', new T.BufferAttribute(positions, 3));
+    g.setAttribute(hot ? 'uv' : 'color', new T.BufferAttribute(attr, hot ? 2 : 3));
+    if (!hot) g.computeVertexNormals();
+    const m = new T.Mesh(g, hot ? molten() : basalt);
+    m.name = name;
+    if (name.startsWith('Couronne')) slabs.push(m);
+    else mountain.add(m);
+    if (hot) lava.push(m);
+    if (clip.length > 1) animated.push([m, clip]);
+  }
+  const joined = new T.BufferGeometry(),
+    indices = [];
+  let count = 0;
+  const colors = [];
+  for (const slab of slabs) {
+    for (const i of slab.geometry.index.array) indices.push(i + count);
+    count += slab.geometry.attributes.position.count;
+    colors.push(...slab.geometry.attributes.color.array);
+  }
+  joined.setIndex(indices);
+  const vertices = new T.BufferAttribute(new Float32Array(count * 3), 3).setUsage(T.DynamicDrawUsage);
+  joined.setAttribute('position', vertices);
+  joined.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  joined.setAttribute('normal', new T.BufferAttribute(new Float32Array(count * 3), 3));
+  const crown = new T.Mesh(joined, basalt);
+  crown.frustumCulled = false;
+  mountain.add(crown);
+  const pt = new T.Vector3();
+  const erupt = eruption(mountain, lite);
+  function update(t, s) {
+    for (const [m, c] of animated) pose(m, c, t);
+    let id = 0;
+    for (const slab of slabs) {
+      slab.updateMatrix();
+      const p = slab.geometry.attributes.position;
+      for (let j = 0; j < p.count; j++) {
+        pt.fromBufferAttribute(p, j).applyMatrix4(slab.matrix);
+        vertices.setXYZ(id++, pt.x, pt.y, pt.z);
+      }
+    }
+    vertices.needsUpdate = true;
+    const charge = smooth(151.35, 162, t);
+    const pressure = s.pressure * 0.36 + s.bass * 0.14 + s.keys * 0.09;
+    for (const m of lava) {
+      const i = m.name.startsWith('Laves') ? +m.name.at(-1) : -1;
+      const start = i < 0 ? (m.name === 'Fente' ? 32.71 : 0) : [32.91, 75.91, 108.21, 162.97][i];
+      const u = m.material.uniforms;
+      m.visible = t >= start;
+      u.t.value = t;
+      u.reach.value = i < 0 ? 1 : smooth(start, start + 6.6, t) * 1.03;
+      const die = i > 0 ? 1 - smooth(186, 197.9, t) : 1;
+      u.heat.value =
+        (0.58 + pressure + charge * 0.26 + 0.25 * smooth(162.14, 163.7, t)) *
+        die *
+        (1 - 0.54 * (smooth(139, 141, t) - smooth(151.35, 158, t)));
+      if (m.name === 'Fente') u.heat.value += 0.78 * smooth(162.14, 162.6, t);
+    }
+    heat.value = pressure + 0.17 * charge + 0.24 * smooth(162, 164, t);
+    at.value = t;
+    basalt.emissive.setRGB(0.036 * pressure + 0.028 * smooth(162, 164, t), 0.008 * pressure, 0.008 * pressure);
+    erupt(t, s);
+  }
+  return { mountain, update };
+}

@@ -1,0 +1,48 @@
+import {DynamicDrawUsage} from './three.js';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createVolcano} from './magma100.js';
+import {createScore} from './score100.js';
+
+const score=createScore(JSON.parse(readFileSync('tracks/myboy/sync.json')));
+test('My Boy • crown motion and plume rebuild on seek in full and lite', async t=>{
+  t.mock.method(globalThis,'fetch',async path=>new Response(readFileSync(path)));
+  for(const lite of [true,false]){
+    const {mountain,update}=await createVolcano(lite);
+    const tooth=mountain.getObjectByName('Dent1');
+    const seam=mountain.getObjectByName('Fente');
+    const crown=mountain.children.find(m=>m.isMesh && m.geometry.attributes.position.usage===DynamicDrawUsage);
+    const plume=mountain.children.find(m=>m.isGroup);
+    const at=time=>update(time,{...score(time),fire:true});
+    function snapshot(){
+      mountain.updateMatrixWorld(true);
+      const matrices=[];
+      mountain.traverseVisible(o=>{
+        matrices.push([o.visible,o.matrixWorld.toArray(),o.instanceMatrix?.array.slice(),
+          o.instanceColor?.array.slice(),o.material?.uniforms?.heat?.value]);
+      });
+      return [matrices,crown.geometry.attributes.position.array.slice()];
+    }
+    at(0);
+    assert.ok(!seam.visible && !plume.visible);
+    const original=snapshot();
+    at(32.71);
+    assert.ok(seam.visible && !plume.visible);
+    at(86.7);
+    const slab=crown.geometry.attributes.position.array.slice();
+    at(90);
+    assert.notDeepEqual(slab,crown.geometry.attributes.position.array);
+    assert.ok(tooth.rotation.z>-.07);
+    for(let i=0;i<80;i++)at(162+i/30);
+    at(165);
+    const peak=snapshot();
+    assert.ok(tooth.rotation.z<-1.5 && plume.visible);
+    at(202.56);
+    assert.ok(tooth.rotation.z<-1.5 && !plume.visible);
+    at(165);
+    assert.deepEqual(snapshot(),peak);
+    at(0);
+    assert.deepEqual(snapshot(),original);
+  }
+});
