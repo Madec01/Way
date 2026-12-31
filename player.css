@@ -124,3 +124,11 @@ body:has(#home.audible:not([hidden])) #field {visibility:hidden}
   #home .filters select {width:100%;padding-inline:6px;grid-column:span 2}
   #home .filters :is(input,button) {grid-column:span 2}
 }
+.album .art { position:relative }
+.timeBadge {position:absolute;left:6%;bottom:6%;z-index:2;pointer-events:none;background:#050919df;color:white;border:1px solid #ffffff30;border-radius:8px;padding:4px 8px;font:600 13px/1.1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+#cover.audition .timeBadge {visibility:hidden}
+#home .lengthChoice:not([hidden]) {display:flex;align-items:center;gap:2px;background:#070e20b3;border-radius:11px;padding:2px;letter-spacing:normal}
+#home .lengthChoice button {flex:1;white-space:nowrap;padding:0 clamp(6px,1vw,13px);height:36px;border-radius:9px;color:#c3cee2;background:none;font:600 clamp(12px,1.7vh,16px) Barlow,sans-serif;letter-spacing:normal;text-transform:none}
+#home .lengthChoice button[aria-pressed=true] {color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}
+#arrangement .lengthChoice {margin:8px 0}
+@media(max-height:520px){#home .eyebrow .lengthChoice button {height:29px}}

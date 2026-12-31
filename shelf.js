@@ -1,4 +1,5 @@
-import { setupPlayer } from './player.js';
+import { finales, shortSelected } from './formats.js';
+import { setupPlayer, catalog } from './player.js';
 import { previewWorld } from './tunnel.js';
 import { achievements, daily, styles, summary, readProgress, equip, cosmetics, award, medal } from './progression.js';
 import { Session } from './orbs.js';
@@ -251,7 +252,8 @@ export function library(audio, clock, onDaily) {
       gain = audio.createGain();
     const t = audio.currentTime,
       offset =
-        offsets[tracks[index]] ??
+        (shortSelected() && ['classic','zen'].includes($('config').dataset.experience)
+          ? finales[tracks[index]].intro : offsets[tracks[index]]) ??
         Math.max(0, Math.min(buffer.duration - 15, (level.fx.find(f => f.type === 'drop' && f.time > 12)?.time ?? 40) - 4));
     source.buffer = buffer;
     source.connect(gain).connect(clock.music);
@@ -311,6 +313,7 @@ export function library(audio, clock, onDaily) {
     $('trackIndex').textContent='Piste '+String(i+1).padStart(2,'0')+' / '+String(tracks.length).padStart(2,'0');
     $('trackTitle').textContent=song.options[i].text;
     $('trackTitle').classList.toggle('long',song.options[i].text.length>=12);
+    cover.querySelector('.timeBadge').textContent = catalog[id][1];
     setArt(cover,i);
     setArt(left,(i+tracks.length-1)%tracks.length);
     setArt(right,(i+1)%tracks.length);
@@ -435,9 +438,9 @@ export function library(audio, clock, onDaily) {
     $('best').textContent = high ? 'Record · ' + high.toLocaleString('fr-FR') + (grade ? ' · ' + grade : '') : '';
     setArt(cover, index);
     medals(stats());
-    cover.setAttribute('aria-label', chart.name + ' · Balayer pour changer de morceau, maintenir ou appuyer sur Entrée pour écouter');
+    cover.setAttribute('aria-label', chart.name + ' · ' + catalog[chart.track][1] + ' · Balayer pour changer de morceau, maintenir ou appuyer sur Entrée pour écouter');
     for (const b of document.querySelectorAll("#trackSheet [data-mode]")) b.setAttribute('aria-pressed', mode.value === b.dataset.mode);
-    const { notes } = new Session(
+    let { notes } = new Session(
       $('solo').checked ? chart.soloNotes : chart.notes,
       undefined,
       chart.difficulty,
@@ -445,6 +448,7 @@ export function library(audio, clock, onDaily) {
       null,
       $('hand').value
     );
+    if (shortSelected()) notes = notes.filter(n => n.time >= finales[chart.track].first);
     $('amount').textContent = notes.length + ' gestes';
     $('gestures').replaceChildren(
       ...[

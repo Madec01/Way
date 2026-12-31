@@ -1,7 +1,8 @@
+import { finales, shortSelected, stamp } from './formats.js';
 import { medal } from './progression.js';
 
 const $ = id => document.getElementById(id);
-const catalog = {
+export const catalog = {
   boss1: [130, '2:27', 'Cyberpunk'],
   attraction2: [131, '2:46', 'Planant'],
   finalbattle: [136, '4:07', 'Épique']
@@ -44,6 +45,12 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
     cards.set(mode,button);
     $('experiences').append(button);
   }
+  const formats = document.querySelectorAll('.lengthChoice');
+  for (const button of document.querySelectorAll('[data-length]')) button.onclick = () => {
+    stop();
+    localStorage.riftLength = button.dataset.length;
+    song.dispatchEvent(new Event('lengthchange'));
+  };
   function refresh() {
     const id = song.value, boss = id === 'boss1';
     if (!boss && selected === 'chrono') selected = localStorage.riftExperience = 'classic';
@@ -54,6 +61,17 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
     const chrono = cards.get('chrono');
     chrono.disabled = !boss;
     chrono.lastChild.textContent = boss ? 'Courir en rythme' : 'Sur Boss 1 uniquement';
+    $('trackIndex').hidden = chart;
+    $('cover').querySelector('.timeBadge').textContent = chart && shortSelected()
+      ? 'Courte · '+stamp(finales[id].duration) : catalog[id][1];
+    for (const group of formats) {
+      group.hidden = !chart;
+      const [full,short] = group.children;
+      full.textContent = 'Intégrale · '+catalog[id][1];
+      short.textContent = 'Courte · '+stamp(finales[id].duration);
+      pressed(full,!shortSelected());
+      pressed(short,shortSelected());
+    }
     $('arrangement').hidden = !chart;
     $('free').hidden = selected !== 'live';
     $('pilot').hidden = selected !== 'chrono';
@@ -79,6 +97,7 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
     const pending = $('start').disabled;
     for (const id of ['sheetPlay','config','atelierTab','heart','musics','standard']) $(id).disabled = pending;
     sheet.querySelector('[data-mode=voyage]').disabled = pending;
+    for (const btn of document.querySelectorAll('[data-length]')) btn.disabled = pending;
     $('sheetPlay').textContent = pending ? 'Chargement…' : '▶　JOUER';
   }
   new MutationObserver(sync).observe($('start'),{attributes:true,attributeFilter:['disabled']});
@@ -131,7 +150,7 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
       const item = document.createElement('article');
       item.style.setProperty('--accent',themes[id]);
       const rank = medal(ratings,id,mode);
-      item.innerHTML = '<button class="album"><span class="art"></span><b>'+title+'</b><small>'+bpm+' BPM · '+length+' · '+mood+'</small><small>Classique · Zen · Live'+(id==='boss1'?' · Chronofall':'')+'</small><em>'+difficulty.querySelector('[value="'+mode+'"]').text+' · '+(rank || 'Non classé')+'</em></button><button class="like" aria-label="Favori '+title+'">♥</button>';
+      item.innerHTML = '<button class="album"><span class="art"><span class="timeBadge">'+length+'</span></span><b>'+title+'</b><small>'+bpm+' BPM · '+mood+'</small><small>Classique · Zen · Live'+(id==='boss1'?' · Chronofall':'')+'</small><em>'+difficulty.querySelector('[value="'+mode+'"]').text+' · '+(rank || 'Non classé')+'</em></button><button class="like" aria-label="Favori '+title+'">♥</button>';
       setArt(item.querySelector('.art'),i);
       item.firstChild.onclick = () => {
         library.close();

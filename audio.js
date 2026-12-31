@@ -93,7 +93,7 @@ export class Clock {
     this.music.gain.value = Math.max(0, Math.min(1, v));
   }
 
-  play(buffer, start = 0, destination = this.music) {
+  play(buffer, start = 0, destination = this.music, fadeIn = 0) {
     globalThis.pulseAudio?.silence();
     this.pause();
     if (buffer.clips) {
@@ -103,8 +103,13 @@ export class Clock {
     }
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
-    source.connect(destination);
     const now = this.ctx.currentTime;
+    if (fadeIn > 0) {
+      const envelope = this.ctx.createGain();
+      envelope.gain.setValueAtTime(0, now);
+      envelope.gain.linearRampToValueAtTime(1, now + fadeIn);
+      source.connect(envelope).connect(destination);
+    } else source.connect(destination);
     this.origin = now - start;
     source.start(Math.max(now, this.origin), Math.max(0, start));
     this.source = source;

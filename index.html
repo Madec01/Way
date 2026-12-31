@@ -99,14 +99,14 @@
             <div class="art sleeve left" aria-hidden="true"></div>
             <div class="art sleeve right" aria-hidden="true"></div>
             <button id="prev" aria-label="Morceau précédent">‹</button>
-            <div id="cover" class="art" aria-describedby="pressHint"><span id="pressHint">♫ Maintenir pour écouter</span><div id="wavelet"></div></div>
+            <div id="cover" class="art" aria-describedby="pressHint"><span class="timeBadge"></span><span id="pressHint">♫ Maintenir pour écouter</span><div id="wavelet"></div></div>
             <button id="next" aria-label="Morceau suivant">›</button>
 
           </div>
           <div id="covers"></div>
         </div>
         <div class="info">
-          <div class="eyebrow"><span id="trackIndex"></span><button id="heart" aria-label="Favori"><svg viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 6 17 0 27 4 21 12Z"/></svg></button></div>
+          <div class="eyebrow"><span id="trackIndex"></span><div class="lengthChoice" role="group" aria-label="Durée de la partie" hidden><button data-length="full">Intégrale</button><button data-length="short">Courte</button></div><button id="heart" aria-label="Favori"><svg viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 6 17 0 27 4 21 12Z"/></svg></button></div>
           <div class="songTitle">
             <h1 id="trackTitle">Boss 1</h1>
             <select hidden id="song" aria-label="Morceau" disabled>
@@ -125,7 +125,7 @@
       <dialog id="trackSheet" aria-labelledby="sheetTitle">
         <div class="sheetHead"><div id="thumb" class="art"></div><div><strong id="sheetTitle"></strong><small id="sheetMeta"></small></div><button aria-label="Fermer" data-close>×</button></div>
         <div id="experiences"></div>
-        <div id="arrangement">
+        <div id="arrangement"><div class="lengthChoice" role="group" aria-label="Durée de la partie" hidden><button data-length="full">Intégrale</button><button data-length="short">Courte</button></div>
           <div class="switches"><button id="standard">Standard</button><button data-mode="voyage" hidden title="Voyage musical en difficulté normale">Voyage</button><span id="amount"></span></div>
           <div id="modes" role="group" aria-label="Difficulté">
             <button data-mode="accessible">Accessible</button><button data-mode="normal">Normal</button><button data-mode="expert">Expert</button><button data-mode="rift">RIFT</button>

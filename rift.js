@@ -1,3 +1,4 @@
+import { finales, shortSelected } from './formats.js';
 import {cameraMode,barrelWorld,ribbonCues} from './barrel.js';
 import {loadCosmos} from './cosmos.js';
 import {loadMetropolis} from "./metropolis.js";
@@ -199,12 +200,7 @@ async function choose(id) {
     localStorage.riftSong = song.value = id;
     localStorage.riftMode = select.value = level.variant || level.difficulty;
     document.querySelector('[data-mode="voyage"]').hidden = !hasVoyage(id);
-    $('metadata').textContent =
-      Math.round(level.bpm) +
-      ' BPM　 /　 ' +
-      Math.floor(music.duration / 60) +
-      ':' +
-      String(Math.floor(music.duration % 60)).padStart(2, '0');
+    $('metadata').textContent = Math.round(level.bpm) + ' BPM';
     $('learn').hidden = $('sample').hidden = id !== 'boss1';
     showBest();
   } catch (e) {
@@ -214,7 +210,7 @@ async function choose(id) {
       song.value = current.track;
       select.value = current.variant || current.difficulty;
       showBest();
-      $('metadata').textContent = Math.round(current.bpm)+' BPM　 /　 '+Math.floor(buffer.duration/60)+':'+String(Math.floor(buffer.duration%60)).padStart(2,'0');
+      $('metadata').textContent = Math.round(current.bpm) + ' BPM';
       $('best').textContent = 'Chargement impossible · vérifie la connexion';
     }
     throw e;
@@ -251,15 +247,16 @@ hand.onchange = () => {
   if (current) showBest();
 };
 hand.onchange();
-const record = () =>
+song.addEventListener('lengthchange', () => { if (current) showBest(); });
+const record = (short = false) =>
   (current.edition === 80 ? 'way.rift.v80.' : current.edition === 69 ? 'way.rift.v69.' : current.edition === 51 ? 'way.rift.v51.' : 'way.rift.v43.') +
   current.track +
   '.' +
   (current.variant || current.difficulty) +
   (hand.value === 'quad' ? '.quad' : '') +
-  (Number(hand.value) ? '.hand' + hand.value : solo.checked ? '.solo' : '');
+  (Number(hand.value) ? '.hand' + hand.value : solo.checked ? '.solo' : '') + (short ? '.short' : '');
 let samples = [];
-const startTime = () => excerpt?.start ?? draft?.start ?? 0;
+const startTime = () => excerpt?.intro ?? excerpt?.start ?? draft?.start ?? 0;
 const endTime = () => excerpt?.end ?? draft?.end ?? buffer.duration;
 const songTime = timestamp => outputTime(audio, timestamp) - clock.origin;
 
@@ -307,7 +304,7 @@ function pulse(duration) {
 }
 function showBest() {
   $('bossSettings').hidden=!hasVoyage(current.track);
-  shelf.update(current, buffer, record());
+  shelf.update(current, buffer, record(shortSelected()));
 }
 function feedback(note, time, value) {
   const delta = ghost?.compare(note, session.points);
@@ -855,7 +852,7 @@ async function start(resume = false) {
       session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
       session.checkRelays();
     }
-    if (!excerpt && !zen && (!draft || draft.recordKey)) ghost = new Ghost(session.notes, draft?.recordKey ?? record());
+    if ((!excerpt || excerpt.short) && !zen && (!draft || draft.recordKey)) ghost = new Ghost(session.notes, draft?.recordKey ?? record(excerpt?.short));
     wasActive = false;
     lastDraw = undefined;
     hintUntil = 0;
@@ -880,11 +877,13 @@ async function start(resume = false) {
     freeMode
       ? Math.max(0, frozen)
       : resume
-        ? Math.max(-1.5, frozen - 1.25)
+        ? Math.max(excerpt?.intro ?? -1.5, frozen - 1.25)
+        : excerpt?.short ? excerpt.intro
         : draft || excerpt
           ? startTime() - Math.max(1.65, countdown * 3)
           : -countdown * 3,
-    freeMode ? mix.bus.input : clock.music
+    freeMode ? mix.bus.input : clock.music,
+    excerpt?.short ? (resume ? .08 : .48) : 0
   );
 }
 function home() {
@@ -919,9 +918,9 @@ function home() {
 }
 function report() {
   const stats = results(session.notes, startTime(), endTime());
-  const key = draft?.recordKey ?? record();
+  const key = draft?.recordKey ?? record(excerpt?.short);
   const high = Number(localStorage.getItem(key));
-  const best = !excerpt && (!draft || draft.recordKey) && session.points > high;
+  const best = (!excerpt || excerpt.short) && (!draft || draft.recordKey) && session.points > high;
   if (best) localStorage.setItem(key, session.points);
   ghost?.finish();
   if (!excerpt && (!draft || draft.recordKey)) {
@@ -990,12 +989,12 @@ function panel(end = false) {
   $('panel').classList.toggle('result', end);
   $('reward').hidden = true;
   $('report').hidden = !end || freeMode;
-  $('again').textContent = excerpt ? 'Rejouer le passage' : 'Rejouer';
+  $('again').textContent = excerpt?.short ? 'Rejouer la version courte' : excerpt ? 'Rejouer le passage' : 'Rejouer';
   state = end ? 'end' : 'pause';
   $('resume').hidden = end;
   $('again').className = end ? 'primary' : '';
   $('exit').textContent = draft?.previewTake ? 'Ma prise' : draft && !draft.sample ? 'Atelier' : 'Accueil';
-  $('title').textContent = end ? (excerpt ? 'Entraînement' : (draft?.name ?? current.name) + ' · Résultat') : 'Pause';
+  $('title').textContent = end ? (excerpt?.short ? current.name + ' · Courte' : excerpt ? 'Entraînement' : (draft?.name ?? current.name) + ' · Résultat') : 'Pause';
   $('details').textContent = 'Reprise avec une seconde d’élan';
   if (fusion && !end) {
     $('title').textContent = (draft?.name ?? current.name) + (zen ? ' · Zen' : ' · RIFT');
@@ -1173,11 +1172,12 @@ function frame() {
   }
   if (state === 'play') {
     if (countdown) {
-      if (t >= startTime()) hideCountdown();
+      const cue = excerpt?.start ?? startTime();
+      if (t >= cue) hideCountdown();
       else {
         const count = $('countdown');
         count.hidden = false;
-        const digit = String(Math.min(3, Math.ceil((startTime() - t) / countdown)));
+        const digit = String(Math.min(excerpt?.short ? 4 : 3, Math.ceil((cue - t) / countdown)));
         if (count.textContent !== digit) count.textContent = digit;
       }
     }
@@ -1377,6 +1377,10 @@ try {
   $('start').textContent = '▶　JOUER';
   $('start').onclick = () => {
     const mode = $('config').dataset.experience;
+    if (shortSelected() && ['classic','zen'].includes(mode)) {
+      const {intro,first} = finales[current.track];
+      excerpt = {short:true, intro, start:first, until:buffer.duration, end:buffer.duration, place:'Version courte'};
+    }
     if (mode === 'zen') $('zen').click();
     else if (mode === 'live' || mode === 'chrono') openExperience(mode, null, true);
     else start();
