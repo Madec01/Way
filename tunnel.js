@@ -414,7 +414,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
   }
   // Retain perspective on slow devices, dropping ornamental meshes first.
   if(energy.cosmos){
-    m.energy.stillTheatre = reduced;
+    m.energy.stillTheatre = reduced && !energy.fullTurn;
     if(!prepared&&!preview)prepareGame(false,false,true);
   }
   m.compact = energy.cosmos && (reduced || energy.fixed || document.getElementById('quality')?.value==='lite') || panoramaOnly && (energy.cosmos || track === 'finalbattle' || track === 'boss1') && !energy.fixed;

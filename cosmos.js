@@ -229,7 +229,9 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
  const s=animateEye({air,upper:0,lower:0,pullA:0,pullB:0,split:0,pitch:0},reduced&&!fixed?breathTime:t,score);
  const finale=ease(t,147.968,149.5);
  const eye=regard(s,t,k,reduced,span);
- const roll=fixed||reduced?0:Math.sin(m.energy.steady?0:m.energy.roll??0)*.1;
+ const roll=fixed||reduced||m.energy.steady?0:m.energy.fullTurn
+   ? (m.energy.roll??0)+(m.energy.spin??0)
+   : Math.sin(m.energy.roll??0)*.1;
  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
  gl.clearColor(.048,.014,.028,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.useProgram(u.p);gl.uniform1i(sampler,0);gl.uniform2f(u.size,width,height);

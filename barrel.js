@@ -1,7 +1,7 @@
 // The roll belongs to the stage, never to the hit plane. Once launched,
 // complete the turn even when the thumb lets go or taps with the other hand.
 export function barrelWorld(track){
-  return track==='boss1';
+  return track==='boss1'||track==='attraction2';
 }
 export function ribbonAngle(notes,t){
   let angle=0,first=Infinity;

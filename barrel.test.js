@@ -4,6 +4,7 @@ import {ribbonAngle,cameraMode,barrelWorld} from './barrel.js';
 const note={time:2,end:6,kind:'flow',side:-1,down:2};
 test('360° outranks the local comfort setting',()=>{
   assert.equal(barrelWorld('boss1'),true);
+  assert.equal(barrelWorld('attraction2'),true);
   assert.equal(barrelWorld('finalbattle'),false);
   for(const local of ['auto','stable','soft','immersive'])assert.equal(cameraMode('immersive',local),'immersive');
 });
