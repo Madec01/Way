@@ -1,3 +1,4 @@
+import { keepScreenAwake } from './screen-awake.js';
 import { release } from './release.js';
 import { drawFigure } from './flight-tricks.js';
 import { RhythmFlight } from './rhythm-flight.js';
@@ -368,12 +369,14 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
       transport.start(when, from, duration - from);
     }
     status = 'running';
+    keepScreenAwake(true);
     frameTime = 0;
     text('stageBrand', (kind === 'pilot' ? profiles[settings.profile] : caption()) + (game && settings.zen ? ' · ZEN' : ''));
     if (document.hidden || audio.state !== 'running') pause();
     else frame();
   }
   function halt() {
+    keepScreenAwake(false);
     cancelAnimationFrame(raf);
     game?.resetInputs();
     show?.stop();

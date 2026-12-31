@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { keepScreenAwake } from './screen-awake.js';
+
+test('Screen lock survives involuntary release, never leaks across pause or pending requests', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  const lock = new EventTarget();
+  let requests = 0, releases = 0;
+  lock.release = async () => { releases++; lock.dispatchEvent(new Event('release')); };
+  globalThis.document = {hidden:false};
+  const api = { request: async type => {
+    assert.equal(type,'screen');
+    requests++;
+    if (requests === 1) throw new Error('power saver');
+    return lock;
+  }};
+  Object.defineProperty(navigator,'wakeLock',{configurable:true,value:api});
+  t.after(()=>{keepScreenAwake(false);delete navigator.wakeLock;delete globalThis.document;});
+  keepScreenAwake(true);
+  await Promise.resolve();
+  t.mock.timers.tick(1000);
+  await Promise.resolve();
+  keepScreenAwake(true);
+  assert.equal(requests,2);
+  await lock.release();
+  t.mock.timers.tick(2000);
+  assert.equal(requests,3);
+  keepScreenAwake(false);
+  await Promise.resolve();
+  assert.equal(releases,2);
+  t.mock.timers.tick(60000);
+  assert.equal(requests,3);
+  keepScreenAwake(true);
+  await Promise.resolve();
+  keepScreenAwake(false);
+  assert.equal(releases,3);
+  delete navigator.wakeLock;
+  keepScreenAwake(true);
+  assert.equal(requests,4);
+});

@@ -1,3 +1,4 @@
+import { keepScreenAwake } from './screen-awake.js';
 import { finales, shortSelected } from './formats.js';
 import {cameraMode,barrelWorld,ribbonCues} from './barrel.js';
 import {loadCosmos} from './cosmos.js';
@@ -636,6 +637,7 @@ async function beginTake(resume) {
   $('combo').textContent = $('verdict').textContent = '';
   prepareGame(resume);
   state = 'play';
+  keepScreenAwake(true);
   cancelAnimationFrame(frameId);
   clock.play(takeMusic(), frozen);
   launchTimeline();
@@ -870,6 +872,7 @@ async function start(resume = false) {
   $('home').hidden = $('apps').hidden = true;
   $('live').hidden = $('hud').hidden = false;
   state = 'play';
+  keepScreenAwake(true);
   cancelAnimationFrame(frameId);
   frameId = requestAnimationFrame(frame);
   clock.play(
@@ -896,6 +899,7 @@ function home() {
   excerpt = null;
   state = 'home';
   clock.pause();
+  keepScreenAwake(false);
   trails.clear();
   $('panel').close();
   $('home').hidden = $('apps').hidden = false;
@@ -980,6 +984,7 @@ function panel(end = false) {
   hideCountdown();
   frozen = songTime();
   clock.pause();
+  keepScreenAwake(false);
   stopMix();
   if (take) return pauseTake(end);
   $('guideRow').hidden = freeMode;
