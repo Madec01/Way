@@ -148,3 +148,7 @@
 @media(prefers-reduced-motion:reduce){
  #studioIdent[data-phase=title] #enterRift{animation:none}
 }
+@media(prefers-reduced-motion:no-preference){
+ #identArt[data-coast]{animation:drift94 5s ease-in-out infinite}
+ @keyframes drift94 {50%{transform:scale(1.11) rotate(2deg)}}
+}

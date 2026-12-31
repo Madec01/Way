@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-94';
+const version = 'way-run-95';
 const files = [
   'barrel.js','rues93.js','arche93.js','couronne93.js','place93.js',
   'iris89.js','iris89-score.js','platforms89.js','theatre90.js','hands90.js','loges90.js','drape90.js','coulisses92.js','soleil92.js','roue92.js','ruban92.js','stations91.js','viaduc91.js','pont91.js','orch89.js','orch89-score.js',

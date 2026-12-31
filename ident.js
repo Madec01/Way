@@ -18,6 +18,7 @@
   const tau=Math.PI*2;
   let unit,W,H;
   function resize(){
+    delete canvas.dataset.coast;
     const d=Math.min(devicePixelRatio,1.65,1370/Math.max(panel.clientWidth,panel.clientHeight));
     const w=canvas.width=Math.max(1,Math.round(panel.clientWidth*d));
     const h=canvas.height=Math.max(1,Math.round(panel.clientHeight*d));
@@ -183,6 +184,12 @@
     const dt=(now-lastFrame)/1000;
     lastFrame=now;elapsed+=dt;clock+=dt;
     const calm=reduced.matches;
+    // On slow devices Chromium can defer the worker update check until
+    // main-thread load subsides. Hand the long wait to the compositor.
+    const holding=phase==='loading'&&elapsed>=3&&(!updateReady||!homeReady);
+    if(holding && canvas.dataset.coast && canvas.width>1)return;
+    if(holding)canvas.dataset.coast='true';
+    else if(canvas.dataset.coast)delete canvas.dataset.coast;
     if(phase==='studio'&&elapsed>=4.12)stage('loading');
     if(phase==='loading'&&elapsed>=3&&updateReady&&homeReady)stage('title');
     const split=phase==='studio'?smooth((elapsed-3.25)/.87):phase==='loading'?1:1-smooth(elapsed/1.26);

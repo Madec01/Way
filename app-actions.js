@@ -294,7 +294,7 @@ async function startup(){
   if(!entrance.open) panel.showModal();
   status.textContent='Recherche de mises à jour…';
   paint(1);
-  timeout(8000);
+  timeout(entrance.open?16000:8000);
   slow=setTimeout(()=>{if(!applying)skip.hidden=false},4500);
   try{
     const reg=await registration;
