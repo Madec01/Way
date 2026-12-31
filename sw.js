@@ -1,9 +1,9 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-106';
+const version = 'way-run-107';
 const pulseMaster='assets/entrance/first-pulse.mp3';
 const optional=[pulseMaster,'assets/entrance/first-pulse-motion.json'];
 const files = [
-  'myboy.html','myboy.js','myboy-world.js','score100.js','caldera100.js','route105.js','acting105.js','geology105.js','hands105.js','magma100.js','divas100.js','tracks/myboy/poster.jpg',
+  'myboy.html','myboy.js','myboy-world.js','score100.js','caldera100.js','route105.js','acting105.js','diction107.js','geology105.js','hands105.js','magma100.js','divas100.js','tracks/myboy/poster.jpg',
   'screen-awake.js','formats.js','pulse-art.js','pulse-menu.js','pulse-cache.js',
   'barrel.js','rues93.js','arche93.js','couronne93.js','place93.js',
   'iris89.js','iris89-score.js','platforms89.js','theatre90.js','hands90.js','loges90.js','drape90.js','coulisses92.js','soleil92.js','roue92.js','ruban92.js','stations91.js','viaduc91.js','pont91.js','orch89.js','orch89-score.js',
@@ -75,7 +75,7 @@ const files = [
 // BEGIN GENERATED
 const hashes={
   "accents.js": "VK7XNUYZ1XxSHzTtisFWqR/fdVoXiwzm2x8yYyY2ah0=",
-  "acting105.js": "Llo3nULVqt1aSwR+QxjB86fw9J6ffjCegEpHAdP8U8w=",
+  "acting105.js": "1k/IeFc0XUyvylN4FFVMzB/ffElnoFxZT3zhZayjS90=",
   "analysis.js": "eROmFdkvNiIaejXtDhDU9OoS7VQQRDrSoVM1CTpp7uY=",
   "app-actions.js": "S2BSw0S/0u2qqbuXgCbgtL3/8RzubPe3sq6Re5JlelI=",
   "arche93.js": "HeC3Z97j1Ag5bTeswAzmZGH4nTjktfiVixSI3WSrlak=",
@@ -118,7 +118,8 @@ const hashes={
   "coulisses92.js": "LwLr8V47whWPOFZ5K7TEvtKo05s85SMrsqYX7f+y4IY=",
   "couronne93.js": "UDyzl1lA0add5MTPhcGnFNtayQD1kruH9ApjCoKmxIQ=",
   "covers.webp": "gc+bkNosjJHRUFuvoZJNzH7KC3x+XnxkxD5sUROe0kU=",
-  "divas100.js": "UXvCA9bFOvFYqlOEtQL+YCBWnb9BlQhSWpSVHTba9Fw=",
+  "diction107.js": "b0+nhDiBSFcUJ8XS/p1VbuGP4js/sofiI8c9tItywLM=",
+  "divas100.js": "EjqnWwZxjz5b2gBFzDmMBofyZswrDgrNZNAx8ttDyTk=",
   "drape90.js": "pqKWL2lWa7y8IZI+UOq4R2VIB3s3EO7BjpkSdO+ahB8=",
   "ensemble.js": "rC1MUCUNkIq6ZwSf2swfoaugRQes2sQ9TxyQtACylEc=",
   "entrance-sound.js": "jjmif9j0Tb0iAIlEBnJNad6p4wHuWJioW7CtA/inxOM=",
@@ -181,7 +182,7 @@ const hashes={
   "pulse-cache.js": "QSN9uVSl1iEIz6+RPZy7mpFI7khK2nKWrKCvRHHsGbw=",
   "pulse-menu.js": "QR1EBUC63aTZw4vPRQx6YJBQpNgHYQ3dNNu8abwQ1tc=",
   "recovery.js": "PwoV5GIf5N9O9KKhEBekdb+nN9tiprUBIJUeo6CYXcM=",
-  "release.js": "HRVYgAOQXbTozHUryJFQmJrIw7Ph1W4irzcTqoI7XPQ=",
+  "release.js": "X2rpjzsJFmLFpDfmvxYXgna/MXbg0a8SHIIQY+VEheQ=",
   "resonance.js": "HuoMpA86jGoJmWxftdfeGW94kxTgzuTTDE76gHClzNc=",
   "resonators.js": "MHhNYgLG2FAzsxy23GO/NXF8/lCC+ZMDfPy/aLi/Ikk=",
   "rhythm-flight.js": "/bLwW/KSusGON0at8qi8ezSJCJB9D7rk/GMavG4tLn0=",
@@ -193,7 +194,7 @@ const hashes={
   "rift.png": "Q6ug+30HqB3Ev4A5RWJqXDLPJMibGR934x8p4OQfk2k=",
   "rig.js": "Rut5zwJFNe1RYw6rUefWa/pdqgLYkiqi8FG9FNo/Fgo=",
   "roue92.js": "95IndBOIyWqYhlANzaIH+mRtr/tzjh2WnkAtR4/VdGQ=",
-  "route105.js": "X6h2yiSO7/lfhcotR4mpLJB7hhkyCUQzupWdC2aX78A=",
+  "route105.js": "DVZBs99gCV33PUrA7ENdWKH7FUy9UTGPbJcBlZkq5ew=",
   "ruban92.js": "0RaqX2AZzwrHl8bFYj4gycTlRP8FUCyWZmdqxTiTV5Y=",
   "rues93.js": "vm6czA9z6hXC7P+W8yLlOtgqTEC73Pp0l9WyDVkwRnU=",
   "sacred-score.js": "2Ky3p4JW6fbo2DEg04155bRvqLJJHbJXCBYRNsLzNf0=",

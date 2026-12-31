@@ -65,3 +65,29 @@ export function roundAt(t){
   for(const [a,b,c,d] of rounds)if(t>=a&&t<d)return band(t,a,b,c,d);
   return 0;
 }
+
+import diction from './diction107.js';
+
+// Use the performance's local beat intervals. The singers mark half-time,
+// with a smaller pickup on the intervening beat. Absolute time makes this seekable.
+export function beatPhase(t){
+  const a=diction.beats, ms=t*1000;
+  let lo=0, hi=a.length-1;
+  while(hi-lo>1){
+    const mid=(lo+hi)>>1;
+    if(a[mid]<=ms)lo=mid;
+    else hi=mid;
+  }
+  return lo+(ms-a[lo])/(a[hi]-a[lo]);
+}
+export function nod(phase,i){
+  const p=Math.PI*(phase-[.025,.11,-.065][i]);
+  return .72*Math.cos(p)+.28*Math.cos(2*p)-.12*Math.sin(2*p);
+}
+export function vowels(t,choir){
+  const data=choir?diction.choir:diction.lead;
+  const x=Math.min(data.length-1,Math.max(0,40*t)),k=Math.floor(x);
+  const a=data.charCodeAt(k)-256,b=data.charCodeAt(Math.min(k+1,data.length-1))-256;
+  return {open:((a>>4)*(1-x+k)+(b>>4)*(x-k))/15,
+          round:((a&15)*(1-x+k)+(b&15)*(x-k))/15};
+}

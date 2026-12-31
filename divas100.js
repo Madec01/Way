@@ -1,5 +1,5 @@
 // Les Voix de la caldeira • Mint CC0 portraits and hair, custom bodies and motion. See docs/myboy/V102.md.
-import {windmill,backing,roundAt,blinkAt} from './acting105.js';
+import {beatPhase,nod,vowels,windmill,backing,roundAt,blinkAt} from './acting105.js';
 import {grip} from './hands105.js';
 import * as T from './three.js';
 const clamp = x => Math.max(0, Math.min(x, 1));
@@ -104,7 +104,9 @@ function mesh(read, spec, count, tris, index, winds = 0) {
         #include <morphtarget_vertex>
         if(fiber.z<-.5 && position.z>.45){
           float lip=smoothstep(.45,.86,position.z)*(1.-smoothstep(.26,.54,abs(position.x)))*(1.-smoothstep(.044,.24,abs(position.y-lipY)));
-          transformed.x-=.36*lip*position.x*art.x;
+          transformed.x+=lip*position.x*(.092*art.y-.41*art.x);
+          transformed.z+=.105*lip*art.x;
+          transformed.y+=.023*lip*(1.-smoothstep(.02,.24,abs(position.x)))*(1.-2.*skinWeight.y)*art.y;
           transformed.z+=.065*lip*art.x;
           transformed.y+=mix(-.042,.035,smoothstep(-.05,.05,position.y-lipY))*lip*art.y;
         }
@@ -136,18 +138,23 @@ function mesh(read, spec, count, tris, index, winds = 0) {
         vec2 gleam=gaze-vec2(-.024,.018);
         face+=vec3(.58,.42,.29)*(1.-closed)*(1.-smoothstep(.004,.023,length(gleam)));
         face=mix(base,face,front);
-        float lip=1.-smoothstep(.213,.394,abs(faceCoord.x));
-        float opening=1.-smoothstep(.163,.358,abs(faceCoord.w-.495)+.84*faceCoord.x*faceCoord.x);
-        float teeth=smoothstep(.146,.19,faceCoord.w)*(1.-smoothstep(.308,.347,faceCoord.w+.38*faceCoord.x*faceCoord.x));
-        vec3 enamel=mix(vec3(.021,.002,.006),vec3(.48,.39,.30),teeth*lip);
+        float lip=1.-smoothstep(.24,.408,abs(faceCoord.x));
+        float rim=abs(faceCoord.w-.49)+1.62*faceCoord.x*faceCoord.x;
+        float opening=1.-smoothstep(.205,.31,rim);
+        float edge=smoothstep(.22,.32,rim)*(1.-smoothstep(.36,.49,rim));
+        face=mix(face,face*vec3(1.13,.53,.6),edge*lip*singing);
+        float teeth=smoothstep(.15,.23,faceCoord.w)*(1.-smoothstep(.327,.394,faceCoord.w+.38*faceCoord.x*faceCoord.x));
+        vec3 enamel=mix(vec3(.021,.002,.006),vec3(.40,.35,.30),teeth*lip*(1.-.75*art.x));
         float groove=smoothstep(.36,.5,abs(fract(faceCoord.x*8.6)-.5));
-        enamel*=1.-.37*groove*teeth;
-        enamel+=vec3(.19,.035,.04)*smoothstep(.50,.76,faceCoord.w)*(1.-smoothstep(.1,.27,abs(faceCoord.x)));
+        enamel*=1.-.19*groove*teeth;
+        enamel+=vec3(.34,.057,.063)*smoothstep(.47,.67,faceCoord.w)*(1.-smoothstep(.1,.27,abs(faceCoord.x)));
         float dust=fract(sin(dot(floor(faceCoord.xy*85.),vec2(23.4,74.2)))*2453.56);
         face=mix(face,vec3(.15,.128,.145),.46*art.w*smoothstep(.21,.7,abs(faceCoord.x))*dust);
         float roots=smoothstep(8.13,8.48,faceCoord.y-1.32*smoothstep(-.58,.91,faceCoord.z));
         face=mix(face,vec3(.014,.009,.012)*tint,roots);
-        diffuseColor.rgb=mix(face,enamel,lip*opening*smoothstep(.03,.38,singing)*smoothstep(.81,1.,faceCoord.z));
+        float mouth=lip*opening*smoothstep(.025,.25,singing)*smoothstep(.81,1.,faceCoord.z);
+        diffuseColor.rgb=mix(face,enamel,mouth);
+        totalEmissiveRadiance+=mouth*enamel*.24;
       }
       if(lockUV.z>.5){
         if(hideHair>.5)discard;
@@ -204,7 +211,10 @@ function pose({ body, parts: b, singing, closed, gust, expression:art }, i, t, s
   const gaze=i===0
     ? windowed(t,10.43,11.38,.22)-windowed(t,12.41,15.91,.54)+windowed(t,17.92,21.32,.63)-windowed(t,193.5,197.7,.75)
     : (i===1?-1:1)*windowed(t,68.2,72.3,.51);
-  art.value.set(roundAt(t)*voice,voice,gaze,rise(t,183.7,194.4));
+  const shape=vowels(t,i!==0);
+  const opening=clamp(voice*(.79+.61*shape.open));
+  const purse=rise(voice,.02,.43)*Math.max(i?0:roundAt(t),.79*shape.round);
+  art.value.set(purse,opening,gaze,rise(t,183.7,194.4));
   // Keep the outgoing tail after the new accent is nearer. The next clip
   // is already preparing as the current clip's hair reaches its apex.
   function part(offset, strength) {
@@ -280,6 +290,16 @@ function pose({ body, parts: b, singing, closed, gust, expression:art }, i, t, s
     +[.045,.24,.31][i]*windowed(t,161.78,162.57,.14));
   pitch*=1-clear;
   spine*=1-clear*.78;
+  // Let the riff take precedence over the underlying pulse. The chest
+  // leads, then the head settles on the accent and the locks follow.
+  const phase=beatPhase(t);
+  const weight=alive*(1-rest)*(1-grand)*(1-.91*energy);
+  const amplitude=weight*(.065+.11*s.pressure+.048*s.bass)*(1-.32*voice)*(i===2?.86:1);
+  const beat=amplitude*nod(phase,i);
+  pitch+=beat;
+  spine+=.32*amplitude*nod(phase+.17,i);
+  roll+=.39*amplitude*Math.sin(phase*Math.PI*.5+i);
+  pan+=.33*amplitude*Math.sin(phase*Math.PI*.25+i*.7);
   const turn = (name, x, y, z) => b[name].rotation.set(x, y, z);
   turn('spine', spine * 0.38, pan * 0.22, roll * 0.22);
   turn('sternum', spine * 0.62, pan * 0.18, roll * 0.16);
@@ -293,15 +313,15 @@ function pose({ body, parts: b, singing, closed, gust, expression:art }, i, t, s
       side * (spine * 0.43 + 0.035 * s.bass + 0.046 * voice + windowed(t, 9.91, 10.44, 0.2) * 0.14) +
         i * 0.07 * roll
     );
-  singing.value=voice;
-  body.morphTargetInfluences[0] = voice;
+  singing.value=opening;
+  body.morphTargetInfluences[0] = opening;
   if (!i)
     body.morphTargetInfluences[1] = rise(t,163.82,165.35)*(1-rise(t,165.63,166.7));
   // Let the brows carry the high notes. Jaw contacts remain
   // tied to the isolated voice, not to the kick or the camera.
   const high = rise(s.voicePitch || 0,55,76);
   const feeling = clamp(voice*(.63+.4*high)+.23*chorus);
-  turn('jaw', voice * (.38+.055*high), 0, 0);
+  turn('jaw', opening*(.41+.045*high), .019*opening*Math.sin(phase*1.6), 0);
   const blink = blinkAt(i,t);
   const squeeze = Math.max(.76*chorus*feeling,.56*rise(pitch,.32,.88),.67*windowed(t,142.79,143.63,.32)*feeling);
   closed.value = 1-(1-Math.max(blink,squeeze))*alive*(1-rest);
@@ -338,7 +358,7 @@ function pose({ body, parts: b, singing, closed, gust, expression:art }, i, t, s
       const curl=lead+(.047*k+.035)*(lead-recoil);
       const orbit=solo*Math.sin(mill.angle-lag*mill.speed);
       const breeze=(alive+.08)*(1-rest)*(.034+.048*s.fine+.046*s.guitar)*Math.sin(4*t-j-k*.69);
-      const drift=(axis(1,lag+.034)-tilt)*.13;
+      const drift=(axis(1,lag+.034)-tilt)*.13+.30*(amplitude*nod(phase-.11-.085*k,i)-beat);
       const swing=(front?-.65:1)*curl+.27*orbit+(j===0?.34:.09)*arch+drift;
       const spread=axis(6,lag);
       turn('veil'+j+k,
