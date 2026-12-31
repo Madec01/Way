@@ -1,4 +1,8 @@
-# Les Voix de la caldeira · V100
+# Les Voix de la caldeira · V101
+
+[Jouer à My Boy](https://madec01.github.io/Way/#myboy) · [Voyage](https://madec01.github.io/Way/#myboy-voyage) · [Accueil](jouer101.jpg) · [Partie](partie101.jpg)
+
+La version courte démarre à 139,220 s du master. Les gestes suivent les notes MIDI alignées, pondérées par les enveloppes des instruments. La grille de décompte est interpolée entre les grands repères. Les dix arrangements sont reproductibles avec Node sans modifier le master.
 
 Depuis la racine du dépôt, avec Blender 4.3 et Node 24, reconstruire les modèles et la scène de cadrage dans cet ordre. Le MP3 et le JSON de synchronisation sont les sources originales. Aucun ZIP privé n’est nécessaire.
 
@@ -6,9 +10,10 @@ Depuis la racine du dépôt, avec Blender 4.3 et Node 24, reconstruire les modè
 for scene in caldera100 divas100 magma100 myboy100; do
   blender -b -t 2 -P "offline/$scene.py"
 done
+node offline/myboy101.mjs
 git add tracks/myboy
 node offline/cache-index.cjs
-node --test *100.test.js
+node --test *100.test.js levels.test.js formats.test.js
 sha256sum -c docs/myboy/protected.sha256
 python -m http.server 4798
 ```

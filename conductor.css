@@ -179,7 +179,7 @@
 body.recording {
   --strip: clamp(72px, 21dvh, 144px);
 }
-.recording :is(#field, #voyage) {
+.recording :is(#field, #voyage, #calderaScene) {
   top: var(--strip);
   height: calc(100% - var(--strip));
 }

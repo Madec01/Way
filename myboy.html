@@ -24,4 +24,7 @@ time{font-variant-numeric:tabular-nums}#status{position:fixed;left:50%;top:50%;t
 <footer><input type="range" min="0" max="202.56" step="0.01" value="0" id="seek" aria-label="Position dans le morceau">
 <button id="play" disabled>Lecture</button><time id="time">0:00 / 3:22</time>
 <label>Éclat <input type="range" id="glow" min="20" max="100" step="5" value="85"></label>
-</footer><script type="module" src="myboy.js"></script></html>
+</footer><script type="module">
+if(location.search) import('./myboy.js');
+else location.replace('./#myboy');
+</script></html>

@@ -36,8 +36,19 @@ const assert = require('node:assert/strict');
     await p.tap('#musics');
     const list = await p.locator('#albums b').allTextContents();
     console.log('Library', list);
-    assert.deepEqual(list, ['Boss 1', 'Attraction 2', 'Final Battle Drop']);
-    await p.tap('#caldera');
+    assert.deepEqual(list, ['Boss 1', 'Attraction 2', 'Final Battle Drop', 'My Boy']);
+    await p.locator('#albums .album').filter({ hasText: 'My Boy' }).tap();
+    await p.waitForFunction(() => song.value === 'myboy' && !document.getElementById('sheetPlay').disabled);
+    await p.tap('#sheetPlay');
+    await p.waitForSelector('#pause:visible');
+    await p.waitForSelector('#calderaScene:visible');
+    await p.waitForTimeout(5000);
+    for (let i = 0; i < 14; i++) {
+      await p.touchscreen.tap(i % 2 ? 95 : 295, 580);
+      await p.waitForTimeout(200);
+    }
+    assert.ok(Number((await p.locator('#score').textContent()).replace(/\D/g, '')) > 0);
+    await p.goto(new URL('myboy.html?check', p.url()).href);
     await p.waitForSelector('#play:enabled');
     await p.tap('#play');
     await p.waitForFunction(() => Number(seek.value) > 0.25);
@@ -80,6 +91,7 @@ const assert = require('node:assert/strict');
       await p.locator('#trackTitle').textContent(),
       await p.locator('#buildLabel').textContent()
     );
+    assert.equal(await p.locator('#song').inputValue(), 'myboy');
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

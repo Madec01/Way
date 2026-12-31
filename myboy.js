@@ -1,7 +1,5 @@
 import * as T from './three.js';
-import { createScore } from './score100.js';
-import { createVolcano } from './magma100.js';
-import { frameCamera, landscape, smooth } from './caldera100.js';
+import { makeWorld } from './myboy-world.js';
 import { keepScreenAwake } from './screen-awake.js';
 import { outputTime } from './sync.js';
 import { stamp } from './formats.js';
@@ -23,52 +21,11 @@ master.connect(ctx.destination);
 const cap = x => T.MathUtils.clamp(x, 0, 202.56);
 glow.value = localStorage.riftGlow100 || 85;
 async function load() {
-  const web = new T.WebGLRenderer({ canvas: film, antialias: !lite, powerPreference: 'high-performance' });
-  const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(48, 1, 0.08, 165);
-  scene.background = new T.Color(0x151d34);
-  scene.fog = new T.FogExp2(0x29304d, 0.013);
-  const [data, buffer, divas, volcano, terrain] = await Promise.all([
-    fetch('tracks/myboy/sync.json').then(r => r.json()),
-    fetch('tracks/myboy/music.mp3')
-      .then(r => r.arrayBuffer())
-      .then(a => ctx.decodeAudioData(a)),
-    query.has('mountainOnly') ? null : import('./divas100.js').then(m => m.createDivas(lite)),
-    createVolcano(lite),
-    landscape(scene, lite),
+  const [{web,scene,camera,score,paint},buffer]=await Promise.all([
+    makeWorld(film,lite,query),
+    fetch('tracks/myboy/music.mp3').then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a))
   ]);
   if (Math.abs(buffer.duration - 202.56) > 0.05) throw Error('Master incompatible');
-  const score = createScore(data);
-  volcano.mountain.position.set(3, -6, -38);
-  volcano.mountain.scale.setScalar(1.4);
-  scene.add(volcano.mountain);
-  const hemi = new T.HemisphereLight(0xb4cdff, 0xfb6454, 1.3);
-  const light = (color, x, y, z) => {
-    const l = new T.DirectionalLight(color);
-    l.position.set(x, y, z);
-    scene.add(l);
-    return l;
-  };
-  const key = light(0xffd9c3, 5, 8, 7),
-    rim = light(0xff9560, 1, 3, -6),
-    edge = light(0x87baff, -7, 4, 0);
-  const core = new T.PointLight(0xff491b, 46, 22);
-  core.position.set(0, 2, 2);
-  scene.add(hemi, core);
-  if (divas)
-    divas.actors.forEach((a, i) => {
-      a.position.set(
-        ...[
-          [-6, 0, 0],
-          [6, 0.1, -2],
-          [-1.85, 1.3, -10],
-        ][i]
-      );
-      a.rotation.y = [0.66, -0.75, 0.24][i];
-      scene.add(a);
-    });
-  const glint = new T.PointLight(0xff9a68, 0, 4);
-  scene.add(glint);
   let debug;
   if (query.has('debug')) {
     const canvas = document.createElement('canvas');
@@ -96,32 +53,7 @@ async function load() {
   }
   resize();
   function draw(t) {
-    const s = score(t);
-    s.fire = !query.has('noFire');
-    const gain = Number(glow.value) / 85;
-    film.style.filter = gain === 1 ? 'none' : 'brightness(' + (0.5 + 0.5 * gain) + ')';
-    frameCamera(camera, Number(query.get('camera') ?? t), innerWidth / innerHeight, mode);
-    const awake = 0.05 + 0.95 * smooth(8, 12, t),
-      flare = smooth(162.6, 164, t) * (1 - smooth(185, 196, t));
-    key.intensity = awake * (1.44 + s.lead * 0.45);
-    hemi.intensity = 0.18 + 0.87 * awake + 0.24 * s.strings;
-    edge.intensity = 0.28 + 0.95 * awake + 0.41 * s.synth;
-    rim.intensity = (0.3 + 1.1 * awake + 3 * s.pressure + 3 * flare) * gain;
-    core.intensity = gain * (3 + 12 * awake + 42 * s.pressure + 22 * s.bass + 14 * s.kick + 45 * flare);
-    scene.fog.density = 0.01 + 0.002 * s.air;
-    const tear = smooth(196.5, 198.03, t);
-    glint.position.set(-4.83, 8.52 - tear * 3.65, 0.43);
-    glint.intensity = 0.52 * Math.sin(Math.PI * tear);
-    terrain(t, s);
-    volcano.update(t, s);
-    if (divas) {
-      divas.actors[1].position.y = 0.1 - 11 * (1 - smooth(42.7, 45.1, t));
-      divas.actors[2].position.y = 1.3 - 12 * (1 - smooth(65, 70, t));
-      divas.actors[1].visible = t > 42.7;
-      divas.actors[2].visible = t > 65;
-      divas.update(t, s);
-    }
-    web.render(scene, camera);
+    const s=paint(t,mode,Number(glow.value)/85,innerWidth/innerHeight);
     $('time').textContent = stamp(t) + ' / 3:22';
     if (!drag) seek.value = t;
     chap.selectedIndex = s.act - 1;

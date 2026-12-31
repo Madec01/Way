@@ -5,7 +5,7 @@ import { achievements, daily, styles, summary, readProgress, equip, cosmetics, a
 import { Session } from './orbs.js';
 const $ = id => document.getElementById(id);
 const tracks = Array.from($('song').options, option => option.value);
-const themes = { boss1:'#69f5ff', attraction2:'#ffd6aa', finalbattle:'#ffbc55' };
+const themes = { boss1:'#69f5ff', attraction2:'#ffd6aa', finalbattle:'#ffbc55', myboy:'#ff9562' };
 const offsets = { boss1:18 };
 const pos = i => (i % 2 ? '100%' : '0%') + ' ' + (i > 1 ? '100%' : '0%');
 const artwork = i => 'url(tracks/' + tracks[i] + '/cover.webp)';
@@ -31,7 +31,7 @@ export function saveRun(key, grade, combo, notes) {
   return award(before, all, { key, combo }, daily(tracks));
 }
 
-const currentEdition = id => id === 'boss1' ? 'v80' : 'v69';
+const currentEdition = id => id === 'myboy' ? 'v101' : id === 'boss1' ? 'v80' : 'v69';
 function medals(all) {
   const mode = $('difficulty').value;
   // The profile keeps old grades, while the shelf shows the active arrangement.
@@ -129,7 +129,7 @@ function profile(launch) {
   tracks.forEach((id, i) => {
     const name = $('song').options[i].text;
     const records = [];
-    for (const edition of ['v80','v69', 'v51', 'v49', 'v43', 'v42', 'v32', 'v30', 'v2'])
+    for (const edition of ['v101','v80','v69', 'v51', 'v49', 'v43', 'v42', 'v32', 'v30', 'v2'])
       for (const mode in names)
         for (const [suffix, label] of [
           ['', 'Complet'],

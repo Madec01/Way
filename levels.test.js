@@ -142,7 +142,7 @@ test('Boss 1 • guided Duo uses real attacks and a musical resonance',()=>{
 function simulate(chart, fps, solo, hand, expected) {
   const size = { width: 844, height: 390 };
   const run = new Session(chart.notes, () => {}, chart.difficulty, solo, null, hand);
-  if ([49,51,66,69,80].includes(chart.edition)) fitThumbs(run.notes, .87);
+  if ([49,51,66,69,80,101].includes(chart.edition)) fitThumbs(run.notes, .87);
   const actions = [];
   for (const n of run.notes) {
     const point = t => target(size.width, size.height, n, t);
@@ -475,5 +475,20 @@ for (const id of ['boss1','attraction2','finalbattle']) {
           simulate({...level,notes},fps,key==='soloNotes',hand,notes.length);
       });
     }
+  }
+}
+
+const calderaBook = JSON.parse(readFileSync('tracks/myboy/voices.json'));
+const calderaWorld = JSON.parse(readFileSync('tracks/myboy/voyage.rift.json'));
+for (const mode of ['accessible','normal','expert','rift','voyage']) {
+  const level = instrumentalArrangement(calderaWorld,calderaBook,mode);
+  for (const solo of [true,false]) {
+    const notes = solo ? level.soloNotes : level.notes;
+    test('My Boy • '+mode+' • '+(solo?'solo':'duo')+' • performance intégrale',()=>{
+      assert.equal(validateNotes(notes,level.audio.duration,level.difficulty,level.bpm),'');
+      for(const drop of level.fx.filter(f=>f.type==='drop')) assert.ok(notes.some(n=>n.time===drop.time));
+      for(const [fps,hand] of [[30,0],[60,'quad'],[120,0]])
+        simulate({...level,notes},fps,solo,hand,notes.length);
+    });
   }
 }

@@ -5,7 +5,8 @@ const $ = id => document.getElementById(id);
 export const catalog = {
   boss1: [130, '2:27', 'Cyberpunk'],
   attraction2: [131, '2:46', 'Planant'],
-  finalbattle: [136, '4:07', 'Épique']
+  finalbattle: [136, '4:07', 'Épique'],
+  myboy: [178, '3:22', 'Volcanique']
 };
 const experiences = {
   classic: ['Classique','Jouer la musique'],
@@ -140,7 +141,6 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
     const query = normalize($('searchMusic').value.trim()), tempo = $('tempoFilter').value;
     const ratings = stats(), mode = grade.value || difficulty.value;
     const grid = $('albums');
-    $('caldera').hidden = !normalize('My Boy MaDeC Les Voix de la caldeira').includes(query) || tempo==='slow' || !!grade.value || !!$('moodFilter').value || $('faves').ariaPressed === 'true';
     grid.replaceChildren();
     for (const id of order) {
       const i = tracks.indexOf(id), title = song.options[i].text, [bpm,length,mood] = catalog[id];
@@ -167,7 +167,7 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
       item.lastChild.onclick = () => { favorite(id); albums(); };
       grid.append(item);
     }
-    if (!grid.children.length && $('caldera').hidden) grid.textContent = 'Aucun titre pour ces filtres.';
+    if (!grid.children.length) grid.textContent = 'Aucun titre pour ces filtres.';
   }
   $('musics').onclick = () => { stop(); albums(); library.showModal(); };
   $('faves').onclick = () => { pressed($('faves'),$('faves').ariaPressed !== 'true'); albums(); };

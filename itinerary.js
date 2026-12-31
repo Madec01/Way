@@ -1,6 +1,15 @@
 // Cue anchors in seconds for the eight masters. Snap to a nearby drop first,
 // otherwise use the closest beat. Each row describes a different stretch of road.
 const atlas = {
+  myboy: [
+    [0, 'La falaise', 'island', '7489be', 'ffc398'],
+    [32.71, 'La fracture', 'lava', 'ff461c', 'ffbc70'],
+    [65.08, 'Le cirque', 'teeth', 'ff9350', 'b99eff'],
+    [97.47, 'Sous la croûte', 'crystal', '879aff', 'ff98a4'],
+    [140.43, 'Le souffle', 'island', 'ef97ae', 'ffc78c'],
+    [162.14, 'La rupture', 'forge', 'ff5324', 'ffb86a'],
+    [189.13, 'Après la cendre', 'island', '7698c5', 'edb8a1'],
+  ],
   boss1: [
     [0, 'Ville endormie', 'city', '1adfff', 'ff3458'],
     [22.5, 'Avenue des résonances', 'lantern', 'ff334e', 'ffb95d'],
@@ -98,6 +107,6 @@ export function hues(track, chapter) {
     k = Math.floor(chapter),
     f = chapter - k;
   const a = stops[k][5],
-    b = stops[Math.min(k + 1, 4)][5];
+    b = stops[Math.min(k + 1, stops.length - 1)][5];
   return a.map((v, j) => v.map((x, i) => x + (b[j][i] - x) * f));
 }

@@ -132,14 +132,3 @@ body:has(#home.audible:not([hidden])) #field {visibility:hidden}
 #home .lengthChoice button[aria-pressed=true] {color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}
 #arrangement .lengthChoice {margin:8px 0}
 @media(max-height:520px){#home .eyebrow .lengthChoice button {height:29px}}
-#caldera:not([hidden]) {
-  margin:16px 0;display:grid;align-content:center;gap:4px;
-  min-height:115px;padding:14px 18px;border-radius:14px;
-  background:linear-gradient(90deg,#090919 8%,#100e20dd 38%,transparent 77%),
-    url(tracks/myboy/poster.jpg) right 40% / auto 132% no-repeat,#13152a;
-  color:#fff;text-decoration:none
-}
-#caldera strong {font:italic 1000 29px/1 Arial;letter-spacing:-.05em}
-#caldera span {font:600 12px system-ui;text-transform:none;letter-spacing:.01em}
-#caldera span:first-child {color:#ffbe88;font-size:10px;letter-spacing:.11em}
-#caldera:focus-visible {outline:2px solid #ffbe88}

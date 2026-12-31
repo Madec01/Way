@@ -261,6 +261,23 @@ function resonance(t, spectrum, walls, edge, bright) {
 
 // One track at a time. These panoramas are generated from the same
 // landmark meshes by bake-scenes.cjs, including on WebGL-free devices.
+let caldera, loadingCaldera;
+export function loadCaldera(){
+  return loadingCaldera ??= import('./myboy-world.js')
+    .then(m=>m.backdrop(document.getElementById('quality').value==='lite'))
+    .then(draw=>{caldera=draw})
+    .catch(async err=>{
+      console.warn('Caldeira 3D indisponible',err);
+      const cover=new Image();
+      cover.src='tracks/myboy/cover.webp';
+      await cover.decode().catch(()=>{});
+      caldera=(ctx,w,h)=>{
+        const d=Math.max(w,h);
+        ctx.fillStyle='#151d34';ctx.fillRect(0,0,w,h);
+        if(cover.naturalWidth)ctx.drawImage(cover,(w-d)/2,(h-d)/2,d,d);
+      };
+    });
+}
 let slides = [],
   loadedTrack;
 export function preloadScenes(track) {
@@ -1632,10 +1649,19 @@ export function render(
   if (energy.scene?.gate && energy.scene.age < 0 && !reduced && !energy.steady) {
     energy.pull = clamp(1 + energy.scene.age / 1.6) ** 2;
   }
-  portal(local, beats, fx, preview, spectrum, track, energy, notes);
+  document.getElementById('calderaScene').hidden = track!=='myboy' || !caldera || !!energy.viewportWidth;
+  if(track==='myboy' && caldera){
+    caldera(c,W,H,local,reduced?'off':document.getElementById('autoMotion').value,limited,energy.viewportWidth);
+    const shade=c.createLinearGradient(0,0,0,H);
+    shade.addColorStop(0,'#06092135');
+    shade.addColorStop(.33,'#06092118');
+    shade.addColorStop(.68,'#06092193');
+    shade.addColorStop(1,'#06092180');
+    c.fillStyle=shade;c.fillRect(0,0,W,H);
+  } else portal(local, beats, fx, preview, spectrum, track, energy, notes);
   if (!preview && !energy.symphony && spectrum?.lights && !energy.fixed && !energy.pilot) skyline(spectrum.lights, local, energy);
   if (energy.pilot || energy.live) return;
-  if(energy.boss)pulseCity(c,W,H,t,energy.boss,energy.trance,reduced);
+  if(track!=="myboy"&&energy.boss)pulseCity(c,W,H,t,energy.boss,energy.trance,reduced);
   if (energy.scene?.gate) gateway(energy.scene, energy.fixed || reduced);
   else {
     const cue=fx.find(e=>e.type==='portal'&&t>=e.time-1.6&&t<e.time+.65);
@@ -1769,6 +1795,7 @@ export function render(
 }
 
 export function previewWorld({track,beats,fx,spectrum}, t) {
+  if(track==='myboy')return false;
   if (reduced || document.getElementById('quality').value === 'lite') return false;
   if (!prepared) prepareGame();
   const m = music(t, beats, fx);
