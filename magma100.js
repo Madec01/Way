@@ -1,6 +1,11 @@
 // Caldeira • Y-up conversion and authored keyframes from offline/magma100.py
 import * as T from './three.js';
 const { sin, cos } = Math;
+const ejectTime = 164.09;
+const vents = [32.71, 75.85, 108.21];
+export function lastCoal(t) {
+  return smooth(198.03,198.41,t) * (1-smooth(198.5,199.63,t));
+}
 const smooth = (a, b, t) => T.MathUtils.smoothstep(t, a, b);
 const noise = `
 float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -254,15 +259,18 @@ function eruption(mountain, lite) {
   return (t, s) => {
     const rupture = smooth(162.6, 164.1, t),
       release = smooth(183.8, 189.13, t);
-    const pulse = [32.71, 75.85, 108.21].reduce(
+    const pulse = vents.reduce(
       (v, start) => v + smooth(start, start + 0.45, t) * (1 - smooth(start + 5, start + 10, t)),
       0
     );
-    const age = t - 198.03;
+    const age = t - ejectTime;
     const blast = smooth(0, 0.24, age) * (1 - smooth(1.13, 4.37, age));
-    const power = (rupture + 0.76 * pulse) * (1 - release) + 1.18 * blast;
+    // Basalt lifts at 162.14, ash vents first, the lava wave follows the
+    // dislodged teeth. Branch fissures reconverge for one last lateral lash.
+    const reunion = smooth(180.9,183.7,t) * (1 - smooth(183.7,185.95,t));
+    const power = (.84*rupture + .42*reunion + .51*pulse) * (1-release) + .61*blast;
     jets(age, power, blast, s.fire !== false);
-    ejecta.visible = s.fire !== false && age > 0 && t < 202.56;
+    ejecta.visible = s.fire !== false && age > 0 && age < 4.53;
     if (ejecta.visible) {
       o.rotation.set(0, 0, 0);
       // Seven samples along each ballistic trail, evaluated directly on seek.
@@ -288,10 +296,11 @@ function eruption(mountain, lite) {
     material.uniforms.heat.value = 0.76 + 0.24 * s.pressure;
     cloudMat.uniforms.heat.value = power;
     // The ash front expands far beyond the jets, then lingers over the rim.
-    const ash = smooth(0.03, 1.57, age);
+    const ash = smooth(162.14, 164.89, t) * (1-smooth(181,189.13,t));
     cloudMat.uniforms.at.value = t;
-    const h = (0.32 + 0.52 * smooth(32.7, 40, t) + 0.42 * smooth(75.85, 84, t) + 2.32 * rupture) * (1 - 0.55 * smooth(187, 202, t));
-    clouds.visible = s.fire !== false;
+    const h = (0.19 + .52 * smooth(32.7, 40, t) + .42 * smooth(71.3, 73, t)
+      + 1.1 * smooth(162.14,162.54,t) + 1.32 * rupture) * (1 - .92 * smooth(185.95, 189.13, t));
+    clouds.visible = s.fire !== false && t < 189.13;
     for (let i = 0; i < clouds.count; i++) {
       const a = i * 2.39,
         q = (i / clouds.count + t * 0.095) % 1,
@@ -301,11 +310,11 @@ function eruption(mountain, lite) {
       if (age > 0) {
         const trunk = i % 6 === 0,
           edge = i % 3 === 0;
-        const u = smooth(0.13 + 0.12 * cos(a), 1.03 + 0.29 * sin(a), age);
+        const u = smooth(0.13 + 0.12 * cos(a), 1.03 + 0.29 * sin(a), age)*ash;
         const radial = trunk ? 0.94 : (edge ? 1.5 : 6.4) + u * (edge ? 11 : 3.4) * (0.84 + 0.19 * sin(17 * a));
-        const rise = trunk ? 1.4 + (11.7 * i) / clouds.count : (edge ? 2.9 : 10.1) + age * 1.35 + sin(a * 15.3) * 2.7;
+        const rise = trunk ? 1.4 + (11.7 * i) / clouds.count : (edge ? 2.9 : 10.1) + Math.min(age,8) * 1.35 + sin(a * 15.3) * 2.7;
         const billow = u * (trunk ? 3.55 : edge ? 2.92 : 5.8) * (0.83 + 0.16 * cos(a * 8.6));
-        o.position.x += u * (radial * cos(a) - o.position.x) + 0.37 * age * ash;
+        o.position.x += u * (radial * cos(a) - o.position.x) + .26 * age * ash;
         o.position.y += u * (rise - o.position.y);
         o.position.z += u * (radial * 0.52 * sin(a) - o.position.z - (edge ? 0 : 4));
         o.scale.set(w * 1.28 + billow * 1.3, w + billow, w + billow);
@@ -323,11 +332,12 @@ function eruption(mountain, lite) {
           f = (t - 162.74) / d - i / sparks.count;
         const u = f - Math.floor(f),
           shot = t - u * d;
-        const airborne = [32.71, 75.85, 108.21, 162.14, 198.03].some(start => shot > start && shot < start + (start === 162.14 ? 27 : 10));
+        const airborne = (shot>32.71 && shot<42.71) || (shot>75.85 && shot<85.85) ||
+          (shot>108.21 && shot<118.21) || shot>162.6;
         const r = power * (0.1 + 0.056 * cos(i * 4.1)) * Math.min(1, u * 7, (1 - u) * 7);
         const speed = 5.3 + sin(i * 7.2) * 2.8,
           peak = power * (10.6 + cos(i * 8.15) * 5.12);
-        o.position.set(cos(a) * speed * u * d, 4 * u * (1 - u) * peak - 3 * u, sin(a) * speed * u * d);
+        o.position.set(cos(a) * speed * u * d + 2.7*u*u*ash, 4 * u * (1 - u) * peak - 3 * u, sin(a) * speed * u * d);
         o.scale.setScalar(airborne ? r : 0);
         o.scale.y *= 1 + Math.abs(1 - 2 * u) * 2;
         o.rotation.set(0, -a, (u - 0.5) * 1.6);
@@ -449,10 +459,13 @@ export async function createVolcano(lite = false) {
     for (const [m, c] of animated) pose(m, c, t);
     let id = 0;
     for (const slab of slabs) {
-      const split = smooth(198.03, 198.75, t);
-      slab.position.x *= 1 + 0.58 * split;
-      slab.position.z *= 1 + 0.58 * split;
-      slab.position.y += split * (1 - smooth(198.75, 200.8, t)) * (1.8 + sin(id));
+      // Secondary throw added to the authored rotations. Each slab
+      // lands once on the cone and keeps its displacement in the coda.
+      const offset = .37*(1+sin(id*1.151));
+      const split = smooth(162.65+offset,164.31+offset,t);
+      slab.position.x *= 1 + .41*split;
+      slab.position.z *= 1 + .41*split;
+      slab.position.y += split*((1-smooth(164.31+offset,165.48+offset,t))*(2.9+sin(id))-.48);
       slab.updateMatrix();
       const p = slab.geometry.attributes.position;
       for (let j = 0; j < p.count; j++) {
@@ -470,13 +483,15 @@ export async function createVolcano(lite = false) {
       m.visible = t >= start;
       u.t.value = t;
       u.reach.value = i < 0 ? 1 : smooth(start, start + 6.6, t) * 1.03;
-      const finale = smooth(198.03, 198.67, t) * (1 - smooth(200, 202.56, t));
-      const die = i > 0 ? finale + 1 - smooth(186, 197.9, t) : 1;
+      const finale = smooth(ejectTime,165.1,t)*(1-smooth(167.2,169,t));
+      const die = 1 - (i>0?.89:.68)*smooth(185.95,189.13,t);
       u.heat.value =
         (0.58 + 0.68 * finale + pressure + charge * 0.26 + 0.25 * smooth(162.14, 163.7, t)) *
         die *
         (1 - 0.54 * (smooth(139, 141, t) - smooth(151.35, 158, t)));
-      if (m.name === 'Fente') u.heat.value += 0.78 * smooth(162.14, 162.6, t);
+      if (m.name === 'Fente') u.heat.value += .78 * smooth(162.14,162.6,t)*die;
+      if (i===0) u.heat.value += .26*lastCoal(t);
+      if (s.fire===false) m.visible=false;
     }
     heat.value = pressure + 0.17 * charge + 0.24 * smooth(162, 164, t);
     at.value = t;
@@ -484,4 +499,58 @@ export async function createVolcano(lite = false) {
     erupt(t, s);
   }
   return { mountain, update };
+}
+
+// A ribbon starts on the actual Blender hinge, follows the exposed
+// face of the hinged slab and falls away under gravity at the throat.
+export function lavaCurtain(count,lite,clock) {
+  const shape=new T.PlaneGeometry(1,1,lite?6:11,lite?14:28);
+  const material=new T.ShaderMaterial({
+    side:T.DoubleSide,
+    uniforms:clock,
+    vertexShader:`
+      uniform float time,torrent;
+      varying vec2 stream;
+      varying float seed;
+      void main(){
+        seed=instanceMatrix[3].z*.56+instanceMatrix[3].x;
+        float u=uv.x-.5, v=uv.y;
+        stream=vec2(u,v);
+        vec3 axis=instanceMatrix[0].xyz;
+        vec3 up=instanceMatrix[1].xyz;
+        vec3 p=instanceMatrix[3].xyz;
+        // Thickness vanishes upstream so the flow runs out of the lip.
+        p+=axis*min(1.,v*1.52);
+        p+=normalize(up)*(.025+.19*smoothstep(.03,.24,v)+.063*sin(seed+u*5.+v*10.-time*6.));
+        float w=torrent*(u*(.85+.65*sin(seed))*(1.55-v*.52)+.08*cos(4.*u+seed+8.*v-time*3.));
+        if(axis.z<1.)p.z+=w;
+        else p.x+=w;
+        p.x-=sign(p.x)*(.41*sqrt(v)+.08*sin(seed+11.*u+v*9.-time*3.));
+        p.y-=max(0.,v-.62)*15.;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+      }`,
+    fragmentShader:`
+      uniform float time,pressure;
+      varying vec2 stream;
+      varying float seed;
+      ${noise}
+      void main(){
+        float x=stream.x, y=stream.y;
+        float d=n(vec2(seed+2.*x,4.*y-time*1.12));
+        float hot=n(vec2(12.*x+seed+d,8.*y-time*2.08))+.39*n(vec2(29.*x,17.*y-time*4.77));
+        float spread=1.-smoothstep(.24,.5,abs(x+.16*(d-.5)));
+        float heat=spread*(.65+.21*pressure)*(.52+hot*.89);
+        if(heat<.13)discard;
+        vec3 col=vec3(.118,.008,.002)+vec3(1.,.092,.005)*smoothstep(.12,.83,heat);
+        col+=vec3(.55,.64,.17)*smoothstep(.74,1.31,heat);
+        gl_FragColor=vec4(col,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  });
+  const mesh=new T.InstancedMesh(shape,material,count);
+  mesh.name='Coulées de la faille';
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  mesh.frustumCulled=false;
+  return mesh;
 }

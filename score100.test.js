@@ -66,3 +66,14 @@ test('My Boy • isolated mouth controls, torso restraint and normalized visual 
     for(const k of channels) assert.ok(s[k]>=0 && s[k]<=1,k);
   }
 });
+
+test('My Boy • held guitar remains audible over strums, six stage closures, single collective whip',()=>{
+  assert.equal(score(122).pitch,71);
+  assert.equal(score(125).pitch,72);
+  for(const t of [15.915,16.210,26.730,27.075,145.395,145.715]){
+    assert.equal(score(t).lead,0);
+    assert.ok(score(t+.12).lead>.06);
+  }
+  assert.equal(score.accents.filter(({ms})=>Math.abs(ms-183750)<330).length,1);
+  assert.ok(Math.abs(score(183.75).hit-.05)<1e-6);
+});

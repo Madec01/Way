@@ -91,6 +91,10 @@ export function createScore(data) {
     voice = chords('Vocals'),
     keys = chords('Keyboard'),
     synth = chords('Synth');
+  // Keep the sustained upper line independent from rhythm-guitar strums.
+  const melody=midi.Guitar.filter(([, ,key])=>key>=60)
+    .map(([ms,end,key])=>({ms,end,key})).sort(byTime);
+  const reach=melody.reduce((d,n)=>Math.max(d,n.end-n.ms),0);
   const drums = { 36: [], 38: [], 42: [] };
   for (const [ms, , note, velocity] of midi.Drums) {
     if (!drums[note]) continue;
@@ -154,6 +158,14 @@ export function createScore(data) {
     const solo = ms >= 119040 && ms < 140430;
     const sung = voice[indexAt(voice, ms)],
       played = guitar[indexAt(guitar, ms)];
+    let upper=0, contour=0;
+    if(solo)for(let k=indexAt(melody,ms+120);k>=0;k--){
+      const n=melody[k];
+      if(n.ms<ms-reach-120)break;
+      if(ms>=n.ms&&ms<n.end)upper=Math.max(upper,n.key);
+      const weight=ease((ms-n.ms+120)/190)*ease((n.end-ms+120)/190);
+      contour=Math.max(contour,weight*clamp((n.key-60)/26));
+    }
     const contact = ease((Math.abs(nearest(closures, ms).ms - ms) - 19) / 68);
     const soft = ms < 27100 || (ms >= 140430 && ms < 151350) || ms >= 189130;
     const lead = clamp((stems('Lead Vocals', ms) - 0.052) * 1.17) * contact * (soft ? 0.6 : 1);
@@ -166,7 +178,8 @@ export function createScore(data) {
       lead,
       back,
       voicePitch: sung && ms < sung.end ? sung.pitch : 0,
-      pitch: played && ms < played.end ? played.pitch : 0,
+      pitch: upper || (played && ms < played.end ? played.pitch : 0),
+      contour,
       hit: (ms - gesture.ms) / 1000,
       force: gesture.force,
       // Adjacent accents allow long locks of hair to keep moving through

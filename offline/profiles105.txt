@@ -1,0 +1,13 @@
+import {instrumentalArrangement} from './boss1.js';
+import {Session} from './orbs.js';
+import {createHash} from 'node:crypto';
+import {readFileSync as read} from 'node:fs';
+const rift=read('rift.js','utf8'),key=rift.slice(rift.indexOf('const record ='),rift.indexOf('let samples = []'));
+const data=n=>JSON.parse(read('tracks/myboy/'+n+'.json'));
+for(const d of ['accessible','normal','expert','rift','voyage']){
+ const current=instrumentalArrangement(data('voyage.rift'),data('voices'),d);
+ for(const checked of [false,true])for(const value of [0,'quad'])for(const short of [false,true]){
+ const hand={value},solo={checked},notes=checked?current.soloNotes:current.notes;
+ const run=new Session(notes.filter(n=>!short||n.time>=140.568),undefined,d,checked,null,value);
+ console.log(eval(key+'record(short)'),run.notes.length,createHash('sha256').update(JSON.stringify(run.notes)).digest('hex'))
+ }}

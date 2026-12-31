@@ -9,113 +9,22 @@ const clamp = x => Math.min(1, Math.max(0, x));
 export function calderaCue(t) {
   const phase = impacts.reduce((i, ms) => i + Number(t >= ms / 1000), 0);
   const last = phase ? impacts[phase - 1] / 1000 : -10;
-  const age = t - (t >= 198.03 ? 198.03 : last);
-  const blast = band(198.03,198.41,199.22,202.52,t);
+  const age = t - last;
+  const blast = band(162.6,165.5,168,173,t);
   const front = band(0,.14,.95,2.25,age);
   const aurora = .62*band(30.8,32.71,37,42.7,t) +
     .83*band(73,75.85,87,96,t) + band(105.37,108.21,132,140.43,t) +
-    band(156.63,162.14,184,189.13,t) + blast;
+    band(156.63,162.14,184,189.13,t);
   return { age, front, blast, aurora, phase };
 }
 const sparksAt = [32.9,34.35,54.3,76,86.67,108.6,163,164.4,181,183.9];
-const points = [
-  // Master seconds, eye and aim. The singers never move between banks.
-  [0, -0.5, 1.15, 29, 0, 1.7, 18],
-  [4.6, 0.65, 1.7, 11, -1.2, 4.35, -3],
-  [7, -1.7, 4.7, 5.2, -5.45, 7.75, 0],
-  [10.65, -3.2, 6.6, 4.4, -5.65, 8, 0],
-  [16, -3, 8.2, 3.8, -5.4, 8.3, 0],
-  [22, -1.8, 7.8, 5.6, -5, 7.9, 0],
-  [27.5, 1.3, 6.1, 7, -4.4, 7.4, 0],
-  [32.65, 2.4, 6.2, 11.5, -2.7, 6.95, -1],
-  [34, 2, 6.2, 11, -2.85, 6.55, -1],
-  [38, -2.65, 4.3, 3.8, -5.6, 7.62, 0],
-  [42.7, -2.2, 6.6, 7, -5, 7.45, -1],
-  [47, -1.6, 5.4, 14, 0.2, 6.9, -1],
-  [52, 0, 6, 16, 0, 7, -1],
-  [55, 1, 6.7, 6, 5, 7.7, -2],
-  [62, 1, 6, 8, 4, 7, -2],
-  [65.08, 0, 3.8, 7, -1, 7, -9],
-  [70, 0, 3, 4, -1.85, 8.3, -10],
-  [73, 0, 5, 6, -1.6, 8.3, -10],
-  [75.85, -0.35, 6.2, 16, 0, 7.55, -1],
-  [83, 2, 5, 15, 0, 7, -1],
-  [86.67, 1, 7, 10, -1, 7.5, -1],
-  [93, -1.5, 8, 21, 0, 6.9, -1],
-  [96, 0, 6.7, 33, 0, 1.5, 19],
-  [97.47, 0, 1.55, 30, 0, 1.45, 17],
-  [105.37, 0, 1.36, 8, 0, 1.7, -4],
-  [108.21, 0, 2.45, 3.2, 0, 7.8, -16],
-  [110, 0, 1.6, 1, 0, 2.1, -6],
-  [114, 0, 9, 6, 0, 20, -38],
-  [116, 0, 13, 3, 3, 19, -38],
-  [119, 0, 4.5, 4, -4.4, 7.3, 0],
-  [125, 1.25, 7.1, 7, -5.2, 7.65, 0],
-  [129.82, -2, 7, 6, -5.5, 7.8, 0],
-  [136, -2, 5.5, 12, 0, 6.8, -3],
-  [139, -3, 7, 8, -4, 8, -1],
-  [141, -1.35, 7.85, 3.4, -5.86, 8.25, 0.25],
-  [146, -1.94, 8, 3.35, -5.8, 8.25, 0],
-  [151.35, -1, 7, 5, -5.2, 8, 0],
-  [154, -.65, 9.5, 25, 0, 4, -5],
-  [156.63, 0, 1.25, 28, 0, 1.75, 12],
-  [160.65, -.35, 2, 10, .45, 6.8, -9],
-  [162.14, 1.4, 5.7, 15, -0.2, 7.3, -3],
-  [165.5, .15, 7.6, 13, 1, 12.8, -12],
-  [167.75, .3, 10, 4.5, 3, 18, -38],
-  [170, -2.65, 4.3, 3.8, -5.6, 7.62, 0],
-  [173, -0.9, 6, 6, -5.2, 7.9, 0],
-  [177, -0.6, 5, 14, 0, 7, -2],
-  [181, 0, 6, 17, 0, 7, -3],
-  [184, 1, 5.5, 14, -0.4, 7, -2],
-  [189.13, 1.8, 6, 10, -3, 7, -1],
-  [194.4, 0.15, 7.7, 3.6, -5.7, 8.3, 0],
-  [195.65, -0.3, 7.65, 2.4, -5.9, 8.22, 0],
-  [198.03,0,9,13,2,14,-23],
-  [199.4,0,10,17,2,22,-26],
-  [202.56,0,12,23,1,14,-21],
-];
-export function frameCamera(camera, t, aspect, mode) {
-  const fixed = mode === 'off';
-  if (fixed) t = 78;
-  const i = Math.max(
-      0,
-      points.findLastIndex(p => p[0] <= t)
-    ),
-    a = points[i],
-    b = points[i + 1] || a;
-  const travel=band(96,97.47,105.37,107,t);
-  const u = travel ? T.MathUtils.lerp(smooth(a[0], b[0]+.00001,t),(t-a[0])/(b[0]-a[0]),travel*.78) : smooth(a[0], b[0] + 0.00001, t);
-  const [, x, y, z, tx, ty, tz] = a.map((v, k) => v + (b[k] - v) * u);
-  const wide = band(196,198,202,204,t) +
-    band(26, 32, 34, 37, t) * 0.84 +
-    band(42, 45, 52, 55, t) +
-    band(72, 75.8, 95, 97, t) +
-    band(105, 107, 110, 113, t) +
-    band(154, 158, 168, 170, t) +
-    band(174, 177, 184, 188, t);
-  const near = band(105, 106, 109, 111, t);
-  camera.aspect = aspect;
-  camera.fov = T.MathUtils.radToDeg(
-    2 * Math.atan(Math.max(0.435 + wide * 0.06 + .15*band(198.03,198.86,200.3,202.56,t) + near * 0.41, (0.36 + wide * 0.305 + near * 0.44) / aspect))
-  );
-  camera.position.set(x+travel*.64*sin(z*.49),y+travel*.21*cos(z*.75),z);
-  const portrait = 1 - smooth(0.6, 1.4, aspect);
-  camera.lookAt(
-    tx +
-      portrait *
-        (-0.53 * band(26, 31, 34, 37, t) + 0.7 * band(116, 119, 128, 134, t) - 0.7 * band(158, 161, 166, 170, t)),
-    ty,
-    tz
-  );
-  camera.updateProjectionMatrix();
-}
+export {frameCamera} from './route105.js';
 const noise = `
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 `;
 export async function landscape(scene, lite) {
-  const res = await fetch('tracks/myboy/crust.json'),
+  const res = await fetch('tracks/myboy/banks105.json'),
     data = await res.json();
   const time = { value: 0 },
     heat = { value: 0 },
@@ -158,7 +67,7 @@ export async function landscape(scene, lite) {
  sky*=.28+1.5*smoothstep(.22,.82,m);
  sky+=vec3(.28,.39,.62)*step(.997,hash(floor(d.xy*380.)))*smoothstep(.15,.55,d.y);
  // The vent is the optical centre even when a Flow rolls the camera.
- vec2 r=d.xy-normalize(vec3(3.,15.,-38.)-cameraPosition).xy;
+ vec2 r=d.xy-normalize(vec3(5.,15.,-54.)-cameraPosition).xy;
  float l=length(r);
  float a=atan(r.y,r.x+.00001);
  float rise=wave.z;
@@ -208,6 +117,7 @@ export async function landscape(scene, lite) {
   const plates = [],
     dummy = new T.Object3D();
   for (const [key, { v, f, copies }] of Object.entries(data)) {
+
     const raw = new T.BufferGeometry();
     raw.setAttribute('position', new T.Float32BufferAttribute(v, 3));
     raw.setIndex(f);
@@ -248,9 +158,9 @@ export async function landscape(scene, lite) {
  #include <opaque_fragment>`
         );
     };
-    if (lite && key !== 'Raft') {
+    if (key !== 'Raft') {
       for (let j = copies.length - 1; j >= 0; j--)
-        if (j % 2 && (Math.abs(copies[j][1][0][0]) > 9 || copies[j][1][0][1] < -16)) copies.splice(j, 1);
+        if (j % 2 && (Math.abs(copies[j][1][0][0]) > (lite?20:32) || copies[j][1][0][1] > (lite?26:39))) copies.splice(j, 1);
     }
     const mesh = new T.InstancedMesh(geo, mat, copies.length);
     mesh.frustumCulled = false;
@@ -259,7 +169,7 @@ export async function landscape(scene, lite) {
       const place = (mix = 0, ride = 0) => {
         dummy.position.set(
           a[0] + (b ? mix * (b[0] - a[0]) : 0),
-          a[2] + (key==="Strata" && Math.abs(a[0])<3 && a[2]>2 && a[1]<-6 ? 1.3 : 0) + ride + (b ? mix * (b[2] - a[2]) : 0),
+          a[2] + ride + (b ? mix * (b[2] - a[2]) : 0),
           -a[1]
         );
         dummy.rotation.set(0, a[5], -a[4] - (b ? mix * (b[4] - a[4]) : 0), 'YXZ');
@@ -271,40 +181,11 @@ export async function landscape(scene, lite) {
       if (b) plates.push({ place, mesh, z: -a[1] });
     });
   }
-  // Swept glassy basalt ribs occupy fixed positions along the channel.
-  // Their ridges carry a wave of heat towards the viewer.
   const embers=[];
-  const shell=new T.InstancedMesh(new T.TorusGeometry(1,.052,lite?5:9,lite?96:192),new T.ShaderMaterial({
-    uniforms,side:T.DoubleSide,
-    vertexShader:`uniform float time, dream,pulse;varying vec3 q;varying float ridge;
-    void main(){
-      float a=atan(position.y,position.x);
-      float z=instanceMatrix[3].z;
-      float f=cos(8.*a+z*.55-time*.88);
-      ridge=sin(16.*a+z*.33+time)*.5+.5;
-      vec3 p=position;
-      p.xy*=1.+.117*f+.053*ridge+.022*pulse;
-      p.z+=.126*sin(8.*a+z*.55-time*.88);
-      q=(instanceMatrix*vec4(p,1.)).xyz;
-      gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);
-    }`,
-    fragmentShader:`uniform sampler2D stone;uniform float dream,time;varying vec3 q;varying float ridge;
-    void main(){
-      vec3 rock=texture2D(stone,q.xy*.24+q.z*.032).rgb;
-      float shine=pow(.5+.5*cos(q.z*.84-time*3.6+ridge*2.),3.);
-      vec3 c=vec3(.036,.012,.05)+rock*rock*(.44+shine)+vec3(.45,.084,1.)*ridge*ridge*(.15+.52*shine);
-      float alpha=dream*(1.-smoothstep(15.,29.,distance(cameraPosition,q)));
-      gl_FragColor=vec4(c,alpha);
-      #include <colorspace_fragment>
-    }`,transparent:true,depthWrite:false
-  }),12);
-  for(let i=0;i<shell.count;i++){
-    dummy.position.set(0,1.3,-5+i*3.2);
-    dummy.rotation.set(0,0,i*.085);
-    dummy.scale.setScalar(3.55+.33*cos(i*2.3));
-    dummy.updateMatrix();shell.setMatrixAt(i,dummy.matrix);
-  }
-  scene.add(shell);
+  const vents=[[-4.7,.1],[-5.7,1.1],[6,-6.5],[10,-1],[11,-6],[-8,-5],[-5,-8],[3,-12],[-3,-12]];
+  const trace=new T.CatmullRomCurve3([[-3.52,2.4,.61],[-3.44,1,.46],[-3,.14,.1],[.3,.12,-.7],[1,.12,-3],[.5,.1,-6],[2,.1,-8],[1,.1,-12],[4,.1,-20],[5,1,-29],[6,7,-36],[5,14,-53]].map(p=>new T.Vector3(...p)));
+  const crack=new T.Mesh(new T.TubeGeometry(trace,120,.075,5),new T.MeshBasicMaterial({color:0xffaf54}));
+  scene.add(crack);
   const fire=new T.ShaderMaterial({
     transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,uniforms,
     vertexShader:`varying vec2 q;varying float seed;uniform float time;
@@ -339,28 +220,9 @@ export async function landscape(scene, lite) {
       gl_FragColor=vec4(color,min(.96,alpha)*smoothstep(0.,.09,q.y)*smoothstep(.15,1.12,gl_FragCoord.w>0.?1./gl_FragCoord.w:0.));
     }`
   });
-  const jets=new T.InstancedMesh(new T.PlaneGeometry(1,1,2,12),fire,lite?44:76);
+  const jets=new T.InstancedMesh(new T.PlaneGeometry(1,1,2,12),fire,lite?18:36);
   jets.frustumCulled=false;
   scene.add(jets);
-  // Lava curtains are continuous falling sheets, behind the singer plinths.
-  const falls = [];
-  for (const side of [-1, 1]) {
-    const waterfall = surface(
-      new T.PlaneGeometry(1.12, 9.5),
-      `
- vec2 p=vec2(world.x*8.+sin(2.*world.y+time*3.)*.25,world.y*.53+time*3.);
- float vein=n(p)*.76+.24*n(p*3.);
- vec3 river=texture2D(melt,p*vec2(.085,.29)+vein*.081).rgb;
- float brightness=smoothstep(.32,.89,vein+.22*river.r);
- float edge=1.-smoothstep(.23,.56,abs(abs(world.x)-3.47)+.14*vein);
- gl_FragColor=vec4((vec3(.63,.026,.004)*river+vec3(1.,.42,.04)*brightness)*heat, .91*edge);
- `
-    );
-    waterfall.material.transparent = true;
-    waterfall.material.depthWrite = false;
-    waterfall.position.set(side * 3.47, 4.48, -4.85);
-    falls.push(waterfall);
-  }
   const count = lite ? 255 : 620;
   const sparks = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshBasicMaterial(), count);
   sparks.frustumCulled = false;
@@ -373,33 +235,28 @@ export async function landscape(scene, lite) {
     voices.value.set(t<65.08?4:t<97.47?6:t<140.43?5:8,s.back,s.synth);
     wave.value.set(cue.age,cue.front,cue.aurora,cue.blast);
     time.value = t;
-    heat.value = cue.blast*1.55 + (0.32 + 1.5 * s.pressure + 0.24 * s.bass + 0.14 * s.kick) * (1 - 0.77 * smooth(189, 199, t));
+    heat.value = cue.blast*1.55 + (0.15 + 1.5 * s.pressure + 0.24 * s.bass + 0.14 * s.kick) * (1 - 0.77 * smooth(189, 199, t));
+    heat.value *= s.fire ? .08+.92*smooth(32.71,34,t) : 0;
     chime.value = s.keys * 0.66 + s.back * 0.36 + s.hat * 0.09;
     haze.value = clamp(s.pressure * 0.55 + s.strings * 0.3 + smooth(162.6, 164, t) * 0.45);
-    for (const p of plates)
-      p.place(
-        smooth(108.21, 109.24, t - (7 - p.z) * 0.035),
-        0.07 * s.bass * sin(t * 4 + p.z) + 0.48 * band(101.35, 101.6, 101.74, 102.4, t) * sin(p.z)
-      );
-    plates[0].mesh.instanceMatrix.needsUpdate = true;
+    lake.position.y=-.34-9.8*smooth(108.38,109.19,t);
     const active =
       band(32.8, 33.2, 62, 65, t) +
       band(75.95, 76.4, 94, 97, t) +
       band(108.44, 109, 136, 140, t) +
       band(162.6, 163.6, 185, 188, t);
     const flow = band(43, 45, 63, 65, t) + band(108.3, 109, 117, 120, t);
-    falls.forEach((f, i) => {
-      const extent = i === 1 ? flow : band(108.3, 109, 117, 120, t);
-      f.visible = extent > 0.01;
-      f.scale.set(0.18 + extent * 0.74, extent, 1);
-      f.position.y = 4.75 * extent;
-    });
-    const passage=band(-1,0,4.6,7,t)+band(94,97,114,116,t)+band(152,156,160,162,t);
+    for(const {place,mesh} of plates){
+      place(smooth(42.7,45.1,t));
+      mesh.instanceMatrix.needsUpdate=true;
+    }
+    crack.visible=s.fire&&t>=32.71&&t<37;
+    crack.geometry.setDrawRange(0,30*Math.floor(120*smooth(32.71,34.06,t)));
+    crack.material.color.setRGB(1-.88*smooth(34.1,37,t),.41-.4*smooth(34.1,37,t),.031);
+    const passage=band(32.71,33.55,34.1,35.6,t);
     pulse.value=s.guitar*.48+s.kick*.32+s.synth*.2;
     dream.value=passage+.81*band(117,120,136,140,t)+.92*band(161,164,185,189,t);
-    shell.visible=dream.value>.01;
-    shell.scale.x=shell.scale.y=1+3*(1-passage);
-    jets.visible=!!s.fire;
+    jets.visible=s.fire && active>0;
     bursts.fill(0);
     for(const start of sparksAt){
       if(t<start || t>start+1.36)continue;
@@ -415,15 +272,17 @@ export async function landscape(scene, lite) {
         active * (0.45 + s.kick * 2.7 + s.fine * 1.35 + s.guitar * 0.62) * (0.57 + 0.43 * sin(i * 8 + t * 4)) +
         0.28 * s.snare * (t < 27 ? 1 : 0);
       if(h<.08)continue;
-      const z=-7+Math.floor(i/2)*40/(jets.instanceMatrix.count/2);
-      dummy.position.set(side*(2.45+.53*sin(i*2.54))+.4*sin(z*.49),-.42,z);
+      const [x,z]=vents[i%vents.length];
+      dummy.position.set(x+.29*sin(i*5),-.18,z+.19*cos(i*3));
       dummy.rotation.set(0,-side*(.8+.41*sin(i*19)),side*(.074+.15*sin(i+dt*2)));
       dummy.scale.set(1.46+h*.32,h,.8);
       dummy.updateMatrix();jets.setMatrixAt(emitted++,dummy.matrix);
     }
     jets.count=emitted;
     jets.instanceMatrix.needsUpdate=emitted>0;
+    const ash=band(138,140,148,151,t)+smooth(189,194,t);
     const lava = band(75.95, 76.3, 94, 96, t) + band(119, 119.7, 138, 140, t) + band(162.7, 163.4, 187, 189, t);
+    if(!s.fire){dream.value=0; wave.value.set(0,0,0,0);}
     sparks.visible = s.fire;
     if (!sparks.visible) return;
     for (let i = 0; i < count; i++) {
@@ -433,20 +292,21 @@ export async function landscape(scene, lite) {
       if (i < count * 0.52) {
         const height = (10 + 6 * k + 1.2 * s.synth) * lava;
         dummy.position.set(
-          side * (2.25 + f * (1 + u * 2.7)),
+          vents[i%9][0] + f * (u * 2.7),
           0.12 + 4 * f * (1 - f) * height,
-          -5 + v * 1.9 + f * 3
+          vents[i%9][1] + v * f * 2
         );
         size = (0.037 + 0.156 * k * k) * lava;
         c.setRGB(1 - f ** 4, 0.05 + 0.53 * (1 - f) ** 3, 0.016);
       } else if (i < count * 0.73) {
-        dummy.position.set(side * (3.52 + 0.47 * u), 9 * (1 - f) * flow, -4.6 + 0.28 * v);
+        dummy.position.set(5.24 + 0.47 * u, 8 * (1 - f) * flow, -7.7 + 0.28 * v);
         size = 0.043 * flow * (side > 0 || t > 100 ? 1 : 0);
         c.setRGB(1, 0.17 * k, 0.016);
       } else {
-        dummy.position.set(13 * u, 14 * (1 - f), v * 14 + 4);
-        size = 0.008 + 0.014 * k;
-        c.setRGB(0.21 + 0.74 * active, 0.18 + 0.12 * s.hat, 0.19 - 0.18 * active);
+        if(ash>0 && i%3)dummy.position.set(-7.3+u*2.7+.35*sin(t+v*6),6+5*(1-f),2.1+v);
+        else dummy.position.set(13 * u, 14 * (1 - f), v * 14 + 4);
+        size = (0.008 + 0.014 * k)*(ash>0 && i%3 ? .6*ash:1);
+        c.setRGB(.21+.74*active+.25*ash,.18+.12*s.hat+.2*ash,.19-.18*active+.26*ash);
       }
       dummy.rotation.set(u + f, v * 3, f);
       dummy.scale.set(size, size * (i < count * 0.52 ? 1.45 : i < count * 0.73 ? 8 : 1.9), size);

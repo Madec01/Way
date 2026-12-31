@@ -1,3 +1,4 @@
+import { Vector3 } from './three.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -61,7 +62,12 @@ for(const lite of [false,true])test('Caldeira • articulated '+(lite?'mobile':'
     return bodies.map(body=>body.skeleton.bones.map(b=>[...b.position,...b.quaternion,...b.scale]));
   };
   const bend=(body,name)=>body.skeleton.getBoneByName(name).rotation.x;
-  for(const ms of impacts){
+  function tip(body,key='veil04') {
+    body.parent.updateMatrixWorld(true);
+    const world=name=>body.skeleton.getBoneByName(name).getWorldPosition(new Vector3());
+    return world(key).sub(world('head'));
+  }
+  for(const ms of [...impacts,183700]){
     const t=ms/1000;
     motion(t-.14);
     assert.ok(bend(bodies[0],'head')<0);
@@ -70,13 +76,29 @@ for(const lite of [false,true])test('Caldeira • articulated '+(lite?'mobile':'
     for(const body of cast){
       assert.ok(bend(body,'head')>.3);
       assert.ok(bend(body,'sternum')>.12);
-      assert.ok(bend(body,'veil00')<.25);
+      if(ms===32710)assert.ok(tip(body).x<-4 && tip(body).y<0);
+      else assert.ok(tip(body).y<-1.7);
     }
+    const initial=cast.map(body=>tip(body));
     motion(t+.176);
-    for(const body of cast)assert.ok(bend(body,'veil00')>.85);
+    for(const [i,body] of cast.entries()){
+      const after=tip(body);
+      assert.ok(initial[i].x*after.x<0 && Math.abs(initial[i].x-after.x)>3);
+    }
     motion(198);
     assert.deepEqual(motion(t),contact);
   }
+  // A full windmill must cross every quadrant. A nod cannot pass this.
+  const orbit=Array.from({length:26},(_,j)=>{
+    motion(32.71+j/30);
+    return tip(bodies[0]);
+  });
+  assert.ok(orbit.some(v=>v.y>4.5)&&orbit.some(v=>v.y<-2));
+  assert.ok(orbit.some(v=>v.x>4.5)&&orbit.some(v=>v.x<-4.5));
+  const solo=motion(121.52);
+  motion(129.82);
+  assert.notDeepEqual(motion(122.86),solo);
+  assert.deepEqual(motion(121.52),solo);
   const face=bodies[0].morphTargetInfluences;
   motion(16);
   assert.ok(face.at(-1)>.25 && face.at(-2)<.1);
@@ -98,7 +120,13 @@ for(const lite of [false,true])test('Caldeira • articulated '+(lite?'mobile':'
   assert.ok(bend(bodies[0],"jaw")>.12);
   assert.equal(bend(bodies[1],"jaw"),0);
   assert.equal(bend(bodies[2],"jaw"),0);
-  motion(38);
+  motion(158.45);
+  assert.ok(bend(bodies[1],"jaw")>.04 && bend(bodies[2],"jaw")===0);
+  motion(160);
+  assert.ok(bend(bodies[2],"jaw")>.04 && bend(bodies[1],"jaw")===0);
+  motion(32.71);
+  assert.equal(bodies[0].morphTargetInfluences[1],0);
+  motion(165.5);
   assert.equal(bodies[0].morphTargetInfluences[1],1);
   motion(198.1);
   assert.equal(bodies[0].morphTargetInfluences[1],0);

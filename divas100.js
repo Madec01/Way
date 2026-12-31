@@ -1,4 +1,6 @@
 // Les Voix de la caldeira • Mint CC0 portraits and hair, custom bodies and motion. See docs/myboy/V102.md.
+import {windmill,backing,roundAt,blinkAt} from './acting105.js';
+import {grip} from './hands105.js';
 import * as T from './three.js';
 const clamp = x => Math.max(0, Math.min(x, 1));
 function rise(t, a, b) {
@@ -83,16 +85,30 @@ function mesh(read, spec, count, tris, index, winds = 0) {
     side: T.DoubleSide,
   });
   const singing={value:0}, closed={value:0}, gust={value:new T.Vector2()};
+  const expression={value:new T.Vector4()},hideHair={value:0};
+  mat.userData.hideHair=hideHair;
   mat.onBeforeCompile=shader=>{
+    shader.uniforms.art=expression;
+    shader.uniforms.hideHair=hideHair;
+    shader.uniforms.lipY={value:lipY};
     shader.uniforms.portrait={value:spec.maps[index]};
     shader.uniforms.locks={value:spec.maps[index+3]};
-    shader.uniforms.tint={value:new T.Vector3(...[[.43,.57,.97],[1.26,.94,.62],[.32,.56,1.15]][index])};
+    shader.uniforms.tint={value:new T.Vector3(...[[.66,.47,.45],[1.54,.87,.49],[1.55,1.75,2.1]][index])};
     shader.uniforms.singing=singing;
     shader.uniforms.closed=closed;
     shader.uniforms.gust=gust;
     shader.uniforms.eyeX={value:eyeX};
     shader.uniforms.skin={value:new T.Color([0xc37d67,0x844a34,0xd78c76][index])};
-    shader.vertexShader='uniform vec2 gust;attribute vec3 fiber;varying vec3 lockUV;varying vec4 faceCoord;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nlockUV=fiber;faceCoord=vec4(position,skinWeight.y);')
+    shader.vertexShader='uniform float lipY;uniform vec4 art;uniform vec2 gust;attribute vec3 fiber;varying vec3 lockUV;varying vec4 faceCoord;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nlockUV=fiber;faceCoord=vec4(position,skinWeight.y);')
+      .replace('#include <morphtarget_vertex>',`
+        #include <morphtarget_vertex>
+        if(fiber.z<-.5 && position.z>.45){
+          float lip=smoothstep(.45,.86,position.z)*(1.-smoothstep(.26,.54,abs(position.x)))*(1.-smoothstep(.044,.24,abs(position.y-lipY)));
+          transformed.x-=.36*lip*position.x*art.x;
+          transformed.z+=.065*lip*art.x;
+          transformed.y+=mix(-.042,.035,smoothstep(-.05,.05,position.y-lipY))*lip*art.y;
+        }
+      `)
       .replace('#include <skinning_vertex>',`
         #include <skinning_vertex>
         // Secondary bend along the loose lengths only, after skinning.
@@ -103,7 +119,7 @@ function mesh(read, spec, count, tris, index, winds = 0) {
           transformed.xz+=bend*lengthMask*gust.y;
         }
       `);
-    shader.fragmentShader='uniform float closed,eyeX;uniform vec3 skin,tint;uniform sampler2D locks;uniform sampler2D portrait;uniform float singing;varying vec4 faceCoord;varying vec3 lockUV;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    shader.fragmentShader='uniform float hideHair;uniform vec4 art;uniform float closed,eyeX;uniform vec3 skin,tint;uniform sampler2D locks;uniform sampler2D portrait;uniform float singing;varying vec4 faceCoord;varying vec3 lockUV;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       if(lockUV.z<-.5){
         vec3 face=texture2D(portrait,lockUV.xy).rgb;
@@ -114,19 +130,27 @@ function mesh(read, spec, count, tris, index, winds = 0) {
         float front=smoothstep(.48,.90,faceCoord.z);
         vec3 base=face;
         face=mix(face,skin*(.71+.39*eye.y)*(1.-lashes*.89),lid);
-        vec2 gleam=eye-vec2(-.024,.018);
+        vec2 gaze=vec2(faceCoord.x-sign(faceCoord.x)*eyeX,eye.y)-vec2(.055*art.z,-.012-.024*art.z);
+        float pupil=1.-smoothstep(.046,.089,length(gaze));
+        face=mix(face,vec3(.048,.014,.006),pupil*(1.-closed)*.9);
+        vec2 gleam=gaze-vec2(-.024,.018);
         face+=vec3(.58,.42,.29)*(1.-closed)*(1.-smoothstep(.004,.023,length(gleam)));
         face=mix(base,face,front);
         float lip=1.-smoothstep(.213,.394,abs(faceCoord.x));
         float opening=1.-smoothstep(.163,.358,abs(faceCoord.w-.495)+.84*faceCoord.x*faceCoord.x);
         float teeth=smoothstep(.146,.19,faceCoord.w)*(1.-smoothstep(.308,.347,faceCoord.w+.38*faceCoord.x*faceCoord.x));
         vec3 enamel=mix(vec3(.021,.002,.006),vec3(.48,.39,.30),teeth*lip);
-        enamel+=vec3(.126,.012,.014)*smoothstep(.46,.79,faceCoord.w);
+        float groove=smoothstep(.36,.5,abs(fract(faceCoord.x*8.6)-.5));
+        enamel*=1.-.37*groove*teeth;
+        enamel+=vec3(.19,.035,.04)*smoothstep(.50,.76,faceCoord.w)*(1.-smoothstep(.1,.27,abs(faceCoord.x)));
+        float dust=fract(sin(dot(floor(faceCoord.xy*85.),vec2(23.4,74.2)))*2453.56);
+        face=mix(face,vec3(.15,.128,.145),.46*art.w*smoothstep(.21,.7,abs(faceCoord.x))*dust);
         float roots=smoothstep(8.13,8.48,faceCoord.y-1.32*smoothstep(-.58,.91,faceCoord.z));
         face=mix(face,vec3(.014,.009,.012)*tint,roots);
         diffuseColor.rgb=mix(face,enamel,lip*opening*smoothstep(.03,.38,singing)*smoothstep(.81,1.,faceCoord.z));
       }
       if(lockUV.z>.5){
+        if(hideHair>.5)discard;
         vec3 hair=texture2D(locks,lockUV.xy).rgb;
         float value=dot(hair,vec3(.46,.42,.12));
         diffuseColor.rgb=mix(vec3(value),hair,tint.x>.9?.82:.13)*tint*1.35;
@@ -155,7 +179,7 @@ function mesh(read, spec, count, tris, index, winds = 0) {
   const actor = new T.Group();
   actor.name = ['Ohra', 'Roux', 'Cendre'][index];
   actor.add(body);
-  return { actor, body, parts, singing, closed, gust };
+  return { actor, body, parts, singing, closed, gust, expression };
 }
 function sample(clip, t, k) {
   if (t <= clip[0][0]) return clip[0][k];
@@ -167,11 +191,20 @@ function sample(clip, t, k) {
     }
   return clip.at(-1)[k];
 }
-function pose({ body, parts: b, singing, closed, gust }, i, t, s, clips, waves) {
+const rotation={}, arc={}, down=new T.Vector3(0,-1,0), aim=new T.Vector3(),
+  basis=new T.Quaternion(), parent=new T.Quaternion(), initial=new T.Vector3(), local=new T.Quaternion(), target=new T.Quaternion(), neutral=new T.Quaternion();
+function pose({ body, parts: b, singing, closed, gust, expression:art }, i, t, s, clips, waves) {
   const birth = [10.52, 43.53, 70.23][i],
     alive = rise(t, birth - 0.62, birth + 0.48);
   const rest = rise(t, 193.5, 198.03);
-  const voice = i === 0 ? s.lead : s.back * windowed(t, birth, 189.12) * (0.53 + 0.45 * Math.sin(t * 2.7 + i * 3));
+  const voice = i===0 ? s.lead : s.back*backing(i,t)*alive;
+  const mill=windmill(rotation,i,t);
+  const orbit=mill.angle, energy=mill.power*alive;
+  const sweep=Math.sin(orbit)*energy;
+  const gaze=i===0
+    ? windowed(t,10.43,11.38,.22)-windowed(t,12.41,15.91,.54)+windowed(t,17.92,21.32,.63)-windowed(t,193.5,197.7,.75)
+    : (i===1?-1:1)*windowed(t,68.2,72.3,.51);
+  art.value.set(roundAt(t)*voice,voice,gaze,rise(t,183.7,194.4));
   // Keep the outgoing tail after the new accent is nearer. The next clip
   // is already preparing as the current clip's hair reaches its apex.
   function part(offset, strength) {
@@ -200,12 +233,11 @@ function pose({ body, parts: b, singing, closed, gust }, i, t, s, clips, waves) 
   );
   const arch = t < 76 ? windowed(t, 32.7, 34.4) : windowed(t, 162.14, 165.4, 0.58);
   function axis(k, lag = 0) {
-    const phrase = (t + 0.25 * i - 119) % 1.34;
-    const cycle = phrase < 0 ? phrase + 1.34 : phrase;
+
     return (
       stroke(last, k, lag) +
       stroke(next, k, lag) +
-      solo * sample(clips.orbit, cycle, k) * (i ? 0.67 : 1.04) +
+
       windowed(t, 140.43, 142.05) * sample(clips.rise, t - 140.6, k) +
       windowed(t, 189, 190.5) * sample(clips.stop, t - 189.25, k) +
       chorus * sample(clips.cry, 0.55 + 0.13 * Math.cos(t * 3), k) * (i ? 0.57 : 0.89)
@@ -218,7 +250,7 @@ function pose({ body, parts: b, singing, closed, gust }, i, t, s, clips, waves) 
     [0.11, -0.23, -0.07][i] * alive * Math.sin(t * 0.97 + i) +
     0.06 * Math.sin(t * 0.72) * voice;
   let roll = axis(3) + [0.045, -0.13, 0.14][i] * Math.sin(t * 1.6 + i) * alive;
-  const spine = axis(4, -0.035) + 0.023 * Math.cos(t * 3 + i) * alive - 0.045 * voice;
+  let spine = axis(4, -0.035) + 0.023 * Math.cos(t * 3 + i) * alive - 0.045 * voice;
   if (i === 1) {
     pan -= 0.31 * pitch;
     roll -= 0.44 * pitch;
@@ -228,6 +260,26 @@ function pose({ body, parts: b, singing, closed, gust }, i, t, s, clips, waves) 
     pan += 0.14 * pitch;
     roll += 0.28 * pitch;
   }
+  const grand=(1-rise(Math.abs(s.hit),.16,.31))*rise(s.force,.96,.985);
+  // The downbeat is locked to the four authored attacks. Between them the
+  // shoulders lead and the neck describes the opposite side of the ellipse.
+  const blend=energy*(.71-.58*grand);
+  pitch=pitch*(1-blend)+blend*(.31+.64*Math.cos(orbit));
+  pitch-=.18*windowed(t,71.15,73,.28)*(i===2?1:0);
+  const highArc=solo*(s.contour||0);
+  pitch-=highArc*(i===2?.29:.125);
+  pan+=sweep*.35+.09*gaze+(i===1?-.22:.17)*highArc;
+  roll-=sweep*(i===1?1.05:.82);
+  spine=spine*(1-blend)+blend*(.19+.23*Math.cos(orbit+.11));
+  // Keep the near cheek visible under the falling locks. The rear arc
+  // is deliberately smaller on the front-lit chorus than in the low shot.
+  const ledge=windowed(t,31.72,33.17,.27);
+  pan+=.53*ledge;
+  const clear=grand*(.23*ledge+.31*windowed(t,75.47,76.26,.15)
+    +[.075,.23,.27][i]*windowed(t,107.81,108.65,.16)
+    +[.045,.24,.31][i]*windowed(t,161.78,162.57,.14));
+  pitch*=1-clear;
+  spine*=1-clear*.78;
   const turn = (name, x, y, z) => b[name].rotation.set(x, y, z);
   turn('spine', spine * 0.38, pan * 0.22, roll * 0.22);
   turn('sternum', spine * 0.62, pan * 0.18, roll * 0.16);
@@ -244,13 +296,13 @@ function pose({ body, parts: b, singing, closed, gust }, i, t, s, clips, waves) 
   singing.value=voice;
   body.morphTargetInfluences[0] = voice;
   if (!i)
-    body.morphTargetInfluences[1] = Math.max(windowed(t, 32.74, 40.5, 1.31), windowed(t, 162.17, 172.5, 1.45));
+    body.morphTargetInfluences[1] = rise(t,163.82,165.35)*(1-rise(t,165.63,166.7));
   // Let the brows carry the high notes. Jaw contacts remain
   // tied to the isolated voice, not to the kick or the camera.
   const high = rise(s.voicePitch || 0,55,76);
   const feeling = clamp(voice*(.63+.4*high)+.23*chorus);
   turn('jaw', voice * (.38+.055*high), 0, 0);
-  const blink = windowed((t+i*3.2)%5.14,2.38,2.61,.10);
+  const blink = blinkAt(i,t);
   const squeeze = Math.max(.76*chorus*feeling,.56*rise(pitch,.32,.88),.67*windowed(t,142.79,143.63,.32)*feeling);
   closed.value = 1-(1-Math.max(blink,squeeze))*alive*(1-rest);
   const expression=body.morphTargetInfluences;
@@ -270,7 +322,9 @@ function pose({ body, parts: b, singing, closed, gust }, i, t, s, clips, waves) 
     const lo=Math.floor(at),hi=Math.ceil(at);
     return (wave[lo][index]+(wave[hi][index]-wave[lo][index])*(at-lo))*power*(1-rise(a,amp-.12,amp));
   }
+  basis.copy(b.spine.quaternion).multiply(b.sternum.quaternion).multiply(b.neck.quaternion).multiply(b.head.quaternion);
   for(let j=0;j<12;j++){
+    parent.copy(basis);
     const side=j===0?0:j%2?-1:1;
     const front=j>0&&j<=4;
     for(let k=0;k<5;k++){
@@ -282,7 +336,7 @@ function pose({ body, parts: b, singing, closed, gust }, i, t, s, clips, waves) 
       const lead=whip(last,n,offset)+whip(next,n,offset);
       const recoil=whip(last,n,offset+.068)+whip(next,n,offset+.068);
       const curl=lead+(.047*k+.035)*(lead-recoil);
-      const orbit=solo*Math.sin((t-lag-119+i*.25)*Math.PI*2/1.34);
+      const orbit=solo*Math.sin(mill.angle-lag*mill.speed);
       const breeze=(alive+.08)*(1-rest)*(.034+.048*s.fine+.046*s.guitar)*Math.sin(4*t-j-k*.69);
       const drift=(axis(1,lag+.034)-tilt)*.13;
       const swing=(front?-.65:1)*curl+.27*orbit+(j===0?.34:.09)*arch+drift;
@@ -291,8 +345,28 @@ function pose({ body, parts: b, singing, closed, gust }, i, t, s, clips, waves) 
         swing*[.64,.54,.30,.15,.07][k]+breeze,
         roll*.13*(1-.23*k)+side*(lead-recoil)*.074,
         side*(spread*.11+Math.abs(curl)*.043)+breeze-roll*.093+.19*orbit+.09*(axis(3,lag)-lean));
+      // Solve each section in the local frame of its parent. The head
+      // itself never rolls through 360°. Hair tips orbit in the bank plane.
+      const lagTime=(.035+.024*k+.006*(j%5))*(i===1?.83:i===2?1.12:1);
+      const section=windmill(arc,i,t-lagTime);
+      const bone=b['veil'+j+k];
+      if(section.power*alive>0){
+        const angle=section.angle-.43*ledge+.055*side+.025*Math.sin(j*3.74);
+        const radial=(1-k*.19);
+        aim.set(Math.sin(angle)+side*.25*radial,-Math.cos(angle)*.97+.16*radial,
+          .38+.24*Math.cos(angle)+(front?.42:-.21)*radial).normalize();
+        // Blend the bend only. Interpolating two unrelated frames directly
+        // changes quaternion hemisphere near the zenith, twisting the lock.
+        aim.applyQuaternion(local.copy(parent).invert());
+        initial.copy(down).applyQuaternion(bone.quaternion);
+        target.setFromUnitVectors(initial,aim);
+        local.slerpQuaternions(neutral,target,section.power*alive*(k===0?.74:.94));
+        bone.quaternion.premultiply(local);
+      }
+      parent.multiply(bone.quaternion);
     }
   }
+  grip(b,i,t,s);
 }
 export async function createDivas(lite = false) {
   const path = 'tracks/myboy/divas100' + (lite ? 'lite' : '');

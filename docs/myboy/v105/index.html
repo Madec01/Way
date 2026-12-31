@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Boy · Les voix de la caldeira</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:28px 5vw 90px;background:#100e18;color:#eee8ec;font:17px/1.5 system-ui}a{color:#ffb693;text-underline-offset:4px}h1{font-size:clamp(34px,7vw,72px);line-height:1;margin:24px 0}h2{font-size:24px;margin-top:45px}small{color:#c3b4c6}strong{color:#ff956b;letter-spacing:3px;font-size:13px}video,img{width:100%;display:block;border-radius:10px;margin:12px 0}nav{display:flex;flex-wrap:wrap;gap:12px 24px;margin:20px 0}summary{cursor:pointer;padding:14px 0;color:#ffb693}details{border-bottom:1px solid #443245}details img{max-height:70vh;object-fit:contain}
+</style>
+<strong>RIFT　 /　 MY BOY　 /　 V105</strong>
+<h1>Les voix de la caldeira</h1>
+<a href="../../../#myboy">Jouer à My Boy ↗</a>
+<h2>Windmill · le solo de guitare</h2>
+<video controls playsinline preload="none" poster="windmill.jpg" src="windmill.mp4"></video>
+<small>De 119,04 à 125,04 s. Rendu image par image à 24 i/s, son du master.</small>
+<nav><a href="windmill.mp4">Windmill</a><a href="full105.mp4">Traversée intégrale</a><a href="short105.mp4">Départ court</a><a href="expressions.mp4">Expressions</a><a href="solo.mp4">Solo entier</a><a href="neutral105.mp4">Sans jets ni cheveux</a><a href="final.mp4">Dernier riff et conclusion</a></nav>
+<p>Exports du moteur Classique avec notes, sans entrées, en Normal Quad, caméra stable, qualité légère. L’horloge est échantillonnée hors temps réel. La traversée et ses extraits sont à 5 i/s, le départ court à 6 et la décomposition corporelle à 4. Ces vidéos servent à étudier les poses et les enchaînements. Elles ne mesurent pas la fluidité sur téléphone.</p>
+<h2>Quatre impacts</h2>
+<p>En haut V104 (2bdf851), en bas V105. De gauche à droite, 150 ms avant, au contact et 150 ms après. Toucher pour agrandir.</p>
+<div id="comparisons"></div>
+<h2>Les sept tableaux</h2>
+<div id="shots"></div>
+<h2>Contrôles du décor</h2>
+<nav><a href="roll.jpg">Rotation Flow simulée</a><a href="fixed.jpg">Caméra fixe</a><a href="views.jpg">Profil, dessous et dos</a><a href="camera=108.21.jpg">Caméra figée</a><a href="pose=108.21.jpg">Pose figée</a><a href="masks.json">Masques</a><a href="replay.json">Retours arrière</a><a href="https://github.com/Madec01/Way/blob/main/docs/myboy/V105.md">Rapport et sources</a><a href="https://github.com/Madec01/Way/blob/main/docs/myboy/v105/perf.md">Performances</a></nav>
+<script>
+for(const t of [32.71,75.85,108.21,162.14])document.querySelector('#comparisons').insertAdjacentHTML('beforeend',`<small>${t} s</small><a href="compare-${t}.jpg"><img loading="lazy" src="compare-${t}.jpg" alt="Comparaison à ${t} s"></a>`)
+const titles=['La falaise','La fracture','L’amphithéâtre','L’ouverture du lac','Le souffle','L’éruption','Les cendres']
+;[10.65,32.71,75.85,108.21,144.1,165.5,198.03].forEach((t,i)=>document.querySelector('#shots').insertAdjacentHTML('beforeend',`<details><summary>${titles[i]} · ${t} s</summary>${['land','port'].map(k=>`<a href="${k}-${t}.jpg"><img loading="lazy" alt="${titles[i]} · ${k}" src="${k}-${t}.jpg"></a>`).join('')}</details>`))
+</script></html>

@@ -4,8 +4,8 @@ import { PerspectiveCamera } from './three.js';
 import { impacts } from './score100.js';
 import { calderaCue, frameCamera } from './caldera100.js';
 
-test('My Boy • propagation relative aux quatre impacts et à la dernière résonance', () => {
-  for (const ms of [...impacts, 198030]) {
+test('My Boy • propagation relative aux quatre impacts sans réactivation finale', () => {
+  for (const ms of impacts) {
     const t = ms / 1000;
     assert.equal(calderaCue(t).age, 0);
     assert.equal(calderaCue(t - .01).front, 0);
@@ -14,7 +14,8 @@ test('My Boy • propagation relative aux quatre impacts et à la dernière rés
   }
   assert.equal(calderaCue(145).aurora, 0);
   assert.equal(calderaCue(198.02).blast, 0);
-  assert.equal(calderaCue(198.8).blast, 1);
+  assert.equal(calderaCue(166).blast, 1);
+  assert.equal(calderaCue(198.8).blast, 0);
   assert.equal(calderaCue(202.56).blast, 0);
 });
 

@@ -1,0 +1,20 @@
+✔ My Boy • propagation relative aux quatre impacts sans réactivation finale (2.143562ms)
+✔ My Boy • mêmes plans après recherche et en lecture à 30, 60 ou 120 Hz (17.555715ms)
+✔ Caldeira • articulated full chorus, impact, inertial whip, seek (750.398624ms)
+✔ Caldeira • articulated mobile chorus, impact, inertial whip, seek (278.607856ms)
+✔ My Boy • closed columns and reversible anchored vents at both qualities (85.862509ms)
+✔ Prises sur les corniches, retour arrière et libération de la dalle • mobile (419.852907ms)
+✔ Prises sur les corniches, retour arrière et libération de la dalle • HD (379.090614ms)
+✔ My Boy • crown motion and plume rebuild on seek in full and lite (508.585288ms)
+✔ My Boy • exact master, aligned conducting guide and cue boundaries (18.691454ms)
+✔ My Boy • chord and kick are one accent on all four contacts, even after seeking (127.177796ms)
+✔ My Boy • isolated mouth controls, torso restraint and normalized visual tracks (30.348074ms)
+✔ My Boy • held guitar remains audible over strums, six stage closures, single collective whip (0.48913ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1625.122222

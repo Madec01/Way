@@ -210,7 +210,7 @@ async function warmCache(lite) {
     'sync.json',
     'long-wavy-hairstyle.webp','long-curly-hairstyle.webp','long-straight-hairstyle-with-middle-part.webp',
     'bald-female-head.webp','african-woman-head.webp','east-asian-woman-head.webp',
-    'crust.json','basalt.webp','melt.webp','embers.webp',
+    'banks105.json','geology105.json','basalt.webp','melt.webp','embers.webp',
     'magma.bin',
     'magma.json',
     variant + '.json',
