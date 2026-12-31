@@ -1,0 +1,14 @@
+docs/opera90/attraction2.mp4
+video,166.250000,1330,
+audio,166.253000,7795
+docs/opera90/drop140.mp4
+video,26.250000,210,
+audio,26.253000,1232
+docs/opera90/drop48.mp4
+video,16.000000,128,
+audio,16.000000,751
+docs/opera90/drop96.mp4
+video,16.000000,128,
+audio,16.000000,751
+docs/opera90/volumes.mp4
+video,63.000000,378,

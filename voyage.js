@@ -868,7 +868,7 @@ function create(canvas) {
       }
     }
     const orchestra=track==='boss1' && band && !m.menu;
-    const ocean=track==='attraction2'&&m.energy.cosmos&&!m.menu&&!m.energy.fixed;
+    const ocean=track==='attraction2'&&m.energy.cosmos&&!m.menu;
     if(!ocean&&sea){sea.dispose();sea=null;last=-10}
     if(ocean&&!sea){
       loadCosmos();

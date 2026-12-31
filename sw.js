@@ -1,10 +1,10 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-89';
+const version = 'way-run-90';
 const files = [
-  'iris89.js','iris89-score.js','ballet89.js','partners89-score.js','platforms89.js','orch89.js','orch89-score.js',
+  'iris89.js','iris89-score.js','platforms89.js','theatre90.js','hands90.js','loges90.js','drape90.js','orch89.js','orch89-score.js',
   ...['orch89','maestro89'].flatMap(n=>['json','bin'].map(e=>'tracks/boss1/'+n+'.'+e)),
   'resonators.js','tracks/attraction2/resonators.json','cosmos.js','cosmos-motion.js','tracks/attraction2/tides.json',
-  ...['globe89','iris89','partners89','reefs83','chimes84'].flatMap(n=>['json','bin'].map(e=>'tracks/attraction2/'+n+'.'+e)),
+  ...['globe89','socket90','hands90','loges90','drape90'].flatMap(n=>['json','bin'].map(e=>'tracks/attraction2/'+n+'.'+e)),
   'solar.js','tracks/finalbattle/solar.json','tracks/finalbattle/solar.bin',
   'ensemble.js','accents.js',
   'player.js','player.css', 'cards/chrono.webm','cards/chrono.webp','cards/live.webm','cards/live.webp','cards/classic.webm','cards/classic.webp','cards/zen.webm','cards/zen.webp',

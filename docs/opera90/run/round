@@ -1,0 +1,6 @@
+set -e
+times=1,4.4,15,27,40.89,41.81,42.72,43.64,52,56.076,58.602,58.77,58.829,65,78,94,97.08,101,103.864,105,108.452,120,136,147.968,148.884,152,164,166
+bash render 90 attraction2 checks wide 1 $times
+bash render 90 attraction2 dense light 1 $times
+bash render 90 attraction2 empty wide 1 4.4,40.89,56.076,105,148.884,166
+bash render 90 attraction2 wall wide 1 40.89,56.076,58.77,103.38175,148.884,166

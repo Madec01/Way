@@ -802,7 +802,7 @@ async function start(resume = false) {
     ghost = null;
     $('ghost').hidden = true;
   }
-  const cosmos=current.track==='attraction2'&&!freeMode&&!take&&!zen&&!draft&&$('quality').value!=='lite'&&$('autoMotion').value!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cosmos=current.track==='attraction2'&&!freeMode&&!take&&!zen&&!draft;
   if(cosmos)await loadCosmos();
   prepareGame(resume, !freeMode && !draft && !take && current.track === 'boss1' && !current.clips, cosmos);
   fusion = !freeMode && (!draft || draft.sample);

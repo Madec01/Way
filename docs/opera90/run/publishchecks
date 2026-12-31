@@ -1,0 +1,12 @@
+set -eu
+export LP_NUM_THREADS=1 EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1
+url=https://madec01.github.io/Way/
+node installation.cjs "$PWD/cache" 90 witness >migration.log 2>&1 &
+migration=$!
+node installation.cjs "$PWD/fresh" 90 >fresh.log 2>&1 &
+fresh=$!
+TRACK=attraction2 node public.cjs "$url" >normal.log 2>&1 && TRACK=attraction2 node public.cjs "$url" -voyage >voyage.log 2>&1 &
+classic=$!
+TRACK=boss1 node public.cjs "$url" >boss1.log 2>&1 && TRACK=finalbattle node public.cjs "$url" >finalbattle.log 2>&1 &
+others=$!
+for task in "$migration" "$fresh" "$classic" "$others";do wait "$task" && echo "$task OK" || echo "$task échec";done

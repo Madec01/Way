@@ -1,0 +1,70 @@
+const {chromium}=require('playwright'),fs=require('fs');
+const [version,track,mode='before',profile='wide',fps=6]=process.argv.slice(2);
+const base='http://localhost:47'+version+'/';
+const prefix=__dirname+'/'+version+track+mode+profile;
+const windows=track==='boss1'?[14,35,63,93,115]:[40,96,143];
+async function run(profile){
+const w=mode==='wall'?1600:profile==='wide'?568:320,h=mode==='wall'?900:888-w;
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--ignore-gpu-blocklist','--use-gl=angle','--use-angle=gl-egl','--disable-software-rasterizer','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling']});
+try{
+const p=await b.newPage({viewport:{width:w,height:h},serviceWorkers:'block'});p.on('pageerror',console.error);p.on('console',m=>{if(/ERROR|sanctuaire/.test(m.text()))console.log(m.text())});
+if(['clay','empty'].includes(mode))await p.route('**/cosmos.js',async r=>{
+ const response=await r.fetch();await r.fulfill({response,body:(await response.text()).replace('const neutral=false,omitEye=false','const neutral='+(mode==='clay')+',omitEye='+(mode==='empty'))});
+});
+await p.goto(base+'README.md');const meta=await p.evaluate(async ([profile,mode,track])=>{
+document.body.innerHTML='<canvas id="voyage"></canvas><canvas id="field"></canvas><select id="guidance"><option value="numbers"></option></select><select id="quality"></select><select id="autoMotion"><option value="soft">Doux</option></select><input id="sacredLight" value="85">';
+if(location.port==='4682'){const c=CanvasRenderingContext2D.prototype,fn=c.createRadialGradient;c.createRadialGradient=function(...a){if(!a.every(Number.isFinite)){console.warn('invalid V82',a);a[0]=a[3]=0}return fn.apply(this,a)}}
+const start=performance.now(),proto=WebGL2RenderingContext.prototype;let tri=0,calls=0,peak=0;
+window.counts={};
+for(const name of ['Buffer','VertexArray','Program','Texture','Framebuffer','Renderbuffer']){
+ counts[name]=0;
+ for(const verb of ['create','delete']){
+  const k=verb+name,fn=proto[k];
+  proto[k]=function(...args){const result=fn.apply(this,args);if(verb==='create'?result:args[0])counts[name]+=verb==='create'?1:-1;return result};
+ }
+}
+for(const name of ['drawElementsInstanced','drawArrays','drawArraysInstanced','compileShader','linkProgram']){
+const f=proto[name];proto[name]=function(...a){if(name.startsWith('draw')){calls++;tri+=name==='drawElementsInstanced'?a[1]*a[4]/3:a[2]*(a[3]||1)/3;return f.apply(this,a)}
+let t=performance.now();const r=f.apply(this,a);peak=Math.max(peak,performance.now()-t);return r}}
+const {prepareGame,render,ready,paceFrame}=await import('./tunnel.js');await ready;if(location.port!=='4682'){if(track==='attraction2')await(await import('./cosmos.js')).loadCosmos();await(await import('./metropolis.js')).loadMetropolis();await(await import('./city.js')).loadCity();}
+const {target,Session}=await import('./orbs.js');
+const read=async n=>(await fetch('tracks/'+track+'/'+n+'.json')).json();
+const level=(await import('./boss1.js')).instrumentalArrangement(await read('voyage.rift'),await read('voices'),mode==='dense'?'rift':'normal');
+level.notes=new Session(level.notes,()=>{},mode==='dense'?'rift':'normal',false,null,'quad').notes;window.level=level;prepareGame();
+if(profile==='light')for(let i=0;i<5;i++)paceFrame(i*.22);
+const c=document.createElement('canvas');c.width=innerWidth;c.height=innerHeight;const pen=c.getContext('2d');
+const bg=document.querySelector('#voyage'),fg=document.querySelector('#field');let last=0;
+window.draw=render;window.rows=[];window.paint=(t,cap=true)=>{
+const tick=performance.now();tri=calls=0;
+if(profile==='adaptive')paceFrame(t);
+const visible=level.notes.filter(n=>(n.end||n.time)>=t && n.time<t+1.65).map(n=>{
+ if(n.time>t||!(n.end>n.time))return n;
+ const hit=target(innerWidth,innerHeight,n,t);
+ return {...n,id:1,down:n.time,contact:hit,px:hit.x,py:hit.y,releaseWindow:.1};
+});
+render(t,['wall','clay'].includes(mode)?[]:visible,[],false,level.beats,level.fx,level.spectrum,track,{symphony:track==='boss1',power:0,extra:0,cosmos:true,viewportWidth:innerWidth,viewportHeight:innerHeight});
+if(!cap){rows.push([t,tick-last,performance.now()-tick,tri,calls,bg.width,bg.height,performance.memory?.usedJSHeapSize,peak]);last=tick;return}
+pen.drawImage(bg,0,0,c.width,c.height);if(!['wall','clay'].includes(mode))pen.drawImage(fg,0,0,c.width,c.height);
+if(mode!=='clay'){
+ pen.fillStyle='#fff';pen.font='italic bold 13px sans-serif';pen.fillText('WAY  /  RIFT',10,20);
+ pen.fillRect(100,14,(innerWidth-144)*t/level.audio.duration,2);
+ pen.fillRect(innerWidth-22,10,3,11);pen.fillRect(innerWidth-16,10,3,11);
+}
+return c.toDataURL('image/jpeg',.94).split(',')[1]};
+const gl=bg.getContext('webgl2'),ext=gl.getExtension('WEBGL_debug_renderer_info');
+return [performance.now()-start,navigator.userAgent,ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),level.audio,level.notes.length,level.soloNotes.length];
+},[profile,mode,track]);
+console.log(profile,meta.slice(0,3));
+
+const list=process.argv[7]?process.argv[7].split(',').map(Number):mode==='movie'?Array.from({length:Math.ceil(meta[3].duration*fps)},(_,i)=>i/fps):windows.flatMap(a=>Array.from({length:21*fps},(_,i)=>a+i/fps));
+for(let i=0;i<list.length;i++){
+ if(process.env.PICKUP && track==="boss1" && !(list[i]>88.89&&list[i]<116))continue;
+ if(process.env.PICKUP && track!=="boss1" && ![[67,78],[102,110],[151,157]].some(([a,b])=>list[i]>a&&list[i]<b))continue;
+ const path=prefix+i+'.jpg';
+ if(!process.env.PICKUP&&fs.existsSync(path))continue;
+ const data=await p.evaluate(t=>paint(t),list[i]);
+ fs.writeFileSync(path,Buffer.from(data,'base64'));
+ if(i%20===0)console.log(i,list[i]);
+}
+}finally{await b.close()}}
+run(profile).catch(e=>{console.error(e);process.exit(1)});

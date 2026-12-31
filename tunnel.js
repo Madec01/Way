@@ -88,11 +88,11 @@ export function prepareGame(resume = false, symphony = false, cosmos = false) {
   lastSongFrame = undefined;
   slowFrames = 0;
   if (!resume) panoramaOnly = false;
-  if (!prepared && !reduced && document.getElementById('quality').value !== 'lite') {
+  if (!prepared && (cosmos || (!reduced && document.getElementById('quality').value !== 'lite'))) {
     prepared = true;
     prepareWorld();
   }
-  if(cosmos && prepared && document.getElementById('quality').value !== 'lite')
+  if(cosmos && prepared)
     voyage('attraction2',0,0,0,null,null,{prepare:true,energy:{cosmos:true}});
   if (symphony && prepared && document.getElementById('quality').value !== 'lite') {
     // Upload the articulated city before Web Audio schedules the countdown.
@@ -411,12 +411,16 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
     m.silence = 0;
   }
   // Retain perspective on slow devices, dropping ornamental meshes first.
-  m.compact = panoramaOnly && (energy.cosmos || track === 'finalbattle' || track === 'boss1') && !energy.fixed;
+  if(energy.cosmos){
+    m.energy.stillTheatre = reduced;
+    if(!prepared&&!preview)prepareGame(false,false,true);
+  }
+  m.compact = energy.cosmos && (reduced || energy.fixed || document.getElementById('quality')?.value==='lite') || panoramaOnly && (energy.cosmos || track === 'finalbattle' || track === 'boss1') && !energy.fixed;
   if (
     !preview &&
-    (!panoramaOnly || m.compact) &&
+    (energy.cosmos || ((!panoramaOnly || m.compact) &&
     document.getElementById('quality')?.value !== 'lite' &&
-    !reduced &&
+    !reduced)) &&
     voyage(track, t, W, H, beats, fx, m, mid, high)
   ) {
     reflective = true;
@@ -425,7 +429,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
       reflectedAt = t;
     }
     c.clearRect(0, 0, W, H);
-    if(energy.cosmos&&!energy.fixed)return;
+    if(energy.cosmos)return;
     const tint = c.createLinearGradient(0, 0, 0, H);
     tint.addColorStop(0, '#000419c4');
     tint.addColorStop(0.33, '#01051a0a');
@@ -1576,7 +1580,7 @@ export function render(
   Y = 0.366 * H;
   V = Math.min(W, H);
   // A direct Atelier launch has no countdown to initialise the 3D context.
-  if (!prepared && energy.viewportWidth && (energy.cosmos || energy.symphony)) prepareGame();
+  if (!prepared && energy.viewportWidth && (energy.cosmos || energy.symphony)) prepareGame(false,false,!!energy.cosmos);
   const local = energy.scene?.local ?? t;
   const wall = performance.now();
   const elapsed = wall - lastPaint;
