@@ -1,0 +1,37 @@
+# RIFT · My Boy — Les voix de la caldeira
+
+## Mission pour Codex
+
+Intègre ces trois nouvelles chanteuses au morceau **My Boy** de Madec01/Way, dans le rendu Classique. Travaille depuis la version courante du dépôt. Préserve toutes les modifications récentes hors périmètre. Ce kit remplace la géométrie des anciennes chanteuses et leurs cheveux. Ne superpose jamais deux corps ou deux chevelures. Aucune dépendance au précédent patch V112.
+
+1. Lis les instructions du dépôt. Localise le moteur réellement utilisé par My Boy, sa caméra et ses commandes vocales. Les points d'entrée au moment de la préparation étaient `myboy-world.js`, `divas100.js`, `route105.js`, `acting105.js`, `diction107.js`, `score100.js`, `hands105.js` et `tracks/myboy/sync.json`. Vérifie les différences avant intégration.
+2. Relève les empreintes des fichiers protégés avant intervention, puis compare-les après les tests. Préserve le master audio, les partitions, les gestes, les trajectoires, les durées, le scoring, les records, leurs clés et la calibration. Ne touche à aucun autre morceau. Le master de référence dure 202,56 s et porte l'empreinte SHA-256 `5920feec775b29df6835efac36be84c354efff9065046132bf02a9d038ac6b70`. En cas de divergence, contrôle l'alignement avant d'utiliser l'animation.
+3. Charge uniquement le trio du profil graphique actif. Choisis les fichiers de `models/` ou les trois GLB joints individuellement. Les deux variantes ont le même squelette. Si tu ne reçois que les trois GLB, ils contiennent déjà les animations complètes, les matériaux et les expressions. Utilise un GLTFLoader local compatible avec le Three.js embarqué. Réutilise la même instance de Three.js pour le moteur et le chargeur.
+4. Si présent, adapte `adapter.mjs` à la signature de `createDivas(lite)`. Exemple dans le module de jeu, avec T et GLTFLoader déjà importés localement.
+
+```js
+return loadTrio(T, new GLTFLoader(), new URL('./tracks/myboy/models/', import.meta.url), lite);
+```
+
+5. Le clip principal s'appelle **MyBoy**. Positionne son temps à chaque rendu sur les secondes absolues du master. Utilise une seule action en pause, affecte `action.time` et appelle `mixer.update(0)`. Vérifie reprise, avance et retour dans l'Atelier. Ne double pas le mouvement du crâne, les mèches ou les expressions par les déformations historiques. Le clip **Vent_31s710** est une étude de sept secondes en temps local, de 31,71 à 38,71 s, utile pour le contrôle du moulinet dans Blender. Ne boucle pas cette étude pendant le morceau.
+6. Conserve les emplacements et les entrées en scène existantes, dans l'ordre Ohra, Roux, Cendre. Le repère des GLB est au sol, en mètres, Y vertical, visage vers +Z. Réaligne les yeux, les pieds et la taille sur le décor réel. L'échelle 11 et le décalage vertical −8,25 de l'adaptateur sont un premier réglage à affiner. Les bras sont animés en jeu libre. Reprends les contacts de mains sur le relief par IK ou corrections locales si la scène les exige. Évite les doigts dans la pierre, les épaules traversées par les mèches et les coiffures coupées par la caméra. Préserve les volumes lors des vues obliques et de profil.
+7. Sur les entrées de voix, contrôle les lèvres à 10–22 s et 74–76 s. Les commandes `Sing`, `Round`, `Blink` et `Fierce` sont déjà animées. Les ouvertures sont déduites des enveloppes et des cibles vocales existantes. Corrige à l'image les contacts des lèvres si nécessaire. Sur les riffs, le buste entraîne la nuque, les racines suivent le crâne et les pointes terminent le cercle avec du retard. Préserve les écarts entre les interprètes. Corrige visuellement tout regroupement rigide, traversée durable du visage, cassure ou changement brutal de direction. Les guides sont précalculés, sans simulation physique à exécuter sur téléphone.
+8. Teste les riffs de 32,71 s, 75,85 s, 108,21 s et 162,14 s à vitesse normale puis à 0,25×. Vérifie aussi les retombées, le dernier refrain et le retour au calme. Observe le résultat avec la vraie caméra, les notes et le master en portrait et paysage. Respecte mouvement réduit, caméra fixe, Éclat et réglages d'accessibilité. En mouvement réduit, atténue les rotations et le déplacement des mèches ensemble pour conserver la cohérence, tout en gardant les expressions.
+9. Mesure les temps de frame, les triangles, les appels de rendu, le chargement et la mémoire avec une puis trois chanteuses. Les fichiers Lite allègent les mèches et gardent les 203 os. Ils peuvent nécessiter une réduction supplémentaire de la géométrie et du nombre de pistes pour les appareils faibles. Charge et décode avant l'entrée de la chanteuse. Libère les ressources en sortie. Évite de mettre les sources Blender dans le cache du jeu.
+10. Exécute les tests du dépôt et ajoute les contrôles d'animation, de visibilité, de pause et de seek. Fournis un comparatif avant/après en mouvement, avec un gros plan sur une rotation complète et sa retombée, puis une vue du trio en jeu. Indique les défauts restants et distingue les mesures Android des rendus hors temps réel. Actualise le cache PWA si nécessaire. La publication publique exige une demande distincte de Martin.
+
+## Sources et fabrication
+
+- `models/` contient les six GLB autonomes. Aucun fichier audio intégré. L'animation de scène est dérivée des commandes visuelles du jeu. Elle ne contient aucune donnée jouable à importer.
+- `blender/` contient les trois scènes éditables avec le squelette en pose, le maillage, la parure, les quatre expressions, les cheveux et l'étude de sept secondes sur les images 0 à 210 à 30 i/s. Dans Blender, afficher les couleurs de sommets ou l'aperçu matériau. Pour modifier la piste complète, importer le GLB final dans une scène séparée ou ajuster les scripts de génération.
+- `fabrication/` contient les sources de géométrie et de mouvement, les entrées MakeHuman et les signaux visuels échantillonnés. Le mouvement des cheveux est une animation de 16 chaînes de 8 os avec retard progressif, évitement local de volumes simples et rotations articulées. Ce calcul ne garantit pas l'absence de toute intersection.
+- Les entrées anatomiques, morphologies et poids proviennent des données libres MakeHuman, révision [a8bc2d54](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data). Les fichiers d'origine conservent leurs mentions CC0 et les crédits des auteurs. Les coiffures, parures et actions sont construites par les scripts fournis. Aucun achat ni extension Blender payante.
+- Les essais ont été préparés avec Blender 4.3.2, Node 24 et Three.js r169. Les fichiers présents suffisent à l'intégration. Pour reconstruire dans un espace de travail, depuis `fabrication/`, exécuter les commandes suivantes. La première ligne est facultative et demande la version compatible du dépôt local pour actualiser les signaux.
+
+```sh
+node score.mjs /chemin/vers/Way
+blender -b --python-exit-code 1 -P animate.py
+blender -b --python-exit-code 1 -P concert.py
+```
+
+Les intermédiaires arrivent dans `fabrication/out/`, les modèles finaux dans `fabrication/models/`. Les scripts recréent les maillages depuis les entrées. Conserve toute retouche manuelle dans une copie distincte avant reconstruction. Les tests Node se lancent à la racine du kit avec `node smoke.mjs` et `node validate.cjs` après installation locale des paquets `three@0.169.0` et `gltf-validator@2.0.0-dev.3.10`. Consulte `verification.txt` pour les mesures sur les fichiers fournis.
