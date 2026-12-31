@@ -1651,7 +1651,9 @@ export function render(
   }
   document.getElementById('calderaScene').hidden = track!=='myboy' || !caldera || !!energy.viewportWidth;
   if(track==='myboy' && caldera){
-    caldera(c,W,H,local,reduced?'off':document.getElementById('autoMotion').value,limited,energy.viewportWidth);
+    const mode = fullTurn ? 'immersive' : reduced ? 'off' : energy.boss?.mode ?? document.getElementById('autoMotion').value;
+    const turn = fullTurn ? (energy.spin ?? 0) + energy.roll : mode==='soft' ? energy.roll : 0;
+    caldera(c,W,H,local,mode,limited,energy.viewportWidth,turn);
     const shade=c.createLinearGradient(0,0,0,H);
     shade.addColorStop(0,'#06092135');
     shade.addColorStop(.33,'#06092118');

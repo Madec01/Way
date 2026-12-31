@@ -91,6 +91,11 @@ function eruption(mountain, lite) {
   sparks.frustumCulled = false;
   sparks.position.y = 15;
   mountain.add(sparks);
+  const ejecta = new T.InstancedMesh(sparks.geometry,sparks.material,(lite?42:88)*7);
+  ejecta.name = 'Finale';
+  ejecta.frustumCulled = false;
+  ejecta.position.y = 15;
+  mountain.add(ejecta);
   const c = new T.Color();
   const geo = new T.IcosahedronGeometry(1, lite ? 1 : 3);
   const p = geo.attributes.position;
@@ -140,10 +145,30 @@ function eruption(mountain, lite) {
   return (t, s) => {
     const rupture = smooth(162.6, 164.1, t),
       release = smooth(183.8, 189.13, t);
-    const power = rupture * (1 - release);
+    const pulse = [32.71,75.85,108.21].reduce((v,start)=>v+smooth(start,start+.45,t)*(1-smooth(start+5,start+10,t)),0);
+    const age=t-198.03;
+    const blast=smooth(0,.24,age)*(1-smooth(1.13,4.37,age));
+    const power = (rupture + .76*pulse) * (1 - release) + 1.18*blast;
+    ejecta.visible = s.fire !== false && age>0 && t<202.56;
+    if(ejecta.visible){
+      o.rotation.set(0,0,0);
+      // Seven samples along each ballistic trail, evaluated directly on seek.
+      for(let j=0;j<ejecta.count;j++){
+        const i=Math.floor(j/7), a=i*2.4, tail=j%7;
+        const u=Math.max(0,age-.025*tail-.19*(1+sin(i*14)));
+        const r=(8+5*cos(i*24))*u;
+        const y=u*(17+8*sin(i*7.7)-7*u);
+        o.position.set(cos(a)*r,y,sin(a)*r*.58);
+        o.scale.setScalar((.26-.029*tail)*smooth(0,.06,u)*smooth(-11,0,y));
+        o.updateMatrix();
+        ejecta.setMatrixAt(j,o.matrix);
+        ejecta.setColorAt(j,c.setRGB(1,.05+.85*Math.exp(-u-.42*tail),.02));
+      }
+      ejecta.instanceMatrix.needsUpdate=ejecta.instanceColor.needsUpdate=true;
+    }
     const scale = power * (0.57 + 0.35 * smooth(164, 173, t) + 0.08 * s.bass);
     fire.visible = s.fire !== false && power > 0;
-    fire.scale.set(3.35 * power, 17 * scale, 2.4 * power);
+    fire.scale.set(3.35 * power, 19 * scale * (1+.16*s.kick), 2.4 * power);
     material.uniforms.t.value = t;
     material.uniforms.heat.value = 0.76 + 0.24 * s.pressure;
     cloudMat.uniforms.heat.value = power;
@@ -163,7 +188,7 @@ function eruption(mountain, lite) {
       clouds.setMatrixAt(i, o.matrix);
     }
     clouds.instanceMatrix.needsUpdate = true;
-    sparks.visible = s.fire !== false && t > 162.74 && t < 191.73;
+    sparks.visible = s.fire !== false && power > 0;
     if (sparks.visible) {
       for (let i = 0; i < sparks.count; i++) {
         const a = i * 19.751,
@@ -171,10 +196,10 @@ function eruption(mountain, lite) {
           f = (t - 162.74) / d - i / sparks.count;
         const u = f - Math.floor(f),
           shot = t - u * d;
-        const airborne = shot > 162.74 && shot < 189.13;
-        const r = (0.044 + 0.024 * cos(i * 4.1)) * Math.min(1, u * 7, (1 - u) * 7);
-        const speed = 4.4 + sin(i * 7.2) * 2.1,
-          peak = 7.6 + cos(i * 8.15) * 4.12;
+        const airborne = [32.71,75.85,108.21,162.14].some(start=>shot>start&&shot<start+(start===162.14?27:10));
+        const r = power*(0.1 + 0.056 * cos(i * 4.1)) * Math.min(1, u * 7, (1 - u) * 7);
+        const speed = 5.3 + sin(i * 7.2) * 2.8,
+          peak = power*(10.6 + cos(i * 8.15) * 5.12);
         o.position.set(cos(a) * speed * u * d, 4 * u * (1 - u) * peak - 3 * u, sin(a) * speed * u * d);
         o.scale.setScalar(airborne ? r : 0);
         o.scale.y *= 1 + Math.abs(1 - 2 * u) * 2;
@@ -298,6 +323,10 @@ export async function createVolcano(lite = false) {
     for (const [m, c] of animated) pose(m, c, t);
     let id = 0;
     for (const slab of slabs) {
+      const split=smooth(198.03,198.75,t);
+      slab.position.x*=1+.58*split;
+      slab.position.z*=1+.58*split;
+      slab.position.y+=split*(1-smooth(198.75,200.8,t))*(1.8+sin(id));
       slab.updateMatrix();
       const p = slab.geometry.attributes.position;
       for (let j = 0; j < p.count; j++) {

@@ -5,7 +5,8 @@ const band = (a, b, c, d, t) => smooth(a, b, t) * (1 - smooth(c, d, t));
 const clamp = x => Math.min(1, Math.max(0, x));
 const points = [
   // Master seconds, eye and aim. The singers never move between banks.
-  [0, 1.5, 1.05, 6.65, -3.3, 4.35, 0],
+  [0, -0.5, 1.15, 29, 0, 1.7, 18],
+  [4.6, 0.65, 1.7, 11, -1.2, 4.35, -3],
   [7, -1.7, 4.7, 5.2, -5.45, 7.75, 0],
   [10.65, -3.2, 6.6, 4.4, -5.65, 8, 0],
   [16, -3, 8.2, 3.8, -5.4, 8.3, 0],
@@ -25,15 +26,14 @@ const points = [
   [75.85, -0.35, 6.2, 16, 0, 7.55, -1],
   [83, 2, 5, 15, 0, 7, -1],
   [86.67, 1, 7, 10, -1, 7.5, -1],
-  [93, -1.5, 6, 15, 0, 6.9, -1],
-  [96, 0, 3.7, 19, 0, 4.5, -8],
-  [97.47, 0, 1.55, 17, 0, 0.9, 6],
-  [101.35, 0, 1.2, 13, 0, 1, 5],
-  [104.5, 0, 1.3, 10, 0, 1.4, 6],
-  [106.4, 0, 1.6, 7, 0, 8, -2],
-  [108.21, 0, 2.1, 7.3, 0, 5.4, -2],
-  [110, 0, 1.3, 6, 0, 1.7, -3],
-  [115, 0, 2, 2, 0, 6, -10],
+  [93, -1.5, 8, 21, 0, 6.9, -1],
+  [96, 0, 6.7, 33, 0, 1.5, 19],
+  [97.47, 0, 1.55, 30, 0, 1.45, 17],
+  [105.37, 0, 1.36, 8, 0, 1.7, -4],
+  [108.21, 0, 2.45, 3.2, 0, 7.8, -16],
+  [110, 0, 1.6, 1, 0, 2.1, -6],
+  [114, 0, 9, 6, 0, 20, -38],
+  [116, 0, 13, 3, 3, 19, -38],
   [119, 0, 4.5, 4, -4.4, 7.3, 0],
   [125, 1.25, 7.1, 7, -5.2, 7.65, 0],
   [129.82, -2, 7, 6, -5.5, 7.8, 0],
@@ -42,9 +42,12 @@ const points = [
   [141, -1.35, 7.85, 3.4, -5.86, 8.25, 0.25],
   [146, -1.94, 8, 3.35, -5.8, 8.25, 0],
   [151.35, -1, 7, 5, -5.2, 8, 0],
-  [156.63, -1, 6.6, 12, 0, 7.7, -3],
+  [154, -.65, 9.5, 25, 0, 4, -5],
+  [156.63, 0, 1.25, 28, 0, 1.75, 12],
+  [160.65, -.35, 2, 10, .45, 6.8, -9],
   [162.14, 1.4, 5.7, 15, -0.2, 7.3, -3],
-  [166, 1.7, 4.6, 14, 0, 8.6, -4],
+  [165.5, .15, 7.6, 13, 1, 12.8, -12],
+  [167.75, .3, 10, 4.5, 3, 18, -38],
   [170, -2.65, 4.3, 3.8, -5.6, 7.62, 0],
   [173, -0.9, 6, 6, -5.2, 7.9, 0],
   [177, -0.6, 5, 14, 0, 7, -2],
@@ -52,8 +55,10 @@ const points = [
   [184, 1, 5.5, 14, -0.4, 7, -2],
   [189.13, 1.8, 6, 10, -3, 7, -1],
   [194.4, 0.15, 7.7, 3.6, -5.7, 8.3, 0],
-  [198.03, -0.3, 7.65, 2.4, -5.9, 8.22, 0],
-  [202.56, -0.3, 7.65, 2.4, -5.9, 8.22, 0],
+  [195.65, -0.3, 7.65, 2.4, -5.9, 8.22, 0],
+  [198.03,0,9,13,2,14,-23],
+  [199.4,0,10,11,2,18,-26],
+  [202.56,0,11,18,1,13,-21],
 ];
 export function frameCamera(camera, t, aspect, mode) {
   const fixed = mode === 'off';
@@ -64,9 +69,10 @@ export function frameCamera(camera, t, aspect, mode) {
     ),
     a = points[i],
     b = points[i + 1] || a;
-  const u = smooth(a[0], b[0] + 0.00001, t);
+  const travel=band(96,97.47,105.37,107,t);
+  const u = travel ? T.MathUtils.lerp(smooth(a[0], b[0]+.00001,t),(t-a[0])/(b[0]-a[0]),travel*.78) : smooth(a[0], b[0] + 0.00001, t);
   const [, x, y, z, tx, ty, tz] = a.map((v, k) => v + (b[k] - v) * u);
-  const wide =
+  const wide = band(196,198,202,204,t) +
     band(26, 32, 34, 37, t) * 0.84 +
     band(42, 45, 52, 55, t) +
     band(72, 75.8, 95, 97, t) +
@@ -78,7 +84,7 @@ export function frameCamera(camera, t, aspect, mode) {
   camera.fov = T.MathUtils.radToDeg(
     2 * Math.atan(Math.max(0.435 + wide * 0.06 + near * 0.41, (0.36 + wide * 0.305 + near * 0.44) / aspect))
   );
-  camera.position.set(x, y, z);
+  camera.position.set(x+travel*.64*sin(z*.49),y+travel*.21*cos(z*.75),z);
   const portrait = 1 - smooth(0.6, 1.4, aspect);
   camera.lookAt(
     tx +
@@ -100,7 +106,13 @@ export async function landscape(scene, lite) {
     heat = { value: 0 },
     chime = { value: 0 },
     haze = { value: 0 };
-  const uniforms = { time, heat, chime, haze };
+  const [stone,melt,flames]=await Promise.all(['basalt','melt','embers'].map(async name=>{
+    const texture=await new T.TextureLoader().loadAsync('tracks/myboy/'+name+'.webp');
+    texture.wrapS=texture.wrapT=T.RepeatWrapping;
+    return {value:texture};
+  }));
+  const pulse={value:0}, dream={value:0};
+  const uniforms = { time, heat, chime, haze, stone, melt, flames, pulse, dream };
   function surface(geo, code) {
     const material = new T.ShaderMaterial({
       side: T.DoubleSide,
@@ -108,7 +120,7 @@ export async function landscape(scene, lite) {
       vertexShader: `
  varying vec3 world;
  void main(){vec4 w=modelMatrix*vec4(position,1.);world=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-      fragmentShader: `varying vec3 world;uniform float time,heat,chime,haze;
+      fragmentShader: `varying vec3 world;uniform float time,heat,chime,haze,pulse,dream;uniform sampler2D stone,melt;
  ${noise}
  void main(){${code}
  #include <colorspace_fragment>
@@ -128,6 +140,13 @@ export async function landscape(scene, lite) {
  sky=mix(sky,vec3(.47,.136,.096),haze*edge);
  sky*=.28+1.5*smoothstep(.22,.82,m);
  sky+=vec3(.28,.39,.62)*step(.997,hash(floor(d.xy*380.)))*smoothstep(.15,.55,d.y);
+ // Fold the distant sky around the vent, in world directions.
+ vec2 r=d.xy-vec2(.045,.31);float l=length(r);
+ float a=atan(r.y,r.x)+.115*time;
+ float fold=cos(10.*a+sin(5.*l-time)*1.6);
+ float arc=l+.06*fold+.024*cos(26.*a+time*1.3);
+ float iris=pow(.5+.5*cos(62.*arc-time*2.+3.*m),5.)*.46;
+ sky+=dream*smoothstep(-.1,.38,d.y)*(iris+.13)*mix(vec3(.26,.036,.69),vec3(1.,.206,.026),.5+.5*fold);
  gl_FragColor=vec4(sky,1.);`
   ).renderOrder = -3;
   const lake = surface(
@@ -137,7 +156,12 @@ export async function landscape(scene, lite) {
  float w=n(p+2.*n(.44*p))+.3*n(4.*p)+.12*n(12.*p);
  float vein=1.-smoothstep(.013,.105,abs(w-.66));
  float g=pow(max(0.,w-.28),2.)+.5*vein;
- vec3 magma=vec3(g*1.6,g*g*.23,g*g*g*.034)*heat;
+ vec2 q=world.xz*.107-vec2(0.,time*.055);
+ vec2 flow=vec2(n(q*3.1+time*.11),n(q*2.7-time*.09))-.5;
+ vec3 crust=texture2D(stone,q+flow*.14).rgb;
+ vec3 hot=texture2D(melt,q.yx*1.7+flow*.12+time*.036).rgb;
+ vec3 magma=(crust*crust*.8+hot*hot*(.11+.93*smoothstep(.35,.91,w))+vec3(.69,.14,.006)*vein)*heat;
+ magma+=vec3(.43,.11,.015)*pow(max(0.,crust.r),4.)*(.6+pulse);
  magma+=vec3(.54,.18,.04)*chime*vein*pow(.5+.5*cos(world.z*1.4-time*5.),5.);
  gl_FragColor=vec4(mix(magma,vec3(.046,.044,.084),smoothstep(8.,45.,length(world-cameraPosition))),1.);`
   );
@@ -192,7 +216,7 @@ export async function landscape(scene, lite) {
       const place = (mix = 0, ride = 0) => {
         dummy.position.set(
           a[0] + (b ? mix * (b[0] - a[0]) : 0),
-          a[2] + ride + (b ? mix * (b[2] - a[2]) : 0),
+          a[2] + (key==="Strata" && Math.abs(a[0])<3 && a[2]>2 && a[1]<-6 ? 1.3 : 0) + ride + (b ? mix * (b[2] - a[2]) : 0),
           -a[1]
         );
         dummy.rotation.set(0, a[5], -a[4] - (b ? mix * (b[4] - a[4]) : 0), 'YXZ');
@@ -204,29 +228,70 @@ export async function landscape(scene, lite) {
       if (b) plates.push({ place, mesh, z: -a[1] });
     });
   }
-  const jets = [],
-    embers = [],
-    geom = new T.CylinderGeometry(0.035, 0.46, 1, 10, 12, 1, true);
-  const fire = new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: T.AdditiveBlending,
-    side: T.DoubleSide,
-    uniforms,
-    vertexShader: `varying vec2 q;uniform float time;
- void main(){q=uv;vec3 p=position;p.x+=.12*q.y*sin(time*10.+q.y*6.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-    fragmentShader: `varying vec2 q;uniform float time;${noise}
- void main(){float v=n(vec2(q.x*6.,q.y*4.-time*6.));float a=1.-smoothstep(.15,.99,q.y+.52*(v-.5));gl_FragColor=vec4(1.,.04+.64*a*a,.008+.17*a*a*a,a*.91);}`,
-  });
-  for (let i = 0; i < 16; i++) {
-    const vent = new T.Group();
-    scene.add(vent);
-    vent.position.set((i % 2 ? 1 : -1) * (3.07 + 0.5 * sin(i)), 0.12, -6 + Math.floor(i / 2) * 2.65);
-    const flame = new T.Mesh(geom, fire);
-    flame.position.y = 0.5;
-    vent.add(flame);
-    jets.push(vent);
+  // Swept glassy basalt ribs occupy fixed positions along the channel.
+  // Their ridges carry a wave of heat towards the viewer.
+  const embers=[];
+  const shell=new T.InstancedMesh(new T.TorusGeometry(1,.052,lite?5:9,lite?96:192),new T.ShaderMaterial({
+    uniforms,side:T.DoubleSide,
+    vertexShader:`uniform float time, dream,pulse;varying vec3 q;varying float ridge;
+    void main(){
+      float a=atan(position.y,position.x);
+      float z=instanceMatrix[3].z;
+      float f=cos(8.*a+z*.55-time*.88);
+      ridge=sin(16.*a+z*.33+time)*.5+.5;
+      vec3 p=position;
+      p.xy*=1.+.117*f+.053*ridge+.022*pulse;
+      p.z+=.126*sin(8.*a+z*.55-time*.88);
+      q=(instanceMatrix*vec4(p,1.)).xyz;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);
+    }`,
+    fragmentShader:`uniform sampler2D stone;uniform float dream,time;varying vec3 q;varying float ridge;
+    void main(){
+      vec3 rock=texture2D(stone,q.xy*.24+q.z*.032).rgb;
+      float shine=pow(.5+.5*cos(q.z*.84-time*3.6+ridge*2.),3.);
+      vec3 c=vec3(.036,.012,.05)+rock*rock*(.44+shine)+vec3(.45,.084,1.)*ridge*ridge*(.15+.52*shine);
+      float alpha=dream*(1.-smoothstep(15.,29.,distance(cameraPosition,q)));
+      gl_FragColor=vec4(c,alpha);
+      #include <colorspace_fragment>
+    }`,transparent:true,depthWrite:false
+  }),12);
+  for(let i=0;i<shell.count;i++){
+    dummy.position.set(0,1.3,-5+i*3.2);
+    dummy.rotation.set(0,0,i*.085);
+    dummy.scale.setScalar(3.55+.33*cos(i*2.3));
+    dummy.updateMatrix();shell.setMatrixAt(i,dummy.matrix);
   }
+  scene.add(shell);
+  const fire=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,side:T.DoubleSide,uniforms,
+    vertexShader:`varying vec2 q;varying float seed;uniform float time;
+    void main(){
+      q=uv;seed=instanceMatrix[3].z;
+      vec3 p=position;
+      p.y+=.5;
+      p.x+=q.y*(.11*sin(seed+time*3.+q.y*5.)+.06*sin(seed*2.+time*5.-q.y*8.));
+      gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(p,1.);
+    }`,
+    fragmentShader:`varying vec2 q;varying float seed;uniform sampler2D flames;uniform float time;
+    ${noise}
+    void main(){
+      vec2 p=q*vec2(4.,3.)+seed;
+      float v=n(p-vec2(0.,time*3.6))+.48*n(2.4*p-vec2(.32*time,5.*time));
+      float u=q.x+.145*(v-.72)+.036*sin(seed+time*3.-q.y*5.);
+      vec3 tex=texture2D(flames,vec2(.21+u*.58,.35+q.y*.59+.08*(v-.7))).rgb;
+      float edge=1.-smoothstep(.19,.5,abs(q.x-.5));
+      float tongue=1.-smoothstep(.0,.44,abs(u-.5)+.19*q.y);
+      float plume=(tex.r*.69+.29*v)*edge*tongue;
+      float hot=smoothstep(.12,1.12,plume+.4*(v-.67)-q.y*.58);
+      float alpha=smoothstep(.045,.6,plume+.15*v-.39*q.y-.08)*(1.-smoothstep(.58,1.,q.y));
+      vec3 color=mix(vec3(.76,.064,.005),vec3(1.,.64,.16),hot);
+      color+=tex*tex*vec3(.85,.76,.44)*hot;
+      gl_FragColor=vec4(color,alpha*.96);
+    }`
+  });
+  const jets=new T.InstancedMesh(new T.PlaneGeometry(1,1,2,12),fire,lite?44:76);
+  jets.frustumCulled=false;
+  scene.add(jets);
   // Lava curtains are continuous falling sheets, behind the singer plinths.
   const falls = [];
   for (const side of [-1, 1]) {
@@ -274,21 +339,30 @@ export async function landscape(scene, lite) {
       f.scale.set(0.18 + extent * 0.74, extent, 1);
       f.position.y = 4.75 * extent;
     });
-    jets.forEach((v, i) => {
+    const passage=band(-1,0,4.6,7,t)+band(94,97,114,116,t)+band(152,156,160,162,t);
+    pulse.value=s.guitar*.6+s.kick*.4;
+    dream.value=passage+.81*band(117,120,136,140,t)+.92*band(161,164,185,189,t);
+    shell.visible=dream.value>.01;
+    shell.scale.x=shell.scale.y=1+3*(1-passage);
+    jets.visible=!!s.fire;
+    for(let i=0;i<jets.count;i++){
       const side = i % 2 ? 1 : -1;
-      const dt = t - i * 0.067;
+      const dt = t - (i%10) * 0.067;
       const burst = [32.9, 34.35, 54.3, 76, 86.67, 108.6, 163, 164.4, 181, 183.9].reduce(
         (a, b) => a + band(b, b + 0.13, b + 0.24, b + 0.75, dt),
         0
       );
       const h =
-        burst * 6.45 +
+        passage*(2.96+1.32*sin(i*8.73+t*2)+1.4*s.guitar)+burst * 4.45 +
         active * (0.45 + s.kick * 2.7 + s.fine * 1.35 + s.guitar * 0.62) * (0.57 + 0.43 * sin(i * 8 + t * 4)) +
         0.28 * s.snare * (t < 27 ? 1 : 0);
-      v.visible = s.fire && h > 0.05;
-      v.scale.set(0.32 + h * 0.18, h, 0.42 + h * 0.13);
-      v.rotation.z = side * (0.21 + 0.18 * sin(i + dt * 2));
-    });
+      const z=-7+Math.floor(i/2)*40/(jets.count/2);
+      dummy.position.set(side*(2.45+.53*sin(i*2.54))+.4*sin(z*.49),-.42,z);
+      dummy.rotation.set(0,-side*(.8+.41*sin(i*19)),side*(.074+.15*sin(i+dt*2)));
+      dummy.scale.set(1.46+h*.32,h,.8);
+      dummy.updateMatrix();jets.setMatrixAt(i,dummy.matrix);
+    }
+    jets.instanceMatrix.needsUpdate=true;
     const lava = band(75.95, 76.3, 94, 96, t) + band(119, 119.7, 138, 140, t) + band(162.7, 163.4, 187, 189, t);
     sparks.visible = s.fire;
     if (!sparks.visible) return;

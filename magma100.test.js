@@ -38,6 +38,15 @@ test('My Boy • crown motion and plume rebuild on seek in full and lite', async
     at(165);
     const peak=snapshot();
     assert.ok(tooth.rotation.z<-1.5 && plume.visible);
+    const debris=mountain.getObjectByName('Finale');
+    at(198.02);
+    assert.ok(!debris.visible);
+    at(198.8);
+    assert.ok(debris.visible && plume.visible);
+    const blast=snapshot();
+    at(31);
+    at(198.8);
+    assert.deepEqual(snapshot(),blast);
     at(202.56);
     assert.ok(tooth.rotation.z<-1.5 && !plume.visible);
     at(165);

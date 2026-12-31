@@ -13,6 +13,16 @@ for(const lite of [false,true])test('Caldeira • articulated '+(lite?'mobile':'
   const bodies=rig.actors.map(group=>group.children[0]);
   for(const body of bodies){
     assert.ok(body.isSkinnedMesh);
+    const fiber = body.geometry.attributes.fiber;
+    let portrait = 0, hair = 0;
+    for(let i=0;i<fiber.count;i++){
+      if(fiber.getZ(i)===-1){
+        portrait++;
+        assert.ok(fiber.getX(i)>=0 && fiber.getX(i)<=1 && fiber.getY(i)>=0 && fiber.getY(i)<=1);
+      }else if(fiber.getZ(i)>0) hair++;
+    }
+    assert.ok(portrait>1000 && hair>1000);
+    assert.equal(body.skeleton.bones.filter(b=>b.name.startsWith('veil')).length,60);
     const geo=body.geometry, {position,skinWeight,skinIndex}=geo.attributes;
     assert.ok(geo.index.count/3 < (lite?19000:46000));
     for(let i=0;i<position.count;i++){

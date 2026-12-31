@@ -54,8 +54,9 @@ def body():
  bone('root',None,(0,0,0));bone('spine','root',(0,2.1,0));bone('sternum','spine',(0,4.35,0));bone('neck','sternum',(0,5.95,0));bone('head','neck',(0,7.44,-.15));bone('jaw','head',(0,7.99,.23));bone('gaze','head',(0,8.48,1))
  for s in [-1,1]:
   bone('clav'+str(s),'sternum',(s*.55,5.73,0))
- for j in range(3):
-  for k in range(5):bone('veil%d%d'%(j,k),'head' if k==0 else 'veil%d%d'%(j,k-1),(0,9.21-1.6*k,-1.34 if j==0 else .03))
+ for j in range(12):
+  a=pi if not j else (-1 if j%2 else 1)*(.78+(j//2)*.415)
+  for k in range(5):bone('veil%d%d'%(j,k),'head' if k==0 else 'veil%d%d'%(j,k-1),(1.43*sin(a),9.21-1.54*k,1.58*cos(a)-.17))
  def w(u,v,p):
   x,y,z=p
   if y<3.7:return ('root','spine',(y-1.6)/1.9)
@@ -91,107 +92,107 @@ def body():
    x=1.94+k*.26
    tube([(s*x,5.81,.06),(s*(x+.13),6.04,.02),(s*(x+.38),6.67-.11*k+.33*who,-.22)],[.16,.13,.001],metal,cl)
  orb((0,5.21,1.49),(.22,.38,.16),0xd25229,'sternum')
+portraits=['bald-female-head','african-woman-head','east-asian-woman-head']
 def face():
- # width, frontal depth, rear depth
- rows=[(6.99,.13,.84,.12),(7.06,.4,1.08,.27),(7.22,.63,1.105,.65),(7.39,.82,1.056,.88),(7.56,.94,1.12,1.08),(7.71,1.,1.10,1.23),(7.85,1.052,1.094,1.31),(8,1.104,1.068,1.4),(8.24,1.14,1.034,1.45),(8.51,1.15,.969,1.48),(8.79,1.13,1.112,1.49),(9.17,1.15,1.085,1.43),(9.51,1.05,.912,1.28),(9.8,.756,.51,.95),(9.98,.26,.12,.43),(10,.03,.01,.03)]
- refined=[]
- for a,b in zip(rows,rows[1:]):
-  steps=5 if 7.7<a[0]<8.5 else 2
-  refined.extend([tuple(mix(x,y,i/steps) for x,y in zip(a,b)) for i in range(steps)])
- rows=refined+[rows[-1]]
- def fn(u,v):
-  y,r,d,b=line4(rows,u)
-  a=(v-.5)*tau; a=.48*a+.52*a*abs(a)/pi
-  x=r*sin(a)*(1+(.075 if who==1 else -.046 if who==2 else 0)*sat((9-y)))
-  z=cos(a)*(d if cos(a)>0 else b)
-  if z>0:
-   z+=g((abs(x)-.54)/.38)*(.128*g((y-8.22)/.23)-.06*g((y-8.5)/.19)+.115*g((y-8.76)/.15))
-   z+=g(x/.16)*(.245*g((y-8.27)/.39)+.238*g((y-8.005)/.101))
-   z+=g((abs(x)-.163)/.09)*.155*g((y-7.962)/.075)
-   z+=g(x/.082)*.089*g((y-7.924)/.085)
-   z-=.09*g(x/.4)*g((y-7.62)/.12)
-  return (x,y,z)
- def jaw(u,v,p):
-  x,y,z=p;return ('head','jaw',sat((7.71-y)/.194)*sat((z-.11)/.66)*sat((.52-abs(x))/.28+sat((7.55-y)*3.2)))
- surf(42 if lite else 78,len(rows),fn,skin,jaw)
- for s in (-1,1):
-  orb((s*1.09,8.04,-.11),(.19,.42,.242),skin,'head')
-  orb((s*1.142,8.03,.026),(.136,.259,.12),0x9b5651,'head')
-  orb((s*1.184,7.71,.077),(.1,.12,.1),metal,'head')
-  tube([(s*1.18,7.67,.08),(s*1.2,7.25,.076),(s*1.19,6.88,.07)],[.023,.092,.002],metal,'head')
-  orb((s*.143,7.918,1.248),(.049,.019,.016),0x431d21,'head',8,5)
-  # shadow wedge and almond-shaped eyes
-  h='head';e='gaze'
-  def strip(x,y,z,th,c,part):
-   tube([(s*a,b,d) for a,b,d in zip(x,y,z)],th,c,part,7,.46)
-  strip([.128,.29,.515,.78,1.025],[8.747,8.769,8.819,8.874+who*.012,8.79],[1.127,1.139,1.134,.972,.55],[.017,.063,.071,.047,.005],0x331823,h)
-  strip([.137,.34,.545,.765,1.023],[8.431,8.539,8.59,8.568,8.687],[1.08,1.02,.965,.828,.54],[.002,.118,.145,.131,.006],0x674151,h)
-  strip([.167,.31,.521,.733,.915],[8.406,8.434,8.469,8.506,8.563],[1.086,1.087,1.051,.912,.714],[.004,.075,.111,.062,.002],0xffe6ca,e)
-  strip([.147,.3,.525,.737,.984],[8.417,8.502,8.577,8.57,8.651],[1.09,1.11,1.064,.913,.64],[.012,.03,.048,.045,.003],0x140e1b,e)
-  strip([.151,.321,.506,.74,.91],[8.39,8.367,8.363,8.432,8.54],[1.086,1.12,1.071,.91,.72],[.004,.016,.028,.03,.006],0x241224,h)
-  for k in range(3-who):
-   strip([.577+k*.106,.63+k*.102,.68+k*.084],[8.39+k*.015,8.22+k*.018,7.975+k*.071],[1.056-k*.086,1.034-k*.077,.884-k*.076],[.025,.018,.001],0x52313d,h)
-  for r,c,z in [(.098,0x1b1115,1.082),(.073,0xc67332,1.095),(.048,0x1c1221,1.108),(.019,0xfff6ea,1.124)]:
-   orb((s*.478,8.483+(r<.03)*.04,z),(r,r,.024),c,e,10,6)
-  # closing cupid bow and lower lip
-  strip([-.026,.111,.241,.374,.47],[7.698,7.728,7.698,7.64,7.627],[1.172,1.167,1.13,1.046,.984],[.071,.084,.076,.04,.004],0x76202d,h)
-  strip([-.026,.163,.263,.37,.467],[7.581,7.597,7.598,7.618,7.626],[1.168,1.152,1.124,1.053,.98],[.082,.071,.061,.03,.006],0xbe4850,lambda u,v,p:('head','jaw',sat((.47-abs(p[0]))/.255)))
- def mouth(u,v):
-  x=.426*sin((v-.5)*pi);w=cos((v-.5)*pi)
-  return (x,7.621+(u-.5)*.136*w,1.114-.138*(1-w*w))
- surf(16,6,mouth,0x200f19,lambda u,v,p:('head','jaw',(1-u)*sat((.45-abs(p[0]))/.245)),False)
- tube([(-.298,7.647,1.056),(-.143,7.64,1.114),(0,7.636,1.134),(.143,7.64,1.114),(.298,7.647,1.056)],[.004,.042,.053,.042,.004],0xffe5d5,'head')
- orb((0,7.604,1.132),(.175,.039,.03),0xa74152,'jaw')
+ # Original CC0 Mint busts. Keep UV seams through Blender's decimation,
+ # fit to the existing neck and distribute the lower lip onto the jaw.
+ path=base/'art'/'portraits102'/(portraits[who]+'.glb')
+ bpy.ops.object.select_all(action='DESELECT')
+ bpy.ops.import_scene.gltf(filepath=str(path))
+ obj=bpy.context.object
+ mesh=obj.data
+ import bmesh
+ bm=bmesh.new();bm.from_mesh(mesh)
+ for v in bm.verts:
+  x,z,y=v.co
+  if y<-.48 or (y<-.26 and z>-.24):
+   v.select=True
+  else:v.select=False
+ bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.select],context='VERTS')
+ bm.to_mesh(mesh);bm.free()
+ mod=obj.modifiers.new('RIFT mobile','DECIMATE');mod.ratio=.345 if lite else .825
+ bpy.ops.object.modifier_apply(modifier=mod.name)
+ mesh=obj.data
+ table={}
+ eye=[150,157,141][who];mouth=[221,233,214][who]
+ for tri in mesh.loop_triangles:
+  ids=[]
+  for l in tri.loops:
+   i=mesh.loops[l].vertex_index
+   u,v=mesh.uv_layers.active.data[l].uv
+   k=(i,round(u,5),round(v,5))
+   if k not in table:
+    idx=len(V); table[k]=idx
+    x,z,y=mesh.vertices[i].co
+    px=190-y*190
+    x*= [2.67,2.52,2.45][who]
+    z=-z*2.52-[.306,.254,.241][who]
+    y=8.48+(eye-px)*(.01135 if px>eye else .0108)
+    jaw=sat((px-mouth+1.6)/4.3)*sat((z-.21)/.52)*sat((.55-abs(x))/.235+sat((px-mouth-11)/13))
+    V.append((x,y,z));C.append(0xffffff)
+    W.append((names.index('head'),names.index('jaw'),jaw))
+    faces[idx]=(u,v)
+   ids.append(table[k])
+  F.append(tuple(ids))
+ bpy.data.objects.remove(obj,do_unlink=True)
 def hair():
  rng=random.Random(434+who);rnd=rng.random
- hairc=[0x191829,0x80291b,0xaaaabc][who]
- strand=[0x383044,0xc35322,0xe5ddd7][who]
+ hairc=[0x191829,0x80291b,0x171421][who]
+ strand=[0x383044,0xc35322,0x393e58][who]
  streak=[0xb96e48,0xffab5b,0xffe6ce][who]
- dark=[0x111221,0x561b1b,0x6a728b][who]
+ dark=[0x111221,0x561b1b,0x120e1c][who]
  def cap(u,v):
   a=tau*v;f=sat((cos(a)+.21)/1.21)**.72
-  t=mix(-1.25+1.93*f+.08*sin(4*a),1.565,u)
-  return (1.317*cos(t)*sin(a),8.52+1.71*sin(t),1.57*cos(t)*cos(a)-.15)
+  t=mix(-1.25+1.87*f+.08*sin(4*a),1.565,u)
+  return (1.349*cos(t)*sin(a),8.52+1.71*sin(t),1.62*cos(t)*cos(a)-.15)
  surf(26 if lite else 48,10,cap,hairc,'head')
  # individual ornaments and hair clasps
- orb((0,10.048,-.054),(.519,.23,.595),hairc,'head')
+ orb((0,9.949,-.054),(.519,.23,.595),hairc,'head')
  for s in (-1,1):
   for j in range(who+1):
-   tube([(0,9.09-.098*j,1.113),(s*.424,9.206-.076*j,1.048),(s*.899,9.416-.05*j,.754),(s*1.25,9.494,.18)],[.018,.021,.032,.048],metal,'head')
+   tube([(0,9.09-.098*j,1.255),(s*.424,9.206-.076*j,1.174),(s*.899,9.416-.05*j,.865),(s*1.25,9.494,.18)],[.018,.021,.032,.048],metal,'head')
   for j in range(4):
    x=s*(.092+j*.097)
-   orb((x,9.102-.098*who+j*.023,1.129-j*.018),(.021,.049,.023),metal,'head',5,4)
- tube([(0,8.843-.097*who,1.162),(0,9.033-.097*who,1.144),(0,9.229,1.081)],[.002,.087,.006],metal,'head',5)
+   orb((x,9.102-.098*who+j*.023,1.265-j*.018),(.021,.049,.023),metal,'head',5,4)
+ tube([(0,8.843-.097*who,1.29),(0,9.033-.097*who,1.28),(0,9.229,1.21)],[.002,.087,.006],metal,'head',5)
  def fall(side,u):
   h=max(0,min(4.0,(u-.21)*5.5))
   if u<.24:return ('head','veil%d0'%side,sat((u-.14)/.1))
   k=min(3,int(h))
   return ('veil%d%d'%(side,k),'veil%d%d'%(side,k+1),h-k)
- count=24 if lite else 43
+ count=34 if lite else 72
  for i in range(count):
   a=.758+4.755*(i+rnd()*.65)/count
   side=1 if sin(a)<0 else 2
-  if cos(a)<-.47:side=0
-  curl=rnd()*tau;h=6.9+3.1*rnd();amp=.12+.15*rnd()+(.17 if who==1 else 0)
-  thick=(.39 if lite else .289)*(.69+.57*rnd())
+  distance=abs(a-pi)
+  side=0 if distance<.29 else (side+2*min(4,round((pi-distance-.78)/.415)))
+  curl=rnd()*tau;h=7.6+3.0*rnd();amp=.08+.12*rnd()+(.10 if who==1 else 0)
+  thick=(.305 if lite else .226)*(.69+.57*rnd())
   thin=(i%5==1 or i%9==0)
   if thin:thick*=.48;h+=1.3
-  n=16 if lite else 29
+  n=23 if lite else 42
   p=[];rr=[]
   for j in range(n):
-   u=j/(n-1);start=sat(u/.266);q=1+u*(1.14+.025*sin(curl))
+   u=j/(n-1);start=sat(u/.266);q=1+u*(.65+.025*sin(curl))
    r=q*(1.42+.18*sin(curl)+.13*sin(10*u+curl))*sin(start*1.57+.08)
    x=r*sin(a)+amp*sin(u*(24 if who==1 else 12)+curl)*u**.7
    y=10.19+.049*sin(curl)-1.29*start**1.564-max(0,u-.266)*h
    z=r*1.144*cos(a)-.17-.23*sin(17*u+curl)*u
    if cos(a)<-.35:z-=.4*u
-   if side and cos(a)>.28:z+=.83*sat((u-.27)*4)
+   if cos(a)>.28:z+=.83*sat((u-.27)*4)
    p.append((x,y,z))
-   rr.append(max(.005,thick*(1-u**2.75)*(.66+.39*sin(start*1.57))))
-  w=lambda u,v,p:fall(side,u)
-  tube(p,rr,([hairc,dark,strand,hairc,dark,hairc][i%6]),w,5 if lite else 7)
-  if i%2==0 or not lite:
-   tube([(x+sin(a+.3)*d,y+d*.6*(1-sat(k/5)),z+cos(a+.3)*d) for k,((x,y,z),d) in enumerate(zip(p,rr))],[max(.001,d*(.077 if i%3 else .135)) for d in rr],streak if i%4==0 else strand,w,3)
+   rr.append(max(.005,thick*(1-u**1.95)*(.66+.39*sin(start*1.57))))
+  # Two crossing satin hair cards per lock. Fine flyaways are cut from
+  # their interpolated ribbon coordinates by the runtime hair material.
+  for layer in range(2):
+   start=len(V)
+   def card(u,v):
+    x,y,z=p[round(u*(n-1))]
+    theta=a+layer*1.41+.34*sin(curl+u*6)
+    d=(v-.5)*thick*(4.4-layer*1.1)*(.46+.54*sat(u*5))*(1-u**3.4)
+    return (x+cos(theta)*d,y+sin(u*8+curl)*d*.14,z-sin(theta)*d)
+   surf(2,n,card,[hairc,dark,strand,hairc,dark,hairc][i%6],lambda u,v,p:fall(side,u),False)
+   for k in range(n*2): fibers[start+k]=(k%2,k//2/(n-1),i)
  for s in (-1,1):
   side=1 if s<0 else 2
   for i in range(5 if not lite else 3):
@@ -215,17 +216,18 @@ def arch():
   for j in range(n):
    u=j/(n-1)
    rest.append((1.17+2.5*u+.16*sin(13*u+i),9.19-7*u,-.09-3.63*u+.27*sin(i+u*5)))
-   raised.append((1.17+u*(2.08+.21*i)+.21*sin(i+7*u),9.19+1.23*sin(u*4+i*.06)-1.351*u-.136*i*u,-.09+u*(6.37+.306*i)+.27*sin(i+u*5)))
-   width.append((.35-i*.046)*(1-u**1.7)+.003)
+   raised.append((1.17+u*(2.08+.21*i)+.21*sin(i+7*u),9.19+1.23*sin(u*4+i*.06)-1.351*u-.136*i*u,-.09+u*(3.25+.306*i)+.27*sin(i+u*5)))
+   width.append((.124-i*.016)*(1-u**1.7)+.003)
   first=len(V)
   tube(rest,width,[0x171421,0x44333b,0x171421,0x1d1926,0x1f1821,0x59352e,0xd3874a][i],'head',m)
   for j in range(n):
    for k in range(m):wind[first+j*m+k]=Vector(raised[j])-Vector(rest[j])
 def geometry():
- global V,C,W,F,bones,names,skin,metal,wind
+ global V,C,W,F,bones,names,skin,metal,wind,fibers,faces
+ fibers={};faces={}
  wind={}
  V=[];C=[];W=[];F=[];bones=[];names=[]
- skin=[0xe1ad93,0xd18c66,0xe8c5bf][who];metal=[0xd58d5b,0xeeaa52,0xc6d8e9][who]
+ skin=[0xe5b197,0x854936,0xe8b6a1][who];metal=[0xd58d5b,0xeeaa52,0xc6d8e9][who]
  body();face();hair();arch()
 def model():
  geo=bpy.data.meshes.new(title);geo.from_pydata([B(p) for p in V],[],F);geo.update()
@@ -249,6 +251,17 @@ def model():
  for i,(a,b,f) in enumerate(W):
   groups[a].add([i],1-f,'REPLACE')
   if f>0:groups[b].add([i],f,'REPLACE')
+ uv=geo.uv_layers.new(name='Chevelure')
+ for loop in geo.loops:
+  if loop.vertex_index in faces:uv.data[loop.index].uv=faces[loop.vertex_index]
+  if loop.vertex_index in fibers:uv.data[loop.index].uv=fibers[loop.vertex_index][:2]
+ fmt=bpy.data.materials.new('Portrait '+title);fmt.use_nodes=True
+ nt=fmt.node_tree;tex=nt.nodes.new('ShaderNodeTexImage')
+ tex.image=bpy.data.images.load(str(base/'tracks'/'myboy'/(portraits[who]+'.webp')))
+ tex.image.pack();nt.links.new(tex.outputs['Color'],nt.nodes.get('Principled BSDF').inputs['Base Color'])
+ geo.materials.append(fmt)
+ for poly in geo.polygons:
+  if poly.vertices[0] in faces:poly.material_index=1
  ob.shape_key_add(name='Basis')
  key=ob.shape_key_add(name='Voix')
  for i,(x,y,z) in enumerate(V):
@@ -268,6 +281,9 @@ def model():
    for name in names:
     pb=rig.pose.bones[name];pb.rotation_mode='XYZ'
     a,b,c=motion(name,pitch,yaw,roll,body,whip,spread)
+    if name.startswith('veil'):
+     w=waves[lab][round(60*(t+.25))][int(name[4:-1])*5+int(name[-1])]
+     a,b,c=motion(name,pitch,yaw,roll,body,w,spread)
     pb.rotation_euler=(a,-c,b);pb.keyframe_insert(data_path='rotation_euler',frame=1+round(60*(t+.25)))
   act.pose_markers.new('Impact').frame=16
  rig.animation_data.action=bpy.data.actions[title+' — lash']
@@ -277,7 +293,9 @@ def motion(name,p,y,r,b,w,s):
  if name=='neck':return (p*.44,y*.25,r*.27)
  if name=='head':return (p*.56,y*.35,r*.35)
  if name.startswith('clav'):return (0,0,(1 if name=='clav1' else -1)*b*.43)
- if name.startswith('veil'):return (w*[.72,.69,.32,.11,.08][int(name[-1])],0,s*[0,-1,1][int(name[-2])]*.245)
+ if name.startswith('veil'):
+  j=int(name[4:-1]); k=int(name[-1])
+  return (w*[.78,.65,.31,.14,.08][k]*(-1 if j in (1,2,3,4) else 1),0,s*(0 if not j else -1 if j%2 else 1)*.25)
  if name=='jaw':return (max(0,-p)*.72,0,0)
  return (0,0,0)
 # seconds relative to the impact, neck flexion, pan, roll, spine, whip, opening
@@ -292,22 +310,48 @@ clips={
  'rise':[[-.25,.28,.12,.095,.16,.025,.02],[0,.16,.08,.08,.07,.217,.13],[.64,-.25,-.28,-.175,-.04,.026,.148],end(1.62)],
  'cry':[end(-.25),[0,-.25,-.17,.05,-.09,-.061,.12],[.41,-.487,.038,-.18,-.147,.043,.423],[.78,-.443,.12,-.19,-.141,.053,.68],end(1.45)],
  'stop':[z,[0,.076,0,0,0,.42,.53],[.17,.076,0,0,0,.653,.23],[.392,.076,0,0,0,-.17,.15],end(.59)]}
+# Follow-through of the neck and rib cage, then a late recovery of the hair.
+clips['lash']=[z,[-.14,-.43,0,-.08,-.18,-.34,0],[0,.94,.11,.103,.525,.16,.11],[.07,1,.12,.17,.48,.8,.29],[.176,.48,.04,.16,.24,1.38,.79],[.31,-.42,-.18,.05,-.13,.91,.95],[.48,-.31,-.04,-.085,-.067,-.39,.57],[.655,.08,.04,.02,.03,.13,.1],end(.84)]
+clips['jab']=[end(-.22),[-.123,-.31,0,.03,-.125,-.16,0],[0,.789,0,.065,.37,.11,.07],[.087,.686,.054,.072,.258,.64,.29],[.171,.231,.1,.036,.085,1.1,.56],[.3,-.294,.04,-.06,-.12,.33,.41],[.44,-.06,0,0,-.01,-.21,.2],end(.61)]
+# Bake a damped travelling wave for each articulated lock. No integration at runtime.
+def bake(clip):
+ rows=[]; state=[[0.,0.] for j in range(60)]
+ for frame in range(-15,round(60*clip[-1][0])+24):
+  time=frame/60
+  a=next((v for v in reversed(clip) if v[0]<=time),clip[0])
+  b=next((v for v in clip if v[0]>time),clip[-1])
+  u=sat((time-a[0])/max(.001,b[0]-a[0]))
+  drive=mix(a[5],b[5],u*u*(3-2*u))
+  for j in range(12):
+   for k in range(5):
+    idx=j*5+k;x,v=state[idx]
+    goal=drive if not k else state[idx-1][0]
+    freq=(36+7*cos(j*4.12)-2*k)/60
+    v+=(goal-x)*freq*freq-1.24*freq*v
+    state[idx]=[x+v,v]
+  rows.append([round(x,4) for x,v in state])
+ return rows
+waves={name:bake(clip) for name,clip in clips.items()}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene;sc.render.fps=60
 for lite in (False,True):
  out=base/'tracks'/'myboy'/('divas100lite' if lite else 'divas100')
- actors=[]
+ actors=[];cards=[];uvcounts=[]
  with out.with_suffix('.bin').open('wb') as f:
   for who,title in enumerate(['Ohra','Roux','Cendre']):
    geometry()
    if not lite:model()
+   uvcounts.append(len(faces))
+   cards.append(len(fibers))
    actors.append([len(V),len(F),len(wind)])
    for p,c,(a,b,w) in zip(V,C,W):
     x,y,z=p;j=g((abs(x)-.54)/.24)*g((y-8.1)/.22) if names[a]=='head' and z>.58 else 0
     f.write(struct.pack('<hhhBBBBBBB',*(round(v*2048) for v in p),*color(c),a,b,round(w*255),round(j*255)))
    for face3 in F:f.write(struct.pack('<HHH',*face3))
    for i,q in wind.items():f.write(struct.pack('<Hhhh',i,*(round(v*2048) for v in q)))
- out.with_suffix('.json').write_text(json.dumps(dict(bones=bones,actors=actors,clips=clips),separators=(',',':')))
+   for idx,(u,v,i) in fibers.items():f.write(struct.pack('<HBBB',idx,u,round(255*v),i))
+   for idx,(u,v) in faces.items():f.write(struct.pack('<HHH',idx,round(sat(u)*65535),round(sat(v)*65535)))
+ out.with_suffix('.json').write_text(json.dumps(dict(bones=bones,actors=actors,cards=cards,portraits=portraits,uvcounts=uvcounts,clips=clips,waves=waves),separators=(',',':')))
  print(out,actors)
 sc.frame_set(5)
 bpy.context.preferences.filepaths.save_version=0

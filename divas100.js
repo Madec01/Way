@@ -1,4 +1,4 @@
-// Les Voix de la caldeira • original mesh, weights and performance curves from offline/divas100.py.
+// Les Voix de la caldeira • Mint CC0 portraits, custom bodies and motion. See docs/myboy/V102.md.
 import * as T from './three.js';
 const clamp = x => Math.max(0, Math.min(x, 1));
 function rise(t, a, b) {
@@ -31,7 +31,17 @@ function mesh(read, spec, count, tris, index, winds = 0) {
     const i = read(2);
     for (let k = 0; k < 3; k++) wind[3 * i + k] = read(2) / 2048;
   }
+  const fiber=new Float32Array(count*3);
+  for(let n=0;n<spec.cards[index];n++){
+    const idx=read(2)*3;
+    fiber[idx]=read();fiber[idx+1]=read()/255;fiber[idx+2]=read()+1;
+  }
+  for(let n=0;n<spec.uvcounts[index];n++){
+    const idx=read(2)*3;
+    fiber[idx]=(read(2)&65535)/65535;fiber[idx+1]=(read(2)&65535)/65535;fiber[idx+2]=-1;
+  }
   const geo = new T.BufferGeometry();
+  geo.setAttribute('fiber', new T.BufferAttribute(fiber,3));
   for (const [name, arr, size] of [
     ['position', pos, 3],
     ['color', rgb, 3],
@@ -50,6 +60,30 @@ function mesh(read, spec, count, tris, index, winds = 0) {
     roughness: 0.49,
     side: T.DoubleSide,
   });
+  const singing={value:0};
+  mat.onBeforeCompile=shader=>{
+    shader.uniforms.portrait={value:spec.maps[index]};
+    shader.uniforms.singing=singing;
+    shader.vertexShader='attribute vec3 fiber;varying vec3 lockUV;varying vec4 faceCoord;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nlockUV=fiber;faceCoord=vec4(position,skinWeight.y);');
+    shader.fragmentShader='uniform sampler2D portrait;uniform float singing;varying vec4 faceCoord;varying vec3 lockUV;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      if(lockUV.z<-.5){
+        vec3 face=texture2D(portrait,lockUV.xy).rgb;
+        float lip=1.-smoothstep(.19,.42,abs(faceCoord.x));
+        float opening=1.-smoothstep(.04,.31,abs(faceCoord.w-.48));
+        vec3 enamel=mix(vec3(.048,.005,.008),vec3(.49,.328,.271),1.-smoothstep(.28,.35,faceCoord.w));
+        diffuseColor.rgb=mix(face,enamel,lip*opening*smoothstep(.04,.54,singing)*smoothstep(.81,1.,faceCoord.z));
+      }
+      if(lockUV.z>.5){
+        float drift=sin(lockUV.y*9.+lockUV.z)*lockUV.y*.15;
+        float u=lockUV.x+drift;
+        float strand=fract(sin(floor(u*43.)+lockUV.z*27.)*174.313);
+        float taper=abs(u-.5)*2.+.24*lockUV.y;
+        if(taper>.79+.21*strand||strand<.048)discard;
+        diffuseColor.rgb*=.49+.82*strand;
+        diffuseColor.rgb+=vec3(.11,.065,.044)*pow(.5+.5*cos(lockUV.y*13.+u+.16*lockUV.z),9.)*strand;
+      }`);
+  };
   const body = new T.SkinnedMesh(geo, mat),
     bones = [],
     parts = {};
@@ -73,7 +107,7 @@ function mesh(read, spec, count, tris, index, winds = 0) {
   const actor = new T.Group();
   actor.name = ['Ohra', 'Roux', 'Cendre'][index];
   actor.add(body);
-  return { actor, body, parts };
+  return { actor, body, parts, singing };
 }
 function sample(clip, t, k) {
   if (t <= clip[0][0]) return clip[0][k];
@@ -85,7 +119,7 @@ function sample(clip, t, k) {
     }
   return clip.at(-1)[k];
 }
-function pose({ body, parts: b }, i, t, s, clips) {
+function pose({ body, parts: b, singing }, i, t, s, clips, waves) {
   const birth = [10.52, 43.53, 70.23][i],
     alive = rise(t, birth - 0.62, birth + 0.48);
   const rest = rise(t, 193.5, 198.03);
@@ -100,8 +134,8 @@ function pose({ body, parts: b }, i, t, s, clips) {
     const repeat = [36585, 45679, 59163, 70455, 78200, 84944, 113000, 156403, 168705, 181512].includes(accent);
     const label = main ? 'lash' : repeat ? 'double' : i === 1 || response ? 'sweep' : 'jab';
     const delay = main ? 0 : [0, 0.09, -0.042][i];
-    const power = alive * (main ? 1 : i === 0 ? 0.85 : i === 1 ? 0.96 : 0.92) * strength;
-    return { curve: clips[label], power, a: offset - delay, amp: main ? 0.82 : 0.61 };
+    const power = alive * (main ? 1 : i === 0 ? 0.85 : i === 1 ? 0.96 : 0.92) * Math.sqrt(strength);
+    return { curve: clips[label], wave: waves[label], power, a: offset - delay, amp: main ? 0.82 : 0.61 };
   }
   const last = part(s.prevHit ?? s.hit, s.prevForce ?? s.force);
   const next = part(s.nextHit, s.nextForce);
@@ -136,11 +170,11 @@ function pose({ body, parts: b }, i, t, s, clips) {
     [0.11, -0.23, -0.07][i] * alive * Math.sin(t * 0.97 + i) +
     0.06 * Math.sin(t * 0.72) * voice;
   let roll = axis(3) + [0.045, -0.13, 0.14][i] * Math.sin(t * 1.6 + i) * alive;
-  const spine = axis(4) + 0.023 * Math.cos(t * 3 + i) * alive - 0.045 * voice;
+  const spine = axis(4, -0.035) + 0.023 * Math.cos(t * 3 + i) * alive - 0.045 * voice;
   if (i === 1) {
     pan -= 0.31 * pitch;
     roll -= 0.44 * pitch;
-    pitch *= 0.77;
+    pitch *= 0.89;
   }
   if (i === 2) {
     pan += 0.14 * pitch;
@@ -159,6 +193,7 @@ function pose({ body, parts: b }, i, t, s, clips) {
       side * (spine * 0.43 + 0.035 * s.bass + 0.046 * voice + windowed(t, 9.91, 10.44, 0.2) * 0.14) +
         i * 0.07 * roll
     );
+  singing.value=voice;
   body.morphTargetInfluences[0] = voice;
   if (!i)
     body.morphTargetInfluences[1] = Math.max(windowed(t, 32.74, 40.5, 1.31), windowed(t, 162.17, 172.5, 1.45));
@@ -167,22 +202,29 @@ function pose({ body, parts: b }, i, t, s, clips) {
   b.gaze.scale.y = 0.004 + 0.996 * (1 - blink) * alive * (1 - rest);
   b.gaze.position.y = 8.48 - 7.44 - 0.086 * (1 - b.gaze.scale.y);
   b.gaze.position.x = 0.033 * Math.sin(t * 1.26) * alive;
-  for (let j = 0; j < 3; j++) {
-    const side = [0, -1, 1][j];
-    for (let k = 0; k < 5; k++) {
-      const lag = 0.026 * k + 0.016 * j;
-      const swing = axis(5, lag);
-      const spread = axis(6, lag);
-      const bend = (swing + [0.46, 0.11, 0.08][j] * arch) * [0.72, 0.69, 0.32, 0.11, 0.08][k];
-      const breeze =
-        (alive + 0.08) * (1 - rest) * (0.023 + 0.034 * s.fine + 0.03 * s.guitar) * Math.sin(4 * t - j - k * 0.69);
-      const veil = i === 0 && j === 1 ? windowed(t - lag, 140.12, 144.23, 1.8) : 0;
-      turn(
-        'veil' + j + k,
-        bend + breeze,
-        roll * (k < 2 ? 0.13 : 0),
-        side * spread * 0.245 + breeze - roll * 0.093 + veil * (k === 0 ? 0.186 : -0.092)
-      );
+  // Sixty spring channels baked with the armature. Interpolate on master
+  // time so a seek, pause or missed frame cannot accumulate motion error.
+  function whip(event,index){
+    if(!event)return 0;
+    const {wave,a,amp,power}=event;
+    const at=Math.max(0,Math.min(wave.length-1,(a+.25)*60));
+    const lo=Math.floor(at),hi=Math.ceil(at);
+    return (wave[lo][index]+(wave[hi][index]-wave[lo][index])*(at-lo))*power*(1-rise(a,amp-.12,amp));
+  }
+  for(let j=0;j<12;j++){
+    const side=j===0?0:j%2?-1:1;
+    const front=j>0&&j<=4;
+    for(let k=0;k<5;k++){
+      const lag=.048*k+.011*(j%4);
+      const curl=whip(last,j*5+k)+whip(next,j*5+k);
+      const orbit=solo*Math.sin((t-lag-119+i*.25)*Math.PI*2/1.34);
+      const breeze=(alive+.08)*(1-rest)*(.034+.048*s.fine+.046*s.guitar)*Math.sin(4*t-j-k*.69);
+      const swing=(front?-1.03:1)*curl+.27*orbit+(j===0?.34:.09)*arch;
+      const spread=axis(6,lag);
+      turn('veil'+j+k,
+        swing*[.78,.65,.31,.14,.08][k]+breeze,
+        k<2?roll*.13:0,
+        side*(spread*.13+Math.abs(curl)*.043)+breeze-roll*.093+.19*orbit);
     }
   }
 }
@@ -198,13 +240,20 @@ export async function createDivas(lite = false) {
     p += n;
     return n === 2 ? view.getInt16(p - 2, true) : view.getUint8(p - 1);
   }
+  spec.maps=await Promise.all(spec.portraits.map(async name=>{
+    if(typeof document==='undefined')return null;
+    const map=await new T.TextureLoader().loadAsync('tracks/myboy/'+name+'.webp');
+    map.colorSpace=T.SRGBColorSpace;
+    return map;
+  }));
   const rigs = spec.actors.map(([n, tris, winds], i) => mesh(read, spec, n, tris, i, winds));
   return {
     actors: rigs.map(r => r.actor),
     update(t, s) {
-      for (let i = 0; i < 3; i++) pose(rigs[i], i, t, s, spec.clips);
+      for (let i = 0; i < 3; i++) pose(rigs[i], i, t, s, spec.clips, spec.waves);
     },
     dispose() {
+      for(const map of spec.maps)map?.dispose();
       for (const r of rigs) {
         r.body.geometry.dispose();
         r.body.material.dispose();

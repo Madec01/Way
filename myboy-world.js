@@ -46,11 +46,12 @@ export async function makeWorld(film, lite, query = new URLSearchParams()) {
     });
   const glint = new T.PointLight(0xff9a68, 0, 4);
   scene.add(glint);
-  function paint(t, mode, gain, aspect) {
+  function paint(t, mode, gain, aspect, turn=0) {
     const s = score(t);
     s.fire = !query.has('noFire');
     film.style.filter = gain === 1 ? 'none' : 'brightness(' + (0.5 + 0.5 * gain) + ')';
     frameCamera(camera, Number(query.get('camera') ?? t), aspect, mode);
+    camera.rotateZ(turn);
     const awake = 0.05 + 0.95 * smooth(8, 12, t),
       flare = smooth(162.6, 164, t) * (1 - smooth(185, 196, t));
     key.intensity = awake * (1.44 + s.lead * 0.45);
@@ -83,7 +84,7 @@ export async function backdrop(lite) {
   const film = document.getElementById('calderaScene');
   const { web, paint } = await makeWorld(film, lite);
   let last = -Infinity;
-  return (ctx, w, h, t, mode, limited, monitor) => {
+  return (ctx, w, h, t, mode, limited, monitor, turn) => {
     const scale = Math.min(1.45, Math.sqrt((lite || limited ? 175000 : 500000) / (w * h)));
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
@@ -91,7 +92,7 @@ export async function backdrop(lite) {
     if (film.width !== width || film.height !== height) web.setSize(width, height, false);
     else if (!monitor && t >= last && t - last < (limited || lite ? 0.031 : 0.015)) return;
     last = t;
-    paint(Math.max(0, Math.min(202.56, t)), mode, Number(localStorage.riftGlow100 || 85) / 85, w / h);
+    paint(Math.max(0, Math.min(202.56, t)), mode, Number(localStorage.riftGlow100 || 85) / 85, w / h, turn);
     if (monitor) ctx.drawImage(film, 0, 0, w, h);
   };
 }

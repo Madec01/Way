@@ -208,7 +208,8 @@ async function warmCache(lite) {
   for (const file of [
     'music.mp3',
     'sync.json',
-    'crust.json',
+    'bald-female-head.webp','african-woman-head.webp','east-asian-woman-head.webp',
+    'crust.json','basalt.webp','melt.webp','embers.webp',
     'magma.bin',
     'magma.json',
     variant + '.json',
