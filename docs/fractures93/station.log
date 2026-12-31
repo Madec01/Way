@@ -1,0 +1,13 @@
+✔ Orphéon • distances développées une fois, ordres et prolongement de la voie (7.767975ms)
+✔ Orphéon • toutes les matrices de support soumises, alternance de format et de LOD (608.935285ms)
+✔ Orphéon • attaques distinctes conservées entre les images (10.722014ms)
+✔ Orphéon • pause, accès direct, saut et cadence ne changent ni les riggings ni les distances (154.305384ms)
+✔ Orphéon • profondeur réelle au contact et perspective des deux traversées (3344.901545ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5087.7243

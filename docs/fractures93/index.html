@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orphéon • RIFT V93</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6ead7;background:#080e1b;font-family:system-ui,sans-serif;line-height:1.55}main{max-width:1130px;margin:auto;padding:3vw 5vw 9vh}nav{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;letter-spacing:.13em}a{color:#ffb573;text-underline-offset:4px}h1{font-size:clamp(54px,12vw,135px);line-height:1;margin:7vh 0 0;letter-spacing:-.07em}h2{font-size:clamp(24px,4vw,36px);line-height:1.12;letter-spacing:-.04em;margin:8vh 0 1em}p{color:#bac9dc;max-width:70ch}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:20px}video,img{width:100%;display:block;background:#101b30;border-radius:8px}article{display:grid;gap:14px}small{display:block;color:#ffb573;font-weight:700;letter-spacing:.11em;text-transform:uppercase;margin:1.8rem 0 .65rem}footer{margin-top:5vh;display:flex;gap:1.25rem;flex-wrap:wrap}
+</style>
+<main><nav>RIFT &nbsp; / &nbsp; 93<a href="../../#boss1">JOUER ↗</a></nav>
+<h1>Orphéon</h1>
+<small>Boss 1 &nbsp; • &nbsp; MaDeC &nbsp; / &nbsp; La symphonie des fractures</small>
+<p>Une rue se retourne, une place éclate, un pont se recompose. Suis le métal jusqu’au geste du Maestro.</p>
+<video controls playsinline preload="none" poster="front.jpg" src="movie.mp4"></video>
+<p>Traversée calculée image par image à 8 i/s, avec le master, les notes Normal en Quad et des maintiens simulés. Interface de capture simplifiée, caméra douce pour la comparaison. Les mesures en temps réel figurent dans le rapport.</p>
+<h2>Tourner avec le Flow</h2>
+<p>Mode Immersifs · 360°. La caméra suit le ruban. Les deux pouces partagent le même tour.</p>
+<article><a href="tour.jpg"><img src="tour.jpg" alt="Boss 1, retournement au début du morceau"></a>
+<a href="oeil.jpg"><img src="oeil.jpg" alt="Attraction 2, retournement simple et double"></a></article>
+<h2>Même note, nouvelle ville</h2>
+<p>V91 à gauche, V93 à droite. Passe en plein écran pour suivre les détails.</p>
+<section id="films"></section>
+<h2>Les cinq actes</h2>
+<article id="boards"></article>
+<h2>Dans l’atelier</h2>
+<p>Rendus techniques à 5 i/s. La vue grise isole les volumes. Le vert identifie un secteur du cadran. Le dernier film conserve le déplacement de la caméra en figeant le temps des mécanismes sur deux extraits.</p>
+<section id="lab"></section>
+<footer><a href="https://github.com/Madec01/Way/tree/main/docs/fractures93">Rapport, sources et mesures ↗</a><a href="visibility.csv">Visibilité CSV</a><a href="../../#attraction2">Jouer à Attraction 2 ↗</a></footer>
+</main>
+<script>
+for(const [id,title,lab] of [['place','18–30 s · La rotonde'],['arche','66–77 s · Le viaduc'],['couronne','118–135 s · Le Maestro'],['coda','135 s–fin · Le sceau'],['clay','60–80 s · Volumes',1],['mark','3–15,6 s · Secteur marqué',1],['frozen','Parallaxe · Deux traversées',1]]){
+ document.getElementById(lab?'lab':'films').insertAdjacentHTML('beforeend','<div><small>'+title+'</small><video preload="none" controls playsinline poster="'+id+'.jpg" src="'+id+'.mp4"></video></div>')
+}
+for(const [id,title] of [['transitions','Les transformations · Trois temps par ligne'],['paysage','Paysage · Normal'],['portrait','Portrait · RIFT'],['telephone','390 × 844 · Normal'],['reprise','Seconde passe · Rue et salle des turbines']]){
+ document.getElementById('boards').insertAdjacentHTML('beforeend','<a href="'+id+'.jpg"><small>'+title+' ↗</small><img loading="lazy" src="'+id+'.jpg" alt="'+title+'"></a>')
+}
+</script></html>

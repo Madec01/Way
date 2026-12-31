@@ -1,0 +1,144 @@
+{
+  camera: 1.6036548614501953,
+  drum: 0.32323305606842045,
+  bell: 2.1424524784088135
+}
+{
+  camera: 1.7349998950958252,
+  drum: 0.3694017410278321,
+  bell: 2.1424524784088135
+}
+{
+  id: 'sentinel',
+  n: 127,
+  worstHit: 4.2490879927733145e-7,
+  penetrated: 2.1338462818931703e-7,
+  minRebound: 0.5113425517827275
+}
+{ id: 'sentinel', margin: 0.8624389021545649 }
+{
+  id: 'sentinelLow',
+  n: 127,
+  worstHit: 4.2490879927733145e-7,
+  penetrated: 2.1338462818931703e-7,
+  minRebound: 0.5113425517827275
+}
+{ id: 'sentinelLow', margin: 0.8624389021545649 }
+{
+  id: 'porter',
+  n: 127,
+  worstHit: 5.758487376225513e-7,
+  penetrated: 3.4749507893394593e-7,
+  minRebound: 0.5396731749176982
+}
+{ id: 'porter', margin: 0.5110000286102294 }
+{
+  id: 'porterLow',
+  n: 127,
+  worstHit: 5.758487376225513e-7,
+  penetrated: 3.4749507893394593e-7,
+  minRebound: 0.5396731749176982
+}
+{ id: 'porterLow', margin: 0.5110000286102294 }
+{
+  id: 'runner',
+  n: 218,
+  worstHit: 5.85733846993904e-7,
+  penetrated: 1.239776610262311e-7,
+  minRebound: 1.029746621102095
+}
+{ id: 'runner', margin: 1.3147176721859726 }
+{
+  id: 'runnerLow',
+  n: 218,
+  worstHit: 5.85733846993904e-7,
+  penetrated: 1.239776610262311e-7,
+  minRebound: 1.029746621102095
+}
+{ id: 'runnerLow', margin: 1.3147176721859726 }
+Arm height  3.5990000762939456
+Arm height Low 3.5990000762939456
+✔ Viaduc • garde au passage des triangles HD (1214.494391ms)
+✔ Viaduc • garde au passage des triangles Low (229.77683ms)
+✔ Viaduc • charnières à deux instants et point de reprise en aval de la caméra (41.333104ms)
+✔ Viaduc • échantillonnage absolu, ordre de lecture, gels et reprises (86.636222ms)
+✔ Reconstruction sentinel • two skins, both mallets in real pose and after recoil (278.208746ms)
+✔ Reconstruction sentinel • clearance of complete track volume in swept poses (784.537699ms)
+✔ Reconstruction sentinelLow • two skins, both mallets in real pose and after recoil (999.85146ms)
+✔ Reconstruction sentinelLow • clearance of complete track volume in swept poses (603.933052ms)
+✔ Reconstruction porter • two skins, both mallets in real pose and after recoil (406.636561ms)
+✔ Reconstruction porter • clearance of complete track volume in swept poses (2063.507149ms)
+✔ Reconstruction porterLow • two skins, both mallets in real pose and after recoil (786.932759ms)
+✔ Reconstruction porterLow • clearance of complete track volume in swept poses (821.159851ms)
+✔ Reconstruction runner • two skins, both mallets in real pose and after recoil (1224.275813ms)
+✔ Reconstruction runner • clearance of complete track volume in swept poses (970.072939ms)
+✔ Reconstruction runnerLow • two skins, both mallets in real pose and after recoil (558.057422ms)
+✔ Reconstruction runnerLow • clearance of complete track volume in swept poses (794.747867ms)
+✔ At 70.94 the shoulder beam itself straddles the camera in depth and width (16.16149ms)
+✔ Loaded bridge • top faces contain the point of contact, both grades • no inter-strike penetration at 100 Hz (2453.138012ms)
+✔ Viaduc • centre du feutre visible en portrait stabilisé sur la première frappe proche (3.082965ms)
+✔ 360° outranks the local comfort setting (2.040581ms)
+✔ Full turn with an upright landing, even on release or an extra tap (5.992848ms)
+✔ Two thumbs launch one turn, frame sampling and seeking agree (0.62038ms)
+✔ Atelier and live playback reserve one rotation without writing to the original score (0.338101ms)
+✔ Boss 1 thumb reach accessible (599.041444ms)
+✔ Boss 1 thumb reach normal (121.83008ms)
+✔ Boss 1 thumb reach expert (50.077168ms)
+✔ Boss 1 thumb reach rift (79.238669ms)
+✔ recontact 0.14 (16.286108ms)
+✔ recontact 0.22 (1.039132ms)
+✔ paired Flow single rotation 30 (8.844937ms)
+✔ paired Flow single rotation 60 (22.194974ms)
+✔ paired Flow single rotation 120 (9.888253ms)
+✔ collision requires two hands on the same musical beat (9.702015ms)
+director true 122.15 20.795199929618835 24.2064 3.18
+director true 128 7.56161354280062 10.972813613181785 3.18
+director true 131.6 -2.1648000703811645 1.2464 3.18
+director true 134 -8.271495330358265 -4.860295259977102 3.18
+director true 144 -36.94574560575856 -33.5345455353774 3.18
+director false 122.15 31.446399893569946 36.6048 3.18
+director false 128 11.434635113503377 16.59303521993343 3.18
+director false 131.6 -3.2736001064300537 1.8848 3.18
+director false 134 -12.508114889810061 -7.349714783380008 3.18
+director false 144 -55.86917628187881 -50.71077617544875 3.18
+directorLow true 122.15 20.795199929618835 24.2064 3.18
+directorLow true 128 7.56161354280062 10.972813613181785 3.18
+directorLow true 131.6 -2.1648000703811645 1.2464 3.18
+directorLow true 134 -8.271495330358265 -4.860295259977102 3.18
+directorLow true 144 -36.94574560575856 -33.5345455353774 3.18
+directorLow false 122.15 31.446399893569946 36.6048 3.18
+directorLow false 128 11.434635113503377 16.59303521993343 3.18
+directorLow false 131.6 -3.2736001064300537 1.8848 3.18
+directorLow false 134 -12.508114889810061 -7.349714783380008 3.18
+directorLow false 144 -55.86917628187881 -50.71077617544875 3.18
+✔ Orphéon • sections, offsets, index bounds and local joint trees (636.903657ms)
+✔ Orphéon • a single crossing at the conductor, axial bearing and deck clearance (857.024786ms)
+✔ Orphéon • articulated gestures, ictus, relay, individual channels and resting phases (354.787357ms)
+✔ Orphéon • two spatial signatures and deterministic seeks at all thresholds (2080.878285ms)
+✔ Orphéon • live draw batches, LOD, direction of travel and disposal (297.071466ms)
+✔ Orphéon • continuous bridge, clearance and moving trains across both mesh sets (294.161695ms)
+✔ Orphéon • amorce, percussion, déphasage puis immobilisation (5.463663ms)
+✔ Orphéon • reprise identique après repositionnement, deux définitions (16.337864ms)
+✔ Orphéon • échantillonnage des sommets exportés, bras au-dessus de la voie (1510.33602ms)
+✔ Orphéon • mailloche et peau coïncident au contact puis pendant la compression (462.884183ms)
+✔ Rotonde • le coup de 22,47 précède la rupture et le transfert du parvis (2.647346ms)
+✔ Rotonde • les neuf glissières répondent aux neuf leviers et à leurs fins indépendantes (9.864104ms)
+✔ Rotonde • les trois secteurs reprennent leur ordre initial sur le palier suivant (0.40587ms)
+✔ Rotonde • dégagement radial dans les deux exports et entre les images clés (862.109695ms)
+✔ Rotonde • sauts et reprises conservent les transformations et les stations des pièces (137.438766ms)
+✔ Rotonde • le feutre exporté atteint le plan du disque et suit son enfoncement (59.339252ms)
+✔ Rotonde • le quartier gauche traverse le champ et devient une passerelle (1.352661ms)
+✔ Rotonde • la réattaque du levier 20 se propage à la façade suivante (0.516285ms)
+✔ Orphéon • distances développées une fois, ordres et prolongement de la voie (17.8327ms)
+✔ Orphéon • toutes les matrices de support soumises, alternance de format et de LOD (1009.105199ms)
+✔ Orphéon • attaques distinctes conservées entre les images (4.220941ms)
+✔ Orphéon • pause, accès direct, saut et cadence ne changent ni les riggings ni les distances (253.842672ms)
+✔ Orphéon • profondeur réelle au contact et perspective des deux traversées (4036.54138ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 56
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15012.825004
