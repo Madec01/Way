@@ -140,6 +140,9 @@ def surface():
   if y<5.13 and (a<2.1 or y<-2.9):c=color(leather)
   elif y<1.9 and a>3.64:c=color(0x231925)
   elif y<4.2 and a>2.32 and i==2:c=color(0x221f36)
+  # Pigment at the follicles underneath the moving strands.
+  hairline=7.21-.49*sm(.36,.79,abs(x))-.88*sm(.51,-.39,z)
+  if y>hairline-.09:c=mix(c,color([0x211425,0x55201b,0x49405a][i]),sm(hairline-.09,hairline+.025,y))
   part.pt((x,y,z),c,weights[k])
  for f in facegroups:part.face(f)
  # Four independent facial controls, with corresponding eyelash deformation.
@@ -328,74 +331,83 @@ NB=8
 def lock(j,k):return 'Hair.%02d.%02d'%(j,k)
 def roots():
  global guides,arcs
- arcs=[s*a for s in (-1,1)for a in [1.01,1.29,1.56,1.83,2.1,2.41,2.71,3.012]]
+ arcs=[s*a for s in (-1,1)for a in [.985,1.249,1.508,1.79,2.095,2.396,2.685,2.991]]
  guides=[]
  for j,a in enumerate(arcs):
-  length=[4.65,4.14,5.08][i]*(.95+.084*sin(j*4.3)+.043*abs(a))
+  sign=1 if a>0 else -1
+  length=[4.81,4.35,5.25][i]*(.95+.063*sin(j*4.3)+.043*abs(a))
+  # A single spline grows from the parting, rounds the temple and reaches the waist.
   path=[]
-  for t in np.linspace(0,1,NB+1):
-   spread=sm(0,.56,t)
-   ang=a+np.sign(a)*.37*spread*exp(-((abs(a)-1.77)/.42)**2)
+  for u in [0,.5,1.]:
+   az=a
+   end=1.365+.08*cos(a)
+   start=.95-1.67*(j%8)/7
+   v=Vec((sign*.025,cos(start),sin(start)))
+   w=Vec((sin(az)*sin(end),cos(end),cos(az)*sin(end)))
+   vec=v.lerp(w,u).normalized()
+   path.append(Vec((vec.x*.924,6.795+vec.y*1.164,.415+vec.z*1.134)))
+  for t in [.118,.268,.442,.628,.82,1.]:
+   spread=sm(-.055,.56,t)
+   ang=a+sign*.37*spread*exp(-((abs(a)-1.77)/.42)**2)
    front=sm(1.63,1.12,abs(a))
-   x=(.81+spread*(.64+.21*i%2)+.18*t)*sin(ang)
-   z=.38+(.992+.56*spread)*cos(ang)+spread*(front*1.04-.38*(1-front))
-   if i==1:x*=1+.25*t
-   path.append(Vec((x,6.99-length*t,z)))
+   x=(.94+spread*(.59+.12*i)+.18*t)*sin(ang)
+   z=.41+(1.126+.45*spread)*cos(ang)+spread*(front*1.04-.38*(1-front))
+   if i==1:x*=1+.22*t
+   path.append(Vec((x,7.02-length*t,z)))
   guides.append(path)
 def hair(lite=False):
  q=Part(name+' · Crinière');rng=random.Random(137+i);rand=rng.random
  dark=color([0x160f20,0x441323,0x27223e][i]);mid=color([0x45223c,0xa53018,0x9993ad][i]);hi=color([0xb63647,0xff9832,0xf3ebff][i])
- # Comb from the parting, building volume over the cranium.
- for j in range(60 if not lite else 36):
-  a=tau*j/(60 if not lite else 36);s=1 if sin(a)>0 else -1
-  line=[];end=1.42-.35*cos(a)+.045*sin(j);phase=rand()*tau
-  for u in np.linspace(0,1,13):
-   theta=.016+end*u
-   az=a+.14*(1-u)*s
-   shell=1+.031*sin(phase+u*5)
-   line.append((.786*shell*sin(az)*sin(theta),6.79+1.069*shell*cos(theta),.413+1.042*shell*cos(az)*sin(theta)))
-  pigment=mix(dark,mid,.13+.38*rand())
-  q.tube(line,[.046+(.114 if not lite else .149)*sin(q0*pi*.69)for q0 in np.linspace(0,1,len(line))],pigment,'head',3,6,.83,shading=.64)
  for j,(a,path) in enumerate(zip(arcs,guides)):
+  tang=[(path[min(k+1,NB)]-path[max(0,k-1)])*(1 if k in (0,NB) else .5) for k in range(NB+1)]
   for l in range(7 if lite else 13):
    phase=tau*rand();phase2=rand()*tau
-   length=.77+.24*rand()
-   rad=(.158 if lite else .124)*(1 if l<4 else .18+.65*rand())
-   amp=[.124,.186,.047][i]*(.63+.59*rand())
+   length=6.54+1.51*rand()
+   rad=(.148 if lite else .105)*(1 if l<4 else .18+.65*rand())
+   amp=[.124,.186,.060][i]*(.63+.59*rand())
    offset=(rand()-.5)*.49
    freq=[9.4,23.5,6.45][i]*(.76+.41*rand())
    start=(rand()-.5)*.19
-   nsteps=(22 if lite else 34)+(6 if i==1 else 0)
+   nsteps=(26 if lite else 38)+(6 if i==1 else 0)
    level=rand()
    tip=mix(mid,hi,(.08+.91*rand())*(.44 if i==0 and l<6 else 1))
    points=[];sizes=[];ws=[];paints=[]
-   for n,t in enumerate(np.linspace(-.11,length,nsteps)):
-    u=max(0,t)*NB;k=min(NB-1,int(u));h=u-k
-    guide=path[k].lerp(path[k+1],h)
+   inner=l in (1,3,6,9,12)
+   top=(1.34+.87*rand()) if inner else 0.
+   for n,u in enumerate(np.linspace(top,length,nsteps)):
+    k=min(NB-1,int(u));h=u-k
+    guide=path[k]*(1-h*h*(3-2*h))+path[k+1]*(h*h*(3-2*h))+tang[k]*(h*(1-h)**2)+tang[k+1]*(h*h*(h-1))
+    t=(u-2)/6
     curve=t*freq+phase
-    hairline=sm(-.13,.14,t)
+    hairline=sm(.18,2.80,u)
     layer=sm(0,.85,t)
-    curl=amp*(.34+.87*hairline)
-    along=offset+curl*sin(curve)+(.16+.174*layer)*sin(phase2+3*t)*hairline
+    curl=amp*(.325+.8*hairline)
+    along=offset+curl*sin(curve)+(.142+.162*layer)*sin(phase2+3*t)*hairline
     outward=start+curl*cos(curve)+.15*layer*sin(phase+5*t)
-    point=guide+Vec((cos(a)*along+outward*sin(a),0,cos(a)*outward-sin(a)*along))
-    if t<0:
-     point.y-=t*4.9
-     point.x*=1+1.96*t
-     point.z+=1.46*t*(point.z-.42)
+    # Comb the front locks away from the face. The scalp has no rigid hair mesh.
+    outer=(guide-Vec((0,6.795,.415))).normalized().lerp(Vec((sin(a),0,cos(a))),sm(1.15,2.3,u)).normalized()
+    sideways=Vec((0,0,-1 if a>0 else 1)).lerp(Vec((cos(a),0,-sin(a))),sm(.48,2.3,u))
+    point=guide+sideways*along*(.66+.34*hairline)+outer*(outward*(.42+.58*hairline)-.104*(1-sm(0,.8,u)))
+    if not inner:
+     point.y+=.096*sin(phase2+u*1.6)*sm(0,.92,u)*(1-sm(1.7,3.8,u))
+    if inner:
+     # Secondary follicles begin on the temples or nape, under the long locks.
+     inner_base=Vec((.77*sin(a),6.79+.2*(2-top)-.36*(l==3),.4+.98*cos(a)))
+     inner_base+=sideways*(offset*.66)
+     point=inner_base.lerp(point,sm(top-.12,top+1.34,u))
     points.append(point)
-    sizes.append(rad*(.64+.39*hairline)*(.92+.08*sin(curve))*max(.025,1-(max(t,0)/length)**2.4))
-    if t<.055:
-     v=sm(-.02,.055,t);ws.append({'head':1-v,lock(j,0):v})
-    else:
-     # B-spline weights avoid visible hinge points on sharply bent locks.
-     d=defaultdict(float)
-     for b,f in [(k-1,(1-h)**3/6),(k,(4-6*h*h+3*h**3)/6),(k+1,(1+3*h+3*h*h-3*h**3)/6),(k+2,h**3/6)]:
-      d[lock(j,min(NB-1,max(0,b)))]+=f
-     ws.append(d)
-    rgb=mix(dark,mid,min(1,.11+.27*level+sm(-.1,.64,t)*.68))
-    paints.append(mix(rgb,tip,sm(.32,length,t))*(.62+level*.81))
-   q.tube(points,sizes,lambda n,k:paints[n]*(1.24 if k==1 else .8),ws,3,4 if lite or l>5 else 5,.71,(sin(a),0,cos(a)),.52)
+    sizes.append(rad*(.64+.44*sm(0,.79,u))*(.92+.08*sin(curve))*max(.025,1-(max(0,u-2)/(length-2))**2.25))
+    # Cubic skinning around segment centres. Only the follicle is fixed.
+    d=defaultdict(float);v=sm(top,top+(1.86 if inner else .95),u)
+    if v<1:d['head']=1-v
+    x=u-.5;k=int(math.floor(x));h=x-k
+    for b,f in [(k-1,(1-h)**3/6),(k,(4-6*h*h+3*h**3)/6),(k+1,(1+3*h+3*h*h-3*h**3)/6),(k+2,h**3/6)]:
+     d[lock(j,min(NB-1,max(0,b)))]+=v*f
+    top4=sorted(d.items(),key=lambda x:-x[1])[:4]
+    ws.append({b:f/sum(v for _,v in top4) for b,f in top4})
+    rgb=mix(dark,mid,min(1,.152+.28*level+sm(-.18,.64,t)*.63))
+    paints.append(mix(rgb,tip,sm(.32,1,t))*(.62+level*.81))
+   q.tube(points,sizes,lambda n,k:paints[n]*(1.24 if k==1 else .8),ws,3,4 if lite or l>5 else 5,.71,(0,1,0),.52)
  return q.finish()
 def init(idx,lite=False):
  global i,name,p,weights,materials,metal,panel,leather,gem,rig,mesh

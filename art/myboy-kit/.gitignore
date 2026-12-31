@@ -1,2 +1,2 @@
-/models/Ohra.glb
-/models/Roux.glb
+/models/*.glb
+/models/*.previous

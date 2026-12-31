@@ -1,25 +1,13 @@
-# RIFT · My Boy — Ohra, Roux et Cendre
+# RIFT · My Boy — Danse et chevelures
 
-Ce dossier est un kit de transfert pour Codex. Il ne modifie pas le jeu en ligne.
+Nouvelle version du kit des trois chanteuses pour le rendu Classique de Madec01/Way. Le jeu reste sur sa propre branche.
 
-![Aperçu de studio](portraits.jpg)
+![Les trois chanteuses](portraits.jpg)
 
-## Démarrage
+Les mèches commencent au sommet du crâne, aux tempes et à la nuque. Chaque groupe est animé dès sa racine. Les trois chanteuses changent d'appui, font des pas et se répondent avec le haut du corps. Le passage de danse en groupe commence vers 86,64 s et mène au moulinet de 108,21 s.
 
-Depuis la racine du dépôt, sur la branche `myboy-kit-codex`, exécuter
+## Pour Codex
 
-```sh
-python3 art/myboy-kit/prepare.py
-```
+Depuis une copie récente du jeu, récupérer le dossier du kit avec les commandes du [guide d’intégration](CODEX.md). Le script Python local restaure les six GLB compressés et en contrôle les empreintes.
 
-Le script décompresse les deux modèles volumineux Ohra et Roux, puis vérifie les empreintes des fichiers originaux. Les trois versions légères et Cendre en qualité détaillée sont déjà extraites. Aucun téléchargement supplémentaire pour les modèles.
-
-Lire [CODEX.md](CODEX.md) pour l'intégration. Copier les GLB nécessaires vers le dossier des ressources du jeu. Les deux fichiers extraits sont ignorés par Git uniquement dans le dossier du kit.
-
-- [Scènes Blender](blender/)
-- [Modèles animés](models/)
-- [Sources de fabrication](fabrication/)
-- [Aperçu en pied](pieds.jpg)
-- [Contrôles des modèles](verification.txt)
-
-Le master reste celui du jeu. La validation visuelle en contexte et les mesures sur téléphone restent à effectuer.
+[Modèles](models/) · [Fichiers Blender](blender/) · [Sources](fabrication/) · [Vues en pied](pieds.jpg) · [Mesures](verification.txt)

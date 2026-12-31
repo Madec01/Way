@@ -1,20 +1,43 @@
-RIFT · My Boy / fichiers autonomes testés sous Node avec Three.js r169
-Les six GLB sont chargés par GLTFLoader. Contrôle du squelette, des quatre expressions, des matrices finies et de la pose de la tête après un saut arrière à 34,34 s.
-Temps de contrôle en secondes — 0, 32.71, 34.34, 76.32, 114.1, 185.8, 201.95, 202.56, 34.34.
-Colonnes : interprète • site, Lite, nombre d'os, triangles, commandes d'expression
-Ohra • site true 203 76616 4
-Roux • site true 203 86944 4
-Cendre • site true 203 77520 4
-Ohra • site false 203 122504 4
-Roux • site false 203 138592 4
-Cendre • site false 203 123408 4
+Kit Danse — contrôle de fichiers autonomes avec Three.js 0.169.0
+Interprète | Lite | os | triangles | expressions
+Ohra • site true 203 75016 4
+Roux • site true 203 85344 4
+Cendre • site true 203 75920 4
+Ohra • site false 203 121288 4
+Roux • site false 203 137376 4
+Cendre • site false 203 122192 4
 
-Khronos glTF Validator. [erreurs, avertissements, triangles, animations]
-Cendre-Lite.glb [0,0,77520,2] []
-Cendre.glb [0,0,123408,2] []
-Ohra-Lite.glb [0,0,76616,2] []
-Ohra.glb [0,0,122504,2] []
-Roux-Lite.glb [0,0,86944,2] []
-Roux.glb [0,0,138592,2] []
+Khronos Validator [erreurs, avertissements, triangles, animations]
+Cendre-Lite.glb [0,0,75920,2] []
+Cendre.glb [0,0,122192,2] []
+Ohra-Lite.glb [0,0,75016,2] []
+Ohra.glb [0,0,121288,2] []
+Roux-Lite.glb [0,0,85344,2] []
+Roux.glb [0,0,137376,2] []
 
-Pas de mesure Android ni de test en partie dans le jeu. Les illustrations présentent les modèles sous éclairage de studio WebGL. Les trois chanteuses partagent une famille de costumes. Les poses libres et les collisions approximatives des mèches sont à vérifier dans le volcan, en particulier de profil.
+Contrôles HD tous les 40 ms. Support = écart vertical de la cheville la plus basse par rapport à la pose de référence. Mesures en coordonnées modèle. Les collisions avec les plateformes du jeu restent à vérifier.
+Ohra {"poseCount":5065,"hairVertices":35264,"fixed":928,"rootDriftMM":1.1158466332997326e-12,"minRootDegrees":27.22687214617717,"minSupportMM":-0.07191265361547461,"maxSupportMM":0.06617147856188832,"liftCM":10.560502796757287,"hipTravelCM":22.637666738359574,"maxJumpCM":2.107438755469754}
+Roux {"poseCount":5065,"hairVertices":40832,"fixed":928,"rootDriftMM":1.1105699151271773e-12,"minRootDegrees":27.809520580605817,"minSupportMM":-0.07168912441377073,"maxSupportMM":0.06454735790253907,"liftCM":10.564131281191298,"hipTravelCM":22.68101874757264,"maxJumpCM":2.2386825397833}
+Cendre {"poseCount":5065,"hairVertices":35264,"fixed":928,"rootDriftMM":1.1434236882391282e-12,"minRootDegrees":23.41779687835923,"minSupportMM":-0.07640452629253947,"maxSupportMM":0.07538088605127391,"liftCM":10.560656208018662,"hipTravelCM":22.67407147354715,"maxJumpCM":2.577061269383674}
+
+Après conversion par offline/pack112.mjs de la V112. Pour chaque export, contrôle de toutes les valeurs et de tous les temps via offline/check112.mjs. Fichier, pistes, clés.
+Ohra.glb 178 938594
+Ohra-Lite.glb 178 938594
+Roux.glb 178 926846
+Roux-Lite.glb 178 926846
+Cendre.glb 178 921150
+Cendre-Lite.glb 178 921150
+
+singers112.test.js après patch local
+✔ My Boy • Lite • absolute poses, entries, expressions and reduced motion (993.99155ms)
+✔ My Boy • HD • absolute poses, entries, expressions and reduced motion (393.51769ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1623.561182
+
+Ces tests concernent les modèles et le chargeur. Aucune mesure de performances Android ni de validation complète en partie.

@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).parent.resolve()))
 import build as m
+from footwork import choreo,step
 from build import Quat,Vec,sm,B,sin,cos,pi,tau,lock,bpy,trans
 A=[32.71,33.554,34.059,34.903,35.747,36.585,37.596]
 def dance(t,i):
@@ -51,40 +52,51 @@ def body(t,i,dance=dance):
     out['finger%d-%d%s'%(finger,j,suf)]=angles(-f*.78,-s*.63*f)
  return out
 def hair(t,i,Q,P,rot,dance=dance):
- # Anchored tangents, lag down each lock and separate inner/outer response.
- # Resolve the surface of the skull, upper chest and shoulder girdle in pose space.
- center=P['head']+Q['head']@(B((0,6.8,.4))-rest['head'])
+ head=Q['head'];back=head.inverted()
+ center=P['head']+head@(B((0,6.8,.4))-rest['head'])
  chest=P['spine01']+Q['spine01']@(B((0,3.98,.49))-rest['spine01'])
- shell=[(center,Q['head'].inverted(),Vec((.082,.107,.099))),(chest,Q['spine01'].inverted(),Vec((.168,.135,.156)))]
+ shell=[(center,back,Vec((.094,.12,.119))),(chest,Q['spine01'].inverted(),Vec((.181,.153,.163)))]
  for s in [-1,1]:
-  shell.append((chest+Q['spine01']@Vec((s*.161,.022,.063)),Q['spine01'].inverted(),Vec((.092,.094,.078))))
+  shell.append((chest+Q['spine01']@Vec((s*.161,.022,.063)),Q['spine01'].inverted(),Vec((.097,.098,.091))))
+ drift=[choreo(t-.012-.014*k-max(0,(k-1.5)/6)*.14,i) for k in range(m.NB)]
  for j,(path,az) in enumerate(zip(m.guides,m.arcs)):
-  par=Q['head']
-  root=P['head']+par@(B(path[0])-rest['head'])
-  pt=root.copy()
+  par=head;pt=P['head']+head@(B(path[0])-rest['head'])
+  radial=head@trans((sin(az),0,cos(az)))
+  prev=None
   for k in range(m.NB):
-   key=lock(j,k)
-   u=(k+.5)/m.NB
-   v=B(path[k+1])-B(path[k])
-   lag=(.022+u*(.166+.021*i+.055*sin(j*2.02))+.018*sin(j*3.6))
+   key=lock(j,k);u=max(0,(k-1.5)/6)
+   v=B(path[k+1])-B(path[k]);base=head@v.normalized()
+   lag=.012+.014*k+u*(.123+.016*i+.032*sin(j*2.02))+.009*sin(j*3.6)
    a,w=dance(t-lag,i)
-   a+=.36*sin(az)+.21*cos(j*2.7)+.21*sin(u*5+j*.7)
-   radial=trans((sin(az),0,cos(az)))
-   # Front bend sends the hair up and forward; the ends whip round after the skull.
-   air=trans((1.73*sin(a-.25),-1.91*cos(a-.25),.25+.81*cos(a-.12)))
-   dynamic=(air+radial*.59)*w
-   d=v.normalized()+dynamic*(.39+1.10*sm(0,.51,u))
-   d+=radial*(.22*w+.17*cos(az*2)*w)
-   d+=trans((.055*sin(11*t+j-u*4),0,.05*sin(6*t+j-3*u)))*(.17+.83*w)
-   d=(Q['head']@v.normalized()).lerp(d,sm(-.17,.31,u))
-   d.normalize()
-   for c,inv,rads in shell:
-    v0=inv@(pt+d*v.length-c)
-    s=(v0.x**2/rads.x**2+v0.y**2/rads.y**2+v0.z**2/rads.z**2)**.5
-    if 0<s<1:
-     d=(c+inv.inverted()@(v0/s)-pt).normalized()
+   a+=.174*sin(az)+.11*cos(j*2.7)+.12*sin(u*5+j*.7)
+   sweep=trans((1.83*sin(a-.09),-2.05*cos(a-.09),.23+.82*cos(a-.07)))
+   breeze=trans((.052*sin(11*t+j-u*4),0,.05*sin(6*t+j-3*u)))*(.19+.76*w)
+   mv=drift[k]
+   breeze+=trans((-.39*mv['slide'],.063*mv['bounce'],.17*mv['drive']))
+   if k<2:
+    normal=(pt+v.length*.5*base-center).normalized()
+    pull=(sweep*w+breeze)
+    lift=(.062+.161*max(0,pull.dot(normal))+.105*(1-cos(a)))*w+.092*abs(mv['slide'])
+    lean=pull-base*pull.dot(base)-normal*pull.dot(normal)
+    d=(base+normal*(lift+.03*breeze.length)+lean*(.052+.042*k)).normalized()
+   else:
+    # Acceleration of the head and gravity bend the free length. Limit the
+    # angle across successive segments instead of flipping the first joint.
+    influence=sm(-.14,.47,u)
+    free=v.normalized()+sweep*w*(.72+.93*sm(.03,.72,u))+radial*.28*w+breeze
+    d=base.lerp(free,influence).normalized()
+    maxbend=.60+.24*u
+    angle=prev.angle(d,0.)
+    if angle>maxbend:
+     axis=prev.cross(d)
+     if axis.length>.000001:d=Quat(axis.normalized(),maxbend)@prev
+    for c,inv,rads in shell:
+     v0=inv@(pt+d*v.length-c)
+     s=(v0.x**2/rads.x**2+v0.y**2/rads.y**2+v0.z**2/rads.z**2)**.5
+     if 0<s<1:
+      d=(c+inv.inverted()@(v0/s)-pt).normalized()
    q=v.rotation_difference(par.inverted()@d)
-   rot[key]=q;par=par@q;pt+=d*v.length
+   rot[key]=q;par=par@q;pt+=d*v.length;prev=d
 def setup():
  global rest,axes,parents,order
  bones=m.rig.data.bones
@@ -93,28 +105,42 @@ def setup():
  parents={b.name:(b.parent.name if b.parent else '')for b in bones}
  order=['root','spine05','spine04','spine03','spine02','spine01','neck01','neck02','neck03','head']
 def calc(t,i,dance=dance):
+ global dr
  rot=body(t,i,dance);Q={};P={}
+ dr=step(t,i,choreo(t,i),rest,angles,rot,dance(t,i)[1])
  for k in order:
   pa=parents[k];pre=Q.get(pa,Quat())
-  P[k]=P[pa]+pre@(rest[k]-rest[pa]) if pa else rest[k]
+  P[k]=P[pa]+pre@(rest[k]-rest[pa]) if pa else rest[k]+dr
   Q[k]=pre@rot.get(k,Quat())
  hair(t,i,Q,P,rot,dance)
  return {k:axes[k].inverted()@q@axes[k] for k,q in rot.items()}
+def musical(i):
+ import json
+ data=json.loads((m.base/('performance%d.json'%i)).read_text())
+ def track(t,i):
+  x=max(0,t*100);k=int(x);r=data[k];s=data[min(len(data)-1,k+1)]
+  u=x-k
+  return (r[0] if r[1] and not s[1] else s[0] if not r[1] else r[0]+u*(s[0]-r[0])),r[1]+u*(s[1]-r[1])
+ track.signals=lambda t:data[round(t*100)][6:9]
+ return track
 def bake(i,lite=False):
  m.init(i,lite);setup()
  scene=bpy.context.scene
- scene.render.fps=30;scene.frame_start=0;scene.frame_end=210
- for j,t in enumerate(A):
-  scene.timeline_markers.new('Riff %02d · %.3f s'%(j+1,t),frame=round((t-31.71)*30))
+ scene.render.fps=30;scene.frame_start=0;scene.frame_end=360
+ track=musical(i)
+ for j,t in enumerate([99,102.817,105.514,108.21,109.382,110.392]):
+  scene.timeline_markers.new('Riff %02d · %.3f s'%(j+1,t),frame=round((t-99)*30))
  prev={}
- for n in range(211):
-  t=31.71+n/30
-  for k,q in calc(t,i).items():
+ for n in range(361):
+  t=99+n/30
+  for k,q in calc(t,i,track).items():
    if k in prev and prev[k].dot(q)<0:q.negate()
    prev[k]=q
    b=m.rig.pose.bones[k];b.rotation_quaternion=q
    b.keyframe_insert('rotation_quaternion',frame=n,group=k)
- m.rig.animation_data.action.name='Vent • '+m.names[i]
+  root=m.rig.pose.bones['root'];root.location=axes['root'].inverted()@dr
+  root.keyframe_insert('location',frame=n,group='root')
+ m.rig.animation_data.action.name='Danse et moulinet • '+m.names[i]
  for fc in m.rig.animation_data.action.fcurves:
   for key in fc.keyframe_points:key.interpolation='LINEAR'
  scene.frame_set(0)
