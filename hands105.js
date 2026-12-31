@@ -34,7 +34,19 @@ export function contact(t,i,side,out) {
   return out.set(x,y,z);
 }
 
-export function grip(b,i,t,s){
+// One arm comes off its ledge during a guitar phrase. The opposite arm
+// carries the weight. Restore both sockets before the next major impact.
+const salutes=[
+  [[33.22,37.53,1],[39.24,41.65,1],[76.4,83.8,1],[108.86,117.7,1],[119.08,127.5,1],[129.03,137,-1],[153,156.3,1],[166.76,171.96,1],[175.4,188.91,1]],
+  [[48.21,54.95,-1],[77.28,85.6,-1],[110.21,118,-1],[124,136.43,-1],[152.62,156.53,-1],[164.16,171.5,-1],[174.14,188.94,-1]],
+  [[67.69,73.43,-1],[78.16,84.6,1],[109.56,116.3,1],[121.5,134.7,1],[153.5,156.47,1],[165.2,172,1],[176.84,188.65,1]]
+];
+export function salute(i,t,side){
+  for(const [a,b,hand] of salutes[i])if(side===hand&&t>a&&t<b)
+    return ramp(t,a,a+.58)*(1-ramp(t,b-.62,b));
+  return 0;
+}
+export function grip(b,i,t,s,beat=0){
   if(!b.upper1)return; // V104 diagnostics
   if(!armRig.has(b))armRig.set(b,[setup(b,-1),setup(b,1)]);
   const rest=ramp(t,189.13,193.5), tension=ramp(t,151.35,161.8)*(1-ramp(t,162.14,164.1));
@@ -47,6 +59,11 @@ export function grip(b,i,t,s){
     wrist.set(side*3.2,2.51,2.76).add(rock.position);
     wrist.y+=.32*(1-squeeze)+letGo*.52;
     wrist.z-=rest*.4+letGo*.56;
+    const lift=salute(i,t,side);
+    const sign=ramp(lift,.08,.82);
+    wrist.x+=(side*(4.15+.23*Math.sin(t*2.7+i))-wrist.x)*lift;
+    wrist.y+=(8.33+.27*beat+.12*s.guitar-wrist.y)*lift;
+    wrist.z+=(1.68+.21*Math.sin(t*3.1+i)-wrist.z)*lift+Math.sin(Math.PI*lift)*.52;
     if(i===2)rock.position.y-=4.6*ramp(t,162.14,163.48);
     // Compose only the short parent chain. MatrixWorld belongs to the renderer
     // and may still hold the previous frame or another camera's transforms.
@@ -71,13 +88,28 @@ export function grip(b,i,t,s){
     fore.quaternion.copy(parent).multiply(spin);
     palm.quaternion.copy(spin).invert();
     palm.position.copy(second).applyQuaternion(palm.quaternion);
-    palm.rotateX(.11*(1-squeeze)-.17*letGo);
+    palm.rotateY(-side*.28*lift);
+    palm.rotateZ(-side*.13*lift);
+    palm.rotateX((.11*(1-squeeze)-.17*letGo)*(1-lift)-1.57*lift);
+    palm.scale.setScalar(1+.14*lift);
     digits.forEach(([base,mid,tip],k)=>{
+      base.rotation.order=sign>0&&k===0?"YXZ":"XYZ";
       const curl=gripPower*(1-.055*k);
       base.rotation.x=.06*curl;
       base.rotation.y=side*(k===0?-.24:.012*(k-2))*(1-gripPower);
       mid.rotation.x=curl*(k===0?.34:.53);
       tip.rotation.x=.41*curl;
+      // The sculpted fingers already curve over the rock at rest.
+      // Straighten the two horns, close the middle pair and cross the thumb.
+      if(sign>0){
+
+        const horn=k===1||k===4, thumb=k===0;
+        const bend=(v,goal)=>v+sign*(goal-v);
+        base.rotation.x=bend(base.rotation.x,horn?-.28:thumb?.87:1.04);
+        mid.rotation.x=bend(mid.rotation.x,horn?-.15:thumb?-.12:1.42);
+        tip.rotation.x=bend(tip.rotation.x,horn?-.1:thumb?-.59:.65);
+        base.rotation.y=bend(base.rotation.y,side*(thumb?2.16:k===1?-.36:k===4?.23:-.12));
+      }
     });
   }
 }

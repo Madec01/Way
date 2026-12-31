@@ -386,7 +386,7 @@ function pose({ body, parts: b, singing, closed, gust, expression:art }, i, t, s
       parent.multiply(bone.quaternion);
     }
   }
-  grip(b,i,t,s);
+  grip(b,i,t,s,nod(phase,i));
 }
 export async function createDivas(lite = false) {
   const path = 'tracks/myboy/divas100' + (lite ? 'lite' : '');

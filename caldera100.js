@@ -223,6 +223,29 @@ export async function landscape(scene, lite) {
   const jets=new T.InstancedMesh(new T.PlaneGeometry(1,1,2,12),fire,lite?18:36);
   jets.frustumCulled=false;
   scene.add(jets);
+  // Backlit volcanic fissures behind the three banks. Two depths of fire,
+  // clear of the lake and the arms, including the lateral view at 183.7.
+  const inferno=new T.InstancedMesh(new T.PlaneGeometry(1,1,6,16),fire,lite?12:19);
+  inferno.frustumCulled=false;
+  scene.add(inferno);
+  function finale(t,s){
+    const burn=band(161.95,165.4,198.24,202.56,t);
+    inferno.visible=s.fire&&burn>0;
+    if(!inferno.visible)return;
+    const roar=band(175,181,188.8,194.4,t)+.45*band(194.55,197.5,198.03,201.6,t);
+    for(let i=0;i<inferno.count;i++){
+      const n=i%12, flank=n>=8;
+      const x=flank?-17.4-.7*cos(i):-19.8+n*5.7;
+      const z=flank?2-(n-8)*5.5:-19.9+1.6*sin(i*8);
+      const h=burn*(27+11*roar+7*s.guitar+4*s.bass+4*s.kick+6*sin(3.1*t+i*14));
+      dummy.position.set(x+(i>=12?2.75:0),-1,z-(i>=12?5:0));
+      dummy.rotation.set(0,flank?1.3:.23*sin(i*4),.09*cos(i+1.7*t));
+      dummy.scale.set((flank?12:15)*(.72+.28*burn),h,1);
+      dummy.updateMatrix();
+      inferno.setMatrixAt(i,dummy.matrix);
+    }
+    inferno.instanceMatrix.needsUpdate=true;
+  }
   const count = lite ? 255 : 620;
   const sparks = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshBasicMaterial(), count);
   sparks.frustumCulled = false;
@@ -235,6 +258,7 @@ export async function landscape(scene, lite) {
     voices.value.set(t<65.08?4:t<97.47?6:t<140.43?5:8,s.back,s.synth);
     wave.value.set(cue.age,cue.front,cue.aurora,cue.blast);
     time.value = t;
+    finale(t,s);
     heat.value = cue.blast*1.55 + (0.15 + 1.5 * s.pressure + 0.24 * s.bass + 0.14 * s.kick) * (1 - 0.77 * smooth(189, 199, t));
     heat.value *= s.fire ? .08+.92*smooth(32.71,34,t) : 0;
     chime.value = s.keys * 0.66 + s.back * 0.36 + s.hat * 0.09;

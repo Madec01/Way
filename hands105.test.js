@@ -55,3 +55,26 @@ test('Roux • dégagement caméra et bras pendant la traversée de rive',async 
   context.diagnostic('Plus courte distance échantillonnée en mètres '+closest.toFixed(3));
   assert.ok(closest>.55);
 });
+
+test('Windmill • cornes des trois chanteuses et retour après recherche',async context=>{
+  context.mock.method(globalThis,'fetch',async f=>new Response(await readFile(f)));
+  const d=await createDivas(true);
+  context.after(()=>d.dispose());
+  for(const time of [181,79,130,181]){
+    d.update(time,score(time));
+    for(const [i,g] of d.actors.entries()){
+      g.updateMatrixWorld(true);
+      const sk=g.children[0].skeleton,side=i===1||i===0&&time===130?-1:1;
+      const pos=name=>g.worldToLocal(sk.getBoneByName(name).getWorldPosition(new Vector3()));
+      const palm=pos('palm'+side);
+      assert.ok(palm.y>8);
+      for(let k=0;k<5;k++){
+        const finger='phalanx'+side+'.'+k+'.';
+        const delta=pos(finger+2).sub(pos(finger+0));
+        if(k===0)assert.ok(side*delta.x>.2);
+        else if(k===1||k===4)assert.ok(delta.y>.4);
+        else assert.ok(delta.y<-.15);
+      }
+    }
+  }
+});
