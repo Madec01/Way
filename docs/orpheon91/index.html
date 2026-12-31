@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orphéon • Les traversées de Boss 1</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:3vw;background:#091122;color:#e9ecf4;font:16px/1.6 system-ui}a,small,label{color:#ffb482}a{margin-right:1em}small{letter-spacing:.21em}h1{font-size:clamp(34px,6vw,82px);letter-spacing:-.05em;line-height:1;margin:24px 0}p{max-width:70ch; color:#bacce0}video,img{width:100%;display:block;background:#050914}video{margin:1em 0}button,select{font:inherit;background:#18263f;color:#fff;padding:.7rem;border:1px solid #536a84;border-radius:.5em;margin:.2rem}button:focus,button:hover{border-color:#ffb482}section{margin:3em 0}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:10px}figure{padding:0;margin:0}figcaption{color:#d8aa8a}#sample{max-height:70vh;object-fit:contain}header{font-weight:bold;display:flex;justify-content:space-between;align-items:center}h2{line-height:1.16}nav{display:flex;flex-wrap:wrap;gap:.45em;margin-top:1em}
+</style>
+<header><small>RIFT / V91</small><a href="../../#boss1">Jouer à Boss 1 ↗</a></header>
+<h1>Orphéon</h1>
+<p>MaDeC · Boss 1 · 2 min 27 s<br>La même voie relie les automates, leurs timbales et la tour du Maestro.</p>
+<article>
+<figure><img src="captures/91boss1checkswide15.jpg"><figcaption>69,50 s · Le lourd arme sa frappe</figcaption></figure>
+<figure><img src="captures/91boss1checkswide18.jpg"><figcaption>70,94 s · Sous le bras, au contact</figcaption></figure>
+<figure><img src="captures/91boss1checkswide20.jpg"><figcaption>72,08 s · Relais entre les piles</figcaption></figure>
+</article>
+<section>
+<h2>La traversée</h2>
+<p>Master original et captures du moteur recalées sur son horloge. Normal en Quad, suivi simulé et interface simplifiée. Les films calculés à 8 ou 12 images/s ne mesurent pas la fluidité du jeu.</p>
+<div id="playlist"></div><video id="film" controls playsinline preload="none" poster="captures/91boss1checkswide37.jpg" src="orpheon.mp4"></video>
+<p id="info">Le parcours complet, à 8 images/s.</p>
+</section>
+<section>
+<h2>Arrêts sur image</h2>
+<label>Master <select id="time"></select></label>
+<select id="level" aria-label="Difficulté"><option value="checks">Normal</option><option value="dense">RIFT</option></select>
+<select id="orientation" aria-label="Orientation"><option value="wide">Paysage</option><option value="portrait">Portrait</option></select>
+<img id="sample" alt="Capture avec les indications de jeu">
+<p>Les quatre vues partagent la même horloge. La surcouche d’ambiance du premier plan est désactivée sur les comparatifs, les films et deux des quatre séries de contrôle. <a href="captures/localboss1play.jpg">Voir l’interface de la vraie partie</a></p>
+</section>
+<h2>En atelier</h2>
+<article><img src="viaduc/dessous.jpg"><img src="viaduc/effort.jpg"><img src="viaduc/arriere.jpg"></article>
+<nav><a href="pont-assemblage.jpg">Pont du Maestro</a><a href="placement.md">Visibilité</a><a href="perf.md">Performances</a><a href="README.md">Rapport</a><a href="full.log">Tests</a></nav>
+<script>
+const find=id=>document.getElementById(id), player=find('film')
+for(const [file,title,description] of [
+ ['orpheon','Boss 1','Le parcours complet, à 8 images/s.'],
+ ['viaduc-ab','Viaduc','66 à 77 s · V89 à gauche et V91 à droite, à 12 images/s.'],
+ ['pont-ab','Maestro','118 à 135 s · V89 à gauche et V91 à droite, à 12 images/s.'],
+ ['frozen','Poses figées','66 à 77 s puis 118 à 135 s. Seule la voie avance.'],
+ ['fixed','Caméra fixe','68 à 74 s puis 124 à 130 s. Les ancrages restent en place.'],
+ ['clay','Volumes','68 à 74 s puis 124 à 130 s. Inspection sans lumière décorative.']
+]){
+ const b=document.createElement('button');b.textContent=title
+ b.onclick=()=>{player.removeAttribute('poster');player.src=file+'.mp4';find('info').textContent=description;player.play()}
+ find('playlist').append(b)
+}
+const select=find('time')
+for(const t of [4.4685,16.91,22.46,22.47,22.49,22.53,35.383,37.2345,42.71,42.7653,43.04,56.17,58.94,66,68.17,69.5,70.5,70.88,70.94,71.15,72.08,73.46,73.92,74.3697,74.39,76.4,80,93,109.12,109.1981,109.67,118,120.8,122.12,122.15,122.23,125.75,125.86,125.98,129.44,129.53,129.74,130.3,131.54,131.6,131.86,132.5,135,140.6,144,147])select.add(new Option(t.toLocaleString('fr',{maximumFractionDigits:4})+' s'))
+select.selectedIndex=18
+function show(){find('sample').src='captures/91boss1'+find('level').value+find('orientation').value+select.selectedIndex+'.jpg'}
+for(const s of document.querySelectorAll('select'))s.onchange=show
+show()
+</script></html>

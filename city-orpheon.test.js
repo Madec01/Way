@@ -1,3 +1,5 @@
+import {pont} from './pont91.js';
+import {scenery,railwayDistance} from './metropolis.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync as file} from 'node:fs';
@@ -110,19 +112,21 @@ test('Orphéon • live draw batches, LOD, direction of travel and disposal',asy
   const keep=global.fetch;
   try{global.fetch=async f=>new Response(file(f));await loadMetropolis()}finally{global.fetch=keep}
   let n=0,seen=0,max=0;
+  const bridge=data('pont91'),chief=pont.find(p=>p.kind==='director');
   const gl=new Proxy({
     createBuffer(){n++;return{}},deleteBuffer(){n--},createVertexArray(){n++;return{}},deleteVertexArray(){n--},
     drawElementsInstanced(_,count,type,offset,size){
       max=Math.max(max,size);assert.ok(size>0&&size<=14);
-      if([models.director.length,models.directorLow.length].includes(count))seen+=size;
+      if([bridge.director.length,bridge.directorLow.length].includes(count))seen+=size;
     }
   },{get:(o,k)=>o[k]??(()=>{})});
-  const old=plots.length;
-  for(let i=0;i<32;i++)plots.push({...plots.find(p=>p.kind==='blocks'),x:3,z:66});
-  const city=orchestraMesh(gl);plots.length=old;
-  for(const steady of [true,false])for(const t of [22.49,88.89,91,122.15,131.6,134,146,122.15])for(const low of [false,true]){
+  const old=scenery.length;
+  for(let i=0;i<32;i++)scenery.push({...plots.find(p=>p.kind==='blocks'),x:3,z:256});
+  const city=orchestraMesh(gl);scenery.length=old;
+  for(const steady of [true,false])for(const t of [22.49,66,88.89,91,109.1981,122.15,131.6,134,146,122.15])for(const low of [false,true]){
     seen=0;city.render({},city.at(t,steady),t,low);
-    assert.equal(seen,Number(t>88.89&&station(t)<=401));
+    const dz=chief.z-railwayDistance(station(t));
+    assert.equal(seen,Number(dz>=-chief.span&&dz<=230+chief.span));
   }
   assert.equal(max,14);city.dispose();assert.equal(n,0);
 });
