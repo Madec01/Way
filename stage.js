@@ -346,6 +346,7 @@ export function experiences({ audio, clock, render, prepareGame, paceFrame, puls
     play(false);
   }
   function play(resume) {
+    globalThis.pulseAudio?.silence();
     card.close();
     prepareGame(resume, !!show && level.track === 'boss1');
     inputDelay = +$('delay').value / 1000;

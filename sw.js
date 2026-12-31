@@ -1,6 +1,9 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-96';
+const version = 'way-run-97';
+const pulseMaster='assets/entrance/first-pulse.mp3';
+const optional=[pulseMaster,'assets/entrance/first-pulse-motion.json'];
 const files = [
+  'pulse-art.js','pulse-menu.js','pulse-cache.js',
   'barrel.js','rues93.js','arche93.js','couronne93.js','place93.js',
   'iris89.js','iris89-score.js','platforms89.js','theatre90.js','hands90.js','loges90.js','drape90.js','coulisses92.js','soleil92.js','roue92.js','ruban92.js','stations91.js','viaduc91.js','pont91.js','orch89.js','orch89-score.js',
   ...['place93','arche93','couronne93','rues93'].flatMap(n=>['json','bin'].map(e=>'tracks/boss1/'+n+'.'+e)),
@@ -72,16 +75,18 @@ const files = [
 const hashes={
   "accents.js": "VK7XNUYZ1XxSHzTtisFWqR/fdVoXiwzm2x8yYyY2ah0=",
   "analysis.js": "eROmFdkvNiIaejXtDhDU9OoS7VQQRDrSoVM1CTpp7uY=",
-  "app-actions.js": "JHFJfWW/ZY6U7iFOe8QsV96AupOXe0qMaOYGmgzdpp0=",
+  "app-actions.js": "S2BSw0S/0u2qqbuXgCbgtL3/8RzubPe3sq6Re5JlelI=",
   "arche93.js": "HeC3Z97j1Ag5bTeswAzmZGH4nTjktfiVixSI3WSrlak=",
   "arrange-worker.js": "z+da9UFFjjHEihI4EWbM+chy20wYZpeoEbSeLA1+2Ow=",
   "arrange.js": "2WRrUsoU9ME95WaxA8XOXh3iKk1oClWbKgfoqFn8LLQ=",
+  "assets/entrance/first-pulse-motion.json": "OPyBHBOPujaTHPbHGfyp3rwA9sS94u74XFH4IAvfHTs=",
+  "assets/entrance/first-pulse.mp3": "sUd1VfNqYe3y21OUQDJFeu3uZH8zPvhWNFiXps8ehqM=",
   "assets/pilot/structures-lite.json": "E5KTpoSeXEFtujkuHTi/GDIWhHiVRNfie0rVS4yNH9w=",
   "assets/pilot/structures.json": "PbCr9kIrpN9Gzvhz/xZNtUKiETjrVR+1Z3cAUQWSUTc=",
   "atelier.css": "W1NoS1d74VP5RfmXMDLFhb95/r7WBpVwCgTvPVs4JOc=",
   "atelier.js": "LrMyaOSYr24Zd7l+q9X5/6SQjSuKR0ACvNfIIE8UXAA=",
   "attraction.js": "cnctiosndpBIeivIIU4x5HDtoz2uDmI3XbAaw9P2WRI=",
-  "audio.js": "5ak+Ag6lRlcciZLCA3xez4GjqCMvkJ8uU0U04Os+qcg=",
+  "audio.js": "VeiKcrSia2xX51NGMMnmZ+YsBGMVoaEd44SOP/B4Ly0=",
   "barlow.woff2": "N4elpBkXFjDmiQz6R8TaBnR00AXND/jcEewJD9w+4rg=",
   "barrel.js": "c2/fbJnDLlAyG/WoJP7DsIW/9+kAWH5QUUffkg4+Fvw=",
   "biomes.js": "XvkCYGNKxoIxmmf4T6nnQ/YHMNTK9NFIDM2j7+SBSBU=",
@@ -112,7 +117,7 @@ const hashes={
   "covers.webp": "gc+bkNosjJHRUFuvoZJNzH7KC3x+XnxkxD5sUROe0kU=",
   "drape90.js": "pqKWL2lWa7y8IZI+UOq4R2VIB3s3EO7BjpkSdO+ahB8=",
   "ensemble.js": "rC1MUCUNkIq6ZwSf2swfoaugRQes2sQ9TxyQtACylEc=",
-  "entrance-sound.js": "1EBEGbo9I+NGLNDPy+3yNxm5jIgTeEzGgkq9qqneUME=",
+  "entrance-sound.js": "jjmif9j0Tb0iAIlEBnJNad6p4wHuWJioW7CtA/inxOM=",
   "flight-course.js": "f8xe9pGKXAvLH+MR2k57+ssTlSmk16KeOqDevV3qt3Y=",
   "flight-editor.js": "PnA/A8x82FF/vqm6kddPH4JNlH0WuMoBetcrrh0YE3Y=",
   "flight-path.js": "KbVsD3+vMxTvYov9adhlBrPqt7pEpJcHnR5gDofWFiA=",
@@ -124,8 +129,8 @@ const hashes={
   "guide.css": "Z6G+lIqlhPf+JlNCUSjLU743mHPVzcrKnbCoU3PGS+M=",
   "guide.js": "BEZniV4HR3qLZyFahsIcchsACkRFqwfXYbPXV2BzvSM=",
   "hands90.js": "ptkyciy4emNQefvdUYRjccZTYsKvc1ibO62MzPTGmZM=",
-  "ident.js": "PDVDF8FzJorz/vqmZbMpcCha0Gkwet+1pkRjU74IsF0=",
-  "index.html": "BYPj0wE4vQK/vDXFLApYRANaWRVfb2AOFYEsTLggln8=",
+  "ident.js": "huSZb4OIqnaBHlAP5qDIdTQWMn7XnK6QKJdP9nuUptI=",
+  "index.html": "MusycCGCb/O5/gG9U0NUXF5VzvExqWaspcpOP0AvMpA=",
   "install.html": "9j8uGLhnWKGGFwrVM6sG8JbcqPpKoccJBfuUbUc4FNA=",
   "iris89-score.js": "fqoaUD7KkFALFMk/oKGdvShxpnkope1gGiN5rSf4Vns=",
   "iris89.js": "lqjxosYMv9giE9Yag2fRjRbfVbiRrtO9jrA5k9Wsq8Q=",
@@ -161,8 +166,11 @@ const hashes={
   "precinct.js": "0hjSb44mr+QeOl8GR4bzcGvM1SK2siFj+Y0+6LuhZsU=",
   "progression.css": "VuV/a2a9W6mIzLypHyXhZTcEODb7FTTlhBaDfZnDDcE=",
   "progression.js": "1nK5b84mS8vZDN2jPHsnvldluIC0RaS0w2zi0CrOCos=",
+  "pulse-art.js": "CrHJ6oYa0eBD796+oHLzXb5bfbCkqCzDM9bDJfu5zOg=",
+  "pulse-cache.js": "QSN9uVSl1iEIz6+RPZy7mpFI7khK2nKWrKCvRHHsGbw=",
+  "pulse-menu.js": "QR1EBUC63aTZw4vPRQx6YJBQpNgHYQ3dNNu8abwQ1tc=",
   "recovery.js": "PwoV5GIf5N9O9KKhEBekdb+nN9tiprUBIJUeo6CYXcM=",
-  "release.js": "YHhpfmH9SoIkUAsHoVGhBUyI1gKQvjXS1/Ukm8vjuAo=",
+  "release.js": "vTXC1uWr2sFAQzeBs1PQ7b3LgrUuMCqdbMueTz15oXs=",
   "resonance.js": "HuoMpA86jGoJmWxftdfeGW94kxTgzuTTDE76gHClzNc=",
   "resonators.js": "MHhNYgLG2FAzsxy23GO/NXF8/lCC+ZMDfPy/aLi/Ikk=",
   "rhythm-flight.js": "/bLwW/KSusGON0at8qi8ezSJCJB9D7rk/GMavG4tLn0=",
@@ -170,7 +178,7 @@ const hashes={
   "rift-192.png": "sKnH9Hv6RTp61IUK2y27ssGKbkdLe/9LIbf2nck89b4=",
   "rift-512.png": "lQIUBvTx2rRFx5d9NVIRAu/XG/j/IwgYwrTlI5UDgG0=",
   "rift.css": "8lTev7KRgidGdYKmSz/W5PIrcDBhobdbW5qUgv3KhYI=",
-  "rift.js": "HLzNfA8bxqZsXp9vBm7KZXFQcI5USrDZF7OeVpRB27A=",
+  "rift.js": "vlZyNVf4tbOI+ZcwQ8z4iJ4CcacVqDWToEZBOXI8Sj8=",
   "rift.png": "Q6ug+30HqB3Ev4A5RWJqXDLPJMibGR934x8p4OQfk2k=",
   "rig.js": "Rut5zwJFNe1RYw6rUefWa/pdqgLYkiqi8FG9FNo/Fgo=",
   "roue92.js": "95IndBOIyWqYhlANzaIH+mRtr/tzjh2WnkAtR4/VdGQ=",
@@ -181,14 +189,14 @@ const hashes={
   "sentinels.js": "hpXcp5YdepEjxlkDqK9XHv/wRlUjdkbbN/c8lkc+7tA=",
   "setlist.js": "48UsjSNdRCrCB66eQtrWATX0CdM7FCqDOn8U3BAsJAg=",
   "shelf.css": "IMCLb/PwFIJg/jYEcZe2T8/IyXWqz4Q+fJ5Oo3zLweg=",
-  "shelf.js": "oN20BPi6u3OgmxVwu6HiKoYFOkWKINAURUOCucAc4pw=",
+  "shelf.js": "BlJl4flSFP4ReMvDsTyTmmXpHrdz3F89LMLrvKHUjG4=",
   "sky-boss1.webp": "WjUgFDlECQZrdMQpxqC50W9Wm5wSX3cN3xQQylR3tp0=",
   "solar.js": "Ph2MHxETgfSnKlhBH3+T7a3PYV+emICPbeSW0v4rTFA=",
   "soleil92.js": "xPVLt7lXGrJ4xEql9X5GLTosg2xUNdXH3Aq3jx5zNbI=",
   "source-rack.js": "tPbsi6lYfl78ExIJua+LezeUvFAjgES/BDOULSLK9lg=",
   "spectrum.js": "WM/W1i5PMr+z9iIVWwRnmYS/H7OQVN3ZOdjA9KC3riU=",
   "stage.css": "KYrWlfRzcxYbc5Pw5Jwup9XEPIeU/ghXhn7fxMjOcNA=",
-  "stage.js": "sd3J/AGs0NAOa4pvvLfwL/cIEeB3WNp/7+hUl7rYa9g=",
+  "stage.js": "b4ibu1NcddBM2EShurx0rUDwdgFExKbozkz32Qe7Ffc=",
   "stations91.js": "1933fKXbxrhs67Jx39vfHqG/jigmqzJ0R9wj0CQrJFY=",
   "sync.js": "PsCBleHROVF8V6VFlhl+M+3xqyg6K6X3IDdSfmgk+yE=",
   "take.js": "YdKweLKtvD2T/1lfM9x8a7fx3fVZXc6sG54I5osIvIU=",
@@ -447,7 +455,7 @@ const hashes={
   "tracks/zen/v30/normal.rift.json": "vq+EAJKY59EQMJZKwwHP0E27j56mGK1dZXOeCIsBBow=",
   "tracks/zen/v30/rift.rift.json": "G8YifocQjA4sBkDwg6eb3WbXcR83kKEykl3w65YMt5s=",
   "tunnel.js": "YdfZs3HyxVUPwB03HgtgSEIDPPLurRhUVfeoLxAZCBY=",
-  "update.css": "ydwiXyMAycVr90S+lzbG+pQ4mSD5qA0pLxBXqwoaPIM=",
+  "update.css": "32eIgB4mSSSsPKodAn9fcIy3hsGSIP+ryXMz+jJhBL4=",
   "viaduc91.js": "T1wBImqpfW4Bbb/i6ShCqH/C4+y3hGSux4PsrDQ2dhw=",
   "voyage.js": "NVg/X/IAvRCSrXnUhHsQhxv9Au5+Q0x6qujakPg416I=",
   "workbench.css": "oBR1TKd4MLLjswZw4qF9lnts36gDwPtvZdBOzrd4nPs=",
@@ -527,15 +535,31 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await Promise.all((await cache.keys()).filter(req=>!keep.has(req.url)).map(req=>cache.delete(req)));
   for(const name of await caches.keys())if(/^way-run-\d+$/.test(name))await caches.delete(name);
 })()));
+// The content cache contains complete, verified 200s only. Serve media
+// seeks from a compressed Blob without decoding six minutes of stereo PCM.
+async function partial(hit,range){
+  if(!range)return hit;
+  const m=/^bytes=(\d*)-(\d*)$/i.exec(range.trim());
+  if(!m||(!m[1]&&!m[2]))return hit; // malformed or multipart: ignore Range
+  const blob=await hit.blob(),size=blob.size;
+  const start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2]));
+  const end=m[1]&&m[2]?Math.min(Number(m[2]),size-1):size-1;
+  if(start>=size||start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+  return new Response(blob.slice(start,end+1),{status:206,headers:{
+    'Accept-Ranges':'bytes','Content-Type':'audio/mpeg',
+    'Content-Range':'bytes '+start+'-'+end+'/'+size,'Content-Length':String(end-start+1)
+  }});
+}
 self.addEventListener('fetch',event=>{
   const req=event.request;
   if(req.method!=='GET'||!req.url.startsWith(base))return;
   const file=pathOf(req.url);
   if(!Object.hasOwn(hashes,file))return;
+  if(optional.includes(file)&&new URL(req.url).searchParams.has('stream'))return;
   event.respondWith((async()=>{
     const cache=await caches.open(storageName);
     const hit=await cache.match(key(file));
-    if(hit)return hit;
+    if(hit)return file===pulseMaster?partial(hit,req.headers.get('Range')):hit;
     const response=await fetch(req);
     try{
       if(await matches(response,file))await cache.put(key(file),response.clone());

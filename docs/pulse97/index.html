@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIFT · The First Pulse — V97</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:5vw;max-width:1070px;background:radial-gradient(ellipse at 90% 0,#1d2550,transparent 45%),#060918;color:#e4efff;font:16px/1.55 system-ui}a,b{color:#70edff}header{display:flex;justify-content:space-between;font-size:.88rem;letter-spacing:.08em}h1{font-size:clamp(2rem,7vw,5rem);letter-spacing:-.05em;line-height:1;margin:7vh 0 2vh}h2{margin-top:7vh}section{display:grid;grid-template-columns:repeat(2,1fr);gap:3vw}video,img{width:100%;border-radius:1rem;background:#030514}video{height:min(75vh,680px)}figure{margin:0}figcaption,small{display:block;color:#a8bedf}article{display:grid;grid-template-columns:1fr 2fr;gap:2vw;align-items:center;margin:2em 0}article div{display:grid;gap:1vw}p{max-width:78ch}code{overflow-wrap:anywhere}table{border-collapse:collapse;font-size:.9em}td,th{padding:.52em;border-bottom:1px solid #ffffff24;text-align:left} @media(max-width:600px){section{grid-template-columns:1fr}td,th{padding:.3em}video{height:68vh}}
+</style>
+<header><b>MADEC GAMES · V97</b><a href="../../">Ouvrir RIFT</a></header>
+<h1>The First Pulse</h1>
+<p>Une seule piste accompagne l’assemblage du M, la traversée du tunnel et l’arrivée dans le menu. Lance une vidéo pour entendre les transitions.</p>
+<section><figure><video controls playsinline preload="none" poster="small-madec.jpg" src="first.mp4"></video><figcaption>01 · Démarrage complet et première pulsation trance, 63 s. Images du jeu recalées sur le temps du MP3 avec ses fondus. La vidéo ne mesure pas la latence.</figcaption></figure>
+<figure><video controls playsinline preload="none" poster="small-rift.jpg" src="quick.mp4"></video><figcaption>02 · Passer, écouter un extrait, jouer à Boss 1 et revenir à l’accueil. Capture avec son du navigateur, 26 s. Décor léger et caméra fixe.</figcaption></figure></section>
+<h2>Les trois étapes</h2>
+<article><img src="small-madec.jpg" alt="Logo MaDeC vertical"><div><b>07,55 s · Verrouillage</b><img src="wide-madec.jpg" alt="Logo MaDeC horizontal">Les trois pièces s’alignent. Deux reflets répondent à 7,68 et 7,79 s.</div></article>
+<article><img src="small-fracture.jpg" alt="Métamorphose verticale"><div><b>11,36 s · Ouverture</b><img src="wide-fracture.jpg" alt="Métamorphose horizontale">Les biseaux du M se courbent pour former les premiers arcs. La traversée accélère à 17,79 s.</div></article>
+<article><img src="small-rift.jpg" alt="RIFT en portrait"><div><b>18,98 s · RIFT</b><img src="wide-rift.jpg" alt="RIFT en paysage">Les lettres se placent à 18,63, 18,75, 18,86 et 18,98 s. L’entrée attend uniquement la disponibilité du jeu.</div></article>
+<h2>Le morceau dans le menu</h2>
+<p>Réponses à 26,59, 26,95, 27,31 et 34,21 s. La profondeur augmente à partir de 41,83 s et s’ouvre sur le grave à 49,44 s. Les arcs suivent ensuite les enveloppes du mix, notamment les retraits autour de 95, 156, 217 et 346 s et les reprises vers 110, 171 et 240 s.</p>
+<p>Le Markdown et le MP3 étaient les deux pièces disponibles. Les six canaux ont été recalculés hors ligne à 20 Hz sur le fichier original, soit 7 197 échantillons. Ils mesurent quatre bandes du mix et deux variations rapides. Le lecteur conserve le master stéréo 48 kHz de 9 191 738 octets, sans réencodage.</p>
+<h2>Contrôles dans Chromium</h2>
+<p>Les écarts ci-dessous comparent la position du lecteur avec le début du premier dessin de chaque impact. La mesure porte sur des fenêtres tactiles simulées à 60 Hz en rendu logiciel, sans mesurer le temps de présentation physique ni la sortie Bluetooth.</p>
+<table><thead><tr><th>Fenêtre</th><th>M</th><th>RIFT</th><th>Images/s</th><th>P95</th><th>Accueil prêt</th></tr></thead><tbody>
+<tr><td>V96 · 390 × 844</td><td>—</td><td>—</td><td>38,4</td><td>52 ms</td><td>3,53 s</td></tr>
+<tr><td>V97 · 390 × 844</td><td>7,4 ms</td><td>10,4 ms</td><td>53,2</td><td>17 ms</td><td>2,88 s</td></tr>
+<tr><td>V97 · 844 × 390</td><td>9,6 ms</td><td>12,7 ms</td><td>54,4</td><td>17 ms</td><td>2,86 s</td></tr>
+</tbody></table>
+<p>Une première passe sous charge a atteint 50,3 ms de retard sur le titre. Le rendu peut maintenant réduire sa résolution et son nombre de couronnes. La colonne P95 indique le délai entre deux rappels d’animation que 95 % des observations ne dépassent pas. Le temps de préparation dépend aussi de la charge de la machine. Les mesures de la V96 couvrent une ouverture plus courte.</p>
+<p>Une lecture longue a franchi 359,68 s puis repris à 0 s, avec un lecteur unique et sans redémarrage du générique. Le volume du menu était de 29,75 % avec le réglage général à 85 %. Le tas JavaScript relevé à la fin était de 14,2 Mo. Il ne comprend pas toute la mémoire graphique et audio.</p>
+<p>Le démarrage normal garde le même lecteur. Lors d’une mise à jour simulée nécessitant un rechargement complet, l’ancienne page s’est fermée à 12,36 s et le nouveau lecteur a signalé la reprise à 12,72 s, 461 ms plus tard. Ce rechargement peut s’entendre.</p>
+<p>Les essais ont couvert le refus de lecture puis l’activation tactile, les volumes nuls, l’absence des deux ressources, la disponibilité tardive, la préécoute, les quatre expériences, la pause, la reprise, l’Atelier, la calibration et les requêtes partielles hors ligne. Les événements de visibilité ont été simulés. Le verrouillage réel d’un téléphone et l’écoute physique restent à vérifier.</p>
+<h2>Intégrité</h2>
+<p>Les 1 210 tests du dépôt ont réussi. Les 252 fichiers de tracks ont les mêmes empreintes avant et après. <a href="protected.sha256">Consulter la liste des empreintes</a>.</p>
+<p>SHA-256 du MP3<br><code>b1477555f36a61edf2db53944032457aedee647f333ef856345897a6cf1e86a3</code></p>
+<p><a href="measurements.json">Mesures et journal de boucle</a> · <a href="https://github.com/Madec01/Way/tree/main/offline">Outils et tests</a></p></html>

@@ -214,6 +214,10 @@ export function library(audio, clock, onDaily) {
   function silence(seconds = 0.12) {
     hint(false);
     if (!player) return;
+    if (player.pending) {
+      player = null;
+      return;
+    }
     const { gain, source } = player;
     clearInterval(player.timer);
     const t = audio.currentTime;
@@ -229,8 +233,20 @@ export function library(audio, clock, onDaily) {
     $('wavelet').replaceChildren();
   }
   function listen() {
-    silence(0.55);
-    if (!enabled || !buffer || document.hidden || $('home').hidden || document.querySelector('dialog[open]')) return;
+    silence(.12);
+    if (!enabled || !buffer || document.hidden || $('home').hidden || document.querySelector('dialog[open]')) return stop();
+    // Never start the excerpt on the Web Audio clock until the streaming
+    // player is actually muted, even if a busy frame delayed its fade.
+    const queued = player = { pending: true };
+    hint(true);
+    sound.querySelector('span').textContent = 'Couper';
+    const begin = () => {
+      if (player === queued) startExcerpt();
+    };
+    if (window.pulseAudio) window.pulseAudio.preview(true, begin);
+    else begin();
+  }
+  function startExcerpt() {
     const source = audio.createBufferSource(),
       gain = audio.createGain();
     const t = audio.currentTime,
@@ -244,7 +260,6 @@ export function library(audio, clock, onDaily) {
     gain.gain.setValueAtTime(0.8, t + 14.2);
     gain.gain.linearRampToValueAtTime(0, t + 15);
     source.start(t, offset, 15);
-    hint(true);
     player = { source, gain, t, offset, timer: setInterval(frame, 65) };
     $('wavelet').replaceChildren(...Array.from({ length: 48 }, () => document.createElement('i')));
     source.onended = () => {
@@ -255,15 +270,16 @@ export function library(audio, clock, onDaily) {
         player = null;
         hint(false);
         $('wavelet').replaceChildren();
+        stop();
         sound.querySelector('span').textContent = 'Réécouter';
       }
     };
-    sound.querySelector('span').textContent = 'Couper';
   }
   function stop() {
     cancelPress();
     enabled = false;
     silence();
+    window.pulseAudio?.preview(false);
     sound.setAttribute('aria-pressed', 'false');
     sound.querySelector('span').textContent = 'Préécoute';
     $('muteMark').setAttribute('d', 'm16 10 5 5m0-5-5 5');

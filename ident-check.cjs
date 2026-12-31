@@ -12,20 +12,15 @@ const { chromium } = require('playwright'),
       errors.push(e.message);
       console.log(e.message);
     });
-    await p.addInitScript(() => {
-      window.contexts=[];
-      window.AudioContext=class extends AudioContext {
-        constructor(...args){super(...args);contexts.push(this)}
-      };
-    });
     await p.goto(process.argv[2] || 'http://localhost:4142/', { waitUntil: 'commit' });
     await p.waitForSelector('#studioIdent[data-phase=studio]');
-    if(await p.isVisible('#introSound'))await p.tap('#introSound');
-    await p.waitForFunction(()=>contexts.some(c=>c.state==='running'));
+    await p.waitForFunction(()=>pulseAudio.active()||!introSound.hidden);
+    if(await p.isVisible('#introSound'))await p.touchscreen.tap(63,47);
+    await p.waitForFunction(()=>pulseAudio.active());
     await p.waitForSelector('#studioIdent[data-phase=loading] #loadingR:visible');
     assert.ok(await p.isVisible('#preparing'));
     await p.waitForSelector('#enterRift:visible');
-    await p.waitForFunction(()=>contexts[0].state==='closed');
+    await p.waitForFunction(()=>pulseAudio.active()&&firstPulse.currentTime>=18.98);
     await p.setViewportSize({width:844,height:390});
     await p.waitForTimeout(1700);
     await p.tap('#enterRift');
@@ -67,7 +62,7 @@ const { chromium } = require('playwright'),
     await p.evaluate(() => sessionStorage.removeItem('riftIdent'));
     await p.reload();
     await p.tap('#introSkip');
-    await p.waitForSelector('#loadingR:visible');
+    await p.waitForSelector('#enterRift:visible');
     await p.tap('#enterRift');
     await p.tap('#headphones');
     console.log('Offline OK');

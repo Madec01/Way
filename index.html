@@ -41,7 +41,10 @@
         <p id="headphoneAdvice">Pour une meilleure immersion,<br>joue avec un casque.</p>
       </div>
     </dialog>
+    <script src="pulse-cache.js"></script>
     <script src="entrance-sound.js"></script>
+    <script src="pulse-art.js"></script>
+    <script src="pulse-menu.js"></script>
     <script src="ident.js"></script>
     <dialog id="welcome" aria-labelledby="guideTitle">
       <div id="guideArt" aria-hidden="true"></div>
@@ -74,6 +77,8 @@
       </div>
     </header>
     <main id="home">
+      <canvas id="pulseSky" aria-hidden="true"></canvas>
+      <button id="homeSound" type="button" hidden>Activer le son</button>
       <div class="topline">
         <div class="signature"><b>R<span>I</span>FT</b><i>MaDeC<br>GAMES</i></div>
         <nav>
@@ -336,7 +341,8 @@
       </details>
       <label>Aide visuelle <select id="guidance"><option value="numbers">Chiffres et cercles</option><option value="rings">Cercles seuls</option><option value="pulse">Billes seules</option></select></label>
       <div id="settingsBody"></div>
-      <label>Son de l’intro et du chargement <input type="checkbox" id="pianoEnabled" checked></label>
+      <label>Thème de RIFT <input type="checkbox" id="pianoEnabled" checked></label>
+      <label>Musique d’accueil <output id="homeLevel" for="homeVolume"></output><input type="range" min="0" max="100" value="100" id="homeVolume"></label>
       <label>Volume de la musique <input type="range" min="0" max="100" id="volume" /></label>
       <button id="calibrate">Calibrer au toucher</button>
       <p id="advice">Utilise le casque ou le haut-parleur prévu pour jouer.</p>

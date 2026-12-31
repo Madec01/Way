@@ -335,13 +335,14 @@ async function startup(){
       if(version!==release){
         if(sessionStorage.riftReloadTarget===version)return finish('Rechargement nécessaire · '+version);
         sessionStorage.riftReloadTarget=version;
-        if(entrance.open)sessionStorage.riftResumeTunnel='1';
         clearTimeout(timer);
         clearTimeout(slow);
         if(entrance.open && entrance.dataset.phase==='studio'){
           await Promise.race([new Promise(resolve=>entrance.addEventListener('tunnel',resolve,{once:true})),
-                              new Promise(resolve=>setTimeout(resolve,4500))]);
+                              new Promise(resolve=>document.addEventListener('visibilitychange',resolve,{once:true})),
+                              new Promise(resolve=>setTimeout(resolve,12700))]);
         }
+        if(entrance.open)entrance.dispatchEvent(new Event('save-pulse'));
         location.reload();
         return;
       }

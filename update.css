@@ -110,21 +110,19 @@
 #bootContinue {margin-top:16px;font:14px system-ui;letter-spacing:normal;text-transform:none}
 
 #studioIdent #enterRift,#studioIdent #preparing,#studioIdent #loadingR {display:none}
-#studioIdent[data-phase=loading] #introSkip,
-#studioIdent[data-phase=title] :is(#introSkip,#introSound) {display:none}
-#studioIdent[data-phase=loading] #preparing,
-#studioIdent[data-phase=title] #enterRift {
+#studioIdent[data-busy=true] #preparing,
+#studioIdent[data-phase=title][data-busy=false] #enterRift {
  display:block;position:absolute;inset:auto 0 max(env(safe-area-inset-bottom),11%) 0;
  text-align:center;margin:auto;color:#e4faff;text-shadow:0 2px 6px #000,0 0 14px #61e9ff80;
  font:500 clamp(13px,3.8vmin,19px)/1.4 Barlow,sans-serif;letter-spacing:.065em;
 }
-#studioIdent[data-phase=loading] #preparing {font-size:clamp(12px,3.2vmin,16px)}
-#studioIdent[data-phase=title] #enterRift {
+#studioIdent[data-busy=true] #preparing {font-size:clamp(12px,3.2vmin,16px)}
+#studioIdent[data-phase=title][data-busy=false] #enterRift {
  width:100%;border:0;min-height:48px;letter-spacing:.19em;font-weight:700;
  font-size:clamp(13px,3.6vmin,19px);text-transform:uppercase;
  animation:enterPulse 2.8s ease-in-out infinite;
 }
-#studioIdent[data-phase=loading] #loadingR {
+#studioIdent[data-busy=true] #loadingR {
  display:block;position:absolute;width:clamp(34px,9vmin,58px);
  right:max(4vw,env(safe-area-inset-right));bottom:max(5vh,env(safe-area-inset-bottom));
  filter:drop-shadow(0 0 7px #37ceff88);
@@ -133,22 +131,35 @@
 #loadingR circle{fill:none;stroke:#80faff;stroke-width:2;stroke-dasharray:63 16 5 92;transform-origin:center;animation:rTurn 1.65s linear infinite}
 #loadingR path{animation:enterPulse 1.65s ease-in-out infinite}
 #studioIdent #introSound{font-size:12px;padding:8px 12px;min-height:41px;letter-spacing:.055em}
-#studioIdent[data-phase=loading] #introSound{top:max(4vh,env(safe-area-inset-top));bottom:auto}
+#studioIdent[data-busy=true] #introSound{top:max(4vh,env(safe-area-inset-top));bottom:auto}
 @keyframes rTurn {to{transform:rotate(360deg)}}
 @keyframes enterPulse {50%{opacity:.57}}
 @media(prefers-reduced-motion:reduce){
- #studioIdent[data-phase=title] #enterRift,#loadingR :is(path,circle){animation:none}
+ #studioIdent[data-phase=title][data-busy=false] #enterRift,#loadingR :is(path,circle){animation:none}
 }
 #studioIdent:not(.keyboard) button:focus {outline:none}
-#studioIdent[data-phase=title] #enterRift {
+#studioIdent[data-phase=title][data-busy=false] #enterRift {
  width:fit-content;max-width:96vw;
- animation:enterPulse 2.8s 1.15s ease-in-out infinite,invitation 1.15s ease-out;
+ animation:enterPulse 2.8s ease-in-out infinite;
 }
 @keyframes invitation {0%,70%{opacity:0}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){
- #studioIdent[data-phase=title] #enterRift{animation:none}
+ #studioIdent[data-phase=title][data-busy=false] #enterRift{animation:none}
 }
+
+#studioIdent #introSkip {top:max(3vh,env(safe-area-inset-top));bottom:auto;min-height:44px}
+#studioIdent #introSound {top:max(3vh,env(safe-area-inset-top));bottom:auto}
+#studioIdent[data-phase=title] #introSkip, #studioIdent button[hidden] {display:none}
+#home #homeSound {position:fixed;left:50%;transform:translateX(-50%);top:9vh;z-index:4;
+  color:#baffff;background:#06152deb;font-size:13px;border-radius:20px;padding:8px 14px}
+#pulseSky {position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:-1}
+#home {isolation:isolate}
+#cover::before {content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 0 var(--breath,0px) var(--accent);opacity:var(--rim,0)}
+#cover .pulseEdge {position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:conic-gradient(from var(--sweep,0deg),transparent 0deg,transparent 290deg,#91faff88 335deg,#e1faff 353deg,transparent);
+  padding:2px;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
 @media(prefers-reduced-motion:no-preference){
- #identArt[data-coast]{animation:drift94 5s ease-in-out infinite}
- @keyframes drift94 {50%{transform:scale(1.11) rotate(2deg)}}
+ #identArt.rest{animation:pulseRest 2.3s ease-in-out}
+ @keyframes pulseRest {50%{transform:scale(1.025)}}
 }

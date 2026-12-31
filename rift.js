@@ -210,6 +210,7 @@ async function choose(id) {
   } catch (e) {
     if (signal.aborted) return;
     if (current) {
+      shelf.stop();
       song.value = current.track;
       select.value = current.variant || current.difficulty;
       showBest();

@@ -94,6 +94,7 @@ export class Clock {
   }
 
   play(buffer, start = 0, destination = this.music) {
+    globalThis.pulseAudio?.silence();
     this.pause();
     if (buffer.clips) {
       this.origin = this.ctx.currentTime - start;
