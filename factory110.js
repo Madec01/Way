@@ -71,8 +71,25 @@ async function machinery(scene,lite,source,cast,web){
  const shutter=group(big.group.parent);
  box(shutter,metal,0,1.37,1.39,2.1,2.96,.14);
  for(let j=0;j<9;j++)box(shutter,j===5?blue:nickel,0,.2+j*.31,1.47,2,.034,.035);
- const ball=add(scene,new T.IcosahedronGeometry(.54,2),new T.MeshPhongMaterial({flatShading:true,color:0xffdcb4,specular:0xffffff,shininess:5}));
- const spot=new T.PointLight(0xff5734,0,4);scene.add(spot);
+ // Mirror tiles sample different strips of the moving club lights.
+ const phase={value:0},power={value:0};
+ const screen=`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+ const ball=add(scene,new T.SphereGeometry(.47,36,22),new T.ShaderMaterial({
+  uniforms:{phase,power},vertexShader:screen,fragmentShader:`
+  varying vec2 v;uniform float phase,power;
+  void main(){
+   vec2 grid=v*vec2(32.,16.),tile=floor(grid);
+   vec2 seam=abs(fract(grid)-.5);
+   float h=fract(sin(dot(tile,vec2(13.71,78.33)))*4315.);
+   float a=tile.x*.393+tile.y*.57+phase+h*2.;
+   vec3 tint=.52+.48*cos(a+vec3(0.,2.,4.));
+   float spark=pow(max(0.,cos(a*2.)),6.);
+   vec3 c=mix(vec3(.12,.18,.28),tint,.45+.37*cos(a))+.86*spark;
+   gl_FragColor=vec4(c*(1.-.7*smoothstep(.39,.5,max(seam.x,seam.y)))*(.74+.63*power),1.);
+  }`
+ }));
+ ball.name='Mirrorball';
+ const spot=new T.PointLight(0xff5734,0,10);scene.add(spot);
  // Service carriages run below the moving decks. Sliding columns terminate
  // on a common magnetic guide rather than hanging in midair.
  pads.forEach((_,i)=>{
@@ -108,28 +125,39 @@ async function machinery(scene,lite,source,cast,web){
   fragmentShader:'varying vec2 v;uniform vec3 tint;void main(){float r=distance(v,vec2(.5));gl_FragColor=vec4((.06+1.65*exp(-r*13.))*tint,1.);}'
  }));
  const beams=group(scene);
- const shaft=new T.CylinderGeometry(.55,.02,6.5,8,1,true);
- const shafts=[0x39cfff,0xff3d88,0xffbe55].map(color=>new T.MeshBasicMaterial({color,transparent:true,opacity:.09,depthWrite:false,blending:T.AdditiveBlending}));
- for(let i=0;i<12;i++){
-   const rot=group(beams);rot.rotation.z=i*PI/6;
-   add(rot,shaft,shafts[i%3],0,3.25);
- }
+ // Single translucent disc behind the sphere. The central halo and
+ // narrow reflected fans share a clock with the glints in the hall.
+ add(beams,new T.PlaneGeometry(24,24),new T.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  uniforms:{phase,power},vertexShader:screen,fragmentShader:`
+  varying vec2 v;uniform float phase,power;
+  void main(){
+   vec2 p=(v-.5)*24.;
+   float r=length(p),a=atan(p.y,p.x)+phase*.17;
+   vec3 c=.54+.46*cos(3.*a+vec3(0.,2.,4.)+phase*.36);
+   float fan=pow(max(0.,cos(13.*a)),9.)+.36*pow(max(0.,sin(9.*a-phase)),14.);
+   float light=(.43*fan+.034)*(1.-smoothstep(.2,11.,r))+.6*exp(-2.2*max(0.,r-.4));
+   gl_FragColor=vec4(c+.22,light*power);
+  }`
+ }));
  const ranks=await chorus(scene,source,lite);
  const at=(actor,side)=>actor.group.localToWorld(actor.hand(side));
  return (t,s,cam,turn)=>{
   const m=s.motion,z=-3*t*m;
   const club=ease(t,139.56,156.492);
   const energy=win(t,42,45,65,68)+win(t,109,112,137,140)+club;
-  scene.fog.color.setRGB(.026+.14*club,.066-.023*club,.115+.083*club);
+  const dawn=ease(t,11,45),violet=win(t,60,78,115,130);
+  scene.fog.color.setRGB(.026+.075*violet+.16*club,.066+.042*dawn-.065*violet-.06*club,.115+.14*dawn+.068*violet);
   backdrop.position.set(0,1.3,z-50);
-  backdrop.material.uniforms.tint.value.set(.08+.52*club,.26-.16*club,.41+.04*energy);
+  backdrop.material.uniforms.tint.value.set(.08+.38*violet+.74*club,.26+.22*dawn-.34*club,.41+.47*dawn+.04*energy);
 
   hall.update(t,s,z);
   const duo=ease(t,63,69),battle=win(t,122,126,137,139),end=ease(t,181,185);
   const a=win(t,74.73,78,81.36,85.35)*m*PI/2;
   const flip=win(t,111.928,120,123,126)*PI*m;
   const width=cam.aspect<1?cam.aspect:1;
-  const gap=(1.14+.68*battle-.13*end)*duo;
+  const party=win(t,149,156.492,180,185);
+  const gap=(1.14+.69*win(t,165,170,178,183)+.68*battle-.13*end)*duo;
   const away=win(t,98,105,109.62,111.7);
   const approach=win(t,0,6,29,33)*m;
   const close=win(t,69,72,74,75);
@@ -140,17 +168,20 @@ async function machinery(scene,lite,source,cast,web){
   sideLight.color.setRGB(1,.32-.26*club,.085+.22*club);
   const alert=win(t,11,13.45,15.17,17);
   lamp.visible=t<30;
-  lamp.position.set(1.11,2.61-.76*alert,-.08);
+  lamp.position.set(1.11,2.61-.76*alert+10*(1-win(t,2.1,5,26,30)),-.08);
   lamp.rotation.y=-.36-1.49*alert;
   mirror.visible=t>25&&t<31;
-  mirror.position.set(.9,3.7-2.45*win(t,25,27.75,28.86,31),.35);
+  mirror.position.set(.9,1.25+10*(1-win(t,25,27.75,28.86,31)),.35);
   mirror.rotation.y=-.71;
   const lead=.88*(1-duo)*sin(.42*t)*m*width;
   const lift=1.24*(1-cos(a)), bank=1.22*sin(a);
   const stageY=1.28*(1-cos(flip));
   const take=win(t,126.45,127,129.87,130.3),answer=win(t,130,130.59,136.9,137.6);
   const l=-gap-bank+lead,r=gap+bank;
-  pads[0](l*cos(flip),stageY+lift+l*sin(flip),rail-1.42*answer,-a+flip,.36*duo-.17*lead+.4*close,1+.59*take);
+  // Both service lifts start fully outside the frustum, even on tall screens.
+  const sink=dist*.82+4;
+  const entry=-(dist*.58+1.9)*(1-ease(t,0,1.98))**2+.085*win(t,1.63,2.04,2.08,2.38);
+  pads[0](l*cos(flip),entry+stageY+lift+l*sin(flip),rail-1.42*answer,-a+flip,.36*duo-.17*lead+.4*close,1+.59*take);
   if(mirror.visible){
    reflectCam.position.set(l+.9,1.16,rail+2.35);
    reflectCam.lookAt(l,1,rail);
@@ -160,20 +191,23 @@ async function machinery(scene,lite,source,cast,web){
    web.setRenderTarget(null);
   }
 
-  big.group.parent.visible=t>=65;
-  if(t>=65){
+  big.group.parent.visible=t>=63;
+  if(t>=63){
    big.pose(t,s);
-   pads[1](r*cos(flip),stageY+lift+r*sin(flip),rail-1.6*take-4*(1-ease(t,65,69)),a+flip,-.39-.45*close,1+.59*answer);
-   shutter.position.y=3.4*ease(t,67.98,69);
-   shutter.visible=t<69;
+   pads[1](r*cos(flip),-(sink+4)*(1-ease(t,63,67.98))+stageY+lift+r*sin(flip),rail-1.6*take-4*(1-ease(t,65,69)),a+flip,-.39-.45*close,1+.59*answer);
+   shutter.position.y=3.4*ease(t,67.98,69)+sink*ease(t,69,71);
+   shutter.visible=t<71;
   }
   const recall=win(t,169,171,174,177);
-  chief.group.parent.visible=t>=140&&t<185;
+  chief.group.parent.visible=t>=166.5&&t<185;
   if(chief.group.parent.visible){
    chief.pose(t,s);
-   pads[2](0,1.46*(1-recall),rail-3.1+2.82*recall-8*(1-ease(t,140,148))-6*end,0,.15,1);
+   const arrival=ease(t,166.5,170.86);
+   const scout=(1-ease(t,170.4,171.319))*m;
+   pads[2](0,.46*(1-recall)-(sink+3)*(1-arrival+end),rail-1.6+1.55*recall-6*end,
+    .08*scout*sin(t*4),.15+.52*scout*sin(3*(t-170)),1);
   }
-  desk.visible=t<45.15;desk.position.y=-1.52*ease(t,30.08,44.96);
+  desk.visible=t<45.15;desk.position.y=-1.52*ease(t,30.08,44.96)-sink*ease(t,42,45.15);
   clamp.visible=t<45.6;
   clamp.position.copy(hero.hand(-1).applyQuaternion(hero.group.quaternion));clamp.rotation.y=PI/2;
   clamp.position.y+=5*ease(t,44.968,45.6);
@@ -192,17 +226,22 @@ async function machinery(scene,lite,source,cast,web){
    washer.rotation.set(.36*pick,.41,roll*18+pick*3+give*2);
   }
   const open=ease(t,171.319,173.24);
-  beams.position.set(0,3.41,rail-2.2);beams.visible=t>=156.492;
-  beams.rotation.z=(t-156.492)*.45*m;
-  for(const mat of shafts)mat.opacity=s.glow*(.024+.05*open+.028*s.synth);
-  ball.visible=t>=148;ball.rotation.y=s.beat*.4;
-  ball.scale.setScalar(.29+.94*open);ball.position.set(0,3.39+.24*open+3*(1-ease(t,148,150)),rail-2);
-  spot.position.copy(ball.position);spot.intensity=ball.visible?s.glow*(open?6+4*s.kick:1.6):0;
+  ball.visible=party>0;
+  ball.rotation.y=s.beat*.28*m;
+  ball.position.set(0,3.68+.22*win(t,167,169,181,183)+.46*recall+(sink+2)*(1-party),rail-2);
+  phase.value=s.beat*.51*m;
+  power.value=s.glow*win(t,152.8,156.492,182,185)*(.55+.22*open+.21*s.synth+.16*s.kick);
+  beams.visible=power.value>0;
+  beams.position.copy(ball.position);beams.position.z-=.12;
+  // Throw the reflected light downstage instead of backlighting the chorus.
+  spot.position.set(0,ball.position.y-.36,rail+1.78);
+  spot.color.setHSL(.56+.45*(.5+.5*sin(phase.value)),.86,.75);
+  spot.intensity=power.value*19;
   ranks(t,s,rail);
   const focus=lead*.79+.45*(answer-take)-.6*ease(t,186,187.25);
   cam.position.set(.35*sin(t*.57)*m,1.55+.24*sin(.5*t)*m,z);
   cam.fov=52+m*(9*away+4*battle);
-  cam.lookAt(focus*m,.91+.08*duo*m,rail);cam.rotateZ(turn);
+  cam.lookAt(focus*m,.91+.08*duo*m+.43*party,rail);cam.rotateZ(turn);
  };
 }
 
@@ -259,14 +298,14 @@ async function chorus(scene,source,lite){
    const scale=near?.92:.78;
    // The first pairs overtake the gondola on the spiral to the outside ring.
    const pass=near?win(t,141.66,148.8,150.5,156.492)*s.motion:0;
-   root.scale.setScalar(scale);
+   root.scale.setScalar(scale*ease(t,start-3,start-1));
    root.position.set(sin(a)*(rad+pass),1.3-cos(a)*(rad+pass),rail+pass*14-(near?3.1:5+tier*1.73)-9*(1-ease(t,start-3,start))+.4*sin(a*2));
    root.rotation.z=a;root.updateMatrix();
    const shell=id%3===0?6:0,light=3+id%3;
    const distant=layer===far;
    if(!distant)part(1,0,-.12,0,1.79,.24,1.33);
    part(light,0,-.1,.69,1.54,.034,.02);
-   if(waking<1)part(1,0,1+2.35*waking,.53,1.51,2.09,.12);
+   if(waking<1)part(1,0,1+1.045*waking,.53,1.51,2.09*(1-waking),.12);
    if(!waking)continue;
    const hip=.77+.072*jolt,lean=.16*step-.1*slide;
    part(shell,lean,hip+.2,0,.53,.52,.33,-lean);

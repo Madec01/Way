@@ -16,16 +16,19 @@ function sample(values,q) {
 // world space so the rolling metal still catches the light with glow off.
 function steel(background) {
   return new T.ShaderMaterial({
-    uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), score:{value:new T.Vector4()}, horizon:{value:background?.isColor ? background.clone().convertLinearToSRGB() : new T.Color(.08,.14,.21)} },
+    uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), score:{value:new T.Vector4()}, show:{value:new T.Vector4()}, horizon:{value:background?.isColor ? background.clone().convertLinearToSRGB() : new T.Color(.08,.14,.21)} },
     fog:true,
     vertexShader:`
       attribute vec3 pigment;
       attribute float kind;
       attribute float stripe;
-      uniform vec4 score;
+      uniform vec4 score,show;
+      attribute vec2 coverage;
+      varying vec2 mask;
       varying vec3 paint;
       #include <fog_pars_vertex>
       void main() {
+        mask=coverage;
         vec4 world=modelMatrix*instanceMatrix*vec4(position,1.);
         vec4 mvPosition=viewMatrix*world;
         gl_Position=projectionMatrix*mvPosition;
@@ -61,12 +64,32 @@ function steel(background) {
           vec3 lamp=kind==7.? pigment:mix(pigment,mix(vec3(.15,.83,1.),vec3(1.,.096,.34),smoothstep(-.4,.4,wave)),tint);
           paint=lamp*(.36+score.y*(.38+.26*score.z+.16*wave+.34*scan));
         }
+        // Opposing banks take turns playing the coloured light phrases.
+        float side=sin(world.z*.23+world.x*.32+world.y*.31+score.w*.83);
+        vec3 cool=mix(vec3(.015,.68,1.),vec3(.11,1.,.51),show.y);
+        vec3 hot=mix(vec3(1.,.21,.018),vec3(1.,.018,.33),show.y);
+        vec3 dye=mix(cool,hot,smoothstep(-.36,.36,side));
+        dye=mix(dye,vec3(.43,.055,1.),show.y*(1.-smoothstep(.0,.39,abs(side))));
+        float panel=(kind==4.||kind==5.||kind==8.||kind==9.)?1.:.19;
+        float neon=(kind==6.||kind==7.)?1.:0.;
+        paint=mix(paint,dye*(.54+.46*score.y),neon*show.x);
+        paint+=show.x*dye*(.052+.22*panel+.18*neon)*(.64+.36*wave)*(.6+.4*score.y);
+        // Sweeping caustics from the mirror ball on the real trusses.
+        vec3 ray=normalize(world.xyz-vec3(0.,3.7,cameraPosition.z-8.));
+        float spoke=sin(13.*ray.x+9.*ray.y+score.w*1.6);
+        float glint=pow(abs(spoke),14.)*pow(abs(cos(world.z*.86+score.w*1.2)),6.);
+        paint+=show.z*glint*(dye+.36)*(.52+show.w);
       }`,
     fragmentShader:`
       varying vec3 paint;
       uniform vec3 horizon;
+      varying vec2 mask;
       #include <fog_pars_fragment>
       void main(){
+        if(mask.x>0.||mask.y<1.){
+          float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+          if(noise<mask.x||noise>=mask.y)discard;
+        }
         gl_FragColor=vec4(paint,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -100,6 +123,7 @@ export async function createHall(scene,lite=false) {
       geo.setAttribute(key,new T.Float32BufferAttribute(array,key==='kind'?1:3))
     geo.setIndex(indices)
     const limit=name==='roller'||name==='axle'?128:64
+    geo.setAttribute("coverage",new T.InstancedBufferAttribute(new Float32Array(limit*2),2))
     const stripe=new Float32Array(limit)
     if (name==='arch'||name==='span') for(let i=0;i<limit;i+=8) stripe[i]=1
     geo.setAttribute('stripe',new T.InstancedBufferAttribute(stripe,1))
@@ -113,11 +137,16 @@ export async function createHall(scene,lite=false) {
   }
   const batches=Object.values(parts)
   // Tangential x, radial y. Rotate on the part's own pin after seating it.
+  let detail=1,full=1,horizon=1;
   function put(mesh,z,a,x=0,y=0,pin=0,tilt=0) {
     const u=a+pin, c=cos(u), b=sin(u), h=cos(tilt), v=sin(tilt)
     matrix.set(c,-b*h,b*v,x*cos(a)-y*sin(a),
                b,c*h,-c*v,1.3+x*sin(a)+y*cos(a),
                0,v,h,z,0,0,0,1)
+    // Complementary masks replace the detailed arch with its distant silhouette.
+    const span=mesh===parts.span
+    const fine=mesh===parts.arch||mesh===parts.wheel||mesh===parts.bolt
+    mesh.geometry.attributes.coverage.setXY(mesh.count,span?full:0,span?horizon:fine?full:detail)
     mesh.setMatrixAt(mesh.count++,matrix)
   }
   const angles=new Float64Array(15)
@@ -127,6 +156,8 @@ export async function createHall(scene,lite=false) {
     const copper=.42*ramp(t,44.968,54)+.28*ramp(t,111.928,120)+.3*ramp(t,149,157)
     const still=(1-ramp(t,65,66)+ramp(t,74.73,75))*(1-ramp(t,100.9,101.24)+ramp(t,111.928,112.3))*
       (1-ramp(t,136.7,137.493)+ramp(t,141.66,142))*(1-ramp(t,170.4,170.86)+ramp(t,172.5,173))*(1-ramp(t,182,183.7))
+    const colour=.29*ramp(t,13,30)+.33*ramp(t,41,46)+.25*ramp(t,73,81)+.13*ramp(t,109,112);
+    material.uniforms.show.value.set(colour,ramp(t,79,141),ramp(t,152.8,156.492)*(1-ramp(t,182,185))*(s.glow??1),s.synth??0);
     material.uniforms.score.value.set(copper,s.glow??1,kick*still,Math.min(t,183.7)*motion)
     for(let i=0;i<15;i++) {
       const [a,b,values]=curves[i]
@@ -145,7 +176,11 @@ export async function createHall(scene,lite=false) {
     const base=Math.floor(-z/12)
     for(let n=base;n<=base+(lite?5:6);n++) {
       const plane=-12*n, d=z-plane
-      const near=d<(lite?24:40), spin=n%2?left:right
+      const range=lite?24:40, switchAt=lite?17:30;
+      horizon=1-ramp(d,lite?38:50,lite?48:60)
+      detail=1-ramp(d,range-6,range)
+      full=1-ramp(d,switchAt-2,switchAt+2)
+      const near=detail>0, spin=n%2?left:right
       const mount=jaw+shell+spin+bridge+arena+swap+crown+exit
       const spiral=ramp(t,141.66,151)*(.21*n%(.5*PI))*motion
       const wave=sin(n*1.38+beat*PI*.5)*still*motion
@@ -160,10 +195,11 @@ export async function createHall(scene,lite=false) {
         const angle=a+mount+lag
         const lift=blast*(j%2?1.45:1)+open*2.6
         const reach=2.2*sin(PI*ramp(t,111.928,112.9))*motion
-        const far=d>(lite?17:30)
+        const far=full===0
         const shoeRoll=motion*(s.synth??0)*wave*.16
         if(near && d> -6) put(parts.gallery,plane,a+crown+exit)
-        if(d> -1.5) put(far?parts.span:parts.arch,plane,angle,0,-lift)
+        if(d> -6 && full<1) put(parts.span,plane,angle,0,-lift)
+        if(d> -6 && full>0) put(parts.arch,plane,angle,0,-lift)
 
         if (!near) continue
         if(d> -1.5 && (j%2===0 || n%3===0 && !lite)) {
@@ -199,7 +235,7 @@ export async function createHall(scene,lite=false) {
         }
       }
     }
-    for(const mesh of batches) mesh.instanceMatrix.needsUpdate=true
+    for(const mesh of batches){mesh.instanceMatrix.needsUpdate=true;mesh.geometry.attributes.coverage.needsUpdate=true}
   }
   function dispose() {
     for(const mesh of batches) {
