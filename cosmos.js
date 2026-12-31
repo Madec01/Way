@@ -1,12 +1,15 @@
+import {roue} from './roue92.js';
 import {rigMesh,poseRig} from './rig.js';
 import {animateEye} from './iris89.js';
 import {eyeScore} from './iris89-score.js';
 import {clamp,ease} from './cosmos-motion.js';
 import {distance,actions,eventPhase,regard,clavier,strike,windowAt,passage} from './theatre90.js';
-import {galleryPose,cornice} from './loges90.js';
+import {galleryRun,wings} from './coulisses92.js';
+import {soleil} from './soleil92.js';
+import {ruban} from './ruban92.js';
 import {handPose} from './hands90.js';
 import {curtainGrip,frameGrip,stromaGrip} from './drape90.js';
-const assets=['globe89','socket90','loges90','hands90','drape90'];
+const assets=['globe89','socket90','loges90','hands90','drape90','soleil92','ruban92','roue92','foyer92'];
 let data,loading;
 export function loadCosmos(){
  const read=async n=>{
@@ -53,7 +56,7 @@ void main(){
  if(carving<7.){
    p.x*=camera.y; N.x/=camera.y;
    float arc=clamp(z/20.,0.,1.);
-   p.x+=pose.x*arc*arc;
+   p.xy+=pose.xy*arc*arc;
  }
  p.xy=rot(camera.x)*p.xy;
  Q=vec3(p.xy,z);surface=int(part.x);
@@ -148,34 +151,56 @@ void main(){
    c=mix(vec3(.009,.051,.115),vec3(.1,.77,.84),v)*(.32+key*.72);
    if(surface==2||surface==5)c=mix(c*.58,gold*(.25+.66*key),smoothstep(.41,.9,v));
    c*=.77+.22*cos(Q.z*1.35);
+   float thread=0.;
+   for(int i=0;i<4;i++){
+     float hitTime=i==0?150.03457:i==1?154.05104:i==2?159.91324:164.282;
+     float dt=pose.z-hitTime;
+     thread+=smoothstep(.0,.05,dt)*(1.-smoothstep(.39,.76,dt))*(1.-smoothstep(.1,2.4,abs(Q.z-6.-dt*14.)));
+   }
+   c+=gold*.47*thread;
    c+=vec3(.01,.095,.16)*rim;
+ }
+ float t=pose.z;
+ float fly=smoothstep(55.8,56.9,t)*(1.-smoothstep(74.,79.,t));
+ float wings=smoothstep(91.,104.,t)*(1.-smoothstep(132.,144.,t));
+ float drk=1.-smoothstep(4.,28.93,t)+.58*smoothstep(49.,55.,t)*(1.-smoothstep(56.,57.,t));
+ if(carving<7.){
+   c*=mix(vec3(1.),vec3(.6,.39,.45),drk);
+   c+=fly*vec3(.11,.135,.18)*rim;
+   c=mix(c,c*vec3(.64,.56,1.03)+vec3(.13,.04,.32)*rim,wings*.87);
+   c*=.77+.23*smoothstep(1.,5.,Q.z);
+   if(carving==3.&&t<28.)c+=mix(vec3(.29,.194,.137),vec3(.014,.064,.11),step(Q.y,-4.0))*drk*(.35+side+rim);
  }
  float haze=smoothstep(10.,34.,Q.z);
  vec3 fog=mix(vec3(.092,.025,.049),vec3(.017,.046,.09),pose.w);
  c=mix(c,fog,haze*.72);
- if(carving==8.)c=mix(ocular(n,l),fog,haze*.5);
+ if(carving==8.)c=mix(ocular(n,l),fog,haze*.18);
  if(camera.w<0.)c=vec3(.19+.57*abs(dot(n,l))+.06*gloss)*(1.-haze*.7);
  else c*=camera.w;
  color=vec4(c,1.);
 }`;
 const quarter=Math.PI/2;
 const finaleHands=actions.filter(e=>e.at>150);
+const fibreRows=finaleHands.map(e=>Math.round((e.z-passage(e.at,148.884,7.4))/4.25));
 const neutral=false,omitEye=false;
 export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
  if(!data)return;
  const [score,events,...packs]=data;
+ const meshes=packs.map(p=>p[0]);
  const batches=packs.map(([models,bytes])=>rigMesh(gl,models,bytes));
  const [globe,socketRig,gallery,hands,drape]=batches;
  const u=program(vertex,fragment),veil=program(skyVertex,veilShader),mask=exposures();
  const keys=new Float32Array(24),manual=[keys.subarray(0,12),keys.subarray(12)];
  const inset=gl.createTexture();
  const sampler=gl.getUniformLocation(u.p,'memoryHall');
- let ready=false;
+ let ready=false,memoryTime;
  return {dispose(){gl.deleteTexture(inset);for(const b of batches)b.dispose();gl.deleteProgram(u.p);gl.deleteProgram(veil.p)},
  render(t,width,height,m,w,h){
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D,inset);
-  if(!ready){
+  const replay=4.39+(m.energy.fixed||m.energy.stillTheatre?0:ease(t,165.1192,165.83)*2.77);
+  if(!ready||memoryTime!==replay){
+   memoryTime=replay;
    // Bake once in a square corner of the current target, before the real
    // draw clears it. Independent of seek time, light settings and thumb span.
    const n=Math.min(176,width,height);
@@ -184,7 +209,7 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
    gl.viewport(0,0,n,n);
-   paint(4.44,n,n,{energy:{steady:true}},n,n);
+   paint(replay,n,n,{energy:{steady:true}},n,n);
    gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,n,n,0);
    gl.viewport(0,0,width,height);
    ready=true;
@@ -194,13 +219,14 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
  }};
  function paint(t,width,height,m,w,h){
  const fixed=!!m.energy.fixed,reduced=m.energy.stillTheatre;
- if(fixed)t=39.7;
+ const breathTime=t;
+ if(fixed||reduced)t=39.7;
  const aspect=width/height,k=Math.min(1,aspect*.87);
  const span=Math.min(2.12,aspect);
- const d=distance(t)*(reduced?.085:1);
+ const d=distance(t);
  const light=ready?Number(document.getElementById('cosmicLight')?.value??85)*.01:.85;
  const air=score.lights[4][Math.min(score.lights[4].length-1,Math.max(0,Math.floor(t*20)))]/255;
- const s=animateEye({air,upper:0,lower:0,pullA:0,pullB:0,split:0,pitch:0},t,score);
+ const s=animateEye({air,upper:0,lower:0,pullA:0,pullB:0,split:0,pitch:0},reduced&&!fixed?breathTime:t,score);
  const finale=ease(t,147.968,149.5);
  const eye=regard(s,t,k,reduced,span);
  const roll=fixed||reduced?0:Math.sin(m.energy.steady?0:m.energy.roll??0)*.1;
@@ -209,59 +235,47 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
  gl.useProgram(u.p);gl.uniform1i(sampler,0);gl.uniform2f(u.size,width,height);
  gl.uniform4f(u.camera,roll,span,0,neutral?-1:.65+.39*light);
  gl.uniform4f(u.bands,s.kick,s.wave0,air,s.echo);
- gl.uniform4f(u.pose,eye.x,0,0,finale);
+ gl.uniform4f(u.pose,eye.x,eye.y,t,finale);
  gl.uniform4f(u.metal,0,0,eye.pose.upper,eye.yaw);
  const lod=m.compact?'Low':'';
  if(!omitEye){
   globe.place(eye.x,eye.y,eye.z,eye.scale,eye.yaw,1,0);
   globe.draw(u,'globe'+lod,eye.pose,8);
  }
+ if(!omitEye){
  socketRig.place(eye.x,eye.y,eye.z+.24,eye.scale,eye.yaw,1,0);
  socketRig.draw(u,'niche'+lod,s,7);
+ }
  const hit=Math.max(strike(eyeScore.chips,t,.24),strike(events.drums,t,.19)*.52);
  const bass=Math.max(strike(events.bass,t,.4),s.wave0*.66,windowAt(t,14.95928,15.07,15.09,15.41));
- const flip=ease(t,103.864,105.6);
- const deploy=ease(t,56.076,57.54);
- const opening=ease(t,28.9342,30.36);
- const start=Math.floor((d-4)/8);
- for(let i=start;i<=start+(m.compact?3:4);i++){
-   const z=i*8+4-d;
-   if(z>eye.z+6||z< -6)continue;
-   const near=z<11&&!m.compact;
-   clavier(keys,t-Math.max(0,z-5)*.021);
-   for(let side=0;side<4;side++){
-    const wall=!(side%2);
-    const section=reduced?([0,5,21,30,31,34,35][i]??0):i;
-    const name=side===3?(section>=20&&section<24?'bridge':'floor'):side===1?'roof':
-      section<8?'box':section<16?(side===0?'keys':'box'):section<20?'keys':section<24?'box':section<33?(i%2?'stairs':'keys'):i%3?'keys':'box';
-    const shift=side===1?ease(t,108.452,109.8):name==='stairs'?ease(t,107.532,109.4):side===3?flip:flip*.09+.91*ease(t,104.776,106.24);
-    const fan=side===1?deploy:side===3?flip:shift;
-    const radius=3.85+(wall?opening*.25:0)+deploy*.65+1.32*finale+.11*bass;
-    if(wall&&section===30&&t>90.764&&t<107){
-      const [x,y,dz]=cornice(shift,fan);
-      const load=windowAt(t,90.764,96.9585,106,107);
-      hand('grip',-1+load,0,side,radius+x,y+.08*windowAt(t,103.38175,103.68,103.864,104.1),z-dz,.86*load);
-    }
-    const a=side*quarter;
-    const state=galleryPose(name,shift,fan,manual[side>>1],bass,hit,air,t);
-    gallery.place(Math.cos(a)*radius,Math.sin(a)*radius,z,1,0,1,a);
-    gallery.draw(u,name+(near?'':'Low'),state,1);
-   }
+ const ctx={t,d,low:m.compact,s,hand,keys,distance,gallery,drape,lod,u,eye,bass,hit,air,manual,meshes};
+ galleryRun(ctx);
+ clavier(keys,t);
+ if(!reduced){
+   wings({...ctx,rig:batches[8]});
+   if(t<84)soleil({...ctx,rig:batches[5]});
+   if(t>91)roue({...ctx,rig:batches[7],soleilRig:batches[5]});
+   if(t>126)ruban({...ctx,rig:batches[6]});
  }
  function hand(kind,phase,variant,side,x,y,z,size){
    if(z< -3||z>32)return;
    const a=side*quarter;
    const {name,channels}=handPose(kind,phase,variant);
-   hands.place(x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),z,size,0,side===2?-1:1,side===2?0:a);
-   hands.draw(u,name+(z>12?'Low':lod),channels,3);
+   const actor=(name==='clavier'||name==='pince')?batches[8]:hands;
+   actor.place(x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),z,size,0,side===2?-1:1,side===2?0:a);
+   actor.draw(u,name+(z>12?'Low':lod),channels,3);
  }
  for(const e of actions){
-   if(e.at>150)continue;
-   const z=reduced?e.z:e.station-d;
+   if(e.at>150||e.at>119&&e.at<122)continue;
+   const z=e.station-d;
    if(z< -3||z>22)continue;
    const scale=windowAt(t,e.at-3.5,e.at-1,e.at+e.hold+1.17,e.at+e.hold+3);
    if(scale<=0)continue;
-   hand(e.kind,eventPhase(e,t),e.variant,e.side,4.06-1.42*scale,e.offset,z,.63*scale);
+   const lift=e.at===20.46838?1-ease(t,18.3,20.46838):0;
+   // Rise beside the centre line, then reach across the ceiling.
+   const swing=3.12*Math.sin(lift*Math.PI);
+
+   hand(e.kind,eventPhase(e,t),e.variant,e.side,4.06-1.42*scale-lift*8.6,e.offset+swing,z,(e.at===43.64432?1.12:.84)*scale);
  }
  if(t<12||t>=139&&t<154){
    const last=t>100,at=last?147.968:4.39;
@@ -275,18 +289,20 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
    drape.draw(u,'frame'+lod,{open},5);
  }
  if(t>141){
-   const stride=m.compact?3.9:1.75;
-   const origin=reduced?7:passage(t,148.884,6.6);
-   const first=Math.ceil((2-origin)/stride);
+   const stride=4.25;
+   const origin=reduced?7:passage(t,148.884,7.4);
+   const first=Math.max(0,Math.ceil((-2-origin)/stride));
    // All rows with the same clip and LOD share one instanced draw.
    // Split only at a grade change or an independently articulated cascade.
    for(let side=0;side<4;side++){
     let batch='',pose;
     for(let i=first;i<first+(m.compact?4:9);i++){
      const z=origin+i*stride;
-     if(z>eye.z+1||i< -2)continue;
+     if(z>eye.z+1||i<0)continue;
+     const taking=finaleHands.some((e,j)=>side===e.side&&i===fibreRows[j]);
+     if(!taking&&(side+i)%3!==0)continue;
      const unfold=ease(t,147.968,148.74);
-     const wave=side===1?ease(t,149.8+.16*i,151+.16*i):0;
+     const wave=ease(t,149.8+.16*i,151+.16*i);
      const shape={unfold,squeeze:eye.pose.squeeze*unfold,wave};
      const name='stroma'+side;
      const grade=name+(z>8?'Low':lod);
@@ -294,7 +310,7 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
      batch=grade;
      pose=shape;
      drape.place(0,0,z,1,0,1,0);
-     for(const e of finaleHands)if(e.at>150&&side===e.side&&i===Math.round((e.z-(reduced?7:passage(e.at,148.884,6.6)))/stride)){
+     for(const e of finaleHands)if(e.at>150&&side===e.side&&i===Math.round((e.z-(reduced?7:passage(e.at,148.884,7.4)))/stride)){
        const scale=windowAt(t,e.at-2.6,e.at-.8,e.at+e.hold+.29,e.at+e.hold+1);
        if(scale<=0)continue;
        const [x,y,dz]=stromaGrip(packs[4][0][name],shape,side);

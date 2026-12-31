@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attraction 2 · Le Théâtre halluciné — RIFT 92</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0f0b12;color:#fff4e6;max-width:1080px;padding:24px;font:16px/1.5 system-ui}a{color:#fac18f}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{font-weight:bold;letter-spacing:.1em}header a{padding:.75em 1.3em;background:#ffc489;color:#180e14;border-radius:26px;text-decoration:none;letter-spacing:.03em}h1{font-size:clamp(34px,6vw,78px);font-family:Georgia,serif;font-weight:400;line-height:1.04;margin:.7em 0 .4em}p{color:#d5c9d6;max-width:66ch}video,img{width:100%;display:block;border-radius:12px;background:black}nav{justify-content:flex-start;padding:18px 0}nav button{cursor:pointer;font:inherit;color:#ffe0c4;background:#271c26;border:none;border-radius:22px;padding:9px 16px}nav button[aria-pressed=true]{color:#150c17;background:#aeecea}h2{font-weight:500;line-height:1.15}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:22px;margin-top:30px}section a{text-decoration:none}img{margin-top:8px}footer{margin-top:32px;padding:22px 0;border-top:1px solid #67422d}
+</style>
+<header>RIFT　/　V92　·　MaDeC<a href="../../#attraction2">Jouer à Attraction 2 ↗</a></header>
+<h1>Le Théâtre halluciné</h1>
+<p>Une arche se fend, devient pont, puis se referme au-dessus du joueur. À la fin du voyage, les galeries se révèlent être les fibres d’un iris.</p>
+<video id="screen" controls playsinline preload="metadata" src="traversee.mp4"></video>
+<nav aria-label="Séquences"></nav>
+<p id="info" aria-live="polite"></p>
+<p>Rendus du moteur calculés hors temps réel avec le master, à vitesse de lecture normale. Gestes simulés et interface de capture simplifiée. La cadence des films est indépendante des performances du téléphone.</p>
+<h2>Les transformations</h2>
+<a href="soleil.jpg"><img src="soleil.jpg" loading="lazy" alt="Six phases de la transformation du soleil en pont"></a>
+<section>
+<a href="actes.jpg">Les cinq actes<img src="actes.jpg" alt="Parcours en paysage" loading="lazy"></a>
+<a href="portrait.jpg">RIFT Quad en portrait<img src="portrait.jpg" alt="Jeu en portrait" loading="lazy"></a>
+<a href="sans-oeil.jpg">Décor seul derrière les notes<img src="sans-oeil.jpg" alt="Le théâtre sans œil" loading="lazy"></a>
+<a href="roue.jpg">La roue disloquée<img src="roue.jpg" alt="Neuf étapes de la reconstruction" loading="lazy"></a>
+</section>
+<footer><a href="avant.jpg">Avant la refonte</a>　·　<a href="https://github.com/Madec01/Way/tree/main/docs/reve92">Rapport, mesures et sources</a></footer>
+<script>
+const player=document.querySelector('video'),nav=document.querySelector('nav');
+for(const [id,title,caption] of [
+ ['traversee','Tout le morceau','0–166,25 s · 8 i/s · Classique avec notes'],
+ ['comparatif','A / B','48–76 s · 30 i/s · En haut, la distance V90. En bas, la nouvelle poussée. Même architecture et mêmes notes.'],
+ ['ouverture','I · Soleil','48–76 s · 30 i/s · Le rideau et le pont-clavier'],
+ ['roue','II · Gravité','96,5–128 s · 8 i/s · La rupture et la suspension'],
+ ['iris','III · Iris','138 s jusqu’à la fin · 8 i/s · La métamorphose et le dernier clignement'],
+ ['gravite','Sans halos','96–135 s · 10 i/s · Caméra stable, prise continue'],
+ ['argile','Lumière neutre','110–130 s · 8 i/s · Sans notes, éclairage neutre']
+]){
+ const button=document.createElement('button');nav.append(button);button.textContent=title;
+ const select=()=>{
+  for(const other of nav.children)other.setAttribute('aria-pressed',String(other===button));
+  document.querySelector('#info').textContent=caption;
+ };
+ if(id==='traversee')select();
+ button.onclick=()=>{select();player.src=id+'.mp4';player.play().catch(()=>{});player.scrollIntoView({block:'nearest'})};
+}
+</script>
+</html>
