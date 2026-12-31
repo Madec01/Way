@@ -48,9 +48,9 @@
   max-width:none;max-height:none;border:0;border-radius:0;overflow:hidden;
   display:grid;place-items:center;text-align:center;color:#abfaff;
   background:radial-gradient(ellipse at 50% 46%,#101934,transparent 58%),#020312;
-  animation:headphonesOut 3.2s ease both;
+  animation:headphonesOut 4.5s ease both;
 }
-#headphones::backdrop{background:transparent}
+#headphones::backdrop{background:#020312}
 #headphones>div{animation:headphonesIn .42s ease both}
 #headphones svg{display:block;width:clamp(150px,48vmin,240px);margin:0 auto}
 #headphones #headphoneAdvice{

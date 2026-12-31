@@ -106,7 +106,7 @@ function meter(status) {
     panel.querySelector('span').textContent = ['Recherche', 'Téléchargement', 'Installation'][step - 1];
     panel.querySelector('b').textContent = data ? percent(data) + ' %' : '…';
     panel.querySelector('.meterBottom').textContent =
-      'Étape ' + step + ' sur 3' + (data ? '  ·  ' + data.done + ' / ' + data.total + ' fichiers' : '');
+      'Étape ' + step + ' sur 3' + (data ? '  ·  ' + data.done + ' / ' + data.total + ' fichiers' + (data.reused ? ' · ' + data.reused + ' en cache' : '') : '');
     if (data) {
       bar.max = data.total;
       bar.value = data.done;
@@ -318,6 +318,9 @@ async function startup(){
       timeout(12000);
       status.textContent='Installation de RIFT…';
       paint(3);
+      // Tiny patches can finish while Chromium is still serving startup imports.
+      // Give those requests time to settle before replacing the active worker.
+      if(reg.active)await new Promise(resolve=>setTimeout(resolve,650));
       if(candidate.state==='installed')candidate.postMessage('APPLY_UPDATE');
       await Promise.all([reached(candidate,['activated']),new Promise(resolve=>setTimeout(resolve,480))]);
     }

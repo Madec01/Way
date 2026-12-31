@@ -222,9 +222,17 @@
     cancelAnimationFrame(frame);
     window.removeEventListener('resize',resize);
     canvas.width=canvas.height=1;
-    advice.showModal();
-    dismiss=setTimeout(()=>advice.close(),3200);
+    recommend();
   };
+  function recommend(){
+    if(document.hidden){
+      document.addEventListener('visibilitychange',recommend,{once:true});
+      return;
+    }
+    if(advice.open||panel.open)return;
+    advice.showModal();
+    dismiss=setTimeout(()=>advice.close(),4500);
+  }
   advice.onclick=()=>advice.close();
   advice.onclose=()=>clearTimeout(dismiss);
   document.addEventListener('visibilitychange',()=>{
@@ -238,7 +246,11 @@
   try{
     resume=!!sessionStorage.riftResumeTunnel;
     delete sessionStorage.riftResumeTunnel;
-    if(!resume&&sessionStorage.riftIdent)return;
+    if(!resume&&sessionStorage.riftIdent){
+      // A returning tab skips the cinematic, but still gets the listening tip.
+      document.addEventListener('rift-ready',recommend,{once:true});
+      return;
+    }
   }catch{}
   open(resume);
 })();
