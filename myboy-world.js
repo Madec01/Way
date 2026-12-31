@@ -1,7 +1,7 @@
 import * as T from './three.js';
 import { createScore } from './score100.js';
 import { createVolcano } from './magma100.js';
-import { frameCamera, landscape, smooth } from './caldera100.js';
+import { calderaCue, frameCamera, landscape, smooth } from './caldera100.js';
 
 export async function makeWorld(film, lite, query = new URLSearchParams()) {
   const web = new T.WebGLRenderer({ canvas: film, antialias: !lite, powerPreference: 'high-performance' });
@@ -52,18 +52,22 @@ export async function makeWorld(film, lite, query = new URLSearchParams()) {
     film.style.filter = gain === 1 ? 'none' : 'brightness(' + (0.5 + 0.5 * gain) + ')';
     frameCamera(camera, Number(query.get('camera') ?? t), aspect, mode);
     camera.rotateZ(turn);
+    const cue = calderaCue(t);
+    const { blast, front, aurora } = cue;
     const awake = 0.05 + 0.95 * smooth(8, 12, t),
-      flare = smooth(162.6, 164, t) * (1 - smooth(185, 196, t));
+      flare = blast*1.6 + front*.48 + smooth(162.6, 164, t) * (1 - smooth(185, 196, t));
+    edge.color.setRGB(.24+.27*aurora, .49-.29*aurora, 1);
+    rim.color.setRGB(1,.31+.19*blast,.11+.12*front);
     key.intensity = awake * (1.44 + s.lead * 0.45);
     hemi.intensity = 0.18 + 0.87 * awake + 0.24 * s.strings;
-    edge.intensity = 0.28 + 0.95 * awake + 0.41 * s.synth;
+    edge.intensity = 0.28 + 0.95 * awake + 0.41 * s.synth + aurora*.77;
     rim.intensity = (0.3 + 1.1 * awake + 3 * s.pressure + 3 * flare) * gain;
     core.intensity = gain * (3 + 12 * awake + 42 * s.pressure + 22 * s.bass + 14 * s.kick + 45 * flare);
-    scene.fog.density = 0.01 + 0.002 * s.air;
+    scene.fog.density = 0.01 + 0.002 * s.air - .004*blast;
     const tear = smooth(196.5, 198.03, t);
     glint.position.set(-4.83, 8.52 - tear * 3.65, 0.43);
     glint.intensity = 0.52 * Math.sin(Math.PI * tear);
-    terrain(t, s);
+    terrain(t, s, cue);
     volcano.update(t, s);
     if (divas) {
       divas.actors[1].position.y = 0.1 - 11 * (1 - smooth(42.7, 45.1, t));

@@ -39,6 +39,23 @@ for(const lite of [false,true])test('Caldeira • articulated '+(lite?'mobile':'
     }
     for(const i of geo.index.array)assert.ok(i<position.count);
   }
+  // The actual portrait geometry, not a detached gaze marker, has to move.
+  for(const body of bodies){
+    const {position, fiber}=body.geometry.attributes;
+    const [lid, expression]=body.geometry.morphAttributes.position.slice(-2);
+    let lids=0, brows=0, corners=0;
+    for(let i=0;i<position.count;i++){
+      if(fiber.getZ(i)!==-1){
+        assert.equal(lid.getY(i),0);
+        assert.equal(expression.getX(i),0);
+      }else{
+        if(Math.abs(lid.getY(i))>.008) lids++;
+        if(position.getY(i)>8.55 && expression.getY(i)>.025) brows++;
+        if(position.getY(i)<8 && Math.abs(expression.getX(i))>.018) corners++;
+      }
+    }
+    assert.ok(lids>6 && brows>6 && corners>6);
+  }
   const motion=t=>{
     rig.update(t,score(t));
     return bodies.map(body=>body.skeleton.bones.map(b=>[...b.position,...b.quaternion,...b.scale]));
@@ -60,6 +77,23 @@ for(const lite of [false,true])test('Caldeira • articulated '+(lite?'mobile':'
     motion(198);
     assert.deepEqual(motion(t),contact);
   }
+  const face=bodies[0].morphTargetInfluences;
+  motion(16);
+  assert.ok(face.at(-1)>.25 && face.at(-2)<.1);
+  motion(16.21);
+  assert.equal(face.at(-1),0);
+  motion(17.92);
+  assert.ok(face.at(-2)>.98);
+  const eyelids=face.slice();
+  motion(75.85);
+  motion(17.92);
+  assert.deepEqual(face,eyelids);
+  // A soft response travels along the chain instead of locking every
+  // strand to the same phase throughout the impact.
+  motion(76.01);
+  const hair=bodies[0];
+  assert.ok(Math.abs(bend(hair,'veil00')-bend(hair,'veil04'))>.4);
+  assert.ok(Math.abs(bend(hair,'veil60')-bend(hair,'veil80'))>.015);
   motion(143);
   assert.ok(bend(bodies[0],"jaw")>.12);
   assert.equal(bend(bodies[1],"jaw"),0);

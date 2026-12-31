@@ -40,6 +40,27 @@ function mesh(read, spec, count, tris, index, winds = 0) {
     const idx=read(2)*3;
     fiber[idx]=(read(2)&65535)/65535;fiber[idx+1]=(read(2)&65535)/65535;fiber[idx+2]=-1;
   }
+  // Eyelids, brows and lip corners on the actual Mint portrait. The eyes
+  // are painted into the mesh so moving the old gaze bone alone did nothing.
+  // Rest-space masks are generated once, before skinning, for either LOD.
+  const lid = new Float32Array(count*3), tension = new Float32Array(count*3);
+  const lipY = [7.674,7.617,7.651][index];
+  const eyeX = [.535,.53,.465][index];
+  for(let k=0;k<pos.length;k+=3){
+    if(fiber[k+2]!==-1 || pos[k+2]<.45) continue;
+    const x=pos[k], y=pos[k+1], dx=Math.abs(x)-eyeX, dy=y-8.48;
+    const frontal=rise(pos[k+2],.45,.86);
+    const eye=frontal*(1-rise(Math.abs(dx),.18,.34))*(1-rise(Math.abs(dy),.091,.23));
+    lid[k+1]=-eye*(dy*.85+.039-.044*dx);
+    lid[k+2]=.024*eye;
+    const brow=frontal*(1-rise(Math.abs(dx),.23,.41))*windowed(dy,.08,.56,.16);
+    tension[k+1]=brow*(.084-.235*dx);
+    tension[k]=-brow*Math.sign(x)*.04;
+    const corner=frontal*windowed(Math.abs(x),.15,.62,.20)*(1-rise(Math.abs(y-lipY),.025,.18));
+    tension[k]+=.061*corner*Math.sign(x);
+    tension[k+1]+=.042*corner;
+    tension[k+2]=-.043*corner;
+  }
   const geo = new T.BufferGeometry();
   geo.setAttribute('fiber', new T.BufferAttribute(fiber,3));
   for (const [name, arr, size] of [
@@ -54,29 +75,56 @@ function mesh(read, spec, count, tris, index, winds = 0) {
   geo.morphTargetsRelative = true;
   geo.morphAttributes.position = [new T.BufferAttribute(cheek, 3)];
   if (winds) geo.morphAttributes.position.push(new T.BufferAttribute(wind, 3));
+  geo.morphAttributes.position.push(new T.BufferAttribute(lid,3),new T.BufferAttribute(tension,3));
   const mat = new T.MeshStandardMaterial({
     vertexColors: true,
     metalness: 0.12,
     roughness: 0.49,
     side: T.DoubleSide,
   });
-  const singing={value:0};
+  const singing={value:0}, closed={value:0}, gust={value:new T.Vector2()};
   mat.onBeforeCompile=shader=>{
     shader.uniforms.portrait={value:spec.maps[index]};
     shader.uniforms.locks={value:spec.maps[index+3]};
     shader.uniforms.tint={value:new T.Vector3(...[[.43,.57,.97],[1.26,.94,.62],[.32,.56,1.15]][index])};
     shader.uniforms.singing=singing;
-    shader.vertexShader='attribute vec3 fiber;varying vec3 lockUV;varying vec4 faceCoord;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nlockUV=fiber;faceCoord=vec4(position,skinWeight.y);');
-    shader.fragmentShader='uniform vec3 tint;uniform sampler2D locks;uniform sampler2D portrait;uniform float singing;varying vec4 faceCoord;varying vec3 lockUV;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    shader.uniforms.closed=closed;
+    shader.uniforms.gust=gust;
+    shader.uniforms.eyeX={value:eyeX};
+    shader.uniforms.skin={value:new T.Color([0xc37d67,0x844a34,0xd78c76][index])};
+    shader.vertexShader='uniform vec2 gust;attribute vec3 fiber;varying vec3 lockUV;varying vec4 faceCoord;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nlockUV=fiber;faceCoord=vec4(position,skinWeight.y);')
+      .replace('#include <skinning_vertex>',`
+        #include <skinning_vertex>
+        // Secondary bend along the loose lengths only, after skinning.
+        // Object-space waves preserve continuity across UV seams.
+        if(fiber.z>.5){
+          float lengthMask=1.-smoothstep(1.7,7.83,position.y);
+          vec2 bend=sin(vec2(1.7,2.1)*position.y+vec2(.73,.41)*position.z+position.x*1.6-gust.x);
+          transformed.xz+=bend*lengthMask*gust.y;
+        }
+      `);
+    shader.fragmentShader='uniform float closed,eyeX;uniform vec3 skin,tint;uniform sampler2D locks;uniform sampler2D portrait;uniform float singing;varying vec4 faceCoord;varying vec3 lockUV;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       if(lockUV.z<-.5){
         vec3 face=texture2D(portrait,lockUV.xy).rgb;
-        float lip=1.-smoothstep(.19,.42,abs(faceCoord.x));
-        float opening=1.-smoothstep(.04,.31,abs(faceCoord.w-.48));
-        vec3 enamel=mix(vec3(.048,.005,.008),vec3(.49,.328,.271),1.-smoothstep(.28,.35,faceCoord.w));
+        vec2 eye=vec2(abs(faceCoord.x)-eyeX,faceCoord.y-8.48);
+        float iris=length(eye*vec2(3.2,6.6));
+        float lid=closed*(1.-smoothstep(.76,1.32,iris));
+        float lashes=1.-smoothstep(.016,.052,abs(eye.y+.023-.86*eye.x*eye.x));
+        float front=smoothstep(.48,.90,faceCoord.z);
+        vec3 base=face;
+        face=mix(face,skin*(.71+.39*eye.y)*(1.-lashes*.89),lid);
+        vec2 gleam=eye-vec2(-.024,.018);
+        face+=vec3(.58,.42,.29)*(1.-closed)*(1.-smoothstep(.004,.023,length(gleam)));
+        face=mix(base,face,front);
+        float lip=1.-smoothstep(.213,.394,abs(faceCoord.x));
+        float opening=1.-smoothstep(.163,.358,abs(faceCoord.w-.495)+.84*faceCoord.x*faceCoord.x);
+        float teeth=smoothstep(.146,.19,faceCoord.w)*(1.-smoothstep(.308,.347,faceCoord.w+.38*faceCoord.x*faceCoord.x));
+        vec3 enamel=mix(vec3(.021,.002,.006),vec3(.48,.39,.30),teeth*lip);
+        enamel+=vec3(.126,.012,.014)*smoothstep(.46,.79,faceCoord.w);
         float roots=smoothstep(8.13,8.48,faceCoord.y-1.32*smoothstep(-.58,.91,faceCoord.z));
         face=mix(face,vec3(.014,.009,.012)*tint,roots);
-        diffuseColor.rgb=mix(face,enamel,lip*opening*smoothstep(.04,.54,singing)*smoothstep(.81,1.,faceCoord.z));
+        diffuseColor.rgb=mix(face,enamel,lip*opening*smoothstep(.03,.38,singing)*smoothstep(.81,1.,faceCoord.z));
       }
       if(lockUV.z>.5){
         vec3 hair=texture2D(locks,lockUV.xy).rgb;
@@ -107,7 +155,7 @@ function mesh(read, spec, count, tris, index, winds = 0) {
   const actor = new T.Group();
   actor.name = ['Ohra', 'Roux', 'Cendre'][index];
   actor.add(body);
-  return { actor, body, parts, singing };
+  return { actor, body, parts, singing, closed, gust };
 }
 function sample(clip, t, k) {
   if (t <= clip[0][0]) return clip[0][k];
@@ -119,7 +167,7 @@ function sample(clip, t, k) {
     }
   return clip.at(-1)[k];
 }
-function pose({ body, parts: b, singing }, i, t, s, clips, waves) {
+function pose({ body, parts: b, singing, closed, gust }, i, t, s, clips, waves) {
   const birth = [10.52, 43.53, 70.23][i],
     alive = rise(t, birth - 0.62, birth + 0.48);
   const rest = rise(t, 193.5, 198.03);
@@ -197,17 +245,28 @@ function pose({ body, parts: b, singing }, i, t, s, clips, waves) {
   body.morphTargetInfluences[0] = voice;
   if (!i)
     body.morphTargetInfluences[1] = Math.max(windowed(t, 32.74, 40.5, 1.31), windowed(t, 162.17, 172.5, 1.45));
-  turn('jaw', voice * 0.376, 0, 0);
-  const blink = Math.max(0, 1 - Math.abs(((t + i * 3.2) % 5.14) - 2.5) * 12);
-  b.gaze.scale.y = 0.004 + 0.996 * (1 - blink) * alive * (1 - rest);
+  // Let the brows carry the high notes. Jaw contacts remain
+  // tied to the isolated voice, not to the kick or the camera.
+  const high = rise(s.voicePitch || 0,55,76);
+  const feeling = clamp(voice*(.63+.4*high)+.23*chorus);
+  turn('jaw', voice * (.38+.055*high), 0, 0);
+  const blink = windowed((t+i*3.2)%5.14,2.38,2.61,.10);
+  const squeeze = Math.max(.76*chorus*feeling,.56*rise(pitch,.32,.88),.67*windowed(t,142.79,143.63,.32)*feeling);
+  closed.value = 1-(1-Math.max(blink,squeeze))*alive*(1-rest);
+  const expression=body.morphTargetInfluences;
+  expression[expression.length-2]=closed.value;
+  expression[expression.length-1]=feeling;
+  b.gaze.scale.y = 1-.996*closed.value;
   b.gaze.position.y = 8.48 - 7.44 - 0.086 * (1 - b.gaze.scale.y);
   b.gaze.position.x = 0.033 * Math.sin(t * 1.26) * alive;
   // Sixty spring channels baked with the armature. Interpolate on master
   // time so a seek, pause or missed frame cannot accumulate motion error.
-  function whip(event,index){
+  gust.value.set(t*7.1+i,alive*(1-rest)*(.05+.18*Math.abs(axis(5,.1))+.09*s.guitar));
+  const tilt=axis(1), lean=axis(3);
+  function whip(event,index,offset){
     if(!event)return 0;
     const {wave,a,amp,power}=event;
-    const at=Math.max(0,Math.min(wave.length-1,(a+.25)*60));
+    const at=Math.max(0,Math.min(wave.length-1,(a+.25-offset)*60));
     const lo=Math.floor(at),hi=Math.ceil(at);
     return (wave[lo][index]+(wave[hi][index]-wave[lo][index])*(at-lo))*power*(1-rise(a,amp-.12,amp));
   }
@@ -216,15 +275,22 @@ function pose({ body, parts: b, singing }, i, t, s, clips, waves) {
     const front=j>0&&j<=4;
     for(let k=0;k<5;k++){
       const lag=.048*k+.011*(j%4);
-      const curl=whip(last,j*5+k)+whip(next,j*5+k);
+      // Secondary locks lag behind the roots and recoil once. Keep the
+      // absolute time law so reversing a seek never leaves stale velocities.
+      const offset=(.0028*k+.0035*(j%5))*(1+.18*i);
+      const n=j*5+k;
+      const lead=whip(last,n,offset)+whip(next,n,offset);
+      const recoil=whip(last,n,offset+.068)+whip(next,n,offset+.068);
+      const curl=lead+(.047*k+.035)*(lead-recoil);
       const orbit=solo*Math.sin((t-lag-119+i*.25)*Math.PI*2/1.34);
       const breeze=(alive+.08)*(1-rest)*(.034+.048*s.fine+.046*s.guitar)*Math.sin(4*t-j-k*.69);
-      const swing=(front?-.65:1)*curl+.27*orbit+(j===0?.34:.09)*arch;
+      const drift=(axis(1,lag+.034)-tilt)*.13;
+      const swing=(front?-.65:1)*curl+.27*orbit+(j===0?.34:.09)*arch+drift;
       const spread=axis(6,lag);
       turn('veil'+j+k,
         swing*[.64,.54,.30,.15,.07][k]+breeze,
-        k<2?roll*.13:0,
-        side*(spread*.13+Math.abs(curl)*.043)+breeze-roll*.093+.19*orbit);
+        roll*.13*(1-.23*k)+side*(lead-recoil)*.074,
+        side*(spread*.11+Math.abs(curl)*.043)+breeze-roll*.093+.19*orbit+.09*(axis(3,lag)-lean));
     }
   }
 }

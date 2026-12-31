@@ -28,8 +28,11 @@ function molten() {
       float vein=smoothstep(.04,.44,1.-abs(v.x-.5)*2.);
       float intensity=clamp(.65+flow*.63-abs(v.x-.5)*.8,0.,1.3);
       if(v.y>reach+.024*flow || vein<.01)discard;
-      vec3 c=mix(vec3(.015,.006,.009),vec3(1.3,.085,.003),min(1.,heat*intensity*vein));
-      c+=vec3(.39,.58,.13)*max(0.,heat*intensity-.65)*vein;
+      vec2 q=vec2(v.x*6.+flow*.7,v.y*58.-t*3.);
+      float crust=n(q)+.45*n(q*2.7)+.21*n(q*6.3);
+      float molten=vein*(1.-.84*smoothstep(.72,1.12,crust));
+      vec3 c=mix(vec3(.019,.007,.01),vec3(1.6,.089,.001),min(1.,heat*intensity*molten));
+      c+=vec3(.39,.58,.13)*max(0.,heat*intensity-.58)*molten;
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -37,7 +40,107 @@ function molten() {
   });
 }
 
+// A staggered fan of molten filaments. Shared indexed strips are extruded
+// along ballistic arcs in the vertex shader, so no frame history is needed.
+function fountains(mountain, lite) {
+  const count = lite ? 38 : 82,
+    steps = lite ? 16 : 26;
+  const samples = [],
+    indices = [];
+  for (let i = 0; i < count; ++i) {
+    for (let j = 0; j <= steps; ++j) {
+      const k = samples.length / 3;
+      samples.push(i, j / steps, -1, i, j / steps, 1);
+      if (j < steps) indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+    }
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(samples, 3));
+  geo.setIndex(indices);
+  const age = { value: 0 };
+  const jets = new T.Mesh(
+    geo,
+    new T.ShaderMaterial({
+      uniforms: { age },
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      blending: T.AdditiveBlending,
+      forceSinglePass: true,
+      vertexShader: `
+      uniform float age;varying vec4 jet;
+      void main(){
+        float i=position.x;
+        float a=i*2.39996;
+        float layer=mod(i,3.);
+        float launch=.22*(1.+cos(i*13.53))+layer*.44;
+        float speed=11.+5.5*cos(i*6.86);
+        float lift=12.8+5.*sin(i*4.68);
+        float u=max(0.,age-launch);
+        float trailing=position.y*min(u,1.56);
+        float t=u-trailing;
+        float r=.64+speed*t+.09*sin(i+t*13.)*t;
+        float y=t*(lift-7.*t);
+        vec3 p=vec3(cos(a)*r,y,sin(a)*r*.62);
+        vec2 ortho=normalize(vec2(14.*t-lift,cos(a)*speed+.0001));
+        p.xy+=ortho*position.z*mix(.118,.64,position.y)*(1.+.38*sin(7.*i));
+        jet=vec4(position.z,position.y,t,i);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+      }
+    `,
+      fragmentShader: `
+      uniform float age;varying vec4 jet;
+      ${noise}
+      void main(){
+        float v=n(vec2(jet.w,jet.z*41.));
+        float hot=(1.-jet.y)*(1.-smoothstep(.88,2.54,jet.z));
+        float edge=max(0.,1.-abs(jet.x));
+        float flame=edge*edge*(.5+v)*smoothstep(0.,.11,jet.z)*(1.-smoothstep(4.,4.53,age));
+        vec3 c=mix(vec3(.82,.024,.002),vec3(2.,.68,.105),hot*edge);
+        gl_FragColor=vec4(c,flame*hot);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+    })
+  );
+  jets.name = 'Gerbes';
+  jets.frustumCulled = false;
+  jets.position.y = 15;
+  mountain.add(jets);
+  const glow = new T.Mesh(
+    new T.PlaneGeometry(1, 1),
+    new T.ShaderMaterial({
+      uniforms: { power: { value: 0 } },
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      vertexShader,
+      fragmentShader: `
+      varying vec2 v;uniform float power;
+      void main(){
+        float r=length(v-.5)*2.;
+        float halo=pow(max(0.,1.-r),2.);
+        gl_FragColor=vec4(vec3(.97,.33,.06),halo*power);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+    })
+  );
+  glow.position.set(0, 18, 5);
+  mountain.add(glow);
+  return (time, power, blast, enabled) => {
+    jets.visible = enabled && time > 0 && time < 4.53;
+    age.value = time;
+    glow.visible = enabled && power > 0;
+    glow.scale.set(21 + 28 * blast, 25 + 9 * blast, 1);
+    glow.material.uniforms.power.value = 0.38 * power + 0.24 * blast;
+  };
+}
+
 function eruption(mountain, lite) {
+  const jets = fountains(mountain, lite);
   // Incandescent turbulent column and overlapping inclined spires
   const fire = new T.Group();
   mountain.add(fire);
@@ -53,7 +156,9 @@ function eruption(mountain, lite) {
       p=position;
       float y=p.y;
       float w=.78+.44*n(vec2(1.35*p.x+y*3.,y*9.-t*2.9))+.16*sin(y*13.-t);
+      w*=(.49+.44*smoothstep(.02,.58,y)+.12*sin(y*14.-t*3.))*(1.-.7*smoothstep(.48,1.,y));
       p.xz*=w;
+      p.x+=y*.28*sin(y*27.-t*4.+position.z*7.);
       p.x+=.24*sin(y*5.+t*.6)*y;
       p.y+=y*y*.24*sin(9.*p.x+8.*p.z+t*3.);
       side=abs(dot(normalize(normalMatrix*normal),vec3(0.,0.,1.)));
@@ -65,9 +170,11 @@ function eruption(mountain, lite) {
     void main(){
       vec2 uv=vec2(p.x*4.+p.y*2.,p.y*6.-t*3.);
       float a=n(uv)+.43*n(uv*2.3)+.21*n(uv*5.7);
-      float glow=max(.03,side*.6+a*.68-.74*p.y);
-      vec3 c=mix(vec3(.09,.008,.003),vec3(1.6,.15,.003),smoothstep(.15,.83,glow));
-      c+=vec3(1.6,1.3,.44)*smoothstep(.9,1.65,glow);
+      float crust=n(uv*vec2(4.,2.)+.54*a);
+      if(p.y>.4+.42*a+.19*crust)discard;
+      float glow=max(.03,side*.27+a*.81-.87*p.y+.34*crust+.15);
+      vec3 c=mix(vec3(.019,.005,.009),vec3(1.95,.104,.001),smoothstep(.34,.95,glow));
+      c+=vec3(1.6,1.3,.44)*smoothstep(.93,1.47,glow);
       gl_FragColor=vec4(c*heat,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -91,7 +198,7 @@ function eruption(mountain, lite) {
   sparks.frustumCulled = false;
   sparks.position.y = 15;
   mountain.add(sparks);
-  const ejecta = new T.InstancedMesh(sparks.geometry,sparks.material,(lite?42:88)*7);
+  const ejecta = new T.InstancedMesh(sparks.geometry, sparks.material, (lite ? 42 : 88) * 7);
   ejecta.name = 'Finale';
   ejecta.frustumCulled = false;
   ejecta.position.y = 15;
@@ -127,12 +234,13 @@ function eruption(mountain, lite) {
       void main(){
        vec2 pos=(p.xy+vec2(.4,.1)*p.z)*1.9-vec2(.01,.08)*at;
        float w=.52*n(pos*2.)+.28*n(pos*4.1)+.14*n(pos*9.3)+.07*n(pos*18.6);
-       float d=w*.83+l*.53;
-       float alpha=smoothstep(.35,1.18,rim*.9+.77*w)*.87;
-       vec3 c=mix(vec3(.009,.009,.023),vec3(.15,.175,.24),d*d);
-       c+=vec3(.74,.12,.021)*heat*max(.15,1.-age)*max(.09,.87-p.y)*d;
-       c+=vec3(.27,.118,.053)*heat*pow(max(0.,1.-rim),2.)*d;
-       gl_FragColor=vec4(c,alpha);
+       float d=w*.98+l*.42;
+       float alpha=smoothstep(.42,1.16,rim*.87+.89*w)*.93;
+       float cool=smoothstep(.22,.74,age+.33*p.y+.45*(.5-w));
+       vec3 c=mix(vec3(.008,.006,.014),vec3(.11,.121,.155),d*d);
+       c+=vec3(.72,.098,.021)*heat*(1.-.94*cool)*max(.08,.76-p.y)*d;
+       c+=vec3(.36,.067,.017)*heat*pow(max(0.,1.-rim),2.)*d;
+       gl_FragColor=vec4(c,alpha*mix(.71,1.,cool));
        #include <tonemapping_fragment>
        #include <colorspace_fragment>
       }`,
@@ -142,40 +250,47 @@ function eruption(mountain, lite) {
   clouds.position.set(0, 14.4, -1.7);
   mountain.add(clouds);
   const o = new T.Object3D();
+  clouds.name = 'Cendres';
   return (t, s) => {
     const rupture = smooth(162.6, 164.1, t),
       release = smooth(183.8, 189.13, t);
-    const pulse = [32.71,75.85,108.21].reduce((v,start)=>v+smooth(start,start+.45,t)*(1-smooth(start+5,start+10,t)),0);
-    const age=t-198.03;
-    const blast=smooth(0,.24,age)*(1-smooth(1.13,4.37,age));
-    const power = (rupture + .76*pulse) * (1 - release) + 1.18*blast;
-    ejecta.visible = s.fire !== false && age>0 && t<202.56;
-    if(ejecta.visible){
-      o.rotation.set(0,0,0);
+    const pulse = [32.71, 75.85, 108.21].reduce(
+      (v, start) => v + smooth(start, start + 0.45, t) * (1 - smooth(start + 5, start + 10, t)),
+      0
+    );
+    const age = t - 198.03;
+    const blast = smooth(0, 0.24, age) * (1 - smooth(1.13, 4.37, age));
+    const power = (rupture + 0.76 * pulse) * (1 - release) + 1.18 * blast;
+    jets(age, power, blast, s.fire !== false);
+    ejecta.visible = s.fire !== false && age > 0 && t < 202.56;
+    if (ejecta.visible) {
+      o.rotation.set(0, 0, 0);
       // Seven samples along each ballistic trail, evaluated directly on seek.
-      for(let j=0;j<ejecta.count;j++){
-        const i=Math.floor(j/7), a=i*2.4, tail=j%7;
-        const u=Math.max(0,age-.025*tail-.19*(1+sin(i*14)));
-        const r=(8+5*cos(i*24))*u;
-        const y=u*(17+8*sin(i*7.7)-7*u);
-        o.position.set(cos(a)*r,y,sin(a)*r*.58);
-        o.scale.setScalar((.26-.029*tail)*smooth(0,.06,u)*smooth(-11,0,y));
+      for (let j = 0; j < ejecta.count; j++) {
+        const i = Math.floor(j / 7),
+          a = i * 2.4,
+          tail = j % 7;
+        const u = Math.max(0, age - 0.025 * tail - 0.19 * (1 + sin(i * 14)));
+        const r = (8 + 5 * cos(i * 24)) * u;
+        const y = u * (17 + 8 * sin(i * 7.7) - 7 * u);
+        o.position.set(cos(a) * r, y, sin(a) * r * 0.58);
+        o.scale.setScalar((0.26 - 0.029 * tail) * smooth(0, 0.06, u) * smooth(-11, 0, y));
         o.updateMatrix();
-        ejecta.setMatrixAt(j,o.matrix);
-        ejecta.setColorAt(j,c.setRGB(1,.05+.85*Math.exp(-u-.42*tail),.02));
+        ejecta.setMatrixAt(j, o.matrix);
+        ejecta.setColorAt(j, c.setRGB(1, 0.05 + 0.85 * Math.exp(-u - 0.42 * tail), 0.02));
       }
-      ejecta.instanceMatrix.needsUpdate=ejecta.instanceColor.needsUpdate=true;
+      ejecta.instanceMatrix.needsUpdate = ejecta.instanceColor.needsUpdate = true;
     }
     const scale = power * (0.57 + 0.35 * smooth(164, 173, t) + 0.08 * s.bass);
     fire.visible = s.fire !== false && power > 0;
-    fire.scale.set(3.35 * power, 19 * scale * (1+.16*s.kick), 2.4 * power);
+    fire.scale.set((4.9 + 1.85 * blast) * power, 14.4 * scale * (1 + 0.16 * s.kick), 3.1 * power);
     material.uniforms.t.value = t;
     material.uniforms.heat.value = 0.76 + 0.24 * s.pressure;
     cloudMat.uniforms.heat.value = power;
+    // The ash front expands far beyond the jets, then lingers over the rim.
+    const ash = smooth(0.03, 1.57, age);
     cloudMat.uniforms.at.value = t;
-    const h =
-      (0.32 + 0.52 * smooth(32.7, 40, t) + 0.42 * smooth(75.85, 84, t) + 2.32 * rupture) *
-      (1 - 0.55 * smooth(187, 202, t));
+    const h = (0.32 + 0.52 * smooth(32.7, 40, t) + 0.42 * smooth(75.85, 84, t) + 2.32 * rupture) * (1 - 0.55 * smooth(187, 202, t));
     clouds.visible = s.fire !== false;
     for (let i = 0; i < clouds.count; i++) {
       const a = i * 2.39,
@@ -183,6 +298,18 @@ function eruption(mountain, lite) {
         w = h * (0.25 + q * 0.9) * (0.88 + 0.21 * sin(a * 22)) * Math.min(1, (1 - q) * 6, q * 7);
       o.scale.set(w * 1.28, w, w);
       o.position.set(h * (q * cos(a + t * 0.3) * 1.95 + q * q * 1.29), q * h * 6.4, h * (q * sin(a) * 1.29 - 0.6));
+      if (age > 0) {
+        const trunk = i % 6 === 0,
+          edge = i % 3 === 0;
+        const u = smooth(0.13 + 0.12 * cos(a), 1.03 + 0.29 * sin(a), age);
+        const radial = trunk ? 0.94 : (edge ? 1.5 : 6.4) + u * (edge ? 11 : 3.4) * (0.84 + 0.19 * sin(17 * a));
+        const rise = trunk ? 1.4 + (11.7 * i) / clouds.count : (edge ? 2.9 : 10.1) + age * 1.35 + sin(a * 15.3) * 2.7;
+        const billow = u * (trunk ? 3.55 : edge ? 2.92 : 5.8) * (0.83 + 0.16 * cos(a * 8.6));
+        o.position.x += u * (radial * cos(a) - o.position.x) + 0.37 * age * ash;
+        o.position.y += u * (rise - o.position.y);
+        o.position.z += u * (radial * 0.52 * sin(a) - o.position.z - (edge ? 0 : 4));
+        o.scale.set(w * 1.28 + billow * 1.3, w + billow, w + billow);
+      }
       o.rotation.set(a, q * 3, t * 0.11);
       o.updateMatrix();
       clouds.setMatrixAt(i, o.matrix);
@@ -196,10 +323,10 @@ function eruption(mountain, lite) {
           f = (t - 162.74) / d - i / sparks.count;
         const u = f - Math.floor(f),
           shot = t - u * d;
-        const airborne = [32.71,75.85,108.21,162.14].some(start=>shot>start&&shot<start+(start===162.14?27:10));
-        const r = power*(0.1 + 0.056 * cos(i * 4.1)) * Math.min(1, u * 7, (1 - u) * 7);
+        const airborne = [32.71, 75.85, 108.21, 162.14, 198.03].some(start => shot > start && shot < start + (start === 162.14 ? 27 : 10));
+        const r = power * (0.1 + 0.056 * cos(i * 4.1)) * Math.min(1, u * 7, (1 - u) * 7);
         const speed = 5.3 + sin(i * 7.2) * 2.8,
-          peak = power*(10.6 + cos(i * 8.15) * 5.12);
+          peak = power * (10.6 + cos(i * 8.15) * 5.12);
         o.position.set(cos(a) * speed * u * d, 4 * u * (1 - u) * peak - 3 * u, sin(a) * speed * u * d);
         o.scale.setScalar(airborne ? r : 0);
         o.scale.y *= 1 + Math.abs(1 - 2 * u) * 2;
@@ -248,8 +375,7 @@ export async function createVolcano(lite = false) {
     shader.uniforms.flame = heat;
     shader.uniforms.at = at;
     shader.vertexShader =
-      'varying vec3 ridge;\n' +
-      shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nridge=position;');
+      'varying vec3 ridge;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nridge=position;');
     shader.fragmentShader =
       'varying vec3 ridge;uniform float flame,at;\n' +
       noise +
@@ -323,10 +449,10 @@ export async function createVolcano(lite = false) {
     for (const [m, c] of animated) pose(m, c, t);
     let id = 0;
     for (const slab of slabs) {
-      const split=smooth(198.03,198.75,t);
-      slab.position.x*=1+.58*split;
-      slab.position.z*=1+.58*split;
-      slab.position.y+=split*(1-smooth(198.75,200.8,t))*(1.8+sin(id));
+      const split = smooth(198.03, 198.75, t);
+      slab.position.x *= 1 + 0.58 * split;
+      slab.position.z *= 1 + 0.58 * split;
+      slab.position.y += split * (1 - smooth(198.75, 200.8, t)) * (1.8 + sin(id));
       slab.updateMatrix();
       const p = slab.geometry.attributes.position;
       for (let j = 0; j < p.count; j++) {
@@ -344,9 +470,10 @@ export async function createVolcano(lite = false) {
       m.visible = t >= start;
       u.t.value = t;
       u.reach.value = i < 0 ? 1 : smooth(start, start + 6.6, t) * 1.03;
-      const die = i > 0 ? 1 - smooth(186, 197.9, t) : 1;
+      const finale = smooth(198.03, 198.67, t) * (1 - smooth(200, 202.56, t));
+      const die = i > 0 ? finale + 1 - smooth(186, 197.9, t) : 1;
       u.heat.value =
-        (0.58 + pressure + charge * 0.26 + 0.25 * smooth(162.14, 163.7, t)) *
+        (0.58 + 0.68 * finale + pressure + charge * 0.26 + 0.25 * smooth(162.14, 163.7, t)) *
         die *
         (1 - 0.54 * (smooth(139, 141, t) - smooth(151.35, 158, t)));
       if (m.name === 'Fente') u.heat.value += 0.78 * smooth(162.14, 162.6, t);
