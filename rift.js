@@ -38,7 +38,7 @@ import { outputTime, settings, suggestDelay } from './sync.js';
 let draft, openStudio;
 import { Clock } from './audio.js';
 import { Session, geometry, directionAngle, target } from './orbs.js';
-import { ready, equip, render, prepareGame, paceFrame, preloadScenes, loadCaldera } from './tunnel.js';
+import { ready, equip, render, prepareGame, paceFrame, preloadScenes, loadFactory, loadCaldera } from './tunnel.js';
 const $ = id => document.getElementById(id);
 const audio = new AudioContext(),
   clock = new Clock(audio);
@@ -107,7 +107,7 @@ async function read(path, id = current.track, signal) {
   if (!r.ok) throw Error(path);
   return r;
 }
-const hasVoyage = id => id === 'myboy' || id === 'boss1' || id === 'finalbattle' || id === 'attraction2';
+const hasVoyage = id => id === 'roboticdancebattle' || id === 'myboy' || id === 'boss1' || id === 'finalbattle' || id === 'attraction2';
 async function generated(mode, id = current.track, music = buffer, sha = current.audio.sha256) {
   if (!(mode === 'voyage' && hasVoyage(id)) && !['accessible', 'normal', 'expert', 'rift', 'reference'].includes(mode)) throw Error('Difficulté inconnue');
   const orchestrated = hasVoyage(id) && mode !== 'reference';
@@ -128,6 +128,7 @@ async function generated(mode, id = current.track, music = buffer, sha = current
 let lines;
 async function loadTrack(id, signal) {
   if (id === 'myboy') await loadCaldera();
+  if(id==='roboticdancebattle') await loadFactory();
   if (id === 'finalbattle') {loadSentinels();loadSanctuary()}
   if (id === 'boss1') { loadCity(); loadMetropolis(); }
   if (!lines) {
@@ -251,7 +252,7 @@ hand.onchange = () => {
 hand.onchange();
 song.addEventListener('lengthchange', () => { if (current) showBest(); });
 const record = (short = false) =>
-  (current.edition === 101 ? 'way.rift.v101.' : current.edition === 80 ? 'way.rift.v80.' : current.edition === 69 ? 'way.rift.v69.' : current.edition === 51 ? 'way.rift.v51.' : 'way.rift.v43.') +
+  (current.edition === 110 ? 'way.rift.v110.' : current.edition === 101 ? 'way.rift.v101.' : current.edition === 80 ? 'way.rift.v80.' : current.edition === 69 ? 'way.rift.v69.' : current.edition === 51 ? 'way.rift.v51.' : 'way.rift.v43.') +
   current.track +
   '.' +
   (current.variant || current.difficulty) +
@@ -1270,10 +1271,11 @@ try {
   try {
     const battle = ['#finalbattle','#finalbattle-voyage'].includes(location.hash);
     const caldera = ['#myboy','#myboy-voyage'].includes(location.hash);
-    const direct = caldera || battle || ['#attraction2','#attraction2-voyage', '#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
-    if (direct && !['#myboy-voyage','#voyage','#attraction2-voyage','#finalbattle-voyage'].includes(location.hash)) select.value = 'normal';
+    const factory = ['#roboticdancebattle','#roboticdancebattle-voyage'].includes(location.hash);
+    const direct = factory || caldera || battle || ['#attraction2','#attraction2-voyage', '#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
+    if (direct && !['#roboticdancebattle-voyage','#myboy-voyage','#voyage','#attraction2-voyage','#finalbattle-voyage'].includes(location.hash)) select.value = 'normal';
     else if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
-    await choose(caldera ? 'myboy' : battle ? 'finalbattle' : location.hash.startsWith('#attraction2') ? 'attraction2' : direct ? 'boss1' : [...song.options].find(o => o.value === localStorage.riftSong)?.value || 'boss1');
+    await choose(factory ? 'roboticdancebattle' : caldera ? 'myboy' : battle ? 'finalbattle' : location.hash.startsWith('#attraction2') ? 'attraction2' : direct ? 'boss1' : [...song.options].find(o => o.value === localStorage.riftSong)?.value || 'boss1');
     if (direct && !['#chrono','#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   } catch {
     if (select.value === 'voyage') select.value = 'normal';

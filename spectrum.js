@@ -9,6 +9,7 @@ export function band(spectrum, time, channel) {
 }
 
 export const palette = {
+  roboticdancebattle: ['#ff9442','#58eaff'],
   myboy: ['#ff8752','#a3ccff'],
   boss1: ['#1edcff', '#ff475f'],
   boss3: ['#ff9140', '#ed42ff'],

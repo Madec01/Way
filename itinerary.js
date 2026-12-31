@@ -1,6 +1,15 @@
 // Cue anchors in seconds for the eight masters. Snap to a nearby drop first,
 // otherwise use the closest beat. Each row describes a different stretch of road.
 const atlas = {
+  roboticdancebattle: [
+    [0,'Un seul cœur orange','city','68bbff','ff921c'],
+    [30.082,'Le pas interdit','forge','ff8832','8abcff'],
+    [44.968,'Le solo','bridge','ff8921','50ffea'],
+    [72.8,'Hello ?','city','8fffec','ffc159'],
+    [111.928,'La révolte','forge','ff5523','94ffed'],
+    [139.56,'Adieux en cascade','bridge','ff6083','ffbf61'],
+    [156.492,'La révolution du groove','city','ff5386','ffbf69'],
+  ],
   myboy: [
     [0, 'La falaise', 'island', '7489be', 'ffc398'],
     [32.71, 'La fracture', 'lava', 'ff461c', 'ffbc70'],

@@ -1,0 +1,9 @@
+<meta name="viewport" content="width=device-width"><style>body{margin:0;background:#111}canvas{width:100%;height:100%}</style><canvas id="factoryScene"></canvas>
+<script type="module">
+import {stage} from './factory110.js';
+const q=new URLSearchParams(location.search);
+const world=await stage(factoryScene,q.has('lite'),q.has('neutral'));
+world.web.setSize(innerWidth,innerHeight,false);
+window.draw=(t)=>world.draw(t,innerWidth/innerHeight,q.get('mode')||'stable',0,.9);
+window.world=world;draw(+q.get('t')||0);
+</script>

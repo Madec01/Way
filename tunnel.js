@@ -261,6 +261,11 @@ function resonance(t, spectrum, walls, edge, bright) {
 
 // One track at a time. These panoramas are generated from the same
 // landmark meshes by bake-scenes.cjs, including on WebGL-free devices.
+let factory, loadingFactory;
+export function loadFactory(){
+  return loadingFactory ??= import('./factory110.js').then(m=>m.backdrop(document.getElementById('quality').value==='lite'))
+    .then(draw=>{factory=draw}).catch(error=>{loadingFactory=null;throw error});
+}
 let caldera, loadingCaldera;
 export function loadCaldera(){
   return loadingCaldera ??= import('./myboy-world.js')
@@ -1650,10 +1655,12 @@ export function render(
     energy.pull = clamp(1 + energy.scene.age / 1.6) ** 2;
   }
   document.getElementById('calderaScene').hidden = track!=='myboy' || !caldera || !!energy.viewportWidth;
-  if(track==='myboy' && caldera){
+  const robots=track==='roboticdancebattle' && factory;
+  document.getElementById('factoryScene').hidden=!robots || !!energy.viewportWidth;
+  if(robots || (track==='myboy' && caldera)){
     const mode = fullTurn ? 'immersive' : reduced ? 'off' : energy.boss?.mode ?? document.getElementById('autoMotion').value;
     const turn = fullTurn ? (energy.spin ?? 0) + energy.roll : mode==='soft' ? energy.roll : 0;
-    caldera(c,W,H,local,mode,limited,energy.viewportWidth,turn);
+    (robots||caldera)(c,W,H,local,mode,limited,energy.viewportWidth,turn);
     const shade=c.createLinearGradient(0,0,0,H);
     shade.addColorStop(0,'#06092135');
     shade.addColorStop(.33,'#06092118');
@@ -1663,7 +1670,7 @@ export function render(
   } else portal(local, beats, fx, preview, spectrum, track, energy, notes);
   if (!preview && !energy.symphony && spectrum?.lights && !energy.fixed && !energy.pilot) skyline(spectrum.lights, local, energy);
   if (energy.pilot || energy.live) return;
-  if(track!=="myboy"&&energy.boss)pulseCity(c,W,H,t,energy.boss,energy.trance,reduced);
+  if(!robots&&track!=="myboy"&&energy.boss)pulseCity(c,W,H,t,energy.boss,energy.trance,reduced);
   if (energy.scene?.gate) gateway(energy.scene, energy.fixed || reduced);
   else {
     const cue=fx.find(e=>e.type==='portal'&&t>=e.time-1.6&&t<e.time+.65);
@@ -1797,7 +1804,7 @@ export function render(
 }
 
 export function previewWorld({track,beats,fx,spectrum}, t) {
-  if(track==='myboy')return false;
+  if(track==='myboy'||track==='roboticdancebattle')return false;
   if (reduced || document.getElementById('quality').value === 'lite') return false;
   if (!prepared) prepareGame();
   const m = music(t, beats, fx);

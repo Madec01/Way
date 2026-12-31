@@ -6,6 +6,7 @@ export const catalog = {
   boss1: [130, '2:27', 'Cyberpunk'],
   attraction2: [131, '2:46', 'Planant'],
   finalbattle: [136, '4:07', 'Épique'],
+  roboticdancebattle: [129, '3:08', 'Groove'],
   myboy: [178, '3:22', 'Volcanique']
 };
 const experiences = {

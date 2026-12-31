@@ -36,7 +36,7 @@ const assert = require('node:assert/strict');
     await p.tap('#musics');
     const list = await p.locator('#albums b').allTextContents();
     console.log('Library', list);
-    assert.deepEqual(list, ['Boss 1', 'Attraction 2', 'Final Battle Drop', 'My Boy']);
+    assert.deepEqual(list, ['Boss 1', 'Attraction 2', 'Final Battle Drop', 'My Boy', 'Robotic Dance Battle']);
     await p.locator('#albums .album').filter({ hasText: 'My Boy' }).tap();
     await p.waitForFunction(() => song.value === 'myboy' && !document.getElementById('sheetPlay').disabled);
     await p.tap('#sheetPlay');

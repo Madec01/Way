@@ -1,0 +1,14 @@
+{
+  lite: false,
+  minimumMetres: 6.514169512195053,
+  peakTriangles: 68096,
+  outer: 359.99998239990595,
+  inner: -180.00001991294008
+}
+{
+  lite: true,
+  minimumMetres: 6.514169512195053,
+  peakTriangles: 42504,
+  outer: 359.99998239990595,
+  inner: -180.00001991294008
+}
