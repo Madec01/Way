@@ -1598,7 +1598,7 @@ export function render(
     canvas.height = Math.round(H * scale);
   }
   c.setTransform(scale, 0, 0, scale, 0, 0);
-  const fullTurn=!preview && !energy.pilot && barrelWorld(track) && immersive();
+  const fullTurn=!preview && !energy.pilot && barrelWorld(track) && (immersive() || energy.boss?.mode==='immersive');
   if (!preview && reduced && !fullTurn) energy = { ...energy, fixed: document.getElementById('autoMotion').value === 'off' };
   if (!preview && (!reduced||fullTurn)) {
     const mode = fullTurn ? 'immersive' : energy.pilot ? 'stable' : energy.boss?.mode ?? document.getElementById('autoMotion').value;

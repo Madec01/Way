@@ -1,4 +1,5 @@
 """Orphéon. Independent press, underside street, lock gates, register and seal."""
+from math import atan, sqrt
 from mathutils import Matrix
 exec((root/'offline/orch89-art.py').read_text().split('def hall')[0])
 def body(name):
@@ -157,3 +158,23 @@ for x,y,w,h in [(-3,0,5,39),(1,3,3,42),(4,-4,4,28)]:
         prism('Étage',x,y+i*h/10,0,w+.36,.43,7.44,0,g)
         prism('Verrière',x,y+.56+i*h/10,3.71,w*.75,.18,.11,2 if i%3 else 5,g)
     rod(g,(x,y+h/2,0),(x,y+h/2+6,0),.17,1)
+# Two bowed half strings meet at the jaw. All clip samples use a shared apex.
+g=body('pince')
+pull=[(0,0),(.18,.19),(.44,1),(.48,-.41),(.56,.28),(.65,-.16),(.78,.089),(.91,-.045),(1,0)]
+for j in range(3):
+    y=2.57+j*.41
+    for side in (-1,1):
+        half=5.9
+        cable=pivot('Corde '+str(j),'pluck'+str(j),(half*side,y,0),[
+          (f,Z,(0,0,-side*atan(v*.81/half)),(sqrt(1+(v*.81/half)**2),1,1)) for f,v in pull],g)
+        rod(cable,(side*half,y,0),(0,y,0),.048,2 if j==0 else 1)
+        disc(g,side*half,y,0,.24,7)
+h=clip('Pince','jaw',g,(0,4.2,0),[(0,Z,Z),(.2,(0,-.8,0),Z),(.56,(0,.07,0),Z),(.74,(0,.48,0),(0,0,.64)),(1,Z,Z)])
+prism('Étrier',0,4.54,0,1.1,1.64,.8,0,h)
+for k in [-1,1]:
+    rod(h,(k*.46,4.15,0),(k*.2,3.54,0),.11,1)
+    disc(h,k*.42,4.26,.4,.21,4)
+    rod(g,(k*6.7,-2,0),(k*5.77,3.91,0),.29,1)
+    rod(g,(k*5.77,3.91,0),(k*.43,5.51,0),.22,6)
+    prism('Came',k*3.1,4.87,0,1.22,.84,.82,4,g)
+    disc(g,k*3.1,4.87,.51,.5,1)

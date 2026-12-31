@@ -187,7 +187,7 @@ async function choose(id) {
     const { level, music } = await loadTrack(id, signal);
     if (signal.aborted) return;
     if (!localStorage.riftCamera26 && localStorage.riftAutoMotion !== 'off')
-      setCamera(level.difficulty === 'accessible' ? 'stable' : 'immersive');
+      setCamera(level.difficulty === 'accessible' && !barrelWorld(id) ? 'stable' : 'immersive');
     if(id==='finalbattle'){
       prepareCourt(level.fx);
       await loadSanctuary();
@@ -1228,7 +1228,9 @@ function frame() {
     stage.extra = power.extra;
     if(bossPulse){
       const mode=$('cityRoll').value;
-      const rotation=barrelWorld(level.track)?cameraMode(camera.value,mode):mode==='auto'||camera.value==='off'||camera.value==='stable'?camera.value:mode;
+      const rotation=barrelWorld(level.track)
+        ? cameraMode(camera.value,mode)
+        : mode==='auto'||camera.value==='off'||camera.value==='stable'?camera.value:mode;
       bossPulse.frame(lastDraw,session.notes,stage,{soft:.42,normal:.85,full:1.24}[$('cityGain').value],rotation,
         matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
