@@ -204,7 +204,7 @@ load().catch(err => {
 async function warmCache(lite) {
   await navigator.serviceWorker.register('./sw.js');
   await navigator.serviceWorker.ready;
-  const variant = lite ? 'divas100lite' : 'divas100';
+  const variant = lite ? '-Lite' : '';
   for (const file of [
     'music.mp3',
     'sync.json',
@@ -213,8 +213,7 @@ async function warmCache(lite) {
     'banks105.json','geology105.json','basalt.webp','melt.webp','embers.webp',
     'magma.bin',
     'magma.json',
-    variant + '.json',
-    variant + '.bin',
+    ...['Ohra','Roux','Cendre'].map(name=>'models/'+name+variant+'.glb'),
   ]) {
     const response = await fetch('tracks/myboy/' + file, { cache: 'force-cache' });
     await response.blob();

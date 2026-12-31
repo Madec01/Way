@@ -266,16 +266,30 @@ export function loadFactory(){
   return loadingFactory ??= import('./factory110.js').then(m=>m.backdrop(document.getElementById('quality').value==='lite'))
     .then(draw=>{factory=draw}).catch(error=>{loadingFactory=null;throw error});
 }
-let caldera, loadingCaldera;
+let caldera, loadingCaldera, calderaLite, calderaGeneration=0;
+export function closeCaldera(){
+  calderaGeneration++;
+  caldera?.dispose?.();
+  caldera=loadingCaldera=null;
+}
 export function loadCaldera(){
+  const lite=document.getElementById('quality').value==='lite';
+  if(loadingCaldera && lite!==calderaLite)closeCaldera();
+  const generation=calderaGeneration;
+  calderaLite=lite;
   return loadingCaldera ??= import('./myboy-world.js')
-    .then(m=>m.backdrop(document.getElementById('quality').value==='lite'))
-    .then(draw=>{caldera=draw})
+    .then(m=>m.backdrop(lite))
+    .then(draw=>{
+      if(generation===calderaGeneration)caldera=draw;
+      else draw.dispose();
+    })
     .catch(async err=>{
       console.warn('Caldeira 3D indisponible',err);
       const cover=new Image();
       cover.src='tracks/myboy/cover.webp';
       await cover.decode().catch(()=>{});
+      if(generation!==calderaGeneration)return;
+      loadingCaldera=null;
       caldera=(ctx,w,h)=>{
         const d=Math.max(w,h);
         ctx.fillStyle='#151d34';ctx.fillRect(0,0,w,h);

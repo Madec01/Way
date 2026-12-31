@@ -1,0 +1,3 @@
+# Blender work files stay on GitHub. Pages serves the exported game assets.
+exclude:
+  - art
