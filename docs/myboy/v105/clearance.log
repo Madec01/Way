@@ -1,0 +1,14 @@
+✔ My Boy • propagation relative aux quatre impacts sans réactivation finale (2.081623ms)
+✔ My Boy • mêmes plans après recherche et en lecture à 30, 60 ou 120 Hz (22.655108ms)
+✔ Prises sur les corniches, retour arrière et libération de la dalle • mobile (174.198646ms)
+✔ Prises sur les corniches, retour arrière et libération de la dalle • HD (209.673704ms)
+✔ Roux • dégagement caméra et bras pendant la traversée de rive (396.765679ms)
+ℹ Plus courte distance échantillonnée en mètres 1.571
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 974.298253

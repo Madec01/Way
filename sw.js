@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-105';
+const version = 'way-run-106';
 const pulseMaster='assets/entrance/first-pulse.mp3';
 const optional=[pulseMaster,'assets/entrance/first-pulse-motion.json'];
 const files = [
@@ -181,7 +181,7 @@ const hashes={
   "pulse-cache.js": "QSN9uVSl1iEIz6+RPZy7mpFI7khK2nKWrKCvRHHsGbw=",
   "pulse-menu.js": "QR1EBUC63aTZw4vPRQx6YJBQpNgHYQ3dNNu8abwQ1tc=",
   "recovery.js": "PwoV5GIf5N9O9KKhEBekdb+nN9tiprUBIJUeo6CYXcM=",
-  "release.js": "Xty9XPCoXeXPi611ALIrhSSvKOlAMJlIuNF7fEm7REI=",
+  "release.js": "HRVYgAOQXbTozHUryJFQmJrIw7Ph1W4irzcTqoI7XPQ=",
   "resonance.js": "HuoMpA86jGoJmWxftdfeGW94kxTgzuTTDE76gHClzNc=",
   "resonators.js": "MHhNYgLG2FAzsxy23GO/NXF8/lCC+ZMDfPy/aLi/Ikk=",
   "rhythm-flight.js": "/bLwW/KSusGON0at8qi8ezSJCJB9D7rk/GMavG4tLn0=",
@@ -193,7 +193,7 @@ const hashes={
   "rift.png": "Q6ug+30HqB3Ev4A5RWJqXDLPJMibGR934x8p4OQfk2k=",
   "rig.js": "Rut5zwJFNe1RYw6rUefWa/pdqgLYkiqi8FG9FNo/Fgo=",
   "roue92.js": "95IndBOIyWqYhlANzaIH+mRtr/tzjh2WnkAtR4/VdGQ=",
-  "route105.js": "YqRluvVZOKfrewY1x40EZamypwSde8aj+zZiQeZtRxQ=",
+  "route105.js": "X6h2yiSO7/lfhcotR4mpLJB7hhkyCUQzupWdC2aX78A=",
   "ruban92.js": "0RaqX2AZzwrHl8bFYj4gycTlRP8FUCyWZmdqxTiTV5Y=",
   "rues93.js": "vm6czA9z6hXC7P+W8yLlOtgqTEC73Pp0l9WyDVkwRnU=",
   "sacred-score.js": "2Ky3p4JW6fbo2DEg04155bRvqLJJHbJXCBYRNsLzNf0=",

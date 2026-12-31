@@ -28,3 +28,30 @@ for(const lite of [true,false])test('Prises sur les corniches, retour arrière e
     }
   }
 });
+
+import {PerspectiveCamera} from './three.js';
+import {sites,frameCamera} from './route105.js';
+test('Roux • dégagement caméra et bras pendant la traversée de rive',async context=>{
+  context.mock.method(globalThis,'fetch',async f=>new Response(await readFile(f)));
+  const d=await createDivas(true);
+  context.after(()=>d.dispose());
+  const camera=new PerspectiveCamera(),actor=d.actors[1],mesh=actor.children[0];
+  const [x,y,z,angle]=sites[1];
+  actor.position.set(x,y,z);
+  actor.rotation.y=angle;
+  const point=new Vector3(),eye=new Vector3();
+  let closest=Infinity;
+  for(let f=550;f<=661;f++){
+    const t=f/10;
+    frameCamera(camera,t,844/390,'stable');
+    d.update(t,score(t));
+    actor.updateMatrixWorld(true);
+    actor.worldToLocal(eye.copy(camera.position));
+    for(let i=0;i<mesh.geometry.attributes.position.count;i++){
+      mesh.getVertexPosition(i,point);
+      closest=Math.min(closest,point.distanceTo(eye));
+    }
+  }
+  context.diagnostic('Plus courte distance échantillonnée en mètres '+closest.toFixed(3));
+  assert.ok(closest>.55);
+});
