@@ -1,8 +1,9 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-92';
+const version = 'way-run-93';
 const files = [
+  'barrel.js','rues93.js','arche93.js','couronne93.js','place93.js',
   'iris89.js','iris89-score.js','platforms89.js','theatre90.js','hands90.js','loges90.js','drape90.js','coulisses92.js','soleil92.js','roue92.js','ruban92.js','stations91.js','viaduc91.js','pont91.js','orch89.js','orch89-score.js',
-  ...['viaduc91','pont91','siege91'].flatMap(n=>['json','bin'].map(e=>'tracks/boss1/'+n+'.'+e)),
+  ...['place93','arche93','couronne93','rues93'].flatMap(n=>['json','bin'].map(e=>'tracks/boss1/'+n+'.'+e)),
   'resonators.js','tracks/attraction2/resonators.json','cosmos.js','cosmos-motion.js','tracks/attraction2/tides.json',
   ...['globe89','socket90','hands90','loges90','drape90','soleil92','roue92','ruban92','foyer92'].flatMap(n=>['json','bin'].map(e=>'tracks/attraction2/'+n+'.'+e)),
   'solar.js','tracks/finalbattle/solar.json','tracks/finalbattle/solar.bin',

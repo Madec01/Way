@@ -112,12 +112,12 @@ test('Orphéon • live draw batches, LOD, direction of travel and disposal',asy
   const keep=global.fetch;
   try{global.fetch=async f=>new Response(file(f));await loadMetropolis()}finally{global.fetch=keep}
   let n=0,seen=0,max=0;
-  const bridge=data('pont91'),chief=pont.find(p=>p.kind==='director');
+  const bridge=data('couronne93');
   const gl=new Proxy({
     createBuffer(){n++;return{}},deleteBuffer(){n--},createVertexArray(){n++;return{}},deleteVertexArray(){n--},
     drawElementsInstanced(_,count,type,offset,size){
       max=Math.max(max,size);assert.ok(size>0&&size<=14);
-      if([bridge.director.length,bridge.directorLow.length].includes(count))seen+=size;
+      if([bridge.cantor.length,bridge.cantorLow.length].includes(count))seen+=size;
     }
   },{get:(o,k)=>o[k]??(()=>{})});
   const old=scenery.length;
@@ -125,8 +125,8 @@ test('Orphéon • live draw batches, LOD, direction of travel and disposal',asy
   const city=orchestraMesh(gl);scenery.length=old;
   for(const steady of [true,false])for(const t of [22.49,66,88.89,91,109.1981,122.15,131.6,134,146,122.15])for(const low of [false,true]){
     seen=0;city.render({},city.at(t,steady),t,low);
-    const dz=chief.z-railwayDistance(station(t));
-    assert.equal(seen,Number(dz>=-chief.span&&dz<=230+chief.span));
+    const dz=1193.504-railwayDistance(station(t));
+    assert.equal(seen,Number(t>101 && dz>=-4 && dz<=270));
   }
   assert.equal(max,14);city.dispose();assert.equal(n,0);
 });

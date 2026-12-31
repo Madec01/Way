@@ -1,17 +1,21 @@
-import {stations,stateAt} from './stations91.js';
-const packs=['viaduc91','pont91','siege91'];
+import {place} from './place93.js';
+import {rues} from './rues93.js';
+import {arche} from './arche93.js';
+import {couronne} from './couronne93.js';
+const D=t=>railwayDistance(station(t));
+const packs=['place93','arche93','couronne93','rues93'];
 import {accent,travelCurve} from './accents.js';
 // Orphéon. Stations in metres along -Z. Positive local Z faces the arriving player.
 import {cityPose,cityVertex} from './city.js';
 import {rigMesh} from './rig.js';
 let loaded,promise;
 export function loadMetropolis(){
-  return promise??=Promise.all(['city.json','city.bin','orchestra.json','city-motion.json',...packs.flatMap(name=>[name+'.json',name+'.bin'])].map(async file=>{
+  return promise??=Promise.all(['orchestra.json','city-motion.json',...packs.flatMap(name=>[name+'.json',name+'.bin'])].map(async file=>{
     const r=await fetch('tracks/boss1/'+file);
     if(!r.ok)throw Error(file);
     return file.endsWith('.bin')?r.arrayBuffer():r.json();
   })).then(set=>{
-    if(!set[0]?.director||set[2].master!==set[3].master)throw Error('Export Orphéon incompatible');
+    if(set[0].master!==set[1].master)throw Error('Export Orphéon incompatible');
     loaded=set;
   }).catch(e=>{promise=null;console.warn('RIFT • Orphéon',e)});
 }
@@ -156,14 +160,8 @@ for(const p of plots){
     express.push({...p,z,original:p.z});
   }
 }
-export const scenery=express.filter(p=>{
-    if(['director','iris','dais'].includes(p.kind))return false;
-    if(p.z>510&&p.z<901&&p.pass!==8&&Math.abs(p.x)<20)return false;
-    if(p.z>=980&&p.z<1210&&Math.abs(p.x)<26)return false;
-    if(p.pass===1||p.pass===2)return Math.abs(p.x)>10;
-    if(p.z<510&&['canopy','exitQuay','belfry','arcade'].includes(p.kind))return false;
-    return true;
-});
+// Keep the remote residential skyline. All foreground spans are rebuilt.
+export const scenery=express.filter(p=>Math.abs(p.x)>27 && p.pass===5);
 const clay=false;
 export const skylineVertex=cityVertex.replace('out vec3 N,P;', 'out vec3 N,P; uniform vec4 metro;').replace('depth=base.z-p.z;', 'depth=(base.z-p.z)*metro.x;');
 export const skylineFragment=`
@@ -196,8 +194,15 @@ void main(){
     surface==6?vec3(.31,.41,.53):surface==7?vec3(.84,.72,.51):surface==9?vec3(.041,.125,.19):cool;
   float rim=pow(max(0.,light),surface==1?24.:10.);
   float occlusion=.81+.18*smoothstep(-3.,2.,height)+.24*scratch;
-  float power=.26+.57*key+.22*voice+.16*metro.w;
+  float power=.36+.64*key+.22*voice+.16*metro.w;
+  // Raking blue light separates the brushed sides from the warm strike faces.
+  float bevel=pow(max(0.,dot(n,normalize(vec3(.86,-.27,.42)))),8.);
+  float relay=exp(-abs(height+3.-18.*fract(.083*z-.19*metro.z)));
+
   vec3 c=base*power*occlusion;
+  c+=vec3(.11,.29,.43)*bevel*(.54+.32*metal.x);
+  if(surface==1 || surface==6) c+=vec3(.42,.27,.12)*relay*(.18+.54*metal.w+.42*pose.x);
+  if(carving==12. && surface==1)c+=vec3(.22,.11,.022);
   c+=mix(vec3(.19,.35,.53),vec3(.91,.42,.18),electric.w)*edge*(surface==9?.63:.26);
   c+=vec3(.78,.64,.44)*rim*(surface==3?.12:.49);
   c+=vec3(.36,.15,.052)*max(0.,-n.y)*metro.w;
@@ -222,7 +227,7 @@ void main(){
     c*=1.-deckShadow*.54;
   }
   if(chief)c*=.65+.35*smoothstep(114.,122.15,metro.z);
-  if(carving==10.)c*=.46;
+  if(carving==10.)c*=.68;
   if(carving==7. && height< -2. && height> -2.7){
     float ripple=step(0.,metro.y)*exp(-abs(radial-metro.y)*.86);
     c+=vec3(.69,.32,.068)*ripple;
@@ -241,18 +246,11 @@ void main(){
 }`;
 export function orchestraMesh(gl){
   if(!loaded)return;
-  const [models,bytes,score,motion]=loaded;
-  const baseRig=rigMesh(gl,models,bytes), modules={};
+  const [score,motion]=loaded;
+  const modules={};
   packs.forEach((name,i)=>{
-    const data=loaded[4+i*2];
-    modules[name]={data,rig:rigMesh(gl,data,loaded[5+i*2])};
+    modules[name]={rig:rigMesh(gl,loaded[2+i*2],loaded[3+i*2])};
   });
-  const groups=new Map();
-  for(const p of scenery){
-    const key=p.kind+(p.pass===8?p.z:'')+((p.pass===1||p.pass===2)?Math.sign(p.x):0);
-    if(!groups.has(key))groups.set(key,[]);
-    groups.get(key).push(p);
-  }
   function render(u,s,t,compact){
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
@@ -260,54 +258,16 @@ export function orchestraMesh(gl){
     gl.uniform4f(u.metro,s.depthScale,s.radial,t,activation);
     gl.uniform4f(u.metal,s.bass,s.synth,s.spin,s.strings);
     gl.uniform4f(u.voices,s.keyboard,s.voice,s.pitch,s.conduct);
-    const left=cityPose(score,motion,Math.max(0,t-.057),false,s.live);
-    for(const list of groups.values()){
-      const {kind,pass,x}=list[0];
-      const rig=baseRig;
-      const far=pass===5?105:78;
-      let nearest=Infinity;
-      for(const p of list){
-        const dz=p.z-s.distance;
-        if(dz>=-p.span)nearest=Math.min(nearest,dz-p.span);
-      }
-      if(nearest===Infinity||nearest>=far)continue;
-      const response=pass===2?.33+.67*(x>0?s.answer:1-s.answer):1;
-      const state=pass===8?{...s,tram:ramp(t,list[0].original===174?46:list[0].original===306?89:131,list[0].original===174?58:list[0].original===306?101:144)}:pass===2?{...s,slide:s.slide*response,key1:s.key1*response,key2:s.key2*response,key3:s.key3*response}:
-        pass===1&&x<0?{...s,coil:left.coil,bass:left.bass}:s;
-      gl.uniform4f(u.pose,state.coil,s.hammer,s.impact,compact?1:0);
-      gl.uniform4f(u.pipes,s.brass*response,s.slide,0,0);
-      let count=0;
-      const lod=(compact||nearest>44)&&models[kind+'Low']?kind+'Low':kind;
-      for(const p of list){
-        const dz=p.z-s.distance;
-        if(dz< -p.span||dz>=far+p.span)continue;
-        if(p.pass===5 && (Math.abs(p.x)-p.span)>(dz+p.span)*1.95)continue;
-        rig.place(p.x,p.y,dz,p.r,p.yaw,1,ease(dz-p.span,far,far-21));
-        if(++count===14){rig.draw(u,lod,state,pass);count=0}
-      }
-      if(!count)continue;
-      rig.draw(u,lod,state,pass);
-    }
-    const track=modules.siege91.rig;
-    for(const p of stations){
-      if(p.kind==='rail'){
-        const dz=p.z-s.distance;
-        if(dz>=-6&&dz<=124)track.place(0,0,dz,1,0,1,ease(dz,124,104));
-      }
-    }
-    track.draw(u,'rail',s,10);
-    for(const p of stations){
-      if(p.kind==='rail')continue;
-      const dz=p.z-s.distance, far=p.pass===6?230:119;
-      if(dz< -p.span||dz>far+p.span)continue;
-      const {data,rig}=modules[p.pack];
-      const lod=(compact||dz-p.span>48)&&data[p.kind+'Low']?p.kind+'Low':p.kind;
-      rig.place(p.x,p.y,dz,p.r,p.yaw,1,ease(dz-p.span,far,far-23));
-      rig.draw(u,lod,stateAt(p,t,s),p.pass);
-    }
+    gl.uniform4f(u.pose,s.coil,s.hammer,s.impact,compact?1:0);
+    gl.uniform4f(u.pipes,s.brass,s.slide,0,0);
+    const stage={u,t,s,d:s.distance,low:compact,D};
+    rues({...stage,rig:modules.rues93.rig});
+    if(t<56)place({...stage,rig:modules.place93.rig});
+    if(t>43&&t<91)arche({...stage,rig:modules.arche93.rig});
+    if(t>101)couronne({...stage,rig:modules.couronne93.rig});
     gl.disable(gl.BLEND);gl.bindVertexArray(null);
   }
-  return {render,dispose(){baseRig.dispose();for(const mod of Object.values(modules))mod.rig.dispose()},at:(t,steady,live)=>{
+  return {render,dispose(){for(const mod of Object.values(modules))mod.rig.dispose()},at:(t,steady,live)=>{
     const state=performanceAt(score,motion,t,steady,live);
     state.distance=railwayDistance(state.distance);
     state.live=live;

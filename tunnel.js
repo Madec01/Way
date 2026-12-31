@@ -1,3 +1,4 @@
+import {barrelWorld,ribbonAngle as stageAngle} from './barrel.js';
 import {instruments} from './accents.js';
 import { pulseCity } from './boss-pulse.js';
 import { ribbonLook, ribbonAngle } from './ribbon.js';
@@ -88,7 +89,7 @@ export function prepareGame(resume = false, symphony = false, cosmos = false) {
   lastSongFrame = undefined;
   slowFrames = 0;
   if (!resume) panoramaOnly = false;
-  if (!prepared && (cosmos || (!reduced && document.getElementById('quality').value !== 'lite'))) {
+  if (!prepared && (cosmos || ((!reduced || immersive()) && document.getElementById('quality').value !== 'lite'))) {
     prepared = true;
     prepareWorld();
   }
@@ -162,6 +163,7 @@ function glow(x, y, r, color, power) {
 }
 const durations = { drop: 5, rise: 1.5, halo: 1, silence: 0.7 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const immersive=()=>document.getElementById('autoMotion')?.value==='immersive';
 // Cues live on the song timeline. All envelopes are evaluated at t, including
 // when auditioning a passage backwards. No frame counters or tempo fallback.
 function music(t, beats, fx) {
@@ -420,7 +422,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
     !preview &&
     (energy.cosmos || ((!panoramaOnly || m.compact) &&
     document.getElementById('quality')?.value !== 'lite' &&
-    !reduced)) &&
+    (!reduced || energy.fullTurn))) &&
     voyage(track, t, W, H, beats, fx, m, mid, high)
   ) {
     reflective = true;
@@ -450,8 +452,8 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
   }
   // The flat fallback banks through turns without the full 3D barrel roll.
   c.save();
-  if (!preview && !reduced) {
-    const a = energy.roll + 0.22 * Math.sin(energy.spin);
+  if (!preview && (!reduced||energy.fullTurn)) {
+    const a = energy.roll + (energy.fullTurn ? energy.spin : 0.22 * Math.sin(energy.spin));
     const k = Math.abs(Math.cos(a)) + Math.abs(Math.sin(a)) * Math.max(W / H, H / W) + Math.abs(energy.dive) * 0.3;
     c.translate(W / 2, H * (0.5 - energy.dive * 0.12));
     c.rotate(-a);
@@ -1596,18 +1598,22 @@ export function render(
     canvas.height = Math.round(H * scale);
   }
   c.setTransform(scale, 0, 0, scale, 0, 0);
-  if (!preview && reduced) energy = { ...energy, fixed: document.getElementById('autoMotion').value === 'off' };
-  if (!preview && !reduced) {
-    const mode = energy.pilot ? 'stable' : energy.boss?.mode ?? document.getElementById('autoMotion').value;
+  const fullTurn=!preview && !energy.pilot && barrelWorld(track) && immersive();
+  if (!preview && reduced && !fullTurn) energy = { ...energy, fixed: document.getElementById('autoMotion').value === 'off' };
+  if (!preview && (!reduced||fullTurn)) {
+    const mode = fullTurn ? 'immersive' : energy.pilot ? 'stable' : energy.boss?.mode ?? document.getElementById('autoMotion').value;
     const automatic = choreography(local, beats, energy.boss?.motionFx ?? fx, track, mode);
     const steady = mode === 'stable' || mode === 'off';
     const gestureScale = mode === 'soft' ? 0.05 : 1;
     energy = {
       ...energy,
       ...automatic,
+      fullTurn,
       steady,
       fixed: mode === 'off',
-      roll: steady ? 0 : automatic.bank + gestureScale * (energy.roll ?? 0) + (energy.boss?.roll ?? 0),
+      roll: steady ? 0 : automatic.bank + (fullTurn
+        ? stageAngle(notes,t) + .18*Math.tanh(energy.roll ?? 0)
+        : gestureScale * (energy.roll ?? 0) + (energy.boss?.roll ?? 0)),
       dive: steady ? 0 : automatic.dive + gestureScale * (energy.dive ?? 0) + (energy.boss?.dive ?? 0),
       opening: steady ? 0 : Math.max(automatic.opening, energy.opening ?? 0),
     };
