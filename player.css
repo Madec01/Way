@@ -193,3 +193,7 @@ body:has(#home.audible:not([hidden])) #field {visibility:hidden}
   #training[data-guided] section div {font-size:12px}
   #training footer button {padding:0 6px;font-size:13px}
 }
+#home #experiences button[data-experience=evolution]:not([hidden]) {
+ grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-between;
+ min-height:44px;padding:8px 3px;background:linear-gradient(110deg,#5b368b88,#24746e55,#af532955)
+}

@@ -78,6 +78,7 @@ export function directionAngle(direction) {
 // at the original 16:9 aspect ratio once. Never rewrite the source project.
 export function normalizeNote(source) {
   const n = { ...source, end: source.end ?? source.time };
+  delete n.sillage; // Reserved for the opt-in Final Battle session.
   if (n.kind === 'slice') n.kind = 'cut';
   if (n.kind === 'cut') n.direction ??= n.side === -1 ? 'up-left' : 'up-right';
   if (Array.isArray(source.path)) {
@@ -131,7 +132,14 @@ function arrangeQuad(notes) {
   }
 }
 
+export function silkPoint(w,h,side,kind,u){
+  const g=geometry(w,h,side),v=Math.min(w,h);
+  if(kind==='green')g.x-=side*Math.min(w*.215,v*.35)*u;
+  if(kind==='violet')g.y-=v*.31*u;
+  return g;
+}
 export function target(w, h, n, t) {
+  if(n.sillage)return silkPoint(w,h,n.side,n.sillage,Math.min(1,Math.max(0,(t-n.time)/(n.end-n.time))));
   if (n.evo) return evoTarget(w,h,n,t);
   if (n.quad && !n.path) return quadPad(w, h, n.side, n.lane);
   if (n.hand && !n.path) return rail(w, h, n.hand, n.lane);
@@ -464,6 +472,7 @@ export class Session {
   // Always compare with the authored position, never with a path translated
   // to the initial finger. Include an inner plateau for small tracking noise.
   quality(n, t, x, y) {
+    if(n.sillage==='orange')return 1;
     if (!n.w) {
       // With no viewport a stationary Hold can still measure drift from contact.
       return n.radius && Math.hypot(x - n.x, y - n.y) > n.radius * this.mode.radius ? 0 : 1;

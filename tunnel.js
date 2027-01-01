@@ -10,7 +10,8 @@ import { band, palette } from './spectrum.js';
 import { geometry, quadPad, rail, target, origin, priorities, incoming, directionAngle, cueState } from './orbs.js';
 const canvas = document.getElementById('field'),
   c = canvas.getContext('2d', { alpha: true });
-const orbInk = n => (n.resonant ? colors.pearl : colors[n.kind]);
+const silkColors={violet:'#b372ff',green:'#26ee9b',orange:'#ff8628'};
+const orbInk = n => silkColors[n.sillage] ?? (n.resonant ? colors.pearl : colors[n.kind]);
 const colors = { pearl: '#e6fcff', tap: '#23eaff', cut: '#ff3959', hold: '#ffb830', flow: '#b665ff' };
 const tau = Math.PI * 2,
   clamp = x => Math.min(1, Math.max(0, x));
@@ -1325,6 +1326,7 @@ function ribbons(trails, power) {
   c.lineCap = 'round';
   c.globalCompositeOperation = 'lighter';
   for (const trail of trails.values()) {
+    if(trail.note?.sillage)continue;
     const points = trail.points;
     for (let i = 1; i < points.length; i++) {
       const a = points[i - 1],
@@ -1460,7 +1462,8 @@ function burst({ note: n, time, hit }, t) {
 function touchWaves(m, t, spectrum) {
   const low = band(spectrum, t, 0),
     high = band(spectrum, t, 2);
-  const pts = m.points;
+  // Keep the camera response but leave the strand clear under both thumbs.
+  const pts = m.paintSilk ? m.points.filter(p=>p.orb?.kind!=='flow') : m.points;
   c.save();
   c.globalCompositeOperation = 'lighter';
   if (m.power > 0) {
@@ -1954,11 +1957,13 @@ export function render(
       ring(x, y, r * 1.12, ink, active ? 2.5 : 1.5);
       c.restore();
     }
+  energy.paintSilk?.(c,W,H,t,reduced,compact());
   // Draw the closing ring behind the gesture glyph, especially for slices.
-  for (const { n, rank } of pads.values()) if (rank === 1) cue(n, t);
+  for (const { n, rank } of pads.values()) if (rank === 1 && !n.sillage) cue(n, t);
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
+    if(n.sillage&&energy.paintSilk)continue;
     if(n.straight || n.figure) figure(n,t);
     else if (n.kind === 'flow' && n.id != null) flow(n, t, energy.power);
     if (n.kind !== 'flow' || n.id == null) ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);

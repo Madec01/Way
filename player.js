@@ -11,6 +11,7 @@ export const catalog = {
 };
 const experiences = {
   classic: ['Classique','Jouer la musique'],
+  evolution: ['Évolution','Flow à sillages'],
   chrono: ['Chronofall','Courir en rythme'],
   zen: ['Zen','Se laisser porter'],
   live: ['Live','Réinventer la musique']
@@ -23,12 +24,13 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
   const song = $('song'), difficulty = $('difficulty'), sheet = $('trackSheet'), library = $('musicShelf');
   const favorites = new Set(read('riftFavorites'));
   const cards = new Map();
-  let selected = !location.hash && Object.hasOwn(experiences,localStorage.riftExperience)
+  let selected = location.hash==='#evolution' ? 'evolution' : !location.hash && Object.hasOwn(experiences,localStorage.riftExperience)
     ? localStorage.riftExperience : 'classic';
-  let record = '';
+  let record = '',scoreKey='';
   const videos = () => {
     for (const [mode,button] of cards) {
       const video = button.querySelector('video');
+      if(!video)continue;
       if (sheet.open && mode === selected && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches)
         video.play().catch(()=>{});
       else video.pause();
@@ -38,7 +40,10 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
   document.addEventListener('visibilitychange',videos);
   for (const [mode,[title,description]] of Object.entries(experiences)) {
     const button = document.createElement('button');
-    button.innerHTML = '<video muted loop playsinline preload="none" poster="cards/'+mode+'.webp" src="cards/'+mode+'.webm"></video><b>'+title+'</b><small>'+description+'</small>';
+    button.innerHTML = (mode==='evolution'?'':'<video muted loop playsinline preload="none" poster="cards/'+mode+'.webp" src="cards/'+mode+'.webm"></video>')+'<b>'+title+'</b><small>'+description+'</small>';
+    if(mode==='evolution'){
+      button.hidden=true;
+    }
     button.dataset.experience = mode;
     button.onclick = () => {
       selected = localStorage.riftExperience = mode;
@@ -55,8 +60,10 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
   };
   function refresh() {
     const id = song.value, boss = id === 'boss1';
+    cards.get('evolution').hidden=id!=='finalbattle';
+    if(selected==='evolution'&&id!=='finalbattle')selected='classic';
     if (!boss && selected === 'chrono') selected = localStorage.riftExperience = 'classic';
-    const classic = selected === 'classic', chart = classic || selected === 'zen';
+    const classic = selected === 'classic', chart = classic || selected === 'zen' || selected==='evolution';
     const voyage = difficulty.value === 'voyage';
     if (!voyage) localStorage.riftStandard = difficulty.value;
     for (const [mode,button] of cards) pressed(button,mode === selected);
@@ -87,7 +94,8 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
     $('config').dataset.experience = selected;
     $('config').textContent = chart ? [label,difficulty.selectedOptions[0].text,hand].join(' · ') : label;
     const high = Number(localStorage['stage.chrono80']);
-    $('best').textContent = classic ? (record || 'Aucun record') : selected === 'chrono'
+    const silkBest=selected==='evolution'?Number(localStorage.getItem('rift.sillages.v130.'+scoreKey)):0;
+    $('best').textContent = selected==='evolution' ? (silkBest?'Record Évolution · '+silkBest.toLocaleString('fr-FR'):'Évolution · Aucun record') : classic ? (record || 'Aucun record') : selected === 'chrono'
       ? high ? 'Record · '+high.toLocaleString('fr-FR') : 'Aucun record' : 'Sans score';
     $('sheetTitle').textContent = $('studioTrack').textContent = song.selectedOptions[0].text;
     $('sheetMeta').textContent = 'MaDeC · '+$('metadata').textContent;
@@ -160,7 +168,7 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
         song.value = id;
         difficulty.value = mode;
         if (change) song.dispatchEvent(new Event('change'));
-        if (grade.value && !['classic','zen'].includes(selected)) selected = localStorage.riftExperience = 'classic';
+        if (grade.value && !['classic','zen','evolution'].includes(selected)) selected = localStorage.riftExperience = 'classic';
         refresh();
         openSheet();
       };
@@ -173,5 +181,5 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
   $('musics').onclick = () => { stop(); albums(); library.showModal(); };
   $('faves').onclick = () => { pressed($('faves'),$('faves').ariaPressed !== 'true'); albums(); };
   library.oninput = albums;
-  return () => {record = $('best').textContent;refresh();};
+  return key => {scoreKey=key;record = $('best').textContent;refresh();};
 }

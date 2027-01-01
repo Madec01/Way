@@ -1,5 +1,5 @@
 // Phrase length follows the movement. Each contact owns exactly one ribbon.
-import {geometry,incoming} from './orbs.js';
+import {geometry,incoming,silkPoint} from './orbs.js';
 export const drills={
   violet:['Flow violet','Monte doucement en gardant le contact'],
   green:['Slide vert','Glisse vers le centre'],
@@ -55,10 +55,7 @@ export function lesson(beats,mode,mirror=false){
   return {notes,phrases,start,duration:time(b)};
 }
 export function path(n,w,h,u){
-  const g=geometry(w,h,n.side),v=Math.min(w,h);
-  const dx=n.kind==='green'?-n.side*Math.min(w*.215,v*.35)*u:0;
-  const dy=n.kind==='violet'?-v*.31*u:0;
-  return {...g,x:g.x+dx,y:g.y+dy};
+  return silkPoint(w,h,n.side,n.kind,u);
 }
 export function pose(n,w,h,t){
   if(n.prev){

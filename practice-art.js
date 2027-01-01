@@ -175,11 +175,11 @@ export function painter(c,w,h,lite){
     if(!n.done){pts[0].x=n.x;pts[0].y=n.y}
     brush.strands(pts,time,ink,.88*(1-age),.79*(1-age)**2,side,true);
   }
-  const paint=(notes,t,beat,roll,thrust,open,still)=>{
+  const paint=(notes,t,beat,roll,thrust,open,still,overlay=false)=>{
     time=still?0:t;
     c.lineCap=c.lineJoin='round';
-    tunnel(still?0:t,beat,roll,thrust,open);
-    for(const side of [-1,1]){
+    if(!overlay)tunnel(still?0:t,beat,roll,thrust,open);
+    if(!overlay)for(const side of [-1,1]){
       const {x,y,r}=geometry(w,h,side);
       const n=notes.find(n=>n.side===side&&!n.done);
       if(!n||n.id!=null||n.time-t>n.approach)continue;
@@ -191,6 +191,7 @@ export function painter(c,w,h,lite){
       const n=notes[i],dt=n.time-t,ink=inks[n.kind];
       const flow=n.kind==='violet'||n.kind==='green'||n.kind==='orange';
       if(flow&&n.id!=null&&(!n.done||t<n.at+persistence))downstream(n,t,ink,still);
+      if(overlay&&n.done)continue;
       if(n.done){
         const age=clamp((t-n.at)/.4);
         if(age<1){
@@ -267,4 +268,57 @@ export function painter(c,w,h,lite){
   };
   paint.orb=(x,y,r,t,kind="green")=>{time=t;ball(x,y,r,kind)};
   return paint;
+}
+
+// Lightweight view models keep the training paint code separate from Session's
+// scoring fields (notably x/y, which are the initial contact in a ranked run).
+export function silkLayer(notes){
+  const entries=notes.filter(n=>n.sillage).map(n=>({n,view:{
+    side:n.side,kind:n.sillage,time:n.time,end:n.end,approach:n.approach??1.65,trail:[]
+  }}));
+  let draw,width,height,quality,previous=-Infinity;
+  const visible=[];
+  return (ctx,w,h,t,still,lite)=>{
+    if(!draw||w!==width||h!==height||lite!==quality||t<previous-.1){
+      draw=painter(ctx,w,h,lite);width=w;height=h;quality=lite;
+      for(const {view} of entries)view.trail=[];
+    }
+    previous=t;
+    visible.length=0;
+    for(const {n,view} of entries){
+      if(n.time-t>view.approach)continue;
+      if(n.done){
+        if(!view.done){view.done=true;view.at=t}
+        if(view.id==null||t>=view.at+persistence)continue;
+      }else if(n.id!=null){
+        view.id=n.id;
+        view.x=n.px;view.y=n.py;
+        const trail=view.trail;
+        if(!trail.length||t-trail.at(-1).t>=1/60){
+          trail.push({x:n.px,y:n.py,t});
+          if(trail.length>32)trail.shift();
+        }
+      }
+      visible.push(view);
+    }
+    if(!visible.length)return;
+    ctx.save();
+    // Give translucent fibres contrast against the pink choir walls.
+    // Fade the shade in before contact and out with the trailing fibres.
+    ctx.globalCompositeOperation='source-over';
+    for(const n of visible){
+      const p=n.id==null?pose(n,w,h,t):n;
+      const r=Math.min(w,h)*.42;
+      const shade=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+      shade.addColorStop(0,'#06021bc7');
+      shade.addColorStop(.52,'#08042476');
+      shade.addColorStop(1,'#08042400');
+      ctx.globalAlpha=n.done?clamp(1-(t-n.at)/.68):clamp((t-n.time+n.approach)/.62);
+      ctx.fillStyle=shade;
+      ctx.fillRect(p.x-r,p.y-r,2*r,2*r);
+    }
+    ctx.globalAlpha=1;
+    draw(visible,t,0,0,0,0,still,true);
+    ctx.restore();
+  };
 }

@@ -1,3 +1,5 @@
+import {arrangeSilk,instructions} from './sillage130.js';
+import {silkLayer} from './practice-art.js';
 import {training} from "./practice-room.js";
 import {cardinalFlows,prompts} from './final-flows.js';
 import { keepScreenAwake } from './screen-awake.js';
@@ -57,7 +59,7 @@ for(const id of ['thumbSpan','cityGain','cityRoll']){
 }
 let current,
   countdown = 0;
-if (location.hash === '#evolution') history.replaceState(null,'','#finalbattle');
+let evolution=false;
 const shelf = library(audio, clock, async (id, mode) => {
   if (state !== 'home' || song.disabled) return;
   shelf.stop();
@@ -257,6 +259,7 @@ hand.onchange = () => {
 hand.onchange();
 song.addEventListener('lengthchange', () => { if (current) showBest(); });
 const record = (short = false) =>
+  (evolution?'rift.sillages.v130.':'') +
   (current.edition === 110 ? 'way.rift.v110.' : current.edition === 101 ? 'way.rift.v101.' : current.edition === 80 ? 'way.rift.v80.' : current.edition === 69 ? 'way.rift.v69.' : current.edition === 51 ? 'way.rift.v51.' : 'way.rift.v43.') +
   current.track +
   '.' +
@@ -852,6 +855,7 @@ async function start(resume = false) {
       energy,
       draft?.lesson ? '0' : !draft || draft.sample ? hand.value : 0
     );
+    session.silk=evolution&&!draft&&!zen&&level.track==='finalbattle';
     bossPulse=fusion && hasVoyage(level.track) ? new BossPulse() : null;
     // Resolve before clipping, so practice and the full song agree.
     if (!draft || draft.sample || draft.recordKey) {
@@ -870,6 +874,10 @@ async function start(resume = false) {
     if (excerpt) {
       session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
       session.checkRelays();
+    }
+    if(session.silk){
+      arrangeSilk(session.notes);
+      session.paintSilk=silkLayer(session.notes);
     }
     if ((!excerpt || excerpt.short) && !zen && (!draft || draft.recordKey)) ghost = new Ghost(session.notes, draft?.recordKey ?? record(excerpt?.short));
     wasActive = false;
@@ -907,6 +915,7 @@ async function start(resume = false) {
   );
 }
 function home() {
+  evolution=false;
   stopMix();
   bossPulse=null;
   freeMode = fusion = zen = false;
@@ -944,7 +953,7 @@ function report() {
   const best = (!excerpt || excerpt.short) && (!draft || draft.recordKey) && session.points > high;
   if (best) localStorage.setItem(key, session.points);
   ghost?.finish();
-  if (!excerpt && (!draft || draft.recordKey)) {
+  if (!session.silk && !excerpt && (!draft || draft.recordKey)) {
     $('reward').textContent = saveRun(key, stats.grade, session.best, session.notes);
     $('reward').hidden = false;
   }
@@ -1235,6 +1244,10 @@ function frame() {
             : labels[next.kind]
       : 'Combo';
     if (next && next.id == null && next.time - t > 0.15 && session.combo < 4) $('hint').textContent = guideText();
+    if(session.silk){
+      const cue=session.notes.find(n=>n.sillage&&!n.done&&n.time-t<1.6);
+      if(cue)$('hint').textContent=(cue.duet==='twin'?'Miroir · ':'')+instructions[cue.sillage];
+    }
     if(next?.figure && next.time-t<1.6 && next.detached==null) $('hint').textContent=prompts[next.figure];
     $('fill').style.width = Math.max(0, ((t - startTime()) / (endTime() - startTime())) * 100) + '%';
     if (t >= hintUntil) $('verdict').textContent = '';
@@ -1286,6 +1299,7 @@ function frame() {
   (stage ?? power).solarChoir = world.track === 'finalbattle' && !zen && !take && !freeMode && !scene;
   (stage ?? power).symphony = world.track === 'boss1' && !take && (!draft || !!scene);
   if (scene) (stage ?? power).scene = { ...scene, hybrid: level.mode === 'fusion' };
+  (stage ?? power).paintSilk=session.paintSilk;
   render(lastDraw, session.notes, bursts, false, world.beats, world.fx, world.spectrum, world.track, stage ?? power, trails);
 }
 try {
@@ -1294,7 +1308,7 @@ try {
     ? localStorage.riftMode
     : 'normal';
   try {
-    const battle = ['#finalbattle','#finalbattle-voyage'].includes(location.hash);
+    const battle = ['#evolution','#finalbattle','#finalbattle-voyage'].includes(location.hash);
     const caldera = ['#myboy','#myboy-voyage'].includes(location.hash);
     const factory = ['#roboticdancebattle','#roboticdancebattle-voyage'].includes(location.hash);
     const direct = factory || caldera || battle || ['#attraction2','#attraction2-voyage', '#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
@@ -1412,7 +1426,8 @@ try {
   $('start').textContent = '▶　JOUER';
   $('start').onclick = () => {
     const mode = $('config').dataset.experience;
-    if (shortSelected() && ['classic','zen'].includes(mode)) {
+    evolution=mode==='evolution'&&current.track==='finalbattle';
+    if (shortSelected() && ['classic','zen','evolution'].includes(mode)) {
       const {intro,first} = finales[current.track];
       excerpt = {short:true, intro, start:first, until:buffer.duration, end:buffer.duration, place:'Version courte'};
     }
