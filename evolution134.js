@@ -5,6 +5,13 @@ import {railPainter} from './rails128.js';
 // Seconds identify phrases on the master. Snap only the start of rails to
 // a performed beat. Keep the attack and duration of each instrumental note.
 export const scores={
+  attraction2:{
+    title:'Attraction 2',
+    rails:[[56.076,'mirror',16],[72,'parallel',8],[103.864,'dialog',12],[147.968,'independent',16]],
+    voices:['synth', 'bass', 'synth', 'synth'],
+    flows:['up', 'in', 'opposed', 'down', 'up', 'free', 'out'],
+    color:'#b879ff'
+  },
   roboticdancebattle:{
     title:'Robotic Dance Battle',
     rails:[[44.968,'mirror',12],[74.73,'parallel',8],[111.928,'dialog',8],[171.319,'independent',16]],
@@ -34,11 +41,18 @@ export function scoreFor(level){
     const grid=timeline(played,false,total,i,0);
     return {key,grid,voice,cues,pulses:attacks.filter(a=>a.time>=played[i]&&a.time<=played[i+total]),preview:grid.at(-4),start:grid.at(0),end:grid.at(total)};
   });
-  const source=level.evolutionSource;
+  // The receiving half now stays under the first thumb. Swap its
+  // accompaniment to the free hand without moving any attack in time.
+  const halves=level.evolutionSource.filter(n=>n.duet==='receive');
+  const source=level.evolutionSource.filter(n=>n.duet!=='receive').map(n=>{
+    const tail=halves.find(h=>h.time===n.end&&n.duet==='pass');
+    if(tail)return {...n,end:tail.end};
+    return halves.some(h=>n.time>=h.time&&n.time<h.end)?{...n,side:-n.side}:n;
+  });
   const starts=[...new Set(source.filter(n=>n.kind==='flow').map(n=>n.time))];
   const notes=[];
   for(const a of source){
-    if(sections.some(p=>a.end>p.preview-.25&&a.time<p.end+.75))continue;
+    if(sections.some(p=>a.end>p.preview-(a.kind==='flow'?0:.25)&&a.time<p.end+.75))continue;
     const n={kind:a.kind,time:a.time,end:a.end,side:a.side,instrument:a.instrument||a.source,stemId:a.stemId,midiId:a.midiId,pitch:a.pitch,sourceId:a.sourceId,approach:1.65};
     if(n.kind==='flow'){
       const direction=plan.flows[starts.indexOf(a.time)];

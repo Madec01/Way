@@ -23,7 +23,11 @@ for(const id of Object.keys(scores)){
      let end=-1;
      for(const n of notes.filter(n=>n.side===side)){
        assert.ok(n.time>=end);
-       assert.ok(level.evolutionSource.some(a=>n.time===a.time&&a.side===side&&a.end===n.end));
+       const receives=level.evolutionSource.filter(a=>a.duet==='receive');
+       const swapped=receives.some(a=>n.time>=a.time&&n.time<a.end);
+       const original=level.evolutionSource.find(a=>a.time===n.time&&a.side===(swapped?-side:side));
+       const tail=original.duet==='pass'?receives.find(a=>a.time===original.end):null;
+       assert.equal(n.end,(tail??original).end);
        end=n.end;
      }
    }
