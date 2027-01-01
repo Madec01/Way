@@ -231,7 +231,8 @@ export function incoming(w, h, n, t, pinned = false) {
 const modes = {
   accessible: { catch: 0.28, window: 0.21, radius: 1.4, degrees: 54, coverage: 0.54 },
   normal: { catch: 0.235, window: windowSec, radius: 1.2, degrees: 38, coverage: 0.67 },
-  expert: { catch: 0.135, window: 0.135, radius: 1, degrees: 26, coverage: 0.8 },
+  expert: { perfect: .05, excellent: .1, catch: 0.175, window: 0.155, radius: 1.1, degrees: 32, coverage: 0.74 },
+  rift: { catch: 0.135, window: 0.135, radius: 1, degrees: 26, coverage: 0.8 },
 };
 const eps = 1e-8;
 // The fitted mobile ribbon can coast across its last fraction. Authored
@@ -263,7 +264,7 @@ function soloArrangement(notes) {
 
 function oneHand(notes, hand, difficulty) {
   const out = [];
-  const interval = { accessible: 0.43, normal: 0.34, expert: 0.26, rift: 0.25 }[difficulty] ?? 0.34;
+  const interval = { accessible: 0.43, normal: 0.34, expert: 0.29, rift: 0.25 }[difficulty] ?? 0.34;
   // Retain the timing and accents of the original chart, give sustained gestures priority.
   const sorted = notes.sort(
     (a, b) => a.time - b.time || b.end - a.end || Number(b.kind === 'cut') - Number(a.kind === 'cut')
@@ -271,10 +272,19 @@ function oneHand(notes, hand, difficulty) {
   for (const n of sorted) {
     const prev = out.at(-1);
     const gap = n.time - (prev?.end ?? -Infinity);
-    if (prev && gap < (longNote(prev) ? 0.55 : prev.kind === 'cut' ? interval + 0.07 : interval)) continue;
+    // A repeated pitched attack can stay under the same thumb. Allow a
+    // short pair in RIFT, never a fast pad jump or a chain of three.
+    const repeat = difficulty === 'rift' && gap >= .232 && gap < interval &&
+      n.kind === 'tap' && prev?.kind === 'tap' && Number.isFinite(n.pitch) &&
+      n.instrument && n.instrument === prev.instrument && !prev.repeatPad;
+    if (prev && !repeat && gap < (longNote(prev) ? 0.55 : prev.kind === 'cut' ? interval + 0.07 : interval)) continue;
     const origin = n.side;
     n.hand = n.side = hand;
     n.lane = n.kind === 'hold' || n.source === 'kick' ? 1 : origin === 1 ? 0 : 2;
+    if (repeat) {
+      n.repeatPad = true;
+      n.lane = prev.lane;
+    }
     if (prev && gap < 0.7 && Math.abs(prev.lane - n.lane) > 1) n.lane = 1;
     if (n.kind === 'cut' && hand < 0)
       n.direction = n.direction.replace(/left|right/, d => (d === 'left' ? 'right' : 'left'));
@@ -298,17 +308,18 @@ export class Session {
     const next = new Map();
     for (let i = this.notes.length - 1; i >= 0; i--) {
       const n = this.notes[i];
+      const upcoming = next.get(n.side) ?? Infinity;
       n.expires = Math.min(
         n.time + 0.55,
-        (next.get(n.side) ?? Infinity) - 0.1,
+        upcoming - Math.min(.1, (upcoming - n.time) / 2),
         longNote(n) ? n.time + (n.end - n.time) * 0.55 : Infinity
       );
       next.set(n.side, n.time);
     }
     this.feedback = feedback;
-    this.mode = difficulty === 'rift' ? modes.expert : modes[difficulty.toLowerCase()] || modes.normal;
+    this.mode = modes[difficulty.toLowerCase()] || modes.normal;
     for (const n of this.notes) n.cueWindow = this.perfectWindow;
-    this.precisionMode = this.mode === modes.expert;
+    this.precisionMode = this.mode === modes.expert || this.mode === modes.rift;
     this.perfectChain = this.bestPerfect = 0;
     this.points = this.combo = this.best = this.credit = 0;
   }
@@ -327,12 +338,13 @@ export class Session {
   }
 
   get perfectWindow() {
-    return (0.055 * this.mode.window) / windowSec;
+    return this.mode.perfect ?? (0.055 * this.mode.window) / windowSec;
   }
 
   timing(delta) {
-    const d = (Math.abs(delta) * windowSec) / this.mode.window;
-    return Math.abs(delta) <= this.perfectWindow + eps ? 1 : d <= 0.105 + eps ? 0.85 : d <= windowSec + eps ? 0.6 : 0;
+    const d = Math.abs(delta);
+    const excellent = this.mode.excellent ?? (0.105 * this.mode.window) / windowSec;
+    return d <= this.perfectWindow + eps ? 1 : d <= excellent + eps ? .85 : d <= this.mode.window + eps ? .6 : 0;
   }
 
   attack(delta) {
@@ -399,7 +411,7 @@ export class Session {
         // for the closest musical event, even with a stale rendered frame.
         // Away from the pad, keep deliberate direct catches in flight.
         const padGap = Math.hypot(x - pad.x, y - pad.y) / pad.r;
-        const timed = Math.abs(d) <= this.mode.catch && padGap <= 1.25;
+        const timed = Math.abs(d) <= this.mode.catch && onPad;
         rank = timed
           ? -1 + Math.abs(d) + padGap * 0.012
           : direct
@@ -457,13 +469,18 @@ export class Session {
       !from.value ||
       from.id !== id ||
       !from.w ||
-      t < n.time - this.mode.catch ||
+      t < n.time - this.mode.window ||
+      t - from.down < .12 ||
       t > n.expires ||
       !this.notes.includes(n)
     )
       return;
     const p = target(from.w, from.h, n, n.time);
-    if (Math.hypot(x - p.x, y - p.y) > p.r || Math.hypot(x - from.x, y - from.y) < p.r * 0.85) return;
+    const start = target(from.w, from.h, from, from.time);
+    // A linked tap needs a real traversal, not a slight drift on the shared edge.
+    if (Math.hypot(from.x-start.x, from.y-start.y) > start.r * 1.25 ||
+        Math.hypot(x-p.x, y-p.y) > p.r ||
+        (x-from.x)*Math.sign(p.x-start.x) < Math.abs(p.x-start.x)*.55) return;
     Object.assign(n, { id, x, y, w: from.w, h: from.h, contact: p, down: t, offset: t - n.time });
     this.judge(n, t, this.attack(n.offset));
     return n;

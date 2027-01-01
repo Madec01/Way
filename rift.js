@@ -21,7 +21,7 @@ let ghost;
 import { setupMixer } from './mixer.js';
 import { sceneAt } from './setlist.js';
 import {withLongFlows, longFlows} from './long-flows.js';
-import { bossArrangement, instrumentalArrangement } from './boss1.js';
+import { bossArrangement, concertArrangement } from './boss1.js';
 import { lesson, instruction } from './lesson.js';
 import { itinerary, routeTimes } from './itinerary.js';
 import { freestyle } from './resonance.js';
@@ -128,7 +128,7 @@ async function generated(mode, id = current.track, music = buffer, sha = current
     Math.abs(level.audio.duration - music.duration) > 0.1
   )
     throw Error('Audio et partition incompatibles');
-  return book ? instrumentalArrangement(level, book, mode) : level;
+  return book ? concertArrangement(level, book, mode) : level;
 }
 let lines;
 async function loadTrack(id, signal) {
@@ -1130,7 +1130,7 @@ function move(e) {
   if (freeMode) return;
   const trail = trails.get(e.pointerId);
   if (state === 'play' && trail && !trail.ended) {
-    if (trail.note?.link) {
+    if (e.type === "pointermove" && trail.note?.link) {
       const linked = session.slide(trail.note, e.pointerId, heard(e.timeStamp), e.clientX, e.clientY);
       if (linked) trail.note = linked;
     }
