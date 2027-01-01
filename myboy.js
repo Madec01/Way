@@ -193,7 +193,9 @@ async function load() {
   draw(offset);
   $('status').hidden = true;
   play.disabled = false;
-  if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) warmCache(lite).catch(console.warn);
+  if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {
+    warmCache(lite).then(()=>{film.dataset.warmed='yes'}).catch(console.warn);
+  }
 }
 load().catch(err => {
   console.error(err);
@@ -205,16 +207,17 @@ load().catch(err => {
 async function warmCache(lite) {
   await navigator.serviceWorker.register('./sw.js');
   await navigator.serviceWorker.ready;
-  const variant = lite ? '-Lite' : '';
+  // ready can resolve before clients.claim() reaches this page. In that case
+  // a direct MP3 request misses the worker, leaving the first offline seek broken.
+  if (!navigator.serviceWorker.controller) {
+    await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+  }
+  const variant = lite ? '-lite' : '';
   for (const file of [
     'music.mp3',
     'sync.json',
-    'long-wavy-hairstyle.webp','long-curly-hairstyle.webp','long-straight-hairstyle-with-middle-part.webp',
-    'bald-female-head.webp','african-woman-head.webp','east-asian-woman-head.webp',
-    'banks105.json','geology105.json','basalt.webp','melt.webp','embers.webp',
-    'magma.bin',
-    'magma.json',
-    ...['Ohra'].map(name=>'models/'+name+variant+'.glb'),
+    'basalt.webp','melt.webp','embers.webp','basin119.bin',
+    'phoenix'+variant+'.bin','strata119'+variant+'.bin',
   ]) {
     const response = await fetch('tracks/myboy/' + file, { cache: 'force-cache' });
     await response.blob();

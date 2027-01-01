@@ -301,7 +301,7 @@ export function setupMixer({ audio, load, launch, stop, settings }) {
       for (const clip of set.clips.slice(1)) {
         const { track, beats, fx } = clip.level;
         const index = Math.round(chapterAt(track, clip.from, beats, fx));
-        const src = 'tracks/' + track + '/scenes/' + index + '.webp';
+        const src = 'tracks/' + track + (track === 'myboy' ? '/mix/' : '/scenes/') + index + '.webp';
         if (!images.has(src)) {
           const img = new Image();
           img.src = src;
