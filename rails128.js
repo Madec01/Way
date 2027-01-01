@@ -43,6 +43,24 @@ export function railPainter(c,w,h,lite=false){
     p.y=sky+(y-sky)*z;
     p.z=z;
   };
+  function fibres(count,time,glow,overlap,opacity=1,scale=1,ax=1,ay=0){
+    const fine=lite||overlap,veils=fine?3:7,threads=fine?13:28;
+    for(let k=0;k<threads;k++){
+      const z=k*2.39996,veil=k<veils,group=(k%4)*.84;
+      c.beginPath();
+      for(let j=0;j<=count;j++){
+        const p=samples[j],q=p.phase+group;
+        const flow=.24*sin(q*1.12-.85*time)+.18*cos(p.phase*2.12+group+time*1.16);
+        const twist=.56*sin(z+q*.69+time*.88)+.16*sin(z*1.2+q*1.65-time*.95);
+        const d=p.span*((flow+twist)*(veil?.83:1)+.09*sin(z+p.phase*3.4+time*1.4));
+        // Match the near end to the exact strand origins of the wake.
+        c.lineTo(p.x+p.nx*d*(1-p.stitch)+contacts[k]*p.stitch*ax,p.y+p.ny*d*(1-p.stitch)+contacts[k]*p.stitch*ay);
+      }
+      c.globalAlpha=opacity*(veil?(fine?.17:.11)*glow:(.5+.5*glow)*(k%7===0?.55:(fine?.48:.31)+.09*sin(z+time*.6)));
+      c.lineWidth=scale*(veil?radius*(.52+.22*cos(z)):max(.72,radius*(.052+.022*cos(z))));
+      c.strokeStyle=pigments[veil?0:k%7===0?2:k%2];c.stroke();
+    }
+  }
   function rail(kind,b,total,i,y,sky,hand,cursor,time,reduced,glow,overlap){
     const last=min(lookAhead,total-b);
     if(last<.001)return;
@@ -69,22 +87,7 @@ export function railPainter(c,w,h,lite=false){
       g.addColorStop(.87,ink+'66');g.addColorStop(1,ink+'00');
       pigments[k]=g;
     }
-    const fine=lite||overlap,veils=fine?3:7,threads=fine?13:28;
-    for(let k=0;k<threads;k++){
-      const z=k*2.39996,veil=k<veils,group=(k%4)*.84;
-      c.beginPath();
-      for(let j=0;j<=count;j++){
-        const p=samples[j],q=p.phase+group;
-        const flow=.24*sin(q*1.12-.85*time)+.18*cos(p.phase*2.12+group+time*1.16);
-        const twist=.56*sin(z+q*.69+time*.88)+.16*sin(z*1.2+q*1.65-time*.95);
-        const d=p.span*((flow+twist)*(veil?.83:1)+.09*sin(z+p.phase*3.4+time*1.4));
-        // Match the near end to the exact strand origins of the wake.
-        c.lineTo(p.x+p.nx*d*(1-p.stitch)+contacts[k]*p.stitch,p.y+p.ny*d*(1-p.stitch));
-      }
-      c.globalAlpha=veil?(fine?.17:.11)*glow:(.5+.5*glow)*(k%7===0?.55:(fine?.48:.31)+.09*sin(z+time*.6));
-      c.lineWidth=veil?radius*(.52+.22*cos(z)):max(.72,radius*(.052+.022*cos(z)));
-      c.strokeStyle=pigments[veil?0:k%7===0?2:k%2];c.stroke();
-    }
+    fibres(count,time,glow,overlap);
     if(!overlap&&!reduced)for(let k=1;k<=(lite?8:25);k++){
       const u=(k*.618034+10-(b/lookAhead)%1)%1;
       if(u*lookAhead>=last)continue;
@@ -171,7 +174,7 @@ export function railPainter(c,w,h,lite=false){
     }
   }
   const heights=[0,0];
-  return ({kind,b,total,t,hands,history,reduced=false,glow=1,cursor=false})=>{
+  const paint=({kind,b,total,t,hands,history,reduced=false,glow=1,cursor=false})=>{
     const time=reduced?0:t,beat=max(0,b);
     glow=unit(glow);
     const overlap=hands[0]&&hands[1]&&Math.abs(hands[0].x-hands[1].x)<radius*4;
@@ -215,4 +218,33 @@ export function railPainter(c,w,h,lite=false){
     }
     c.restore();
   };
+
+  // The same woven brush as the rails, oriented along the orb's flight.
+  // Both halves share the strand origins at the actual contact.
+  paint.strands=(pts,time,ink,scale,opacity,side=0,past=false)=>{
+    const count=pts.length-1;
+    if(count<1||scale<=0||opacity<=0)return;
+    const start=pts[0],end=pts[count];
+    c.save();
+    for(let k=0;k<3;k++){
+      const g=c.createLinearGradient(start.x,start.y,end.x,end.y);
+      const tone=k===2?'#fff5ff':ink;
+      g.addColorStop(0,k===2?'#ffffff':ink);
+      g.addColorStop(.38,tone+'df');
+      g.addColorStop(.78,tone+'84');
+      g.addColorStop(1,tone+'00');
+      pigments[k]=g;
+    }
+    for(let j=0;j<=count;j++){
+      const p=samples[j],a=pts[max(0,j-1)],d=pts[min(count,j+1)],u=j/count;
+      const dx=d.x-a.x,dy=d.y-a.y,len=hypot(dx,dy)||1;
+      p.x=pts[j].x;p.y=pts[j].y;p.nx=-dy/len;p.ny=dx/len;
+      p.phase=(past?-1:1)*u*7+time*2;
+      p.stitch=1-ease(u/.22);
+      p.span=radius*scale*(.78+.17*sin(p.phase*1.7-time))*(1-.82*u);
+    }
+    fibres(count,time,1,past,opacity,scale,side?0:1,side?1:0);
+    c.restore();
+  };
+  return paint;
 }

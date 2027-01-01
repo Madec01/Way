@@ -80,3 +80,20 @@ test('Rail • stitched optical seam follows both hands at independent heights',
     assert.deepEqual(history,copy);
   }
 });
+
+test('Billes du tunnel • fibres raccordées sous le pouce dans les deux axes',()=>{
+  for(const lite of [true,false])for(const side of [-1,0,1]){
+    const c=recording(),paint=railPainter(c,390,844,lite);
+    const points=Array.from({length:42},(_,i)=>({x:110+side*i*2,y:520+(side?0:i*3)}));
+    const ink=side?'#26ee9b':'#b372ff';
+    paint.strands(points,1,ink,1,1,side);
+    const origin=c.points[0];
+    c.points.length=0;
+    paint.strands(points.map(p=>({x:220-p.x,y:1040-p.y})),1,ink,.88,.79,side,true);
+    assert.deepEqual(c.points[0],origin);
+    assert.ok(c.points.some(p=>Math.hypot(p.x-origin.x,p.y-origin.y)>70));
+    c.points.length=0;
+    paint.strands(points,1,ink,0,0,side,true);
+    assert.equal(c.points.length,0);
+  }
+});

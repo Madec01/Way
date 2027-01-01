@@ -1,5 +1,6 @@
 import {practiceGlass,practiceEnamel} from './tunnel.js';
 import {clamp,path,pose,wake} from './practice.js';
+import {railPainter,persistence} from './rails128.js';
 import {geometry} from './orbs.js';
 const tau=2*Math.PI;
 const inks={tap:'#28cdff',cut:'#ff405b',green:'#26ee9b',orange:'#ff8628',violet:'#b372ff',hold:'#ffd356'};
@@ -125,6 +126,55 @@ export function painter(c,w,h,lite){
     shade.addColorStop(0,'#030517ee');shade.addColorStop(.35,'#05052022');shade.addColorStop(1,'#020417ed');
     c.fillStyle=shade;c.fillRect(0,0,w,h);
   }
+  const brush=railPainter(c,w,h,lite),tracks=new WeakMap();
+  function upstream(n,t,held){
+    const pts=wake(n,w,h,t);
+    if(!pts.length)return pts;
+    // Keep the rear fibres in the depth of the tunnel while the near end
+    // turns onto the gesture axis. Hand over to the normal duration guide.
+    const blend=held?0:clamp((n.time-t)/.8);
+    const depth=blend*blend*(3-2*blend);
+    const start=pts[0];
+    for(let i=1;i<pts.length;i++){
+      const u=i/(pts.length-1),q=pts[i];
+      const f=u*u*depth;
+      const back=f?pose(n,w,h,t-u*n.approach):q;
+      q.x+=(back.x-q.x)*f;
+      q.y+=(back.y-q.y)*f;
+      if(n.kind==='violet')q.y-=Math.min(h*.18,v*.33)*u*(1-f)*clamp((n.end-t)/(n.end-n.time))*clamp((start.y-h*.39)/(v*.55));
+    }
+    return pts;
+  }
+  function downstream(n,t,ink,still){
+    const side=n.kind==='green'?n.side:0;
+    let a=tracks.get(n);
+    if(!a||a.source!==n.trail||t<a.last){
+      if(n.done)return;
+      a={source:n.trail,last:-Infinity,history:[],points:[]};
+      tracks.set(n,a);
+    }
+    const hist=a.history;
+    if(!n.done&&t-a.last>=1/26){
+      hist.unshift({x:n.x,y:n.y,t});
+      a.last=t;
+    }
+    while(hist.length&&(hist.length>42||t-hist.at(-1).t>=persistence))hist.pop();
+    if(hist.length<2)return;
+    const age=n.done?clamp((t-n.at)/persistence):0;
+    const drift=(still?.11:.43)*v;
+    // Keep old turns at their recorded coordinates as they drift downstream.
+    // The thumb can change direction without dragging the entire tail along.
+    const pts=a.points;
+    pts.length=hist.length;
+    for(let i=0;i<hist.length;i++){
+      const q=hist[i],f=clamp((t-q.t)/persistence);
+      const p=pts[i]??={};
+      p.x=q.x+side*drift*f;
+      p.y=q.y+(side?0:drift*f);
+    }
+    if(!n.done){pts[0].x=n.x;pts[0].y=n.y}
+    brush.strands(pts,time,ink,.88*(1-age),.79*(1-age)**2,side,true);
+  }
   const paint=(notes,t,beat,roll,thrust,open,still)=>{
     time=still?0:t;
     c.lineCap=c.lineJoin='round';
@@ -139,6 +189,8 @@ export function painter(c,w,h,lite){
     }
     for(let i=notes.length-1;i>=0;i--){
       const n=notes[i],dt=n.time-t,ink=inks[n.kind];
+      const flow=n.kind==='violet'||n.kind==='green'||n.kind==='orange';
+      if(flow&&n.id!=null&&(!n.done||t<n.at+persistence))downstream(n,t,ink,still);
       if(n.done){
         const age=clamp((t-n.at)/.4);
         if(age<1){
@@ -165,7 +217,15 @@ export function painter(c,w,h,lite){
       const {x,y,r,p}=pose(n,w,h,t),u=clamp(-dt/(n.end-n.time||1));
       const size=r*.76;
       c.save();c.globalAlpha=n.prev?1:clamp(p*6)*(n.echo && dt>.48?.65:1);
-      if(n.end>n.time){
+      if(flow){
+        const held=n.id!=null;
+        const scale=Math.min(1.17,size/(v*.071))*(1-u)**.32;
+        brush.strands(upstream(n,t,held),time,ink,scale,c.globalAlpha,n.kind==='green'?n.side:0);
+        if(held){
+          halo(n.x,n.y,size*1.35,ink,.74*(1-u)**.32);
+          c.restore();continue;
+        }
+      }else if(n.end>n.time){
         const held=n.id!=null,pts=wake(n,w,h,t);
         // Keep the material moving towards the hand at a constant rate.
         const width=size*Math.sqrt(1-u);
