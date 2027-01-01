@@ -120,17 +120,17 @@ export function paceFrame(t) {
   if (slowFrames >= 6) panoramaOnly = true;
 }
 
-export function prepareGame(resume = false, symphony = false, cosmos = false) {
+export function prepareGame(resume = false, symphony = false, cosmos = false, duo = false) {
   lastSongFrame = undefined;
   slowFrames = 0;
   if (!resume) panoramaOnly = false;
-  if (!prepared && (cosmos || ((!reduced || immersive()) && document.getElementById('quality').value !== 'lite'))) {
+  if (!prepared && (duo || cosmos || ((!reduced || immersive()) && document.getElementById('quality').value !== 'lite'))) {
     prepared = true;
     prepareWorld();
   }
   if(cosmos && prepared)
     voyage('attraction2',0,0,0,null,null,{prepare:true,energy:{cosmos:true}});
-  if (symphony && prepared && document.getElementById('quality').value !== 'lite') {
+  if (symphony && prepared && (duo || document.getElementById('quality').value !== 'lite')) {
     // Upload the articulated city before Web Audio schedules the countdown.
     voyage('boss1', 0, 0, 0, null, null, { prepare: true, energy: { symphony: true } });
   }
@@ -426,7 +426,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
   reflective = false;
   const m = music(t, beats, fx);
   if(track==="attraction2"&&!m.side)m.side=1;
-  m.foreground=energy.cosmos||track==="finalbattle"||energy.symphony?notes:null;
+  m.foreground=energy.duoNotes??(energy.cosmos||track==="finalbattle"||energy.symphony?notes:null);
   m.energy = energy;
 
   const chapter = energy.fixed ? (energy.fixedStage ?? 0) : chapterAt(track, t, beats, fx);
@@ -501,10 +501,11 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
     m.energy.stillTheatre = reduced && !energy.fullTurn;
     if(!prepared&&!preview)prepareGame(false,false,true);
   }
-  m.compact = energy.cosmos && (reduced || energy.fixed || document.getElementById('quality')?.value==='lite') || panoramaOnly && (energy.cosmos || track === 'finalbattle' || track === 'boss1') && !energy.fixed;
+  const duoCity=energy.performanceCue&&(track==='boss1'||track==='finalbattle')&&!reduced;
+  m.compact = duoCity&&document.getElementById('quality').value==='lite'||energy.cosmos && (reduced || energy.fixed || document.getElementById('quality')?.value==='lite') || panoramaOnly && (energy.cosmos || track === 'finalbattle' || track === 'boss1') && !energy.fixed;
   if (
     !preview &&
-    (energy.cosmos || ((!panoramaOnly || m.compact) &&
+    (duoCity || energy.cosmos || ((!panoramaOnly || m.compact) &&
     document.getElementById('quality')?.value !== 'lite' &&
     (!reduced || energy.fullTurn))) &&
     voyage(track, t, W, H, beats, fx, m, mid, high)

@@ -1,8 +1,9 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-140';
+const version = 'way-run-141';
 const pulseMaster='assets/entrance/first-pulse.mp3';
 const optional=[pulseMaster,'assets/entrance/first-pulse-motion.json'];
 const files = [
+  'duo-boss1.js',
   'duo-attraction2.js',
   'duo-stage.js',
   'duo-roboticdancebattle.js',
@@ -128,6 +129,7 @@ const hashes={
   "cue110.js": "5qh1TINF7y+94XcCcUMpp4OYsGiSRKWxji95AdNuzg8=",
   "drape90.js": "pqKWL2lWa7y8IZI+UOq4R2VIB3s3EO7BjpkSdO+ahB8=",
   "duo-attraction2.js": "yMg3IcTFsQRt+85d9UZ6qv8Ti0JoK/4HEFbTJjxO/eE=",
+  "duo-boss1.js": "IMYCjXQxk8RklRR2y3DkJeLBeZQ2OaSttu++/ohYQCk=",
   "duo-roboticdancebattle.js": "UyvKUYVf8V/zINXix+0qdeJW2WRur/Mgc+fMuQb7m64=",
   "duo-stage.js": "pBZlpMph4lL/iggriPMn5FQ4gamSWqYltUx5tsCb8zQ=",
   "ensemble.js": "rC1MUCUNkIq6ZwSf2swfoaugRQes2sQ9TxyQtACylEc=",
@@ -208,7 +210,7 @@ const hashes={
   "rails128.js": "Z8aJ1eRlffMfy48oyd3Ga5vcWdUiJL/WuB/WXE/R4uc=",
   "recovery.js": "PwoV5GIf5N9O9KKhEBekdb+nN9tiprUBIJUeo6CYXcM=",
   "relay128.js": "AskIkdUkg4JcgEDc/cNZcar3sfig6gXRK6GR1JeTTOQ=",
-  "release.js": "kpbqw6n438Ty5CaSpmmY5XOCRsba6fYJUi47lGOlcU0=",
+  "release.js": "6syYXx4U4JAdA6sLVe4sFuVa6+33PnJy9vMvyu3rJ3E=",
   "resonance.js": "HuoMpA86jGoJmWxftdfeGW94kxTgzuTTDE76gHClzNc=",
   "resonators.js": "MHhNYgLG2FAzsxy23GO/NXF8/lCC+ZMDfPy/aLi/Ikk=",
   "rhythm-flight.js": "/bLwW/KSusGON0at8qi8ezSJCJB9D7rk/GMavG4tLn0=",
@@ -216,7 +218,7 @@ const hashes={
   "rift-192.png": "sKnH9Hv6RTp61IUK2y27ssGKbkdLe/9LIbf2nck89b4=",
   "rift-512.png": "lQIUBvTx2rRFx5d9NVIRAu/XG/j/IwgYwrTlI5UDgG0=",
   "rift.css": "gjddxOG/wK+CzuL7sE07IZro8CRlsbSDZughe6AsNjI=",
-  "rift.js": "vVLhw7ZAjZ/ZCKBw/rpPVgvLO47Nvuh2SzbRYSG8HuY=",
+  "rift.js": "oIxdhr4ndS8NEwRDLGNkzb5l7SuwVTVXF+GqIl30RME=",
   "rift.png": "Q6ug+30HqB3Ev4A5RWJqXDLPJMibGR934x8p4OQfk2k=",
   "rig.js": "Rut5zwJFNe1RYw6rUefWa/pdqgLYkiqi8FG9FNo/Fgo=",
   "robot110.js": "9NOFfTu7yh8kt0DMD3cXyaRWz7mB71MzjHHIWWwxf8M=",
@@ -542,11 +544,11 @@ const hashes={
   "tracks/zen/v30/expert.rift.json": "pXF4tGbaH9FHZOTEhCp+QL4nBpPoFNdNWBGieYEY7o0=",
   "tracks/zen/v30/normal.rift.json": "vq+EAJKY59EQMJZKwwHP0E27j56mGK1dZXOeCIsBBow=",
   "tracks/zen/v30/rift.rift.json": "G8YifocQjA4sBkDwg6eb3WbXcR83kKEykl3w65YMt5s=",
-  "tunnel.js": "hVKt7xQD8ZYUNPCy9YzaBd6YzI4NrX/mHj7b3meMYvM=",
+  "tunnel.js": "O5ijoZ2qxYxMh9ACnhAXKJnf1FVAnHzwSxUgBkbmmsw=",
   "update.css": "32eIgB4mSSSsPKodAn9fcIy3hsGSIP+ryXMz+jJhBL4=",
   "vault123.js": "2LRoMF0/H+h7OIkNG1cl6hmqcilf6yKYwCILfBrEH40=",
   "viaduc91.js": "T1wBImqpfW4Bbb/i6ShCqH/C4+y3hGSux4PsrDQ2dhw=",
-  "voyage.js": "72n7w+MGxegoebVNuaWH7up0ULxk2l1+daL8AIIo1o0=",
+  "voyage.js": "F6AuDC4JL7XXK2Px/HbvLANHYgT7qazB/1Dy7td0chE=",
   "workbench.css": "oBR1TKd4MLLjswZw4qF9lnts36gDwPtvZdBOzrd4nPs=",
   "workbench.js": "H3XzCwQCFgK6sDrySYAtoVZDljuIXFcuNXb0wB210u0=",
   "worlds.js": "kKEZCiyBqbKR2Bp4UMTjXsVnoJLkU9/8fTlIKeOZPJs="

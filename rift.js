@@ -842,7 +842,7 @@ async function start(resume = false) {
   if(current.track==='roboticdancebattle')await loadFactory();
   const cosmos=current.track==='attraction2'&&!freeMode&&!take&&!zen&&!draft;
   if(cosmos)await loadCosmos();
-  prepareGame(resume, !freeMode && !draft && !take && current.track === 'boss1' && !current.clips, cosmos);
+  prepareGame(resume, !freeMode && !draft && !take && current.track === 'boss1' && !current.clips, cosmos, evolution&&['boss1','finalbattle'].includes(current.track));
   fusion = !freeMode && (!draft || draft.sample);
   document.body.classList.toggle('zen', zen);
   if (!resume) {
