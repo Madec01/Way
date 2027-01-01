@@ -2,11 +2,11 @@ import * as THREE from './three.js';
 import {GLTFLoader} from './vendor/three169/GLTFLoader.js';
 
 export function createDivas(lite) {
-  return loadTrio(THREE,new GLTFLoader(),new URL('./tracks/myboy/models/',import.meta.url),lite);
+  return loadTrio(THREE,new GLTFLoader(),new URL('./tracks/myboy/models/',import.meta.url),lite,['Ohra']);
 }
 
-export async function loadTrio(THREE, loader, baseURL, lite=false) {
-  const rigs = await Promise.all(['Ohra','Roux','Cendre'].map(async name => {
+export async function loadTrio(THREE, loader, baseURL, lite=false, names=['Ohra','Roux','Cendre']) {
+  const rigs = await Promise.all(names.map(async name => {
     const {scene,animations}=await loader.loadAsync(new URL(name+(lite?'-Lite':'')+'.glb',baseURL).href);
     const clip=THREE.AnimationClip.findByName(animations,'MyBoy');
     if(!clip||Math.abs(clip.duration-202.56)>.01)throw Error('Conduite incompatible • '+name);

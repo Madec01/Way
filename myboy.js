@@ -214,7 +214,7 @@ async function warmCache(lite) {
     'banks105.json','geology105.json','basalt.webp','melt.webp','embers.webp',
     'magma.bin',
     'magma.json',
-    ...['Ohra','Roux','Cendre'].map(name=>'models/'+name+variant+'.glb'),
+    ...['Ohra'].map(name=>'models/'+name+variant+'.glb'),
   ]) {
     const response = await fetch('tracks/myboy/' + file, { cache: 'force-cache' });
     await response.blob();

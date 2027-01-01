@@ -18,6 +18,39 @@ const bg = new Image(),
   textures = {};
 bg.src = 'rift.png';
 orb.src = 'orb.png';
+const prism=new Image();
+prism.src='prism116.webp';
+const prismRows={tap:0,flow:1,pearl:2,cut:3,hold:4};
+let polished=false;
+function enamel(t,row,r,strength){
+  if(!polished)return;
+  c.save();
+  c.globalAlpha*=strength;
+  const phase=Math.floor(t*13)&15;
+  c.drawImage(prism,phase*128,row*128,128,128,-r,-r,r*2,r*2);
+  c.restore();
+}
+// Map consecutive spans of the baked optical field onto the existing centreline.
+// Preserve the original stroke beneath it and leave the direction glyph on top.
+function filaments(points,r,t,gain){
+  if(!polished||!gain)return;
+  const phase=(Math.floor(t*19)&15)*128;
+  c.save();
+  c.globalCompositeOperation='screen';
+  for(let i=0;i<40;i+=2){
+    const a=points[i],b=points[i+2];
+    const d=Math.hypot(b.x-a.x,b.y-a.y);
+    if(d<.1)continue;
+    const h=r*1.72*(1-.016*i);
+    c.save();
+    c.translate(a.x,a.y);
+    c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+    c.globalAlpha=gain*(1-i/40);
+    c.drawImage(prism,phase+1+i*3.15,641,6.3,126,0,-h/2,d+.4,h);
+    c.restore();
+  }
+  c.restore();
+}
 const reflection = document.createElement('canvas');
 reflection.width = 96;
 reflection.height = 48;
@@ -857,6 +890,7 @@ function flow(n, t, power) {
   };
   paint(tail, 1.03, gradient('#b849ff73', '#7329f84d'));
   paint(tail, 0.69, gradient('#3a107c', '#401899b0'));
+  if(!lost)filaments(points,r,age,open*(.81+.19*expression));
   paint(tail, 0.49, gradient('#f5baff', '#a340ffbd'));
   paint(tail, 0.22, gradient('#fffaff', '#eca7ffca'));
   // The receding tail is visual depth. Its luminous leading edge follows
@@ -1085,6 +1119,7 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
   if (n.kind === 'cut') {
     c.rotate(directionAngle(n.direction));
     crystal(R);
+    enamel(t,3,R*.76,.56);
   } else if (n.kind === 'hold' && !n.resonant) {
     const gold = c.createConicGradient(-0.6, 0, 0);
     ['#fff8ce', '#ff9500', '#ffe580', '#ea6600', '#fff8ce'].forEach((col, i) => gold.addColorStop(i / 4, col));
@@ -1093,6 +1128,7 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     c.arc(0, 0, 0.86 * R, 0, tau);
     c.fill();
     ring(0, 0, 0.84 * R, gold, 0.32 * R);
+    enamel(t,4,R,.48);
     ring(0, 0, 0.68 * R, '#fff9b2', 0.04 * R);
   } else {
     c.rotate(reduced ? 0 : t * n.side * 0.58);
@@ -1103,6 +1139,9 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     c.drawImage(textures[n.resonant ? 'pearl' : n.kind], -R, -R, 2 * R, 2 * R);
     if (!reduced) {
       c.rotate(-t * n.side * 0.58);
+      const charge=clamp(1-Math.abs(t-n.time)/.38);
+      enamel(t,prismRows[n.resonant?'pearl':n.kind],R,.76);
+      if(polished&&charge>0)glow(0,0,R*(.28+charge*.55),color,charge*.44);
       c.globalCompositeOperation = 'screen';
       c.save();
       c.scale(-1, 1);
@@ -1632,6 +1671,7 @@ export function render(
   V = Math.min(W, H);
   // A direct Atelier launch has no countdown to initialise the 3D context.
   if (!prepared && energy.viewportWidth && (energy.cosmos || energy.symphony)) prepareGame(false,false,!!energy.cosmos);
+  polished=!reduced && prism.complete && prism.naturalWidth===2048 && document.getElementById('quality').value!=='lite';
   const local = energy.scene?.local ?? t;
   const wall = performance.now();
   const elapsed = wall - lastPaint;
