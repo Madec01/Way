@@ -1,4 +1,5 @@
 import * as T from './three.js';
+import {spectra,finishMaterials,decks} from './spectra.js';
 import {createRobot} from './robot110.js';
 import {conduction,ease,windowAt as win} from './cue110.js';
 const {PI,sin,cos}=Math, path='tracks/roboticdancebattle/';
@@ -18,22 +19,44 @@ export async function stage(canvas,lite,neutral=false){
  const floor=new T.Mesh(new T.PlaneGeometry(25,25),new T.MeshStandardMaterial({color:0x465468}));
  floor.rotation.x=-PI/2;floor.visible=neutral;scene.add(floor);
  scene.add(hero.group);
- const setup=neutral?null:await machinery(scene,lite,source,[hero,big,chief],web);
+ const optics=spectra(web,false,lite);
+ const topDecks=[];
+ const setup=neutral?null:await machinery(scene,lite,source,[hero,big,chief],web,topDecks);
+ if(!neutral)finishMaterials([hero.group,big.group,chief.group],optics.u,true);
+ const mirrors=neutral?null:decks(topDecks,optics.u,web);
+ const ball=scene.getObjectByName('Mirrorball');
  function draw(t,aspect,mode,turn=0,glow=1){
   const s=score(t);
   s.motion=mode==='off'?0:mode==='soft'?.32:1;
   s.glow=glow;
   camera.aspect=aspect;
+  optics.begin(t,s,mode,glow);
   hero.pose(t,s);
   if(neutral){camera.position.set(.9,1.2,3.2);camera.lookAt(0,1,0)}
   else setup(t,s,camera,turn);
-  camera.updateProjectionMatrix();web.render(scene,camera);
+  camera.updateProjectionMatrix();
+  if(neutral)web.render(scene,camera);
+  else{
+   mirrors.paint(camera);
+   optics.render(scene,camera,ball.position,win(t,152.8,156.492,181,185)*(.69+.26*s.kick+.38*s.synth));
+  }
   return s;
  }
- return {web,scene,camera,hero,big,chief,draw,score};
+ function dispose(){
+  mirrors?.dispose();optics.dispose();setup?.reflection.dispose();
+  const materials=new Set(),geometries=new Set();
+  scene.traverse(o=>{
+   if(o.isInstancedMesh)o.dispose();
+   if(o.material)materials.add(o.material);
+   if(o.geometry)geometries.add(o.geometry);
+  });
+  for(const item of [...materials,...geometries])item.dispose();
+  web.dispose();
+ }
+ return {web,scene,camera,hero,big,chief,draw,score,dispose};
 }
 import {createHall} from './hall110.js';
-async function machinery(scene,lite,source,cast,web){
+async function machinery(scene,lite,source,cast,web,topDecks){
  const [hero,big,chief]=cast,hall=await createHall(scene,lite);
  const metal=new T.MeshStandardMaterial({color:0x34445d,metalness:.48,roughness:.46});
  const nickel=new T.MeshStandardMaterial({color:0x8897ab,metalness:.45,roughness:.22});
@@ -45,7 +68,7 @@ async function machinery(scene,lite,source,cast,web){
  const group=p=>{const a=new T.Group();p.add(a);return a};
  const pads=cast.map(({group:actor},i)=>{
    const g=group(scene);g.add(actor);
-   add(g,new T.CylinderGeometry(1, .83,.27,32),metal,0,-.14);
+   topDecks.push({actor,top:add(g,new T.CylinderGeometry(1, .83,.27,32),metal,0,-.14)});
    add(g,new T.CylinderGeometry(.8, .75,.4,20),dark,0,-.39);
    for(const [r,m] of [[.98,nickel],[.87,i===1?blue:orange],[.67,nickel]])ring(g,m,r,.012,0,.001,0).rotation.x=PI/2;
    const shade=add(g,new T.CircleGeometry(.39,24),new T.MeshBasicMaterial({color:0x030916,transparent:true,opacity:.5}),0,.01);
@@ -142,7 +165,7 @@ async function machinery(scene,lite,source,cast,web){
  }));
  const ranks=await chorus(scene,source,lite);
  const at=(actor,side)=>actor.group.localToWorld(actor.hand(side));
- return (t,s,cam,turn)=>{
+ const setup=(t,s,cam,turn)=>{
   const m=s.motion,z=-3*t*m;
   const club=ease(t,139.56,156.492);
   const energy=win(t,42,45,65,68)+win(t,109,112,137,140)+club;
@@ -243,6 +266,8 @@ async function machinery(scene,lite,source,cast,web){
   cam.fov=52+m*(9*away+4*battle);
   cam.lookAt(focus*m,.91+.08*duo*m+.43*party,rail);cam.rotateZ(turn);
  };
+ setup.reflection=reflection;
+ return setup;
 }
 
 // Occupied bays follow the two friends on a helical rail. Every extra has
@@ -338,9 +363,9 @@ async function chorus(scene,source,lite){
 }
 export async function backdrop(lite){
  const canvas=document.getElementById('factoryScene');
- const {web,draw}=await stage(canvas,lite);
+ const {web,draw,dispose}=await stage(canvas,lite);
  let last=-Infinity;
- return (ctx,w,h,t,mode,limited,monitor,turn)=>{
+ const backdrop=(ctx,w,h,t,mode,limited,monitor,turn)=>{
   // Lower only the background resolution when the stands fill up.
   const budget=lite||limited?(t>=139.56?135000:190000):510000;
   const scale=Math.min(1.45,Math.sqrt(budget/(w*h)));
@@ -352,4 +377,6 @@ export async function backdrop(lite){
   draw(Math.max(0,Math.min(188.8,t)),w/h,mode,turn,Number(localStorage.riftGlow100||85)/85);
   if(monitor)ctx.drawImage(canvas,0,0,w,h);
  };
+ backdrop.dispose=dispose;
+ return backdrop;
 }

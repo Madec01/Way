@@ -261,22 +261,35 @@ function resonance(t, spectrum, walls, edge, bright) {
 
 // One track at a time. These panoramas are generated from the same
 // landmark meshes by bake-scenes.cjs, including on WebGL-free devices.
-let factory, loadingFactory;
-export function loadFactory(){
-  return loadingFactory ??= import('./factory110.js').then(m=>m.backdrop(document.getElementById('quality').value==='lite'))
-    .then(draw=>{factory=draw}).catch(error=>{loadingFactory=null;throw error});
+import {compact,profile} from './spectra-quality.js';
+let factory, loadingFactory, factoryProfile;
+export function closeFactory(){
+  factory?.dispose?.();
+  factory=loadingFactory=null;
 }
-let caldera, loadingCaldera, calderaLite, calderaGeneration=0;
+export function loadFactory(){
+  const lite=compact();
+  if(loadingFactory&&profile()!==factoryProfile)closeFactory();
+  factoryProfile=profile();
+  if(!loadingFactory){
+    const pending=import('./factory110.js').then(m=>m.backdrop(lite))
+     .then(draw=>{if(loadingFactory===pending)factory=draw;else draw.dispose()})
+     .catch(error=>{if(loadingFactory===pending)loadingFactory=null;throw error});
+    loadingFactory=pending;
+  }
+  return loadingFactory;
+}
+let caldera, loadingCaldera, calderaProfile, calderaGeneration=0;
 export function closeCaldera(){
   calderaGeneration++;
   caldera?.dispose?.();
   caldera=loadingCaldera=null;
 }
 export function loadCaldera(){
-  const lite=document.getElementById('quality').value==='lite';
-  if(loadingCaldera && lite!==calderaLite)closeCaldera();
+  const lite=compact();
+  if(loadingCaldera && profile()!==calderaProfile)closeCaldera();
   const generation=calderaGeneration;
-  calderaLite=lite;
+  calderaProfile=profile();
   return loadingCaldera ??= import('./myboy-world.js')
     .then(m=>m.backdrop(lite))
     .then(draw=>{

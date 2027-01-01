@@ -1,3 +1,4 @@
+import {spectra,finishMaterials} from './spectra.js';
 import {danceStage,danceCamera} from './dance113.js';
 import {geology} from './geology105.js';
 import {sites} from './route105.js';
@@ -23,6 +24,9 @@ export async function makeWorld(film, lite, query = new URLSearchParams()) {
   // The sky and volcano stay on the horizon as the floor descends.
   scene.add(...basin.children.filter(o=>o.geometry?.type==='SphereGeometry' && o.renderOrder===-3));
   const stage=divas && danceStage(scene,basin,divas.actors);
+  const optics=spectra(web,true,lite);
+  if(divas)finishMaterials(divas.actors,optics.u,false);
+  const summit=new T.Vector3(5,14,-53);
   const score = createScore(data);
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   volcano.mountain.position.set(5,-6,-54);
@@ -101,12 +105,14 @@ export async function makeWorld(film, lite, query = new URLSearchParams()) {
       edge.intensity+=dance*.84;
       rim.intensity+=dance*1.6*gain;
     }
-    web.render(scene, camera);
+    optics.begin(t,s,reduced?.matches?'off':mode,gain);
+    optics.render(scene,camera,summit,.48+.45*s.guitar+.48*flare);
     return s;
   }
   // Three can recreate these GPU buffers from the resident geometry if the
   // same track is selected again. Do not lose the shared canvas context.
   function releaseBuffers() {
+    optics.dispose();
     divas?.dispose();
     const resources=new Set();
     scene.traverse(obj=>{

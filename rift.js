@@ -38,7 +38,7 @@ import { outputTime, settings, suggestDelay } from './sync.js';
 let draft, openStudio;
 import { Clock } from './audio.js';
 import { Session, geometry, directionAngle, target } from './orbs.js';
-import { ready, equip, render, prepareGame, paceFrame, preloadScenes, loadFactory, loadCaldera, closeCaldera } from './tunnel.js';
+import { ready, equip, render, prepareGame, paceFrame, preloadScenes, loadFactory, closeFactory, loadCaldera, closeCaldera } from './tunnel.js';
 const $ = id => document.getElementById(id);
 const audio = new AudioContext(),
   clock = new Clock(audio);
@@ -199,6 +199,7 @@ async function choose(id) {
     }
     current = level;
     if(id!=='myboy')closeCaldera();
+    if(id!=='roboticdancebattle')closeFactory();
     preloadScenes(id);
     buffer = music;
     localStorage.riftSong = song.value = id;
@@ -810,6 +811,7 @@ async function start(resume = false) {
     $('ghost').hidden = true;
   }
   if(current.track==='myboy')await loadCaldera();
+  if(current.track==='roboticdancebattle')await loadFactory();
   const cosmos=current.track==='attraction2'&&!freeMode&&!take&&!zen&&!draft;
   if(cosmos)await loadCosmos();
   prepareGame(resume, !freeMode && !draft && !take && current.track === 'boss1' && !current.clips, cosmos);

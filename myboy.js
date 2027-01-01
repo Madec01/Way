@@ -1,3 +1,4 @@
+import {compact} from './spectra-quality.js';
 import * as T from './three.js';
 import { makeWorld } from './myboy-world.js';
 import { keepScreenAwake } from './screen-awake.js';
@@ -8,7 +9,7 @@ const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mode = reduced ? 'off' : localStorage.riftCamera26 || 'stable';
-const lite = query.has('lite') || localStorage.riftGraphics === 'lite';
+const lite = query.has('lite') || compact();
 const film = $('film'),
   seek = $('seek'),
   play = $('play'),
