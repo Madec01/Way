@@ -118,21 +118,6 @@ function field(c,a,b,r,t,ink){
     stroke(c,dark+'aa',i?3:6);stroke(c,ink+(i?'99':'dd'),i?1.6:2.4);
   }
 }
-function tear(c,w,h,t,n,r,quiet){
-  const dt=t-dropAt(n), y=h*.64;
-  const tension=clamp((t-n.time)/(dropAt(n)-n.time));
-  const open=clamp(dt/.29);
-  for(const side of [-1,1]){
-    c.beginPath();
-    for(let i=0;i<=24;i++){
-      const v=i/24, k=Math.sin(v*Math.PI);
-      const edge=Math.sin(i*13.4)*.13+Math.sin(i*6.04)*.09;
-      const x=w*.5+side*(k*r*(open*1.35+.04+.034*Math.cos(i*17))+1)+edge*r;
-      c.lineTo(x,y+(v-.55)*h*(.19+.45*tension));
-    }
-    stroke(c,dark+'ac',8);stroke(c,'#975aff99',5);stroke(c,ice,quiet?1.5:1.55+tension);
-  }
-}
 function piece(c,pts,from,to,size,color){
   if(from>=to)return;
   c.beginPath();
@@ -153,7 +138,6 @@ function ribbon(c,n,s,t,ink,opt){
   const handInk=n.side<0?'#99ecff':'#ffd9fc';
   const reach=n.evo?duration:Math.min(duration,Math.max(.85,(1.25+.53*speed)*(s.w<s.h?1.08:1)*(opt.crowded?.75:1)/Math.max(.75,n.thumb||1)));
   const top=Math.min(last,u+Math.round(last*reach/duration));
-  if(n.evo==='breach' && !n.secondary)tear(c,s.w,s.h,t,n,r,opt.reduced);
   if(n.evo==='orbital'){
     const hub=evoCenter(s.w,s.h,n);
     facet(c,hub,r*.25,ink,6,opt.reduced?0:t*.3);dot(c,hub,r*.12,dark);

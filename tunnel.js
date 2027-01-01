@@ -1,5 +1,3 @@
-import {evoAngle} from './evo.js';
-import {drawEvolution,worldResponse} from './evolution-art.js';
 import {prompts} from './final-flows.js';
 import {barrelWorld,ribbonAngle as stageAngle} from './barrel.js';
 import {instruments} from './accents.js';
@@ -1171,17 +1169,13 @@ function crystal(r) {
   c.stroke(body);
   c.restore();
 }
-function evolutionFlight(n,t,pose){
-  ball(n,t,false,0,1,0,pose);
-}
-function ball(n, t, preview, power = 0, rank = 1, depth = 0, pose = null) {
-  const { x: u, y: v, r: R, p } = pose ?? incoming(W, H, n, t, preview || n.id != null);
-  const impact = pose && n.evo==='impact';
-  const color = impact ? colors.pearl : orbInk(n);
+function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
+  const { x: u, y: v, r: R, p } = incoming(W, H, n, t, preview || n.id != null);
+  const color = orbInk(n);
 
   c.save();
   const start = origin(W, H, n);
-  c.globalAlpha = (pose?c.globalAlpha:1) * clamp(p * (n.kind === 'cut' ? 10 : 6)) * (rank === 1 ? 1 : rank === 2 ? 0.61 : 0.28);
+  c.globalAlpha = clamp(p * (n.kind === 'cut' ? 10 : 6)) * (rank === 1 ? 1 : rank === 2 ? 0.61 : 0.28);
   // A short wake stays with the orb and never reaches across the playfield.
   if (!reduced && n.id == null && p < 1) {
     const dx = start.x - u,
@@ -1219,7 +1213,7 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0, pose = null) {
   c.save();
   c.translate(u, v);
   if (n.kind === 'cut') {
-    c.rotate(pose ? evoAngle(n) : directionAngle(n.direction));
+    c.rotate(directionAngle(n.direction));
     crystal(R);
     enamel(t,3,R*.76,.56);
   } else if (n.kind === 'hold' && !n.resonant) {
@@ -1238,11 +1232,11 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0, pose = null) {
     c.arc(0, 0, R, 0, tau);
     c.clip();
     c.globalAlpha *= 0.88;
-    c.drawImage(textures[n.resonant || impact ? 'pearl' : n.kind], -R, -R, 2 * R, 2 * R);
+    c.drawImage(textures[n.resonant ? 'pearl' : n.kind], -R, -R, 2 * R, 2 * R);
     if (!reduced) {
       c.rotate(-t * n.side * 0.58);
       const charge=clamp(1-Math.abs(t-n.time)/.38);
-      enamel(t,prismRows[n.resonant||impact?'pearl':n.kind],R,.76);
+      enamel(t,prismRows[n.resonant?'pearl':n.kind],R,.76);
       if(polished&&charge>0)glow(0,0,R*(.28+charge*.55),color,charge*.44);
       c.globalCompositeOperation = 'screen';
       c.save();
@@ -1320,7 +1314,6 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0, pose = null) {
     c.lineWidth = 0.14 * R;
     c.stroke();
   }
-  if (pose) { c.restore(); return; }
   if (n.kind === 'cut') arrow(u, v, Math.max(R * 1.21, 12), n.direction, n.side);
   if (n.kind === 'hold') sustain(n, t, p, u, v, R);
   c.restore();
@@ -1536,7 +1529,6 @@ function quadPads(notes, t) {
   c.save();
   for (const side of [-1, 1]) {
     const next = notes.find(n => n.side === side && !n.done);
-    if(next?.evo&&next.time-t<1.65)continue;
     if (next?.path && (next.id != null || next.time - t < 0.85)) continue;
     const from = notes.find(
       n => n.side === side && n.value && n.link && !n.link.done && t >= n.time && t < n.link.time && notes.includes(n.link)
@@ -1780,10 +1772,6 @@ export function render(
   if (!prepared && energy.viewportWidth && (energy.cosmos || energy.symphony)) prepareGame(false,false,!!energy.cosmos);
   polished=!reduced && prism.complete && prism.naturalWidth===2048 && document.getElementById('quality').value!=='lite';
   const local = energy.scene?.local ?? t;
-  const evolution = !preview && (notes[0]?.evolution || notes[0]?.evo);
-  const gleam = !evolution ? 1 : track==='attraction2' || track==='finalbattle'
-    ? Number(document.getElementById(track==='finalbattle'?'sacredLight':'cosmicLight')?.value??85)/100
-    : track==='boss1'?1:Number(localStorage.riftGlow100 || 85)/100;
   const wall = performance.now();
   const elapsed = wall - lastPaint;
   lastPaint = wall;
@@ -1832,7 +1820,6 @@ export function render(
   if (energy.scene?.gate && energy.scene.age < 0 && !reduced && !energy.steady) {
     energy.pull = clamp(1 + energy.scene.age / 1.6) ** 2;
   }
-  if(evolution)energy={...energy,rift:worldResponse(notes,t,bursts,reduced||energy.fixed,gleam)};
   document.getElementById('calderaScene').hidden = track!=='myboy' || !caldera || !!energy.viewportWidth;
   const robots=track==='roboticdancebattle' && factory;
   document.getElementById('factoryScene').hidden=!robots || !!energy.viewportWidth;
@@ -1927,7 +1914,7 @@ export function render(
     if (notes[0]?.quad) quadPads(notes, t);
     else if (hand) {
       const next = notes.find(n => !n.done);
-      if ((!next?.path || next.time - t >= 0.85) && !(next?.evo && next.time-t<1.65))
+      if (!next?.path || next.time - t >= 0.85)
         for (const lane of [0, 1, 2]) {
           const { x, y, r } = rail(W, H, hand, lane);
           ring(x, y, r * 1.07, '#b1ebff70', 1.5);
@@ -1935,7 +1922,6 @@ export function render(
     } else
       for (const side of [-1, 1]) {
         const next = notes.find(n => n.side === side && !n.done);
-        if (next?.evo && next.time-t<1.65) continue;
         if (next?.kind === 'flow' && next.id != null) continue;
         const { x, y, r } =
           next?.kind === 'flow' && next.time - t < (next.approach ?? 1.65)
@@ -1944,20 +1930,10 @@ export function render(
         ring(x, y, r * 1.07, '#b1ebff60', 1.5);
       }
   }
-  // A numbered pad under a held thumb can look like a third command.
-  // Keep the incoming note itself in flight; defer only the overlapping pad.
-  let left=false,right=false;
-  if(evolution)for(const n of notes){
-    if(n.time>t+.38)break;
-    if(!n.evo||n.done||n.time<t-.2&&n.end<t)continue;
-    if(n.side<0)left=true;
-    else right=true;
-  }
   const queue = priorities(notes, t);
   const pads = new Map();
   if (assistance !== 'pulse')
     for (const [n, rank] of queue) {
-      if(evolution&&(n.evo||n.kind==='flow'||(n.side<0?left:right)))continue;
       const dest = target(W, H, n, n.time);
       const key = Math.round(dest.x) + ',' + Math.round(dest.y);
       if (pads.has(key)) {
@@ -1983,16 +1959,14 @@ export function render(
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
-    if(evolution&&(n.evo||n.kind==='flow'))continue;
     if(n.straight || n.figure) figure(n,t);
     else if (n.kind === 'flow' && n.id != null) flow(n, t, energy.power);
     if (n.kind !== 'flow' || n.id == null) ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);
   }
-  if(evolution)drawEvolution(c,W,H,notes,t,{reduced,glow:gleam,guide:assistance,bursts,lite:limited||!polished,flight:track==='finalbattle'?evolutionFlight:null});
-  if(!evolution||!notes.some(n=>n.evo&&!n.done&&n.time-t<1.5))duetHint(notes, t);
+  duetHint(notes, t);
   ribbons(trails, Math.max(energy.power, depth * 2));
 
-  for (const b of bursts) if(!evolution||!b.note.evo){burst(b, t);culmination(b,t);}
+  for (const b of bursts) {burst(b, t);culmination(b,t);}
   if (assistance === 'numbers') for (const { n, rank, repeat } of pads.values()) orderBadge(n, rank, repeat);
 }
 

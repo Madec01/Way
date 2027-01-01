@@ -1,7 +1,3 @@
-import { EvolutionSession } from './evolution-session.js';
-import { evolve } from './evolution-score.js';
-import { evolutionHint } from './evolution-art.js';
-import { school } from './evo-school.js';
 import {cardinalFlows,prompts} from './final-flows.js';
 import { keepScreenAwake } from './screen-awake.js';
 import { finales, shortSelected } from './formats.js';
@@ -60,25 +56,12 @@ for(const id of ['thumbSpan','cityGain','cityRoll']){
 }
 let current,
   countdown = 0;
-let evolution = location.hash === '#evolution';
-if (evolution) history.replaceState(null,'','#finalbattle');
-function setEdition(enabled) {
-  evolution = enabled;
-  $('evolutionChoice').setAttribute('aria-pressed',String(enabled));
-  $('originalChoice').setAttribute('aria-pressed',String(!enabled));
-  $('tryEvolution').hidden = !enabled;
-  if (current) showBest();
-}
-setEdition(evolution);
-$('originalChoice').onclick = () => setEdition(false);
-$('evolutionChoice').onclick = () => setEdition(true);
-$('tryEvolution').onclick = () => school(pulse);
+if (location.hash === '#evolution') history.replaceState(null,'','#finalbattle');
 const shelf = library(audio, clock, async (id, mode) => {
   if (state !== 'home' || song.disabled) return;
   shelf.stop();
   try {
     await audio.resume();
-    setEdition(false);
     select.value = mode;
     await choose(id);
     await start();
@@ -272,9 +255,7 @@ hand.onchange = () => {
 };
 hand.onchange();
 song.addEventListener('lengthchange', () => { if (current) showBest(); });
-const record = (short = false) => evolution ?
-  ['rift.evolution','v1',current.track,current.variant||current.difficulty,
-    hand.value==='quad'?'quad':'duo',solo.checked?'solo':'pair',Number(hand.value)||0,short?'short':'full'].join('.') :
+const record = (short = false) =>
   (current.edition === 110 ? 'way.rift.v110.' : current.edition === 101 ? 'way.rift.v101.' : current.edition === 80 ? 'way.rift.v80.' : current.edition === 69 ? 'way.rift.v69.' : current.edition === 51 ? 'way.rift.v51.' : 'way.rift.v43.') +
   current.track +
   '.' +
@@ -301,7 +282,7 @@ window.addEventListener('resize', () => {
   if (freeMode) return;
   if (
     state === 'play' &&
-    session.notes.some(n => n.id != null && !n.done && (n.kind === 'flow' || n.evo) && (n.w !== innerWidth || n.h !== innerHeight))
+    session.notes.some(n => n.id != null && !n.done && n.kind === 'flow' && (n.w !== innerWidth || n.h !== innerHeight))
   )
     panel();
 });
@@ -328,13 +309,9 @@ function pulse(duration) {
   const length = (value, i = 0) => (i % 2 ? value : Math.round(value * scale));
   navigator.vibrate(Array.isArray(duration) ? duration.map(length) : length(duration));
 }
-function adapt(notes,level,start=0,end=Infinity) {
-  return evolve(notes,{track:level.track,difficulty:level.variant||level.difficulty,solo:solo.checked,
-    hand:hand.value==='quad'?'quad':Number(hand.value),span:{short:.63,normal:.87,wide:1.04}[$('thumbSpan').value],start,end});
-}
 function showBest() {
   $('bossSettings').hidden=!hasVoyage(current.track);
-  shelf.update(current, buffer, record(shortSelected()), evolution ? adapt : null);
+  shelf.update(current, buffer, record(shortSelected()));
 }
 function feedback(note, time, value) {
   const delta = ghost?.compare(note, session.points);
@@ -355,7 +332,7 @@ function feedback(note, time, value) {
   );
   bursts.push({ note, time: now - Number($('visual').value) / 1000, hit, accompaniment });
   if(hit && !accompaniment)bossPulse?.hit(note,bursts.at(-1).time);
-  if (!note.evo && hit && note.kind === 'tap' && Math.abs(note.offset) < 0.32) {
+  if (hit && note.kind === 'tap' && Math.abs(note.offset) < 0.32) {
     samples.push(note.offset * 1000 + Number($('delay').value));
   }
   hintUntil = now + 0.48;
@@ -404,7 +381,6 @@ function feedback(note, time, value) {
     const ms = Math.round(note.offset * 1000);
     $('verdict').textContent += ' ' + (ms > 0 ? '+' : '') + ms + ' ms';
   }
-  if (note.evo) $('verdict').textContent=note.diagnostic;
   $('verdict').style.color = loose ? '#ffdb91' : hit ? '#8bfffc' : '#ff7169';
   $('score').textContent = fmt(session.points);
   $('combo').textContent = session.combo ? session.combo + ' ×' : '';
@@ -863,8 +839,7 @@ async function start(resume = false) {
     const level = draft ?? current;
     energy = new Euphoria(level, songTime);
     const score = solo.checked && !draft ? level.soloNotes : level.notes;
-    const evolved = evolution && fusion && !zen && !take && !level.clips;
-    session = new (evolved ? EvolutionSession : Session)(
+    session = new Session(
       score,
       feedback,
       level.difficulty,
@@ -877,11 +852,6 @@ async function start(resume = false) {
     if (!draft || draft.sample || draft.recordKey) {
       cardinalFlows(session.notes, {short:.63,normal:.87,wide:1.04}[$('thumbSpan').value]);
     }
-    if (evolved) {
-      session.notes = adapt(session.notes,level,excerpt?.start,excerpt?.until ?? level.end);
-      session.buzz = pulse;
-      session.recordKey = record(excerpt?.short);
-    }
     if(bossPulse){
       // A drop already played with a long ribbon gets one roll, not two.
       if(barrelWorld(level.track)) bossPulse.motionFx=ribbonCues(session.notes,level.fx);
@@ -890,15 +860,11 @@ async function start(resume = false) {
         bossPulse.motionFx=level.fx.map(f=>f.type==='drop' && flows.some(n=>f.time>=n.time-6 && f.time<n.end) ? {...f,ribbonRoll:true}:f);
       }
     }
-    if (!draft || draft.sample) markResonance(evolved ? session.notes.filter(n=>!n.evo) : session.notes, level.fx);
+    if (!draft || draft.sample) markResonance(session.notes, level.fx);
     session.zen = zen;
     if (excerpt) {
       session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
       session.checkRelays();
-    }
-    if (evolved) {
-      session.checkRelays();
-      session.prepare();
     }
     if ((!excerpt || excerpt.short) && !zen && (!draft || draft.recordKey)) ghost = new Ghost(session.notes, draft?.recordKey ?? record(excerpt?.short));
     wasActive = false;
@@ -967,17 +933,13 @@ function home() {
   }
 }
 function report() {
-  const stats = results(session.recordKey ? session.notes.filter(n=>!n.secondary) : session.notes, startTime(), endTime());
-  const key = draft?.recordKey ?? session.recordKey ?? record(excerpt?.short);
+  const stats = results(session.notes, startTime(), endTime());
+  const key = draft?.recordKey ?? record(excerpt?.short);
   const high = Number(localStorage.getItem(key));
   const best = (!excerpt || excerpt.short) && (!draft || draft.recordKey) && session.points > high;
   if (best) localStorage.setItem(key, session.points);
   ghost?.finish();
-  if (session.recordKey && !draft && (!excerpt || excerpt.short)) {
-    if (best) localStorage.setItem(key+'.stats',JSON.stringify({grade:stats.grade,combo:session.best}));
-    $('reward').textContent='Evolution · '+fmt(session.points)+' / '+fmt(session.maxPoints);
-    $('reward').hidden=false;
-  } else if (!excerpt && (!draft || draft.recordKey)) {
+  if (!excerpt && (!draft || draft.recordKey)) {
     $('reward').textContent = saveRun(key, stats.grade, session.best, session.notes);
     $('reward').hidden = false;
   }
@@ -1055,7 +1017,6 @@ function panel(end = false) {
     $('title').textContent = (draft?.name ?? current.name) + (zen ? ' · Zen' : ' · RIFT');
     $('details').textContent = excerpt?.place ?? guideText();
   }
-  if (fusion && !zen) $('title').textContent += session.recordKey ? ' · Evolution' : ' · Original';
   if (freeMode) {
     $('title').textContent = (draft?.name ?? current.name) + ' · Freestyle';
     $('details').textContent = end ? 'Fin du morceau' : 'Casque conseillé · Relâche pour revenir au mix original';
@@ -1065,9 +1026,6 @@ function panel(end = false) {
     $('report').hidden = true;
   } else if (end) {
     report();
-  } else if (session instanceof EvolutionSession) {
-    frozen = session.interrupt(frozen);
-    bursts=[];
   } else {
     for (const n of session.notes)
       if (!n.done && n.id != null) {
@@ -1184,19 +1142,7 @@ board.onpointerup = e => {
   if (trail) trail.ended = true;
   if (state === 'play') session.release(e.pointerId, heard(e.timeStamp));
 };
-window.addEventListener('blur',()=>{
-  if (!freeMode && !take && state==='play' && session instanceof EvolutionSession) panel();
-});
-board.onlostpointercapture = e => {
-  if (!freeMode && !take && state==='play' && session instanceof EvolutionSession && session.contacts.has(e.pointerId))
-    board.onpointercancel(e);
-};
 board.onpointercancel = e => {
-  if (!freeMode && !take && state==='play' && session instanceof EvolutionSession && !document.hidden) {
-    mix?.input('up',e);
-    trails.delete(e.pointerId);
-    return session.cancel(e.pointerId,heard(e.timeStamp));
-  }
   const flow = bossPulse && state==='play' && session.notes.find(n=>n.id===e.pointerId&&!n.done&&n.thumb);
   if(!flow || document.hidden)return panel();
   mix?.input('up',e);
@@ -1285,7 +1231,6 @@ function frame() {
       : 'Combo';
     if (next && next.id == null && next.time - t > 0.15 && session.combo < 4) $('hint').textContent = guideText();
     if(next?.figure && next.time-t<1.6 && next.detached==null) $('hint').textContent=prompts[next.figure];
-    if (next?.evo && next.time-t<1.85) $('hint').textContent=evolutionHint(next,t);
     $('fill').style.width = Math.max(0, ((t - startTime()) / (endTime() - startTime())) * 100) + '%';
     if (t >= hintUntil) $('verdict').textContent = '';
     if (t >= endTime()) {

@@ -132,29 +132,3 @@ body:has(#home.audible:not([hidden])) #field {visibility:hidden}
 #home .lengthChoice button[aria-pressed=true] {color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}
 #arrangement .lengthChoice {margin:8px 0}
 @media(max-height:520px){#home .eyebrow .lengthChoice button {height:29px}}
-
-#edition:not([hidden]), #evoSchool .schoolHead, #evoSchool footer {
- display:flex; gap:5px; align-items:center; justify-content:center;
-}
-#edition {margin:7px 0}
-#home #edition button,#evoSchool button,#evoSchool select {
- flex:auto; min-width:0; font:600 14px Barlow,sans-serif; padding:6px 9px;
- min-height:40px; border-radius:12px; color:#d5dcf2; background:#adb3fc14;
-}
-#home #edition [aria-pressed=true], #evoSchool [aria-pressed=true],#evoSchool #attempt {
- background:linear-gradient(115deg,#89f1ff,#d3abff); color:#14132b;
-}
-#home #edition #tryEvolution {color:#b3edff}
-#evoSchool[open] {
- display:grid;grid-template-rows:auto auto 1fr auto auto;
- width:min(940px,98vw);height:min(820px,96dvh);max-height:98dvh;max-width:99vw;
- background:radial-gradient(ellipse at 50% 68%,#24214e,#090d21 63%,#080b17);
- color:white;padding:10px;border:1px solid #c1e3ff35;border-radius:22px;text-align:center;
-}
-#evoSchool select {background:#232841;font-size:17px}
-#evoSchool canvas {width:100%;height:100%;min-height:0;touch-action:none;align-self:stretch}
-#evoSchool output {margin:5px;font:600 16px Barlow,sans-serif;color:#c1efff}
-#evoSchool #cue {margin:5px;font:600 18px Barlow,sans-serif}
-#evoSchool button {touch-action:manipulation}
-#evoSchool .schoolHead button {flex:0 0 42px;font-size:22px}
-#evoSchool::backdrop {background:#050613e8}
