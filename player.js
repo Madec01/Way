@@ -1,6 +1,5 @@
 import {scores,directEvolution,evolutionKey} from './evolution134.js';
 import {rails} from './phrases128.js';
-import {chapters} from './parade133.js';
 import { finales, shortSelected, stamp } from './formats.js';
 import { medal } from './progression.js';
 
@@ -67,18 +66,17 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
   function refresh() {
     const id = song.value, boss = id === 'boss1';
     const plan=scores[id];
-    const attraction = !!plan || id==='attraction2';
     if(chapter.dataset.song!==id){
       chapter.dataset.song=id;
       chapter.replaceChildren(new Option('Parcours complet · '+catalog[id][1],''));
-      const choices=plan?plan.rails.map(([t,key],i)=>[i,rails[key][0]+' · '+stamp(t)]):chapters;
+      const choices=plan?plan.rails.map(([t,key],i)=>[i,rails[key][0]+' · '+stamp(t)]):[];
       for(const [key,name] of choices)chapter.add(new Option(name,key));
     }
     const evo = cards.get('evolution');
-    evo.hidden = !attraction && id!=='finalbattle';
-    evo.lastChild.textContent=attraction?'Rails et billes · Duo':'Flow à sillages';
+    evo.hidden = !plan;
+    evo.lastChild.textContent='Rails et billes · Duo';
     if(selected==='evolution' && evo.hidden)selected='classic';
-    const parade = selected==='evolution' && attraction;
+    const parade = selected==='evolution' && !!plan;
     if (!boss && selected === 'chrono') selected = localStorage.riftExperience = 'classic';
     $('paradeOptions').hidden=!parade;
     const classic = selected === 'classic', chart = classic || selected === 'zen' || (selected==='evolution' && !parade);
@@ -112,7 +110,7 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
     $('config').dataset.experience = selected;
     $('config').textContent = parade ? 'Évolution · '+(chapter.value?chapter.selectedOptions[0].text:'Rails et billes · Duo') : chart ? [label,difficulty.selectedOptions[0].text,hand].join(' · ') : label;
     const high = Number(localStorage['stage.chrono80']);
-    const silkBest=selected==='evolution'?Number(localStorage.getItem(plan?evolutionKey(id):parade?'rift.parade133.attraction2':'rift.sillages.v130.'+scoreKey)):0;
+    const silkBest=selected==='evolution'?Number(localStorage.getItem(evolutionKey(id))):0;
     $('best').textContent = selected==='evolution' ? (silkBest?'Record Évolution · '+silkBest.toLocaleString('fr-FR'):'Évolution · Aucun record') : classic ? (record || 'Aucun record') : selected === 'chrono'
       ? high ? 'Record · '+high.toLocaleString('fr-FR') : 'Aucun record' : 'Sans score';
     $('sheetTitle').textContent = $('studioTrack').textContent = song.selectedOptions[0].text;

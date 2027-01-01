@@ -5,6 +5,13 @@ import {railPainter} from './rails128.js';
 // Seconds identify phrases on the master. Snap only the start of rails to
 // a performed beat. Keep the attack and duration of each instrumental note.
 export const scores={
+  finalbattle:{
+    title:'Final Battle Drop',
+    rails:[[63.658,'mirror',16],[104.904,'dialog',12],[183.658,'parallel',16],[194.248,'independent',12],[223.808,'mirror',8]],
+    voices:['synth', 'synth', 'synth', 'bass', 'synth'],
+    flows:['up', 'in', 'free', 'down', 'out', 'up', 'free', 'in', 'down', 'opposed', 'free', 'up'],
+    color:'#ffa45d'
+  },
   myboy:{
     title:'My Boy',
     rails:[[32.71,'parallel',16],[75.85,'mirror',12],[108.21,'dialog',16],[162.14,'independent',16]],
@@ -51,7 +58,12 @@ export function scoreFor(level){
         if(d<error){played[j]=a.time;error=d;cues[j-i]=a;}
       }
     }
-    if(Math.abs(anchor-beats[i])<.12)played[i]=anchor;
+    // Ease a syncopated entrance into the performed pulse over two beats.
+    const shift=anchor-beats[i];
+    if(Math.abs(shift)>.12){
+      played[i-1]+=shift*.5;played[i+1]=beats[i+1]+shift*.5;
+    }
+    played[i]=anchor;
     const grid=timeline(played,false,total,i,0);
     return {key,grid,voice,cues,pulses:attacks.filter(a=>a.time>=played[i]&&a.time<=played[i+total]),preview:grid.at(-4),start:grid.at(0),end:grid.at(total)};
   });

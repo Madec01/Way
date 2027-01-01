@@ -1807,7 +1807,7 @@ export function render(
       fixed: mode === 'off',
       roll: steady ? 0 : automatic.bank + gain*(duo?.bank??0) + (fullTurn
         ? stageAngle(energy.rollNotes??notes,t) + .18*Math.tanh(energy.roll ?? 0)
-        : gestureScale * (energy.roll ?? 0) + (energy.boss?.roll ?? 0)),
+        : (duo && mode==='immersive' ? stageAngle(energy.rollNotes??[],t) : 0) + gestureScale * (energy.roll ?? 0) + (energy.boss?.roll ?? 0)),
       dive: steady ? 0 : automatic.dive + gain*(duo?.lift??0)*.62 + gestureScale * (energy.dive ?? 0) + (energy.boss?.dive ?? 0),
       opening: steady ? 0 : Math.max(0,Math.max(automatic.opening, energy.opening ?? 0)+gain*(duo?.depth??0)*.63),
     };

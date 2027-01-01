@@ -1,7 +1,5 @@
 import {Evolution,scores,railClip,directEvolution,evolutionKey} from './evolution134.js';
-import {arrangeSilk,instructions} from './sillage130.js';
-import {Parade,passage} from './parade133.js';
-import {silkLayer,painter} from './practice-art.js';
+import {painter} from './practice-art.js';
 import {training} from "./practice-room.js";
 import {cardinalFlows,prompts} from './final-flows.js';
 import { keepScreenAwake } from './screen-awake.js';
@@ -265,7 +263,6 @@ hand.onchange = () => {
 hand.onchange();
 song.addEventListener('lengthchange', () => { if (current) showBest(); });
 const record = (short = false) =>
-  (evolution?'rift.sillages.v130.':'') +
   (current.edition === 110 ? 'way.rift.v110.' : current.edition === 101 ? 'way.rift.v101.' : current.edition === 80 ? 'way.rift.v80.' : current.edition === 69 ? 'way.rift.v69.' : current.edition === 51 ? 'way.rift.v51.' : 'way.rift.v43.') +
   current.track +
   '.' +
@@ -864,7 +861,7 @@ async function start(resume = false) {
     samples = [];
     const level = draft ?? current;
     energy = new Euphoria(level, songTime);
-    const parade = evolution && !draft && !zen && (scores[level.track] || level.track==='attraction2');
+    const parade = evolution && !draft && !zen && !!scores[level.track];
     const score = parade ? [] : solo.checked && !draft ? level.soloNotes : level.notes;
     session = new Session(
       score,
@@ -875,15 +872,12 @@ async function start(resume = false) {
       draft?.lesson ? '0' : !draft || draft.sample ? hand.value : 0
     );
     if(parade){
-      const custom=!!scores[level.track];
-      const Game=custom?Evolution:Parade;
-      session.parade=new Game(custom?level:level.beats,innerWidth,innerHeight,(n,text)=>{
+      session.parade=new Evolution(level,innerWidth,innerHeight,(n,text)=>{
         n.message=text;
         session.judge(n,n.time,n.value,'miss');
       },painter,excerpt);
       session.paintSilk=session.parade.paint.bind(session.parade);
     }
-    session.silk=!parade&&evolution&&!draft&&!zen&&level.track==='finalbattle';
     bossPulse=fusion && hasVoyage(level.track) ? new BossPulse() : null;
     // Resolve before clipping, so practice and the full song agree.
     if (!draft || draft.sample || draft.recordKey) {
@@ -892,7 +886,7 @@ async function start(resume = false) {
     if(bossPulse){
       // A drop already played with a long ribbon gets one roll, not two.
       if(session.parade instanceof Evolution)bossPulse.motionFx=level.fx;
-      else if(barrelWorld(level.track)) bossPulse.motionFx=ribbonCues(session.parade?.ribbons ??session.notes,level.fx);
+      else if(barrelWorld(level.track)) bossPulse.motionFx=ribbonCues(session.notes,level.fx);
       else {
         const flows=session.notes.filter(n=>n.thumb && n.end-n.time>=3.2);
         bossPulse.motionFx=level.fx.map(f=>f.type==='drop' && flows.some(n=>f.time>=n.time-6 && f.time<n.end) ? {...f,ribbonRoll:true}:f);
@@ -903,10 +897,6 @@ async function start(resume = false) {
     if (excerpt) {
       session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
       session.checkRelays();
-    }
-    if(session.silk){
-      arrangeSilk(session.notes);
-      session.paintSilk=silkLayer(session.notes);
     }
     if (!parade && (!excerpt || excerpt.short) && !zen && (!draft || draft.recordKey)) ghost = new Ghost(session.notes, draft?.recordKey ?? record(excerpt?.short));
     wasActive = false;
@@ -977,12 +967,12 @@ function home() {
 }
 function report() {
   const stats = results(session.parade?.results ?? session.notes, startTime(), endTime());
-  const key = session.parade instanceof Evolution ? evolutionKey(current.track) : session.parade ? 'rift.parade133.attraction2' : draft?.recordKey ?? record(excerpt?.short);
+  const key = session.parade instanceof Evolution ? evolutionKey(current.track) : draft?.recordKey ?? record(excerpt?.short);
   const high = Number(localStorage.getItem(key));
   const best = (!excerpt || excerpt.short) && (!draft || draft.recordKey) && session.points > high;
   if (best) localStorage.setItem(key, session.points);
   ghost?.finish();
-  if (!session.parade && !session.silk && !excerpt && (!draft || draft.recordKey)) {
+  if (!session.parade && !excerpt && (!draft || draft.recordKey)) {
     $('reward').textContent = saveRun(key, stats.grade, session.best, session.notes);
     $('reward').hidden = false;
   }
@@ -1129,10 +1119,6 @@ function paradeTouch(type,e){
     }
   }
   game.input(type,e.pointerId,e.clientX,e.clientY,heard(e.timeStamp));
-  if(!(game instanceof Evolution)&&(type==='up'||game.part.key==='orange')){
-    mix?.input(type,e);
-    if(type==='down')mix?.grab(e.pointerId,{kind:'flow'});
-  }
 }
 board.onpointerdown = e => {
   if (state !== 'play' || e.button !== 0) return;
@@ -1297,10 +1283,6 @@ function frame() {
             : labels[next.kind]
       : 'Combo';
     if (next && next.id == null && next.time - t > 0.15 && session.combo < 4) $('hint').textContent = guideText();
-    if(session.silk){
-      const cue=session.notes.find(n=>n.sillage&&!n.done&&n.time-t<1.6);
-      if(cue)$('hint').textContent=(cue.duet==='twin'?'Miroir · ':'')+instructions[cue.sillage];
-    }
     if(session.parade)$('hint').textContent='Évolution · Duo';
     if(next?.figure && next.time-t<1.6 && next.detached==null) $('hint').textContent=prompts[next.figure];
     $('fill').style.width = Math.max(0, ((t - startTime()) / (endTime() - startTime())) * 100) + '%';
@@ -1487,13 +1469,9 @@ try {
   $('start').textContent = '▶　JOUER';
   $('start').onclick = () => {
     const mode = $('config').dataset.experience;
-    evolution=mode==='evolution'&&(!!scores[current.track]||['finalbattle','attraction2'].includes(current.track));
-    if(evolution && scores[current.track]){
+    evolution=mode==='evolution'&&!!scores[current.track];
+    if(evolution){
       excerpt=railClip(current,$('paradeChapter').value);
-      return start();
-    }
-    if(evolution && current.track==='attraction2'){
-      excerpt=passage(current.beats,$('paradeChapter').value);
       return start();
     }
     if (shortSelected() && ['classic','zen','evolution'].includes(mode)) {

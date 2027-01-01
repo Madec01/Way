@@ -55,7 +55,7 @@ export function lesson(beats,mode,mirror=false){
   return {notes,phrases,start,duration:time(b)};
 }
 export function path(n,w,h,u){
-  return silkPoint(w,h,n.side,n.kind,n.reverse?-(n.kind==='green'?.60:1)*u:u);
+  return silkPoint(w,h,n.side,n.kind,n.reverse?-(n.kind==='green'?.60:Math.min(1,h*.22/Math.min(w,h)/.31))*u:u);
 }
 export function pose(n,w,h,t){
   if(n.prev){
@@ -76,8 +76,8 @@ export function flightWake(n,w,h,t,still=false){
   const dx=source.x-x,dy=source.y-y;
   const size=Math.min(Math.hypot(dx,dy),Math.min(w,h)*.82);
   const turn=head.p**2;
-  const tx=green?dx*.74:free?dx*.4:0;
-  const ty=green?0:-size*.43;
+  const tx=green?dx*(n.reverse?-.35:.74):free?dx*.4:0;
+  const ty=green?0:size*(n.reverse?.28:-.43);
   const cx=(1-turn)*dx/3+turn*tx,cy=(1-turn)*dy/3+turn*ty;
   const count=Math.max(6,Math.ceil(36*remaining)),pts=[];
   let j=held?n.trail.length:0;

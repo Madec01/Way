@@ -15,6 +15,11 @@ for(const id of Object.keys(scores)){
    for(const [i,p] of sections.entries()){
      assert.ok(p.end<level.audio.duration&&p.preview>(sections[i-1]?.end??0));
      assert.ok(p.pulses.length,p.voice+" "+p.start);
+     assert.equal(p.start,scores[id].rails[i][0]);
+     for(let j=-4;j<p.grid.total;j++){
+       assert.ok(p.grid.at(j+1)>p.grid.at(j));
+       assert.ok(Math.abs(p.grid.beat(p.grid.at(j))-j)<1e-6);
+     }
      const clip=railClip(level,String(i));
      assert.equal(clip.start,p.preview);
      assert.ok(notes.every(n=>n.end<p.preview||n.time>p.end));
