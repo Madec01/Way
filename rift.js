@@ -362,7 +362,7 @@ function feedback(note, time, value) {
     );
   }
   if (zen) return;
-  const loose = hit && Math.abs(note.offset) > session.mode.catch;
+  const loose = hit && !note.softExit && Math.abs(note.offset) > session.mode.catch;
   $('verdict').textContent = loose
     ? note.offset < 0
       ? 'En avance'
@@ -381,7 +381,8 @@ function feedback(note, time, value) {
           slice: 'Glisse sur la flèche',
           miss: 'Trop tard',
         }[note.reason] ?? 'Manqué');
-  if (hit && !loose && note.kind !== 'hold') {
+  if (hit && note.softExit) $('verdict').textContent = 'Bien';
+  else if (hit && !loose && note.kind !== 'hold') {
     const ms = Math.round(note.offset * 1000);
     $('verdict').textContent += ' ' + (ms > 0 ? '+' : '') + ms + ' ms';
   }

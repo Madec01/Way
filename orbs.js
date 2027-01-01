@@ -226,8 +226,20 @@ const modes = {
   expert: { catch: 0.135, window: 0.135, radius: 1, degrees: 26, coverage: 0.8 },
 };
 const eps = 1e-8;
-// The fitted mobile ribbon can coast across its last fraction. Authored
-// Slice exits and stationary Holds retain their explicit release judgement.
+// The early margin is independent of late releases, starts and Slice exits.
+export function releaseLead(n) {
+  const base=n.releaseWindow??.1;
+  if(n.finishDirection)return base;
+  const span=n.end-n.time;
+  return Math.max(base,n.solo ? .30 : 0,n.kind==='flow'?Math.min(.5,span*.30):Math.min(.34,span*.25));
+}
+export function releaseCue(n,t) {
+  const span=n.end-n.time;
+  const from=Math.max(n.end-releaseLead(n),(n.down??n.time)+.4*span);
+  const now=n.judgementTime??t;
+  return {ready:now+eps>=from,remaining:Math.max(0,n.end-now),
+    fill:Math.max(0,Math.min(1,(now-n.time)/span)),gate:(from-n.time)/span};
+}
 const thumbOffsets = [-.18, -.09, .09, .15], standardOffsets = [-.105, .075];
 const assistedFlow = n => n.thumb && n.kind === 'flow' && !n.finishDirection;
 const longNote = n => n.kind === 'hold' || n.kind === 'flow';
@@ -343,7 +355,7 @@ export class Session {
       value &&
       (value < 0.6 ||
         (longNote(n) && Math.abs(n.down - n.time) > this.mode.window + eps) ||
-        Math.abs(n.offset) > this.mode.window + eps);
+        Math.abs(n.offset) > this.mode.window + eps && !n.softExit);
     this.perfectChain = value === 1 ? this.perfectChain + 1 : 0;
     this.bestPerfect = Math.max(this.bestPerfect, this.perfectChain);
     this.combo = value && !rescued ? this.combo + 1 : 0;
@@ -583,7 +595,7 @@ export class Session {
 
   finish(n, t, exit) {
     n.releaseTime = t;
-    if (t - n.down < 0.4 * (n.end - n.time)) return this.judge(n, t, 0, 'early');
+    if (t - n.down + eps < 0.4 * (n.end - n.time)) return this.judge(n, t, 0, 'early');
     if (!exit) return this.judge(n, t, 0, t < n.end ? 'early' : 'late');
     // A forgiving corridor should not turn a moving ribbon into a Hold.
     // Exempt stationary or tiny authored contours.
@@ -627,12 +639,12 @@ export class Session {
     const n = this.notes.find(a => !a.done && a.id === id);
     if (!n) return;
     if (assistedFlow(n)) t = Math.min(t, n.end);
-    const releaseLead = n.solo ? .30 : n.duet === 'pass' ? .18 : n.releaseWindow;
-    const reconnect = n.thumb && t < n.end - releaseLead;
+    const early=t+eps<n.end-releaseLead(n);
+    const reconnect=n.thumb&&early;
     if (!longNote(n) || (n.finishDirection && !reconnect)) return this.judge(n, t, 0, 'slice');
     this.integrate(n, t, n.px, n.py);
     this.track(n, t);
-    if ((reconnect || ((n.solo || n.duet) && t < n.end - 0.3)) && n.detached == null) {
+    if ((reconnect || ((n.solo || n.duet) && early && t < n.end - 0.3)) && n.detached == null) {
       n.detached = t;
       n.outside = t;
       n.id = Symbol('reconnect');
@@ -643,8 +655,8 @@ export class Session {
     // The sending thumb can lift just before the handoff or stay down.
     // The receiving thumb must still land independently on its own beat.
     const forgiving = (n.solo && t >= n.end - .3) || (n.duet === 'pass' && t >= n.end - .18);
-    const grace = assistedFlow(n) && t >= n.end - n.releaseWindow ? .45 : 0;
-    this.finish(n, t, forgiving ? 1 : this.timing(n.offset) || grace);
+    n.softExit=!early && n.offset < -this.mode.window-eps;
+    this.finish(n, t, forgiving ? 1 : this.timing(n.offset) || (n.softExit ? .45 : 0));
   }
 
   tick(t) {
@@ -653,6 +665,7 @@ export class Session {
       if (n.id == null) {
         if (t > n.expires + eps) this.judge(n, t, 0, 'miss');
       } else if (longNote(n)) {
+        n.judgementTime=t;
         if (n.detached != null) {
           if (t > n.detached + 0.2) this.judge(n, t, 0, 'early');
           continue;

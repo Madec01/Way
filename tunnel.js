@@ -7,7 +7,7 @@ import { chapterAt, itinerary, hues } from './itinerary.js';
 import { choreography, worlds } from './worlds.js';
 import { prepareWorld, voyage } from './voyage.js';
 import { band, palette } from './spectrum.js';
-import { geometry, quadPad, rail, target, origin, priorities, incoming, directionAngle, cueState } from './orbs.js';
+import { geometry, quadPad, rail, target, origin, priorities, incoming, directionAngle, cueState, releaseCue } from './orbs.js';
 const canvas = document.getElementById('field'),
   c = canvas.getContext('2d', { alpha: true });
 const orbInk = n => (n.resonant ? colors.pearl : colors[n.kind]);
@@ -749,11 +749,37 @@ function label(x, y, r, text, ink, lit = false, path) {
   c.restore();
 }
 
+// Keep the gauge anchored above the entire stroke, clear of the moving thumb.
+function exitGauge(n,t,x,y,r,ink){
+  const {ready,remaining,fill,gate}=releaseCue(n,t);
+  const lost=n.outside!=null,lit=ready&&!lost;
+  const tone=lost?'#ff9867':lit?'#85ffdc':ink;
+  const width=Math.min(W*.37,Math.max(106,2.4*r)),size=Math.max(12,Math.min(17,r*.29));
+  const cx=Math.max(width/2+6,Math.min(W-width/2-6,x));
+  const cy=Math.max(62+size,H*.17,y-Math.max(58,r*1.78));
+  const left=cx-width/2+10,len=width-20,base=cy+size*.59;
+  c.save();
+  c.beginPath();c.roundRect(cx-width/2,cy-size*1.15,width,size*2.35,10);
+  c.fillStyle=lit?tone:'#080a20ed';c.fill();
+  c.fillStyle=lit?'#07212a':tone;
+  c.font='italic 800 '+size+'px Barlow,sans-serif';
+  c.textAlign='center';c.textBaseline='middle';
+  const action=n.finishDirection?'TRANCHE':n.duet==='pass'?'PASSE':'RELÂCHE';
+  const count=(Math.ceil(remaining*10)/10).toFixed(1).replace('.',',')+' s';
+  c.fillText(lost?'REVIENS':ready?action:count,cx,cy-size*.33);
+  c.lineCap='round';
+  line(left,base,left+len,base,lit?'#4cae9a':'#434566',4);
+  line(left+len*gate,base,left+len,base,lit?'#fff':'#74feda',4);
+  line(left,base,left+len*fill,base,lit?'#08342d':tone,4);
+  line(left+len*gate,base-4,left+len*gate,base+4,lit?'#08342d':'white',2);
+  c.restore();
+}
+
 function sustain(n, t, p, u, v, R) {
   const active = n.id != null;
   const total = n.end - n.time;
   const progress = clamp((t - n.time) / total);
-  const release = active && n.end - t <= (n.releaseWindow ?? 0.1);
+  const release = active && releaseCue(n,t).ready;
   const amber = orbInk(n);
   if (active) {
     c.beginPath();
@@ -787,9 +813,10 @@ function sustain(n, t, p, u, v, R) {
     line(u, v - R * 1.35, u, v - R * 1.06, 'white', R * 0.065);
     if (release) ring(u, v, R * 1.36, '#bbfff6', R * 0.049);
   }
-  if (p > 0.29) {
-    const seconds = active ? Math.max(0, n.end - t) : total;
-    const text = n.outside != null && active ? 'REVIENS' : release ? 'RELÂCHE' : seconds.toFixed(1).replace('.', ',') + ' s';
+  if(active) exitGauge(n,t,u,v,R,amber);
+  else if (p > 0.29) {
+    const seconds = total;
+    const text = seconds.toFixed(1).replace('.', ',') + ' s';
     label(u, v - R * 1.49 - Math.max(9, R * 0.2), R, text, release ? '#94ffe7' : amber, release);
   }
 }
@@ -881,9 +908,8 @@ function figure(n,t) {
     glow(tip,joinY,r*(.42+.7*progress),'#93fcff',.62);
   }
   if(n.straight && active){
-    const end=at(1);
-    if(n.outside!=null || n.end-t<=n.releaseWindow)
-      label(end.x,end.y,r,n.outside!=null?'REVIENS':'RELÂCHE',ink,true);
+    const start=at(0),end=at(1);
+    exitGauge(n,t,(start.x+end.x)/2,Math.min(start.y,end.y),r,ink);
   }
   if(!active)ring(head.x,head.y,r*.87,ink,r*.07);
   c.restore();
@@ -917,7 +943,7 @@ function flow(n, t, power) {
   const lost = n.outside != null;
   const ink = lost ? '#ff8049' : trailInk('flow');
   const look = ribbonLook(n, now);
-  const release = n.end - t <= n.releaseWindow;
+  const release = releaseCue(n,t).ready;
   const points = [];
   const length = clamp((n.end - now) / 0.66);
   const tail = new Path2D();
@@ -1070,6 +1096,10 @@ function flow(n, t, power) {
   c.restore();
   if (n.finishDirection && n.end - t < 0.55) {
     arrow(head.x, head.y, r, n.finishDirection, n.side);
+  }
+  if(!n.finishDirection){
+    exitGauge(n,t,u,v,r,ink);
+    return;
   }
   const prompt = !lost && n.duet === 'pass' && n.end - t < .7
     ? (n.side < 0 ? 'PASSE →' : '← PASSE')
