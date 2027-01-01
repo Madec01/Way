@@ -36,12 +36,17 @@ export function railPainter(c,w,h,lite=false){
   const contacts=Float32Array.from({length:28},(_,k)=>radius*.25*sin(k*2.39996));
   const colors=['#a45fff','#d29fff','#f4eaff'];
   const pigments=Array(3);
+  let approach=1;
   const ahead=(kind,b,i,y,sky,cursor,p)=>{
     const u=p.a/lookAhead,z=(1-u)/(1+1.3*u);
     const scale=cursor?.055+.945*z:1-.945*ease((u-.12)/.88);
     p.x=w*.5+(targetX(kind,i,b+p.a,w,h)-w*.5)*scale;
     p.y=sky+(y-sky)*z;
-    p.z=z;
+    if(approach<1){
+      p.x=w*.5+(p.x-w*.5)*approach;
+      p.y=h*.366+(p.y-h*.366)*approach;
+    }
+    p.z=z*approach;
   };
   function fibres(count,time,glow,overlap,opacity=1,scale=1,ax=1,ay=0){
     const fine=lite||overlap,veils=fine?3:7,threads=fine?13:28;
@@ -72,7 +77,7 @@ export function railPainter(c,w,h,lite=false){
       p.phase=(p.a+b)*3.1+1.57+i*2.39;
       p.stitch=hand?.good?1-ease(p.a/.26):0;
       p.fade=last<lookAhead?ease((last-p.a)/.45):1;
-      p.span=(radius*.64+2)*(.16+.84*p.z)*p.fade*
+      p.span=approach*(radius*.64+2)*(.16+.84*p.z)*p.fade*
         (.94+.17*sin(p.phase*1.83-time*1.31)+.16*cos(p.phase*.87+time*.75));
     }
     for(let j=0;j<=count;j++){
@@ -174,7 +179,9 @@ export function railPainter(c,w,h,lite=false){
     }
   }
   const heights=[0,0];
-  const paint=({kind,b,total,t,hands,history,reduced=false,glow=1,cursor=false})=>{
+  const paint=({kind,b,total,t,hands,history,reduced=false,glow=1,cursor=false,orb})=>{
+    approach=orb&&b<0?unit(1+b/4)**1.65:1;
+    if(!approach)return;
     const time=reduced?0:t,beat=max(0,b);
     glow=unit(glow);
     const overlap=hands[0]&&hands[1]&&Math.abs(hands[0].x-hands[1].x)<radius*4;
@@ -187,6 +194,12 @@ export function railPainter(c,w,h,lite=false){
       wake(history[i],t,cursor,glow,overlap,b<total&&hand?.good,x,y);
       rail(kind,beat,total,i,y,sky,hand,cursor,time,reduced,glow,overlap);
       if(b>=total)continue;
+      if(orb && b<0){
+        c.save();c.globalAlpha=unit(approach*6);
+        orb(w*.5+(x-w*.5)*approach,h*.366+(y-h*.366)*approach,
+          min(w,h)*.097*(.08+.92*approach),time,'violet');
+        c.restore();continue;
+      }
       const r=radius*(overlap?1.85:2.65);
       const g=c.createRadialGradient(x,y,0,x,y,r);
       const color=hand?(hand.good?'#7bffe9':'#ff995d'):'#bd81ff';

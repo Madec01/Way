@@ -1,3 +1,4 @@
+import {Evolution,scores,railClip,directEvolution,evolutionKey} from './evolution134.js';
 import {arrangeSilk,instructions} from './sillage130.js';
 import {Parade,passage} from './parade133.js';
 import {silkLayer,painter} from './practice-art.js';
@@ -129,7 +130,11 @@ async function generated(mode, id = current.track, music = buffer, sha = current
     Math.abs(level.audio.duration - music.duration) > 0.1
   )
     throw Error('Audio et partition incompatibles');
-  return book ? concertArrangement(level, book, mode) : level;
+  if(!book)return level;
+  const chart=concertArrangement(level,book,mode);
+  if(scores[id])Object.defineProperty(chart,'accents',{value:book.charts.rift.notes});
+  if(scores[id])Object.defineProperty(chart,'evolutionSource',{value:book.charts.normal.notes});
+  return chart;
 }
 let lines;
 async function loadTrack(id, signal) {
@@ -859,7 +864,7 @@ async function start(resume = false) {
     samples = [];
     const level = draft ?? current;
     energy = new Euphoria(level, songTime);
-    const parade = evolution && !draft && !zen && level.track==='attraction2';
+    const parade = evolution && !draft && !zen && (scores[level.track] || level.track==='attraction2');
     const score = parade ? [] : solo.checked && !draft ? level.soloNotes : level.notes;
     session = new Session(
       score,
@@ -870,13 +875,15 @@ async function start(resume = false) {
       draft?.lesson ? '0' : !draft || draft.sample ? hand.value : 0
     );
     if(parade){
-      session.parade=new Parade(level.beats,innerWidth,innerHeight,(n,text)=>{
+      const custom=!!scores[level.track];
+      const Game=custom?Evolution:Parade;
+      session.parade=new Game(custom?level:level.beats,innerWidth,innerHeight,(n,text)=>{
         n.message=text;
         session.judge(n,n.time,n.value,'miss');
       },painter,excerpt);
       session.paintSilk=session.parade.paint.bind(session.parade);
     }
-    session.silk=evolution&&!draft&&!zen&&level.track==='finalbattle';
+    session.silk=!parade&&evolution&&!draft&&!zen&&level.track==='finalbattle';
     bossPulse=fusion && hasVoyage(level.track) ? new BossPulse() : null;
     // Resolve before clipping, so practice and the full song agree.
     if (!draft || draft.sample || draft.recordKey) {
@@ -884,7 +891,8 @@ async function start(resume = false) {
     }
     if(bossPulse){
       // A drop already played with a long ribbon gets one roll, not two.
-      if(barrelWorld(level.track)) bossPulse.motionFx=ribbonCues(session.parade?.ribbons ??session.notes,level.fx);
+      if(session.parade instanceof Evolution)bossPulse.motionFx=level.fx;
+      else if(barrelWorld(level.track)) bossPulse.motionFx=ribbonCues(session.parade?.ribbons ??session.notes,level.fx);
       else {
         const flows=session.notes.filter(n=>n.thumb && n.end-n.time>=3.2);
         bossPulse.motionFx=level.fx.map(f=>f.type==='drop' && flows.some(n=>f.time>=n.time-6 && f.time<n.end) ? {...f,ribbonRoll:true}:f);
@@ -969,7 +977,7 @@ function home() {
 }
 function report() {
   const stats = results(session.parade?.results ?? session.notes, startTime(), endTime());
-  const key = session.parade ? 'rift.parade133.attraction2' : draft?.recordKey ?? record(excerpt?.short);
+  const key = session.parade instanceof Evolution ? evolutionKey(current.track) : session.parade ? 'rift.parade133.attraction2' : draft?.recordKey ?? record(excerpt?.short);
   const high = Number(localStorage.getItem(key));
   const best = (!excerpt || excerpt.short) && (!draft || draft.recordKey) && session.points > high;
   if (best) localStorage.setItem(key, session.points);
@@ -1069,7 +1077,7 @@ function panel(end = false) {
       }
   }
   if(session?.parade && !freeMode){
-    $('title').textContent='Attraction 2 · Évolution';
+    $('title').textContent=(scores[current.track]?.title??'Attraction 2')+' · Évolution';
     if(!end){
       frozen=session.parade.pause(frozen);
       $('details').textContent='Rails et billes · Reprise du geste en cours';
@@ -1115,13 +1123,13 @@ board.oncontextmenu = e => e.preventDefault();
 function paradeTouch(type,e){
   if(state!=='play')return;
   const game=session.parade;
-  if(type==='move' && game.part.grid){
+  if(type==='move' && game.part?.grid){
     for(const point of e.getCoalescedEvents?.()??[]){
       if(point.timeStamp<e.timeStamp)game.input(type,e.pointerId,point.clientX,point.clientY,heard(point.timeStamp));
     }
   }
   game.input(type,e.pointerId,e.clientX,e.clientY,heard(e.timeStamp));
-  if(type==='up'||game.part.key==='orange'){
+  if(!(game instanceof Evolution)&&(type==='up'||game.part.key==='orange')){
     mix?.input(type,e);
     if(type==='down')mix?.grab(e.pointerId,{kind:'flow'});
   }
@@ -1347,6 +1355,11 @@ function frame() {
   if (scene) (stage ?? power).scene = { ...scene, hybrid: level.mode === 'fusion' };
   (stage ?? power).paintSilk=session.paintSilk;
   (stage ?? power).rollNotes=session.parade?.rollNotes;
+  if(session.parade instanceof Evolution){
+    const v=session.parade.camera(lastDraw);
+    const strength=Number($('motionDepth').value)/100;
+    (stage??power).duo={bank:v.bank*strength,lift:v.lift*strength,depth:v.depth*strength,light:v.light};
+  }
   render(lastDraw, session.notes, bursts, false, world.beats, world.fx, world.spectrum, world.track, stage ?? power, trails);
 }
 try {
@@ -1358,10 +1371,11 @@ try {
     const battle = ['#evolution','#finalbattle','#finalbattle-voyage'].includes(location.hash);
     const caldera = ['#myboy','#myboy-voyage'].includes(location.hash);
     const factory = ['#roboticdancebattle','#roboticdancebattle-voyage'].includes(location.hash);
-    const direct = location.hash==='#rails' || factory || caldera || battle || ['#attraction2','#attraction2-voyage', '#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
+    const customSong=directEvolution();
+    const direct = customSong || location.hash==='#rails' || factory || caldera || battle || ['#attraction2','#attraction2-voyage', '#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
     if (direct && !['#roboticdancebattle-voyage','#myboy-voyage','#voyage','#attraction2-voyage','#finalbattle-voyage'].includes(location.hash)) select.value = 'normal';
     else if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
-    await choose(factory ? 'roboticdancebattle' : caldera ? 'myboy' : battle ? 'finalbattle' : (location.hash==='#rails'||location.hash.startsWith('#attraction2')) ? 'attraction2' : direct ? 'boss1' : [...song.options].find(o => o.value === localStorage.riftSong)?.value || 'boss1');
+    await choose(customSong || (factory ? 'roboticdancebattle' : caldera ? 'myboy' : battle ? 'finalbattle' : (location.hash==='#rails'||location.hash.startsWith('#attraction2')) ? 'attraction2' : direct ? 'boss1' : [...song.options].find(o => o.value === localStorage.riftSong)?.value || 'boss1'));
     if (direct && !['#chrono','#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   } catch {
     if (select.value === 'voyage') select.value = 'normal';
@@ -1473,7 +1487,11 @@ try {
   $('start').textContent = '▶　JOUER';
   $('start').onclick = () => {
     const mode = $('config').dataset.experience;
-    evolution=mode==='evolution'&&['finalbattle','attraction2'].includes(current.track);
+    evolution=mode==='evolution'&&(!!scores[current.track]||['finalbattle','attraction2'].includes(current.track));
+    if(evolution && scores[current.track]){
+      excerpt=railClip(current,$('paradeChapter').value);
+      return start();
+    }
     if(evolution && current.track==='attraction2'){
       excerpt=passage(current.beats,$('paradeChapter').value);
       return start();

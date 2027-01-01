@@ -25,10 +25,10 @@ export async function stage(canvas,lite,neutral=false){
  if(!neutral)finishMaterials([hero.group,big.group,chief.group],optics.u,true);
  const mirrors=neutral?null:decks(topDecks,optics.u,web);
  const ball=scene.getObjectByName('Mirrorball');
- function draw(t,aspect,mode,turn=0,glow=1,rift){
+ function draw(t,aspect,mode,turn=0,glow=1,rift,duo){
   const s=score(t);
   s.motion=mode==='off'?0:mode==='soft'?.32:1;
-  s.glow=glow;s.rift=rift;
+  s.glow=glow;s.rift=rift;s.duo=duo;
   camera.aspect=aspect;
   optics.begin(t,s,mode,glow);
   hero.pose(t,s);
@@ -263,8 +263,9 @@ async function machinery(scene,lite,source,cast,web,topDecks){
   ranks(t,s,rail);
   const focus=lead*.79+.45*(answer-take)-.6*ease(t,186,187.25);
   cam.position.set(.35*sin(t*.57)*m,1.55+.24*sin(.5*t)*m,z);
-  cam.fov=52+m*(9*away+4*battle);
+  cam.fov=52+m*(9*away+4*battle)+(s.duo?.depth??0)*11;
   cam.lookAt(focus*m,.91+.08*duo*m+.43*party,rail);cam.rotateZ(turn);
+  if(s.duo){cam.rotateX(s.duo.lift*.115);spot.intensity+=s.duo.light*7}
  };
  setup.reflection=reflection;
  return setup;
@@ -368,7 +369,7 @@ export async function backdrop(lite){
  const canvas=document.getElementById('factoryScene');
  const {web,draw,dispose}=await stage(canvas,lite);
  let last=-Infinity;
- const backdrop=(ctx,w,h,t,mode,limited,monitor,turn,rift)=>{
+ const backdrop=(ctx,w,h,t,mode,limited,monitor,turn,rift,duo)=>{
   // Lower only the background resolution when the stands fill up.
   const budget=lite||limited?(t>=139.56?135000:190000):510000;
   const scale=Math.min(1.45,Math.sqrt(budget/(w*h)));
@@ -377,7 +378,7 @@ export async function backdrop(lite){
   if(canvas.width!==W||canvas.height!==H)web.setSize(W,H,false);
   else if(!monitor&&t>=last&&t-last<(limited||lite?.031:.015))return;
   last=t;
-  draw(Math.max(0,Math.min(188.8,t)),w/h,mode,turn,Number(localStorage.riftGlow100||85)/85,rift);
+  draw(Math.max(0,Math.min(188.8,t)),w/h,mode,turn,Number(localStorage.riftGlow100||85)/85,rift,duo);
   if(monitor)ctx.drawImage(canvas,0,0,w,h);
  };
  backdrop.dispose=dispose;

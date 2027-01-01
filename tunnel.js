@@ -1795,18 +1795,21 @@ export function render(
     const mode = fullTurn ? 'immersive' : energy.pilot ? 'stable' : energy.boss?.mode ?? document.getElementById('autoMotion').value;
     const automatic = choreography(local, beats, energy.boss?.motionFx ?? fx, track, mode);
     const steady = mode === 'stable' || mode === 'off';
+    const duo=energy.duo;
+    const gain=steady||reduced?0:mode==='soft'?.24:1;
     const gestureScale = mode === 'soft' ? 0.05 : 1;
     energy = {
       ...energy,
       ...automatic,
+      duo:gain&&duo?{lift:duo.lift*gain,depth:duo.depth*gain,light:duo.light}:null,
       fullTurn,
       steady,
       fixed: mode === 'off',
-      roll: steady ? 0 : automatic.bank + (fullTurn
+      roll: steady ? 0 : automatic.bank + gain*(duo?.bank??0) + (fullTurn
         ? stageAngle(energy.rollNotes??notes,t) + .18*Math.tanh(energy.roll ?? 0)
         : gestureScale * (energy.roll ?? 0) + (energy.boss?.roll ?? 0)),
-      dive: steady ? 0 : automatic.dive + gestureScale * (energy.dive ?? 0) + (energy.boss?.dive ?? 0),
-      opening: steady ? 0 : Math.max(automatic.opening, energy.opening ?? 0),
+      dive: steady ? 0 : automatic.dive + gain*(duo?.lift??0)*.62 + gestureScale * (energy.dive ?? 0) + (energy.boss?.dive ?? 0),
+      opening: steady ? 0 : Math.max(0,Math.max(automatic.opening, energy.opening ?? 0)+gain*(duo?.depth??0)*.63),
     };
   }
   if (!preview && !reduced) {
@@ -1829,7 +1832,7 @@ export function render(
   if(robots || (track==='myboy' && caldera)){
     const mode = fullTurn ? 'immersive' : reduced ? 'off' : energy.boss?.mode ?? document.getElementById('autoMotion').value;
     const turn = fullTurn ? (energy.spin ?? 0) + energy.roll : mode==='soft' ? energy.roll : 0;
-    (robots||caldera)(c,W,H,local,mode,limited,energy.viewportWidth,turn,energy.rift);
+    (robots||caldera)(c,W,H,local,mode,limited,energy.viewportWidth,turn,energy.rift,reduced?null:energy.duo);
     const shade=c.createLinearGradient(0,0,0,H);
     shade.addColorStop(0,'#06092135');
     shade.addColorStop(.33,'#06092118');

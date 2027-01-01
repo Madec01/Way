@@ -55,7 +55,7 @@ export function lesson(beats,mode,mirror=false){
   return {notes,phrases,start,duration:time(b)};
 }
 export function path(n,w,h,u){
-  return silkPoint(w,h,n.side,n.kind,u);
+  return silkPoint(w,h,n.side,n.kind,n.reverse?-(n.kind==='green'?.60:1)*u:u);
 }
 export function pose(n,w,h,t){
   if(n.prev){
@@ -187,7 +187,7 @@ export class Practice{
     const n=this.active.get(id);
     if(!n)return;
     this.sample(n,t);
-    const moved=n.kind==='green'?-n.side*(n.x-n.x0):n.kind==='violet'?n.y0-n.y:Infinity;
+    const moved=(n.reverse?-1:1)*(n.kind==='green'?-n.side*(n.x-n.x0):n.kind==='violet'?n.y0-n.y:Infinity);
     this.finish(n,t,!cancel&&n.kind!=='cut'&&t>=n.end-.24&&n.inside>=n.samples*.62&&moved>=.07*Math.min(n.w,n.h));
   }
   tick(t){

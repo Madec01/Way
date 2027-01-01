@@ -22,7 +22,7 @@ export function gesturePainter(c,w,h,lite,orb){
     const {grid,kind,hands,history}=session;
     const b=grid.beat(t);
     if(session.relay)return session.relay.draw(c,t,b,{...options,orb});
-    if(rails[kind])return rail({...options,kind,b,total:grid.total,t,hands,history});
+    if(rails[kind])return rail({...options,orb,kind,b,total:grid.total,t,hands,history});
     c.save();
     c.lineCap=c.lineJoin='round';
     const ink=kind==='slide'?'#41f5b5':kind==='link'?'#ffae68':'#cd90ff';
