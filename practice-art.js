@@ -1,5 +1,5 @@
 import {practiceGlass,practiceEnamel} from './tunnel.js';
-import {clamp,path,pose} from './practice.js';
+import {clamp,path,pose,wake} from './practice.js';
 import {geometry} from './orbs.js';
 const tau=2*Math.PI;
 const inks={tap:'#28cdff',cut:'#ff405b',green:'#26ee9b',orange:'#ff8628',violet:'#b372ff',hold:'#ffd356'};
@@ -51,7 +51,7 @@ export function painter(c,w,h,lite){
     c.restore();
     c.save();c.translate(x,y+r*1.14);c.scale(1,.17);halo(0,0,r*1.55,ink,.8);c.restore();
   }
-  function silk(pts,r,ink,live=false){
+  function silk(pts,r,ink,live=false,phase=time*.84){
     if(pts.length<2||r<1)return;
     const N=pts.length-1,alpha=c.globalAlpha;
     c.save();c.globalCompositeOperation='screen';
@@ -85,13 +85,14 @@ export function painter(c,w,h,lite){
       for(let i=0;i<=N;i++){
         const f=i/N,a=pts[i],b=pts[Math.min(i+1,N)],d=pts[Math.max(i-1,0)];
         const dx=b.x-d.x,dy=b.y-d.y,len=Math.hypot(dx,dy)||1;
-        const width=r*(.58+.12*Math.sin(f*9-time*3))*(1-f*.83);
-        const offset=width*(.63*Math.sin(j*2.4+f*6-time*2)+.32*Math.cos(f*13+j*.84-time*4));
+        const width=r*(.58+.12*Math.sin(f*9+phase*6))*(1-f*.83);
+        const offset=width*(.63*Math.sin(j*2.4+f*6+phase*5)+.32*Math.cos(f*13+j*.84+phase*9));
         points.push({x:a.x+dy/len*offset,y:a.y-dx/len*offset});
       }
       c.globalAlpha=alpha*(live?.5:.31);
       line(points,j%4?ink:'#fffaff',Math.max(.7,r*(j%3?.023:.072)));
-      const k=Math.floor(N*((time*.84+j*.381+10)%1)),p=points[k];
+      const cycle=phase+j*.381;
+      const k=Math.floor(N*(1-(cycle-Math.floor(cycle)))),p=points[k];
       halo(p.x,p.y,r*.155,'#ffffff',.86);
     }
     const tip=pts[N];
@@ -130,17 +131,18 @@ export function painter(c,w,h,lite){
     tunnel(still?0:t,beat,roll,thrust,open);
     for(const side of [-1,1]){
       const {x,y,r}=geometry(w,h,side);
-      ring(x,y,r*.84,'#adddff69',1.4);
       const n=notes.find(n=>n.side===side&&!n.done);
-      if(n&&n.time-t<.85&&n.id==null)
-        ring(x,y,r*(.86+.74*clamp((n.time-t)/.85)),inks[n.kind],2.5);
+      if(!n||n.id!=null||n.time-t>n.approach)continue;
+      c.save();c.translate(x,y+r*.88);c.scale(1,.16);
+      halo(0,0,r*1.9,inks[n.kind],.22+.56*clamp(1-(n.time-t)/.75));
+      c.restore();
     }
     for(let i=notes.length-1;i>=0;i--){
       const n=notes[i],dt=n.time-t,ink=inks[n.kind];
       if(n.done){
         const age=clamp((t-n.at)/.4);
         if(age<1){
-          const p=path(n,w,h,1);
+          const p=n.id!=null&&n.end>n.time?{x:n.x,y:n.y,r:v*.128}:path(n,w,h,1);
           c.globalAlpha=1-age;
           if(n.hit&&n.kind==='cut'){
             for(const sign of [-1,1]){
@@ -153,7 +155,7 @@ export function painter(c,w,h,lite){
               c.restore();
             }
           }
-          ring(p.x,p.y,p.r*(.75+age),n.hit?ink:'#ff9385',4*(1-age));c.globalAlpha=1;
+          halo(p.x,p.y,p.r*(1.4+age),n.hit?ink:'#ff9385',.84);c.globalAlpha=1;
         }
         continue;
       }
@@ -164,34 +166,34 @@ export function painter(c,w,h,lite){
       const size=r*.76;
       c.save();c.globalAlpha=n.prev?1:clamp(p*6)*(n.echo && dt>.48?.65:1);
       if(n.end>n.time){
-        const a=path(n,w,h,0),b=path(n,w,h,1);
-        const vertical=n.kind==='violet',slide=n.kind==='green',free=n.kind==='orange';
-        const pts=[];
-        for(let j=0;j<=32;j++){
-          const f=j/32;
-          const extent=slide||vertical?1:.75+.25*clamp((n.end-n.time)/2.4);
-          const wave=free?Math.sin(f*12+t*3)*v*.054:Math.sin(f*6)*v*.007;
-          pts.push({x:x+(slide?(b.x-a.x)*extent*f:wave*f)*p,
-            y:y+(slide?wave*f:-v*.31*extent*f)*p});
-        }
-        silk(pts,size,ink);
-        if(n.id!=null){
-
-          if(free&&n.trail.length>1){
-            silk([...n.trail].reverse(),size*.75,ink,true);
-          }else if(!free&&n.kind!=='hold'){
-            silk(pts.slice(0,1+Math.round(u*32)),size*.82,ink,true);
+        const held=n.id!=null,pts=wake(n,w,h,t);
+        // Keep the material moving towards the hand at a constant rate.
+        const width=size*Math.sqrt(1-u);
+        silk(pts,width,ink,held,(t-n.time)*.64);
+        if(held){
+          // Let light stream past the thumb. Its dimmer downstream wake
+          // bends with recent input, even when the pointer is stationary.
+          const out=[];
+          const reach=v*.19*clamp((t-n.time)*4)*clamp((n.end-t)*3);
+          for(let k=0;k<=16;k++){
+            const f=k/16,lag=n.trail.findLast(q=>q.t<=t-f*.32)??n.trail[0];
+            const sideways=n.kind==='green';
+            const wave=Math.sin(f*5-t*6)*.06*reach*f;
+            out.push({x:n.x+(lag.x-n.x)*f*.66+(sideways?n.side*reach*f:wave),
+                      y:n.y+(lag.y-n.y)*f*.66+(sideways?wave:reach*f)});
           }
-          // Keep the remaining duration above the contact.
-          const top=a.y-v*.19;
-          ring(a.x,top,v*.046,'#191030',6);
-          ring(a.x,top,v*.046,ink,4,1-u);
+          if(reach>1){
+            c.save();c.globalAlpha*=.46;
+            silk(out,width*.75,ink,false,-t*.86);
+            c.restore();
+          }
+          halo(n.x,n.y,width*1.7,ink,.88);
           c.restore();continue;
         }
       }
       if(n.prev){
         const trail=[];
-        for(let k=0;k<12;k++)trail.push(pose(n,w,h,t-k*.009));
+        for(let k=0;k<12;k++)trail.push(pose(n,w,h,t-k*.016));
         silk(trail,size*.8,ink);
       }
       if(n.kind==='hold'){

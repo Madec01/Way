@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {lesson,Practice,path,pose,drills,mirrorable} from './practice.js';
+import {lesson,Practice,path,pose,drills,mirrorable,wake} from './practice.js';
 const tracks=['boss1','attraction2','finalbattle','roboticdancebattle','myboy'];
 for(const id of tracks){
  const {beats,audio}=JSON.parse(readFileSync('tracks/'+id+'/voyage.rift.json'));
@@ -45,5 +45,35 @@ test('Tunnel • early lift, wrong swipe and stationary slide fail, orange accep
   if(key==='slice')s.move(12,65,580,n.time+.02);
   s.tick(n.end+.4);
   assert.equal(n.hit,key==='orange');
+ }
+});
+test('Sillage • rejoint le doigt, se résorbe au fil de la tenue et disparaît à la fin',()=>{
+ for(const key of [...mirrorable,'relay','hold']){
+  const n=lesson(beats,key).notes[0];
+  const s=new Practice([n],()=>{}),w=390,h=844;
+  const flying=wake(n,w,h,n.time-1.4);
+  assert.ok(flying.at(-1).y<flying[0].y);
+  s.down(4,86,581,n.time,w,h);
+  let length=Infinity;
+  for(let i=0;i<60;i++){
+    const t=n.time+(n.end-n.time)*i/60;
+    const p=path(n,w,h,i/60);
+    s.move(4,p.x+2,p.y-1,t);
+    const pts=wake(n,w,h,t);
+    assert.ok(Math.hypot(pts[0].x-n.x,pts[0].y-n.y)<1e-6);
+    const span=n.kind==='green'?Math.abs(pts.at(-1).x-n.x):Math.abs(pts.at(-1).y-n.y);
+    assert.ok(span<length);
+    length=span;
+  }
+  assert.deepEqual(wake(n,w,h,n.end),[]);
+ }
+});
+test('Entraînement • laisser le temps de changer de pouce',()=>{
+ for(const id of tracks){
+  const {beats}=JSON.parse(readFileSync('tracks/'+id+'/voyage.rift.json'));
+  for(const n of lesson(beats,'all').notes){
+    if(n.prev)assert.ok(n.time-n.prev.time>.78);
+    if(n.kind==='green')assert.ok(n.end-n.time>2.6);
+  }
  }
 });
