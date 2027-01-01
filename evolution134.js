@@ -1,6 +1,6 @@
 import {Practice,clamp} from './practice.js';
 import {Phrase,rails,timeline} from './phrases128.js';
-import {railPainter} from './rails128.js';
+import {targetX,railPainter} from './rails128.js';
 
 // Seconds identify phrases on the master. Snap only the start of rails to
 // a performed beat. Keep the attack and duration of each instrumental note.
@@ -107,6 +107,12 @@ export class Evolution {
     const {sections,notes}=scoreFor(level);
     this.notes=excerpt?[]:notes;
     this.sections=excerpt?[sections[+excerpt.rail]]:sections;
+    this.drops=level.fx.filter(f=>f.type==='drop');
+    this.heads=this.notes.map(n=>({
+      kind:['green','violet','orange'].includes(n.kind)?'flow':n.kind,
+      tone:n.kind,direction:'up',side:n.side,time:n.time,end:n.end,approach:n.approach
+    }));
+    this.railHeads=[-1,1].map(side=>({kind:'flow',side,tone:'violet',path:[{x:0,y:.72}]}));
     this.view={bank:0,lift:0,depth:0,light:0};
     const mark=(kind,time,value,message,side)=>{
       const result={kind,time,value,side};
@@ -192,6 +198,72 @@ export class Evolution {
     }
     return this.view;
   }
+  // The Classic renderer owns the hit plane, timing, textures and shaders.
+  // Samples and score bookkeeping stay on the original performance objects.
+  visible(t){
+    const p=this.sections.find(s=>t>=s.preview&&t<s.end);
+    if(p){
+      const b=p.grid.beat(t);
+      return this.railHeads.map((n,i)=>{
+        const point=n.path[0];
+        point.time=p.start;point.x=targetX(p.key,i,b,this.w,this.h)/this.w;
+        point.y=b<0?.72:(p.game.hands[i]?.y/this.h||.72);
+        n.time=p.start;n.end=p.end;n.approach=p.start-p.preview;n.railActive=b>=0;
+        return n;
+      });
+    }
+    const shown=[];
+    for(const [i,n] of this.notes.entries()){
+      if(n.done||n.time-t>n.approach)continue;
+      const head=this.heads[i];
+      head.id=n.id;head.down=n.time;
+      shown.push(head);
+    }
+    return shown;
+  }
+  world(t){
+    // Separate mechanical envelopes for each voice, with a lead-in even on a miss.
+    const d={age:-1,open:0,pull:0,accent:0,light:0,cut:0,side:0,rail:0,
+      spread:0,sweep:0,rise:0,dance:0,heat:0,drop:0,pitch:0,charge:0};
+    for(const f of this.drops){
+      const age=t-f.time;
+      if(age>=-1.6&&age<4)d.drop=Math.max(d.drop,age<0?.32*clamp(1+age/1.6)**2:(.32+.68*clamp(age/.14))*(1-age/4)**2);
+    }
+    for(const n of this.notes){
+      if(n.time>t+.42)break;
+      if(n.end<t-1.3)continue;
+      const dt=t-n.time,age=n.hit?t-n.at:dt;
+      const strike=age<0?0:clamp(1-age/.65)**2*(n.hit?1:.32);
+      if(strike>d.accent){d.age=age;d.accent=strike;d.side=n.side}
+      if(n.kind==='cut')d.cut=Math.max(d.cut,strike);
+      if(n.end===n.time)continue;
+      const u=clamp(dt/(n.end-n.time));
+      const env=clamp(1+dt/.42)*clamp(1+(n.end-t)/.55)*(n.id!=null?1:.55);
+      const dir=n.reverse?-1:1;
+      if(n.kind==='violet')d.rise+=dir*env*Math.sin(u*Math.PI);
+      if(n.kind==='green')d.spread-=dir*env*Math.sin(u*Math.PI);
+      if(n.kind==='orange')d.dance=env;
+      if(n.kind==='hold')d.charge=env*u;
+      d.pitch=env*((n.pitch??60)%12)/12;
+    }
+    const p=this.part;
+    if(p?.grid){
+      const b=p.grid.beat(t);
+      d.rail=clamp((b+4)/3)*clamp((p.grid.total-b)/1.2);
+      const offset=i=>(targetX(p.key,i,b,this.w,this.h)/this.w-(i?.75:.25))*4;
+      d.spread=d.rail*(offset(1)-offset(0));
+      d.sweep=d.rail*(offset(1)+offset(0));
+      d.dance=d.rail*.55;
+    }
+    d.sweep=signed(d.sweep+this.view.bank*.55);
+    d.rise=signed(d.rise+this.view.lift*.45);
+    d.spread=signed(d.spread+this.view.depth*.7);
+    d.open=clamp(Math.max(0,d.spread)+d.drop+d.cut+.45*d.dance);
+    d.pull=clamp(Math.max(0,-d.spread)+d.charge*.75);
+    d.light=clamp(this.view.light+d.accent+.36*d.dance+.48*d.rail+d.charge*.6+d.drop);
+    d.heat=clamp(d.light*.55+d.open*.4+Math.abs(d.rise)*.7);
+    return d;
+  }
   paint(ctx,w,h,t,still,lite){
     if(this.w!==w||this.h!==h)this.resize(w,h);
     if(!this.balls||this.width!==w||this.height!==h||lite!==this.lite||ctx!==this.ctx){
@@ -207,13 +279,13 @@ export class Evolution {
       ctx.globalAlpha=f*.32;ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
     }
     ctx.globalAlpha=1;
-    this.balls(this.notes,t,0,0,0,0,still,'parade');
+    this.balls(this.notes,t,0,0,0,0,still,'wake');
     let text='';
     if(p){
       const b=p.grid.beat(t);
       ctx.fillStyle='#080326';ctx.globalAlpha=.37*clamp((b+4)*.65)*clamp(p.grid.total-b);
       ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;
-      this.rail({kind:p.key,b,total:p.grid.total,t,hands:p.game.hands,history:p.game.history,reduced:still,orb:this.balls.orb});
+      this.rail({kind:p.key,b,total:p.grid.total,t,hands:p.game.hands,history:p.game.history,reduced:still,flight:clamp((t-p.preview)/(p.start-p.preview))**1.65});
       text=rails[p.key].join(' · ');
     }else{
       const n=this.notes.find(n=>!n.done&&n.time-t<1.38);

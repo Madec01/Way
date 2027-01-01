@@ -325,7 +325,10 @@ function showBest() {
   shelf.update(current, buffer, record(shortSelected()));
 }
 function paradeFeedback(n,t,value){
-  if(value)pulse(n.kind==='cut'?16:8);
+  if(value){
+    pulse(n.kind==='cut'?16:8);
+    bossPulse?.hit(n,t);
+  }
   $('score').textContent=fmt(session.points);
   $('combo').textContent=session.combo?session.combo+' ×':'';
   const other=session.parade.results.at(-2);
@@ -1340,6 +1343,8 @@ function frame() {
   if(session.parade instanceof Evolution){
     const v=session.parade.camera(lastDraw);
     const strength=Number($('motionDepth').value)/100;
+    (stage??power).duoNotes=session.parade.visible(lastDraw);
+    (stage??power).performanceCue=session.parade.world(lastDraw);
     (stage??power).duo={bank:v.bank*strength,lift:v.lift*strength,depth:v.depth*strength,light:v.light};
   }
   render(lastDraw, session.notes, bursts, false, world.beats, world.fx, world.spectrum, world.track, stage ?? power, trails);

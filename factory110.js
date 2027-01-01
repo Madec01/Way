@@ -1,3 +1,5 @@
+import {assembly} from './duo-stage.js';
+import shutters from './duo-roboticdancebattle.js';
 import * as T from './three.js';
 import {spectra,finishMaterials,decks} from './spectra.js';
 import {createRobot} from './robot110.js';
@@ -163,6 +165,7 @@ async function machinery(scene,lite,source,cast,web,topDecks){
    gl_FragColor=vec4(c+.22,light*power);
   }`
  }));
+ const iris=assembly(T,scene,shutters,32,[0x151933,0x829bbd,0xe68c47,0x49eaff,0xff427e]);
  const ranks=await chorus(scene,source,lite);
  const at=(actor,side)=>actor.group.localToWorld(actor.hand(side));
  const setup=(t,s,cam,turn)=>{
@@ -186,6 +189,26 @@ async function machinery(scene,lite,source,cast,web,topDecks){
   const close=win(t,69,72,74,75);
   const dist=m===0?5.8/Math.pow(width,.83):(3.76-.83*approach+.9*duo+.97*battle+.32*sin(t*.71)*m+away*6+.68*win(t,150,156,179,183)-1.37*end+1.26*win(t,74.9,77.4,82.5,85.6))/Math.pow(width,.83);
   const rail=z-dist;
+  const e=s.rift;
+  iris.begin(e);
+  if(e){
+    // Elevators rise into the battleground. The outer balcony answers the
+    // inner one with a travelling ripple, rather than a simultaneous flash.
+    const banks=lite?1:2;
+    for(let row=0;row<banks;row++)for(let i=0;i<16;i++){
+      const a=i*PI/8+row*.196+.31*e.sweep+.1*e.rise+row*.2*s.motion*sin(t*.55);
+      const side=sin(a)>0?-1:1;
+      const arrival=e.age-.047*(Math.abs(i-8)+row*2);
+      const spark=arrival<0?0:Math.max(0,1-arrival*3)*(side===e.side?1:.4);
+      const dance=.5+.5*sin(a*3+PI*s.beat);
+      const lift=e.open+.64*spark+.7*dance*e.rail+.4*e.charge;
+      const r=1.77+row*1.1+.44*e.spread+.31*spark+.45*e.drop+.6*duo;
+      iris.put(-sin(a)*r,1.19+cos(a)*r+.42*e.rise,rail-1.28-row*1.35+.6*e.cut,
+        -.36+.66*e.charge,.23*e.sweep,a,.81+.13*e.heat,lift,.22+s.kick*.31+spark+e.light*dance);
+    }
+    iris.finish();
+    backdrop.material.uniforms.tint.value.addScalar(.18*e.heat);
+  }
   sideLight.position.set(-1.6,2.3,rail+1.22);
   sideLight.intensity=s.glow*((s.rift?.light??0)+.35+ease(t,2.1,3.4)*(2.1+1.7*s.kick+1.24*energy));
   sideLight.color.setRGB(1,.32-.26*club,.085+.22*club);
@@ -250,10 +273,11 @@ async function machinery(scene,lite,source,cast,web,topDecks){
   }
   const open=ease(t,171.319,173.24);
   ball.visible=party>0;
-  ball.rotation.y=s.beat*.28*m;
+  ball.rotation.y=s.beat*.28*m+(e?.sweep??0)*1.3;
   ball.position.set(0,3.68+.22*win(t,167,169,181,183)+.46*recall+(sink+2)*(1-party),rail-2);
-  phase.value=s.beat*.51*m;
+  phase.value=s.beat*.51*m+(e?.sweep??0)*2;
   power.value=s.glow*win(t,152.8,156.492,182,185)*(.55+.22*open+.21*s.synth+.16*s.kick);
+  if(e)power.value*=1+e.light+e.dance;
   beams.visible=power.value>0;
   beams.position.copy(ball.position);beams.position.z-=.12;
   // Throw the reflected light downstage instead of backlighting the chorus.
@@ -321,7 +345,8 @@ async function chorus(scene,source,lite){
    const load=(s.rift?.pull??0)*.33;
    const waking=ease(t,start-.24,start+.26)*(1-load);
    const active=ease(t,start+delay,start+delay+.43)*dance;
-   const a=angle+spin+tier*.14*reveal,rad=(near?3.5:5.4)-tier*.09;
+   const a=angle+spin+tier*.14*reveal+(s.rift?.sweep??0)*.37,
+         rad=(near?3.5:5.4)-tier*.09+(s.rift?.spread??0)*.73;
    const wave=(s.beat-(t<156||t>163.9?delay*1.6+tier*.26:0))*PI;
    const step=sin(wave)*active*(1-phrase),jolt=Math.max(0,sin(wave*2))*active;
    const scale=near?.92:.78;

@@ -11,7 +11,7 @@ import { geometry, quadPad, rail, target, origin, priorities, incoming, directio
 const canvas = document.getElementById('field'),
   c = canvas.getContext('2d', { alpha: true });
 const silkColors={violet:'#b372ff',green:'#26ee9b',orange:'#ff8628'};
-const orbInk = n => silkColors[n.sillage] ?? (n.resonant ? colors.pearl : colors[n.kind]);
+const orbInk = n => silkColors[n.tone??n.sillage] ?? (n.resonant ? colors.pearl : colors[n.kind]);
 const colors = { pearl: '#e6fcff', tap: '#23eaff', cut: '#ff3959', hold: '#ffb830', flow: '#b665ff' };
 const tau = Math.PI * 2,
   clamp = x => Math.min(1, Math.max(0, x));
@@ -1233,7 +1233,8 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     c.arc(0, 0, R, 0, tau);
     c.clip();
     c.globalAlpha *= 0.88;
-    c.drawImage(textures[n.resonant ? 'pearl' : n.kind], -R, -R, 2 * R, 2 * R);
+    const glass=(n.tone==='green'||n.tone==='orange')?practiceGlass(n.tone):null;
+    c.drawImage(glass??textures[n.resonant ? 'pearl' : n.kind], -R, -R, 2 * R, 2 * R);
     if (!reduced) {
       c.rotate(-t * n.side * 0.58);
       const charge=clamp(1-Math.abs(t-n.time)/.38);
@@ -1812,6 +1813,12 @@ export function render(
       opening: steady ? 0 : Math.max(0,Math.max(automatic.opening, energy.opening ?? 0)+gain*(duo?.depth??0)*.63),
     };
   }
+  if(energy.performanceCue&&!reduced&&!energy.fixed){
+    const cue={...energy.performanceCue};
+    const amount=energy.steady?0:document.getElementById('autoMotion').value==='soft'?.34:1;
+    for(const k of ['open','pull','sweep','spread','rise','dance','rail','drop','cut','accent'])cue[k]*=amount;
+    energy={...energy,rift:cue};
+  }
   if (!preview && !reduced) {
     let impact = 0,
       resonance = -1;
@@ -1898,6 +1905,7 @@ export function render(
   }
   echoes(bursts, t, depth);
   linkHits(bursts, t);
+  if(energy.duoNotes)notes=energy.duoNotes;
   const density = notes.reduce((sum, n) => sum + clamp((0.88 - Math.abs(n.time - t - 0.25)) * 4), 0);
   if (density > 2) {
     for (const n of notes) {
@@ -1965,7 +1973,13 @@ export function render(
   for (const { n, rank } of pads.values()) if (rank === 1 && !n.sillage) cue(n, t);
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
+    if(n.railActive){
+      const {x,y,r}=target(W,H,n,t);
+      ring(x,y,r*1.12,'#03081eb0',4);ring(x,y,r*1.12,orbInk(n),2.5);
+      continue;
+    }
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
+    if(n.tone&&n.kind==='flow'&&n.id!=null)continue;
     if(n.sillage&&energy.paintSilk)continue;
     if(n.straight || n.figure) figure(n,t);
     else if (n.kind === 'flow' && n.id != null) flow(n, t, energy.power);

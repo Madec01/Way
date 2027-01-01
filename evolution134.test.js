@@ -1,3 +1,4 @@
+import {incoming} from './orbs.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -36,6 +37,19 @@ for(const id of Object.keys(scores)){
        end=n.end;
      }
    }
+ });
+ test(id+' • projection Classique et scène animée',()=>{
+   const g=new Evolution(level,390,844,()=>{});
+   for(const p of g.sections){
+     for(const t of [p.preview,p.start-.18,p.start,p.start+.4,p.end-.1]){
+       g.tick(t);
+       const notes=g.visible(t);
+       assert.equal(notes.length,2);
+       for(const n of notes)assert.ok(Object.values(incoming(390,844,n,t)).every(Number.isFinite));
+       assert.ok(Object.values(g.world(t)).every(Number.isFinite));
+     }
+   }
+   for(const n of g.heads)assert.ok(['tap','cut','hold','flow'].includes(n.kind));
  });
  for(const fps of [30,60,120])test(id+' • Duo '+fps+' Hz',()=>{
    const [w,h]=fps===60?[844,390]:[390,844];

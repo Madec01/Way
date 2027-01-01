@@ -174,6 +174,7 @@ export function painter(c,w,h,lite){
       const flow=n.kind==='violet'||n.kind==='green'||n.kind==='orange';
       if(flow&&n.id!=null&&(!n.done||t<n.at+persistence))downstream(n,t,ink,still);
       if(overlay===true&&n.done)continue;
+      if(overlay==='wake'&&(!flow||n.done))continue;
       if(n.done){
         const age=clamp((t-n.at)/.4);
         if(age<1){
@@ -234,6 +235,7 @@ export function painter(c,w,h,lite){
           c.restore();continue;
         }
       }
+      if(overlay==='wake'){c.restore();continue}
       if(n.prev){
         const trail=[];
         for(let k=0;k<12;k++)trail.push(pose(n,w,h,t-k*.016));

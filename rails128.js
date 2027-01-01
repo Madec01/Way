@@ -179,8 +179,8 @@ export function railPainter(c,w,h,lite=false){
     }
   }
   const heights=[0,0];
-  const paint=({kind,b,total,t,hands,history,reduced=false,glow=1,cursor=false,orb})=>{
-    approach=orb&&b<0?unit(1+b/4)**1.65:1;
+  const paint=({kind,b,total,t,hands,history,reduced=false,glow=1,cursor=false,orb,flight})=>{
+    approach=flight??(orb&&b<0?unit(1+b/4)**1.65:1);
     if(!approach)return;
     const time=reduced?0:t,beat=max(0,b);
     glow=unit(glow);
@@ -194,6 +194,7 @@ export function railPainter(c,w,h,lite=false){
       wake(history[i],t,cursor,glow,overlap,b<total&&hand?.good,x,y);
       rail(kind,beat,total,i,y,sky,hand,cursor,time,reduced,glow,overlap);
       if(b>=total)continue;
+      if(flight!=null&&b<0)continue;
       if(orb && b<0){
         c.save();c.globalAlpha=unit(approach*6);
         orb(w*.5+(x-w*.5)*approach,h*.366+(y-h*.366)*approach,
