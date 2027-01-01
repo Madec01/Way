@@ -423,4 +423,4 @@ def build():
  b.context.scene.frame_set(45)
  b.context.preferences.filepaths.save_version=0
  b.ops.wm.save_as_mainfile(filepath=ROOT+'/art/phoenix.blend',compress=True)
-build()
+if __name__=='__main__':build()

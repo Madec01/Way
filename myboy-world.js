@@ -1,3 +1,5 @@
+import {createVault} from './vault123.js';
+import {mantle} from './mantle123.js';
 import * as T from './three.js';
 import {spectra} from './spectra.js';
 import {createScore} from './score100.js';
@@ -15,6 +17,7 @@ export async function makeWorld(film,lite,query=new URLSearchParams()){
   const web=new T.WebGLRenderer({canvas:film,antialias:false,powerPreference:'high-performance'});
   const score=createScore(data),optics=spectra(web,true,lite);
   rocks.bindStone?.(land.basalt);
+  const [lining,vault]=await Promise.all([mantle(scene,lite,land.basalt),createVault(scene,lite)]);
   const story=myth(scene,camera,land,bird,rocks,lite);
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const hemi=new T.HemisphereLight(0xffddd8,0xf87555,1.35);
@@ -43,6 +46,8 @@ export async function makeWorld(film,lite,query=new URLSearchParams()){
     camera.updateMatrixWorld(true);
     film.style.filter=gain===1?'none':'brightness('+(0.5+0.5*gain)+')';
     const sun=land.update(t,s,camera,motion,raw?0:gain);
+    lining(t,s,motion,raw?0:gain,land.haze);
+    vault(t,s,camera,motion,raw?0:gain);
     const focal=story(t,s,motion,raw?0:gain,aspect);
     source.copy(focal);
     if((t>43&&t<61)||t>164)source.copy(sun).multiplyScalar(110).add(camera.position);
@@ -78,6 +83,14 @@ export async function makeWorld(film,lite,query=new URLSearchParams()){
 // absolute timestamp as the orbs, including practice and short excerpts.
 export async function backdrop(lite) {
   const film = document.getElementById('calderaScene');
+  const workers=navigator.serviceWorker;
+  if(workers && !workers.controller){
+    // A cold deep link starts loading before the app shell takes control.
+    // Reuse HTTP responses through the verified worker on first activation.
+    workers.addEventListener('controllerchange',()=>{
+      warmPhoenix(lite,true).then(()=>{film.dataset.warmed='yes'}).catch(console.warn);
+    },{once:true});
+  }
   const { web, paint, releaseBuffers } = await makeWorld(film, lite);
   let last=-Infinity;
   function draw(ctx, w, h, t, mode, limited, monitor, turn, rift) {
@@ -95,4 +108,16 @@ export async function backdrop(lite) {
 
   draw.dispose=releaseBuffers;
   return draw;
+}
+
+export async function warmPhoenix(lite,game=false){
+  const suffix=lite?'-lite.bin':'.bin';
+  const files=['sync.json','basalt.webp','melt.webp','embers.webp','basin119.bin',
+    ...['phoenix123','strata119','mantle123','vault123'].map(name=>name+suffix),
+    ...(game?['voices.json','voyage.rift.json']:[]),'music.mp3'];
+  for(const name of files){
+    const res=await fetch('tracks/myboy/'+name,{cache:'force-cache'});
+    if(!res.ok)throw Error('My Boy • '+name);
+    await res.blob();
+  }
 }

@@ -1,6 +1,6 @@
 import {compact} from './spectra-quality.js';
 import * as T from './three.js';
-import { makeWorld } from './myboy-world.js';
+import { makeWorld, warmPhoenix } from './myboy-world.js';
 import { keepScreenAwake } from './screen-awake.js';
 import { outputTime } from './sync.js';
 import { stamp } from './formats.js';
@@ -212,14 +212,5 @@ async function warmCache(lite) {
   if (!navigator.serviceWorker.controller) {
     await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
   }
-  const variant = lite ? '-lite' : '';
-  for (const file of [
-    'music.mp3',
-    'sync.json',
-    'basalt.webp','melt.webp','embers.webp','basin119.bin',
-    'phoenix'+variant+'.bin','strata119'+variant+'.bin',
-  ]) {
-    const response = await fetch('tracks/myboy/' + file, { cache: 'force-cache' });
-    await response.blob();
-  }
+  await warmPhoenix(lite);
 }

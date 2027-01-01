@@ -1,3 +1,4 @@
+import {vents} from './crests123.js';
 import * as T from './three.js';
 import chunks from './basin119.js';
 import {smooth,band} from './flight119.js';
@@ -129,37 +130,29 @@ export async function landscape(scene,lite){
  void main(){float a=(1.-smoothstep(.08,.51,length(gl_PointCoord-.5)))*shine;
  gl_FragColor=vec4(vec3(1.,.51,.19),a*(1.-smoothstep(6.,17.,length(P)))*(.42+charge)*(1.-clouds));}`}));
  ash.frustumCulled=false;scene.add(ash);
- // Streams bridge the broken ceiling to the lower basin in the mirror.
- // Their centre lines stay outside the camera swept through these ridges.
- const streams=[];
- for(const side of [-1,1]){
-  const spine=Array.from({length:29},(_,i)=>v(side*(14+3.1*cos(i*.62)),-72+9*sin(i*.58+side),-229-4*i));
-  const ribbon=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(spine),95,1.08,7,false),
-   paint(`float a=swirl(vec2(V.x*9.-time*.72,V.y*2.));
-    float l=smoothstep(.32,.68,a+.16*sin(V.y*23.));
-    vec3 col=mix(vec3(.112,.04,.063),lava(.74+.47*a),l*shine);
-    gl_FragColor=vec4(mix(col,haze,smoothstep(18.,76.,length(P-cameraPosition))),1.);`));
-  streams.push(ribbon);
- }
+ // Broken silhouettes in the valley and beyond the lake.
+ const ridges=[[-34,-68,-59,18,42],[33,-74,-74,26,38],[43,-73,-94,20,45],
+ [-47,-69,-104,22,51],[38,-80,-154,22,47],[-38,-74,-165,20,40],[-24,-82,-219,21,54],[41,-89,-232,29,60]];
  const sun=v();
  function update(t,s,camera,motion,gain){
   const eye=camera.position;
   uniforms.frameWidth.value=camera.userData.width;
-  const dawn=smooth(162.14,169.8,t),dusk=smooth(189,202,t);
-  const inverse=band(106,112,134,140,t);
-  for(const r of streams){r.visible=inverse>0;r.position.y=32*(1-inverse)}
+  const dawn=smooth(183.75,190.4,t),dusk=smooth(189,202,t);
+
+
   const tide=band(65,70,105,109,t);
-  const lift=smooth(163,169,t);
+  const lift=smooth(167,171,t);
   sun.set(.17+.16*sin(.081*t),.17+.025*dawn,-1).normalize();
   vars.haze.set(.61-.37*tide+.13*dawn+.26*s.air,.161+.054*tide+.29*dawn,.124+.211*tide+.24*dawn);
-  vars.haze.lerp(v(.115,.066,.136),Math.max(1-smooth(42,48,t),.86*band(108,115,163,167,t),dusk*.56));
+  vars.haze.lerp(v(.075,.035,.126),Math.max(1-smooth(42,48,t),.86*band(108,115,163,167,t),dusk*.56));
+  vars.haze.lerp(v(.075,.13,.24),.83*band(96,102,124,134,t));
   ash.visible=gain>0&&t<169;
   uniforms.time.value=t*(.34+.66*motion);
   uniforms.dawn.value=dawn;uniforms.dusk.value=dusk;
   uniforms.shine.value=gain;uniforms.ice.value=band(98,102,111,118,t);
   uniforms.clouds.value=lift;uniforms.charge.value=.15*s.keys+.32*s.kick+.38*s.pressure+.24*s.bass;
   dome.position.copy(eye);
-  sea.position.set(eye.x,-62-41*smooth(91,97,t)+101*lift*lift,eye.z);
+  sea.position.set(eye.x,-62-41*smooth(91,97,t)+101*lift*lift-22*band(165,170,187,190,t),eye.z);
   sea.visible=t>39;
   for(const a of [high,far,debris,jets])a.count=0;
   function peak(x,y,z,w,h,ang=0,tip=0){
@@ -173,23 +166,15 @@ export async function landscape(scene,lite){
     place(jets,x,y,z,w,h,1,0,Math.atan2(eye.x-x,eye.z-z));
   };
   if(t>38 && t<164){
-   for(let i=0;i<32;i++)for(const side of [-1,1]){
-    const z=-38-i*11.4;
-    const x=side*(32+9*cos(i*3.7)+7*sin(i*.36));
-    const level=-64-smooth(11,15,i)*23;
-    const h=(17+11*cos(i*1.9+side)+13*sin(i*2.41)**2)*(1+inverse*.65);
-    const twist=i>=14?inverse*(PI*.78+.32*sin(i+t*.45)*motion):0;
-    peak(x,level+36*inverse*smooth(12,17,i),z,13,h,twist,side*.19);
-    peak(side*(59+11*sin(i)),level,z-6,25,36+14*cos(i+side));
-    if(i%3!==1&&i<26)fireAt(x*.74,level+6,z,6,9+14*s.pressure+3*s.kick);
-   }
+   // Only the two breaches and the lake see distant outcrops.
+   for(const [x,y,z,w,h] of ridges)peak(x,y,z,w,h);
    peak(23,-64,-99,19,33);
    peak(-31,-64,-126,24,44);
    for(let i=0;i<8;i++){
     const a=PI*i/4;
     fireAt(9*cos(a),-52,-16+9*sin(a),3,9+12*s.bass);
    }
-   for(let i=0;i<7;i++)fireAt(i%2?-20:24,-66,-44-i*12,5,14+9*sin(i+t*.34)+6*s.guitar);
+   fireAt(-24,-62,-71,9,24+6*s.guitar);
   }
   if(t<33)for(let i=0;i<6;i++)fireAt(i%2?-6:6,-6,9-i*5,2,2+5*s.pressure);
   if(t>=108&&t<143){
@@ -209,16 +194,29 @@ export async function landscape(scene,lite){
    fireAt(15*cos(a),-81,-365+11*sin(a),3,5+8*band(155,162.14,164,168,t)+s.kick*2);
   }
   if(t>163){
-   for(let i=0;i<31;i++){
-    const x=(i%2?-1:1)*(20+6*sin(i*.31)+11*cos(i)**2),z=-376-10*i;
-    const h=20+8*cos(i*1.38);
-    const fire=band(183.75+.27*(i-17),184.1+.27*(i-17),185.6+.27*(i-17),188+.27*(i-17),t);
-    peak(x,-15,z,14,h+fire*4);
-    if(i>=17)fireAt(x,-15+h+fire*2,z,7,.01+fire*28);
+   for(let i=0;i<12;i++){
+    const side=i%2?-1:1, z=-388-12*i;
+    const fall=smooth(170+i*.58,172.5+i*.58,t);
+    peak(side*(21+6*sin(i*1.82)+fall*7),-23,z,16,43+9*cos(i*2)-fall*17,0,-side*fall*.54);
+   }
+   for(const [at,x,y,z,w] of vents){
+    if(Math.abs(z-eye.z)>100)continue;
+    const e=t-at,burst=band(-.026,0,.19,1.22,e),load=band(-1.28,0,.02,1.2,e);
+    const sink=smooth(188,190.4,t);
+    const height=y+20+load*1.4-sink*38;
+    peak(x,-20-38*sink,z,w,height+38*sink);
+    if(e< -1.28||e>2)continue;
+    fireAt(x,y-4-38*sink,z+w*.15,w*(.37+.65*burst),3*load+burst*17);
+    for(let i=0;i<8;i++){
+     const a=i*2.4, dt=Math.max(0,e+.038),r=dt*(4+2*sin(i));
+     const h=y-38*sink+dt*(13+i)-dt*dt*14, k=.25+burst*.42;
+     if(debris.count<debris.instanceMatrix.count)place(debris,x+r*cos(a),h,z+r*sin(a),k,k*1.6,k,dt*4,a,dt*3);
+     if(i%2===0)fireAt(x+r*cos(a),h-1,z+r*sin(a),k*3,burst*4);
+    }
    }
   }
   for(const a of [high,far,debris,jets]){a.visible=!!a.count;a.instanceMatrix.needsUpdate=a.visible}
   return sun;
  }
- return {update,geo,batch,basalt};
+ return {update,geo,batch,basalt,haze:vars.haze};
 }

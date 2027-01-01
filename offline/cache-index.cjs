@@ -11,7 +11,7 @@ if(entry!==updated){
 }
 const tracks=require('node:child_process').execFileSync('git',['ls-files','-z','tracks'],{encoding:'utf8'}).split('\0').filter(Boolean);
 // Historical production files stay in Git, outside the playable cache.
-const archived=/^tracks\/myboy\/(?:models\/|divas100|banks105|geology105|crust\.|magma\.|long-|.*-head\.)/;
+const archived=/^tracks\/myboy\/(?:models\/|phoenix(-lite)?\.bin|divas100|banks105|geology105|crust\.|magma\.|long-|.*-head\.)/;
 const hashes={};
 for(const name of [...new Set([...files,...tracks.filter(name=>!archived.test(name)),...optional])].sort()){
   hashes[name]=digest(name);
