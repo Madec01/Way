@@ -1,3 +1,4 @@
+import {practiceGlass,practiceEnamel} from './tunnel.js';
 import {clamp,path,pose} from './practice.js';
 import {geometry} from './orbs.js';
 const tau=2*Math.PI;
@@ -14,21 +15,88 @@ export function painter(c,w,h,lite){
     c.beginPath();c.arc(x,y,r,-tau/4,tau*(part-.25));
     c.strokeStyle=ink;c.lineWidth=size;c.stroke();
   }
-  function arrow(x,y,r,a){
-    c.save();c.translate(x,y);c.rotate(a);
-    const pts=[{x:-r*.42,y:-r*.44},{x:r*.13,y:0},{x:-r*.42,y:r*.44}];
-    line(pts,'#1c153d',r*.28);line(pts,'white',r*.13);c.restore();
-  }
-  function ball(x,y,r,kind){
-    const ink=inks[kind],g=c.createRadialGradient(x-.26*r,y-.38*r,0,x,y,r);
-    for(const [u,col] of [[0,'white'],[.18,ink],[.68,'#13122d'],[.88,ink],[1,'#ffffff']])g.addColorStop(u,col);
-    c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=g;
-    if(!lite){c.shadowColor=ink;c.shadowBlur=r*.48}
-    c.fill();c.shadowBlur=0;ring(x,y,r*1.08,ink,1.3);
-    if(kind==='cut'||kind==='violet')arrow(x,y,r,-tau/4);
-    if(kind==='orange')for(let j=0;j<3;j++){
-      c.save();c.translate(x,y);c.rotate(j*tau/3);ring(0,-r*.25,r*.35,'white',r*.083,.52);c.restore();
+  // Bake luminous cross sections once. The glow remains soft on low-end
+  // devices without running a full-screen filter on every frame.
+  const halos=new Map(),mist=new Map();
+  function halo(x,y,r,ink,alpha){
+    if(!halos.has(ink)){
+      const a=document.createElement('canvas');a.width=a.height=128;
+      const g=a.getContext('2d'),f=g.createRadialGradient(64,64,0,64,64,64);
+      for(const [u,k] of [[0,'ff'],[.16,'bc'],[.37,'5e'],[.68,'14'],[1,'00']])f.addColorStop(u,ink+k);
+      g.fillStyle=f;g.fillRect(0,0,128,128);halos.set(ink,a);
     }
+    c.save();c.globalAlpha*=alpha;c.globalCompositeOperation='screen';
+    c.drawImage(halos.get(ink),x-r,y-r,2*r,2*r);c.restore();
+  }
+  let time=0;
+  function ball(x,y,r,kind){
+    const ink=inks[kind],glass=practiceGlass(kind);
+    halo(x,y,r*2.35,ink,.98);
+    c.save();c.translate(x,y);
+    c.beginPath();
+    if(kind==='cut'){
+      for(const [u,v] of [[0,-1.16],[.83,-.44],[.83,.57],[0,1.08],[-.83,.57],[-.83,-.44]])c.lineTo(u*r,v*r);
+      c.closePath();
+    }else c.arc(0,0,r,0,tau);
+    c.fillStyle='#050923';c.fill();
+    c.strokeStyle=ink;c.lineWidth=r*.07;c.stroke();c.clip();
+    if(glass){
+      c.save();c.rotate(time*.54);
+      c.drawImage(glass,-r,-r,r*2,r*2);c.restore();
+    }
+    c.globalCompositeOperation='screen';c.globalAlpha*=kind==='orange'||kind==='green'?.39:.76;
+    practiceEnamel(c,kind,time,r);
+    c.rotate(-time*.83);c.globalAlpha*=.48;
+    if(glass)c.drawImage(glass,-r,-r,r*2,r*2);
+    c.restore();
+    c.save();c.translate(x,y+r*1.14);c.scale(1,.17);halo(0,0,r*1.55,ink,.8);c.restore();
+  }
+  function silk(pts,r,ink,live=false){
+    if(pts.length<2||r<1)return;
+    const N=pts.length-1,alpha=c.globalAlpha;
+    c.save();c.globalCompositeOperation='screen';
+    // A soft bundle of fine coloured fibres, blurred once per colour.
+    if(!mist.has(ink)){
+      const tile=document.createElement('canvas');tile.width=tile.height=96;
+      const g=tile.getContext('2d');
+      g.filter='blur(8px)';g.fillStyle=ink;
+      g.beginPath();g.ellipse(48,48,21,11,0,0,tau);g.fill();
+      g.filter='none';
+      for(let j=0;j<20;j++){
+        g.fillStyle=ink+'40';
+        g.fillRect(33+Math.sin(j*17)*9,48+11*Math.sin(j*5),18,1);
+      }
+      mist.set(ink,tile);
+    }
+    for(let i=0;i<=N;i+=lite?2:1){
+      const a=pts[i],f=i/N;
+      const b=pts[Math.min(i+1,N)],span=r*(2.2-1.42*f);
+      c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+      c.globalAlpha*=lite?.28:.14;
+      c.drawImage(mist.get(ink),-span/2,-span/2,span,span);
+      c.restore();
+      halo(a.x,a.y,r*(1.12-.46*f),ink,(live?.21:.12)*(1-.65*f)*(lite?2:1));
+    }
+    // Tangent-aligned strands undulate at different phases. Highlights
+    // travel towards the tip, leaving the colour of the body visible.
+    const strands=lite?11:16;
+    for(let j=0;j<strands;j++){
+      const points=[];
+      for(let i=0;i<=N;i++){
+        const f=i/N,a=pts[i],b=pts[Math.min(i+1,N)],d=pts[Math.max(i-1,0)];
+        const dx=b.x-d.x,dy=b.y-d.y,len=Math.hypot(dx,dy)||1;
+        const width=r*(.58+.12*Math.sin(f*9-time*3))*(1-f*.83);
+        const offset=width*(.63*Math.sin(j*2.4+f*6-time*2)+.32*Math.cos(f*13+j*.84-time*4));
+        points.push({x:a.x+dy/len*offset,y:a.y-dx/len*offset});
+      }
+      c.globalAlpha=alpha*(live?.5:.31);
+      line(points,j%4?ink:'#fffaff',Math.max(.7,r*(j%3?.023:.072)));
+      const k=Math.floor(N*((time*.84+j*.381+10)%1)),p=points[k];
+      halo(p.x,p.y,r*.155,'#ffffff',.86);
+    }
+    const tip=pts[N];
+    c.globalAlpha=alpha;halo(tip.x,tip.y,r*.44,ink,.88);halo(tip.x,tip.y,r*.18,'#ffffff',1);
+    c.restore();
   }
   function tunnel(t,beat,roll,thrust,open){
     c.fillStyle=sky;c.fillRect(0,0,w,h);
@@ -57,6 +125,7 @@ export function painter(c,w,h,lite){
     c.fillStyle=shade;c.fillRect(0,0,w,h);
   }
   return (notes,t,beat,roll,thrust,open,still)=>{
+    time=still?0:t;
     c.lineCap=c.lineJoin='round';
     tunnel(still?0:t,beat,roll,thrust,open);
     for(const side of [-1,1]){
@@ -105,15 +174,13 @@ export function painter(c,w,h,lite){
           pts.push({x:x+(slide?(b.x-a.x)*extent*f:wave*f)*p,
             y:y+(slide?wave*f:-v*.31*extent*f)*p});
         }
-        const tip=pts.at(-1);
-        line(pts,ink+'39',size*.95);line(pts,ink+'ad',size*.48);line(pts,'#ffffffc0',size*.066);
-        if(slide||vertical)arrow(tip.x,tip.y,Math.max(14,size*.64),vertical?-tau/4:n.side<0?0:Math.PI);
+        silk(pts,size,ink);
         if(n.id!=null){
-          const b=path(n,w,h,u);
+
           if(free&&n.trail.length>1){
-            line(n.trail,ink+'66',v*.033);line(n.trail,'#ffe8cc',v*.007);
-          }else if(!free){
-            line([a,b],ink,v*.038);line([a,b],'white',v*.008);
+            silk([...n.trail].reverse(),size*.75,ink,true);
+          }else if(!free&&n.kind!=='hold'){
+            silk(pts.slice(0,1+Math.round(u*32)),size*.82,ink,true);
           }
           // Keep the remaining duration above the contact.
           const top=a.y-v*.19;
@@ -125,15 +192,14 @@ export function painter(c,w,h,lite){
       if(n.prev){
         const trail=[];
         for(let k=0;k<12;k++)trail.push(pose(n,w,h,t-k*.009));
-        line(trail,ink+'6a',size*.48);line(trail,'#ffffffcc',size*.084);
+        silk(trail,size*.8,ink);
       }
-      if(n.kind==='hold')ring(x,y,size*.8,ink,size*.32);
+      if(n.kind==='hold'){
+        halo(x,y,size*1.74,ink,.64);
+        ring(x,y,size*.8,ink,size*.25);
+        c.save();c.translate(x,y);practiceEnamel(c,'hold',time,size);c.restore();
+      }
       else ball(x,y,size,n.kind);
-      if(n.kind==='green')arrow(x,y,size,n.side<0?0:Math.PI);
-      if(n.chain>1){
-        const dir=-n.side;
-        for(let j=0;j<2;j++)arrow(x+dir*size*(1.15+j*.4),y-size*.87,size*.56,dir>0?-.64:Math.PI+.64);
-      }
       c.restore();
     }
   };

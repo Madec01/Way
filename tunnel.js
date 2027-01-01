@@ -1981,3 +1981,33 @@ export function previewWorld({track,beats,fx,spectrum}, t) {
   m.bass = band(spectrum,t,0);
   return voyage(track,t,innerWidth,innerHeight,beats,fx,m,band(spectrum,t,1),band(spectrum,t,2));
 }
+
+// Share the baked glass and optical atlas with the training room. Tint the
+// two extra materials once, preserving the original specular highlights.
+export function practiceGlass(kind){
+  if(!textures.tap)return null;
+  if(kind==='violet')return textures.flow;
+  if(!textures[kind] && (kind==='orange'||kind==='green')){
+    const a=document.createElement('canvas');
+    a.width=a.height=256;
+    const g=a.getContext('2d');
+    g.drawImage(textures.tap,0,0,256,256);
+    const pixels=g.getImageData(0,0,256,256),data=pixels.data;
+    for(let i=0;i<data.length;i+=4){
+      const r=data[i],b=data[i+1],u=data[i+2];
+      if(kind==='orange'){
+        data[i]=u;data[i+1]=.49*b+.51*r;data[i+2]=r;
+      }else{
+        data[i+1]=u;data[i+2]=.72*b+.28*r;
+      }
+    }
+    g.putImageData(pixels,0,0);
+    textures[kind]=a;
+  }
+  return textures[kind];
+}
+export function practiceEnamel(ctx,kind,t,r){
+  if(!prism.complete||prism.naturalWidth!==2048)return;
+  const row=prismRows[kind]??(kind==='violet'?1:2);
+  ctx.drawImage(prism,(Math.floor(t*13)&15)*128,row*128,128,128,-r,-r,r*2,r*2);
+}
