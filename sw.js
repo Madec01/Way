@@ -1,9 +1,9 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-114';
+const version = 'way-run-115';
 const pulseMaster='assets/entrance/first-pulse.mp3';
 const optional=[pulseMaster,'assets/entrance/first-pulse-motion.json'];
 const files = [
-  'spectra.js','spectra-quality.js','factory110.js','cue110.js','hall110.js','robot110.js','tracks/roboticdancebattle/cover.webp',
+  'spectra.js','spectra-voyage.js','spectra-quality.js','factory110.js','cue110.js','hall110.js','robot110.js','tracks/roboticdancebattle/cover.webp',
   'myboy.html','myboy.js','myboy-world.js','score100.js','caldera100.js','route105.js','acting105.js','diction107.js','geology105.js','hands105.js','magma100.js','dance113.js','singers112.js','vendor/three169/GLTFLoader.js','vendor/three169/BufferGeometryUtils.js','tracks/myboy/poster.jpg',
   'screen-awake.js','formats.js','pulse-art.js','pulse-menu.js','pulse-cache.js',
   'barrel.js','rues93.js','arche93.js','couronne93.js','place93.js',
@@ -115,7 +115,7 @@ const hashes={
   "conductor.css": "DQTlue+iwxpUU6ZWqP+SuhW1mWwgI+535rdWO0wFQCg=",
   "conductor.js": "pAm+xnhmJ9I0U60zVBdILOQXfaxfVeZ7NfeNufd943Y=",
   "cosmos-motion.js": "Ka4LLR9ipWtqW7HY3SzfIW9/GkV7YLM/ihb+e9bN3m8=",
-  "cosmos.js": "V3CSo8HAT+T8lvTH+Ypqzw2eDXeUV3KhvAEwPQgqXY8=",
+  "cosmos.js": "QLlqBKLjsc/SPGUyvyhrhhNz0uIrYv8runwjmph+tfM=",
   "coulisses92.js": "LwLr8V47whWPOFZ5K7TEvtKo05s85SMrsqYX7f+y4IY=",
   "couronne93.js": "UDyzl1lA0add5MTPhcGnFNtayQD1kruH9ApjCoKmxIQ=",
   "covers.webp": "gc+bkNosjJHRUFuvoZJNzH7KC3x+XnxkxD5sUROe0kU=",
@@ -156,7 +156,7 @@ const hashes={
   "long-flows.js": "3GctggmzUg33eXAT4lR5D9OfUn+gf06V4Zts8hsaS0o=",
   "magma100.js": "scpdqXz8STPxC28hmRzcvVOPp2AEIepzyvxj7IKNgXc=",
   "manifest.webmanifest": "tGhFrx2KKERZVedKVLi8hH+aSPUIWk7L3gWzNYZ0/r0=",
-  "metropolis.js": "OasGIVvfAhcyRz2LBmZZOGex3qGMHGp4IeM+hZ51Dt0=",
+  "metropolis.js": "g/mkYJ83pHPA21X45ZEvUO4xX8C6v8FQKhCRFl8LbmE=",
   "midi-import.js": "azvU/TfH4ymMOySK+JxR7QIWc2+bhBhv3uXO4UpG7o8=",
   "mix-phrases.json": "YjM7Mrun8VANKTw0D1OCCuVvzo4xmKUAFXMMwEE8dNw=",
   "mix.css": "dd+bpcN4d+SVTAhaYOJnQ5sE7jk1p8YD2ABjWo57UDw=",
@@ -186,7 +186,7 @@ const hashes={
   "pulse-cache.js": "QSN9uVSl1iEIz6+RPZy7mpFI7khK2nKWrKCvRHHsGbw=",
   "pulse-menu.js": "QR1EBUC63aTZw4vPRQx6YJBQpNgHYQ3dNNu8abwQ1tc=",
   "recovery.js": "PwoV5GIf5N9O9KKhEBekdb+nN9tiprUBIJUeo6CYXcM=",
-  "release.js": "s0efInUn6ewZU158wU8yqqGSjGupujDydfUnjHRrVmk=",
+  "release.js": "C2Qy2qatosK54nNLL1oC1R6hGItMbkdW+5xlgvEECwM=",
   "resonance.js": "HuoMpA86jGoJmWxftdfeGW94kxTgzuTTDE76gHClzNc=",
   "resonators.js": "MHhNYgLG2FAzsxy23GO/NXF8/lCC+ZMDfPy/aLi/Ikk=",
   "rhythm-flight.js": "/bLwW/KSusGON0at8qi8ezSJCJB9D7rk/GMavG4tLn0=",
@@ -203,7 +203,7 @@ const hashes={
   "ruban92.js": "0RaqX2AZzwrHl8bFYj4gycTlRP8FUCyWZmdqxTiTV5Y=",
   "rues93.js": "vm6czA9z6hXC7P+W8yLlOtgqTEC73Pp0l9WyDVkwRnU=",
   "sacred-score.js": "2Ky3p4JW6fbo2DEg04155bRvqLJJHbJXCBYRNsLzNf0=",
-  "sanctuary.js": "iGiQIeUkPnFLnF7WhuotZX4F7oxUI7cHAzHIP3DCBrQ=",
+  "sanctuary.js": "EuJhmbWMUx62yO3v30vTdMExRY31gMgR+M2jeuEvqrQ=",
   "score100.js": "LTtfulFcuJILcUqaMQIl+lrqMKSemGXUVAzfXNv+G+k=",
   "screen-awake.js": "oIRAu4wSMjX+KYTMlD+vQFghSy7l4qKFKESLCFiILuQ=",
   "sentinels.js": "hpXcp5YdepEjxlkDqK9XHv/wRlUjdkbbN/c8lkc+7tA=",
@@ -216,6 +216,7 @@ const hashes={
   "soleil92.js": "xPVLt7lXGrJ4xEql9X5GLTosg2xUNdXH3Aq3jx5zNbI=",
   "source-rack.js": "tPbsi6lYfl78ExIJua+LezeUvFAjgES/BDOULSLK9lg=",
   "spectra-quality.js": "Qnze0TXxdtlISsyfksatJKcscVwkO5/qWHipfdnYaVA=",
+  "spectra-voyage.js": "MsVm5fjEgrvRFcnpRXf2qZitx7GMyyOKpWYWOHOTqWQ=",
   "spectra.js": "BSOpaQKqi9gpxlprL84jgkau0ap9XcnZL9xkn1e9dAs=",
   "spectrum.js": "y5H1jMLU5c+YfmJedmjVYxXjJtwUoiosoI5QXv9Afsg=",
   "stage.css": "KYrWlfRzcxYbc5Pw5Jwup9XEPIeU/ghXhn7fxMjOcNA=",
@@ -529,7 +530,7 @@ const hashes={
   "vendor/three169/BufferGeometryUtils.js": "1clMlGdKGM5PzlV1N9XtqNzTs5yxPmhgYqvb44NsdOU=",
   "vendor/three169/GLTFLoader.js": "OCYfoQNKVInntSzomGnh0e5AzMbUYOPgjGD471IW5II=",
   "viaduc91.js": "T1wBImqpfW4Bbb/i6ShCqH/C4+y3hGSux4PsrDQ2dhw=",
-  "voyage.js": "NVg/X/IAvRCSrXnUhHsQhxv9Au5+Q0x6qujakPg416I=",
+  "voyage.js": "/0rTfZ0SPt+0P8ilgstgxTEkWHaiGWre/4OAape9/1Y=",
   "workbench.css": "oBR1TKd4MLLjswZw4qF9lnts36gDwPtvZdBOzrd4nPs=",
   "workbench.js": "H3XzCwQCFgK6sDrySYAtoVZDljuIXFcuNXb0wB210u0=",
   "worlds.js": "kKEZCiyBqbKR2Bp4UMTjXsVnoJLkU9/8fTlIKeOZPJs="

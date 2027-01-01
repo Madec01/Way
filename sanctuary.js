@@ -101,6 +101,7 @@ uniform float carving;
 in vec3 N,P;
 in float depth,opacity,height,patina;
 flat in int surface;
+uniform float detailLevel;
 out vec4 color;
 void main(){
   vec2 uv=gl_FragCoord.xy/size;
@@ -185,6 +186,11 @@ void main(){
     }else c*=1.04-.044*rank;
     c*=mix(.53,1.,free);
     c=mix(c,dusk,smoothstep(21.,99.,depth)*.67);
+  }
+  if(detailLevel>.5){
+    vec3 gilding=mix(vec3(.53,.19,.83),sun,.38+.55*voices.x);
+    float engraving=pow(.5+.5*sin(height*4.+depth*.37-metal.w),5.);
+    c+=sacred.w*gilding*(rim*.21+spec*.18+patina*engraving*(.05+.19*voices.y))*(.4+.6*free);
   }
   ${clay?'c=vec3(.16+.48*key+.1*rim);':''}
   color=vec4(c,visibility);

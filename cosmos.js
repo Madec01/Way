@@ -24,7 +24,7 @@ const head=`#version 300 es
 precision highp float;
 uniform vec2 size;
 uniform vec4 bands,pose,camera;
-uniform float time,carving;uniform vec4 metal;
+uniform float time,carving,detailLevel;uniform vec4 metal;
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 `;
 // Endpoints come from the same local-to-parent pose samples as the skin.
@@ -175,6 +175,14 @@ void main(){
  vec3 fog=mix(vec3(.092,.025,.049),vec3(.017,.046,.09),pose.w);
  c=mix(c,fog,haze*.72);
  if(carving==8.)c=mix(ocular(n,l),fog,haze*.18);
+ if(detailLevel>.5){
+   vec3 film=.5+.5*cos(vec3(.4,2.4,4.6)+6.*rim+bands.y*2.+n.y*2.7);
+   if(carving==8.){
+     float lens=1.-smoothstep(3.75,3.98,length(local));
+     float glint=pow(max(0.,dot(n,normalize(vec3(-.25,.36,1.)))),95.);
+     c+=lens*(film*rim*.34+vec3(.69,.86,1.)*glint*(.27+.38*bands.x));
+   }else c+=mix(vec3(.58,.34,.67),film,.65)*rim*(.064+.11*bands.w+.08*bands.z)*(.53+.47*lamp);
+ }
  if(camera.w<0.)c=vec3(.19+.57*abs(dot(n,l))+.06*gloss)*(1.-haze*.7);
  else c*=camera.w;
  color=vec4(c,1.);
@@ -195,7 +203,7 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
  const sampler=gl.getUniformLocation(u.p,'memoryHall');
  let ready=false,memoryTime;
  return {dispose(){gl.deleteTexture(inset);for(const b of batches)b.dispose();gl.deleteProgram(u.p);gl.deleteProgram(veil.p)},
- render(t,width,height,m,w,h){
+ render(t,width,height,m,w,h,level=0){
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D,inset);
   const replay=4.39+(m.energy.fixed||m.energy.stillTheatre?0:ease(t,165.1192,165.83)*2.77);
@@ -214,10 +222,11 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
    gl.viewport(0,0,width,height);
    ready=true;
   }
-  paint(t,width,height,m,w,h);
+  const look=paint(t,width,height,m,w,h,level);
   gl.bindTexture(gl.TEXTURE_2D,null);
+  return look;
  }};
- function paint(t,width,height,m,w,h){
+ function paint(t,width,height,m,w,h,level=0){
  const fixed=!!m.energy.fixed,reduced=m.energy.stillTheatre;
  const breathTime=t;
  if(fixed||reduced)t=39.7;
@@ -234,7 +243,7 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
    : Math.sin(m.energy.roll??0)*.1;
  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
  gl.clearColor(.048,.014,.028,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.useProgram(u.p);gl.uniform1i(sampler,0);gl.uniform2f(u.size,width,height);
+ gl.useProgram(u.p);gl.uniform1f(u.detailLevel,level);gl.uniform1i(sampler,0);gl.uniform2f(u.size,width,height);
  gl.uniform4f(u.camera,roll,span,0,neutral?-1:.65+.39*light);
  gl.uniform4f(u.bands,s.kick,s.wave0,air,s.echo);
  gl.uniform4f(u.pose,eye.x,eye.y,t,finale);
@@ -339,5 +348,8 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
   gl.uniform1fv(veil.shade,mask(m.foreground,t,w,h));gl.drawArrays(gl.TRIANGLES,0,3);
   gl.disable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ZERO);
  }
+
+ const c=Math.cos(roll),sn=Math.sin(roll),f=.775/Math.max(1,eye.z);
+ return {s,light,x:.5+f*(eye.x*c+eye.y*sn)/aspect,y:.585+f*(eye.y*c-eye.x*sn)};
  }
 }

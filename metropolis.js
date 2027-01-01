@@ -170,6 +170,7 @@ uniform float carving;
 in vec3 N,P;
 in float depth,opacity,height,patina,axis;
 flat in int surface;
+uniform float detailLevel;
 out vec4 color;
 void main(){
   float z=depth/metro.x+travel;
@@ -236,6 +237,13 @@ void main(){
   if(carving==3.&&height< -3.)c*=1.5;
   if(carving==4.)c+=vec3(.21,.094,.035)*electric.z*streak;
 
+  if(detailLevel>.5){
+    vec3 R=reflect(normalize(vec3(axis,height,-depth)),n);
+    float stripe=pow(.5+.5*cos(9.*R.y+R.x*3.+metal.z*6.28),9.);
+    vec3 alloy=mix(vec3(.08,.51,.95),vec3(1.,.51,.125),smoothstep(-.4,.6,R.x+pipes.x*.6));
+    c+=alloy*(edge*.24+stripe*(.065+.11*voices.x+.08*metal.w));
+    if(height< -1.9&&n.y>.65)c+=alloy*(.1+.13*pose.x)*exp(-abs(axis)*.38);
+  }
   c+=vec3(.72,.31,.069)*(.52*surge+.21*wave+.2*cityWave(depth));
   c*=mix(.68,1.,smoothstep(.0,.56,length((gl_FragCoord.xy/size-vec2(.5,.46))*vec2(1.,1.4))));
   vec3 haze=mix(vec3(.064,.119,.237),vec3(.91,.467,.36),electric.w*.77);

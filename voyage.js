@@ -1,3 +1,5 @@
+import {profile,compact,governor} from './spectra-quality.js';
+import {composite,signals,ripple} from './spectra-voyage.js';
 import {loadCosmos,cosmosMesh} from './cosmos.js';
 import {loadMetropolis,orchestraMesh,skylineVertex,skylineFragment} from './metropolis.js';
 import {exposures,veilShader} from './precinct.js';
@@ -704,23 +706,6 @@ void main(){
   col+=smoothstep(.8,1.,streak)*mix(mainColor,accent,h)*.07/(pathLight+.08);
   color=vec4(col,1.);
 }`;
-// Bloom is confined to the world buffer. Gesture symbols stay crisp.
-const composite = `#version 300 es
-precision highp float;
-precision highp int;
-uniform vec2 size;
-uniform sampler2D scene;
-out vec4 color;
-void main(){
-  vec2 uv=gl_FragCoord.xy/size;
-  vec3 c=textureLod(scene,uv,0.).rgb;
-  vec3 nearGlow=textureLod(scene,uv,2.4).rgb;
-  vec3 haze=textureLod(scene,uv,4.6).rgb;
-  c+=max(nearGlow-.145,0.)*.36+max(haze-.093,0.)*.47;
-  c*=1.-.84*dot(uv-.5,uv-.5);
-  color=vec4(c,1.);
-}`;
-
 function create(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
   if (!gl) return null;
@@ -747,7 +732,7 @@ function create(canvas) {
       );
     }
     const names = [
-      'metro','shade','joints','angles','mount','carving','metal','voices','sacred',
+      'up','optics','zMap','music','origin','detailLevel','metro','shade','joints','angles','mount','carving','metal','voices','sacred',
       'pose', 'orchestraSpan', 'pipes', 'gate', 'camera',
       'response',
       'cityPulse', 'battle','electric',
@@ -774,12 +759,16 @@ function create(canvas) {
     geometry = program(vertex, fragment);
   const finish = program(skyVertex, composite);
   const target = gl.createFramebuffer(),
-    depth = gl.createRenderbuffer(),
+    depth = gl.createTexture(),
     texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.bindTexture(gl.TEXTURE_2D,depth);
+  for(const param of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,param,gl.NEAREST);
+  for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE);
+  let choose,quality,tw=0,th=0;
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   for (const i of [0, 1]) {
@@ -898,7 +887,13 @@ function create(canvas) {
       active = world;
       last = -10;
     }
-    if (track !== previousTrack) last = -10;
+    if(track!==previousTrack||quality!==profile()){
+      quality=profile();
+      choose=governor(quality,compact());
+      last=-10;
+      budget=680000;
+      slow=0;
+    }
     previousTrack = track;
     const dt = t - last;
     // Atelier copies the WebGL buffer after every seek, even at identical times.
@@ -914,22 +909,54 @@ function create(canvas) {
     const scale = Math.min(devicePixelRatio, 1.35, Math.sqrt((m.compact ? 112000 : m.menu ? 155000 : budget) / (w * h)));
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
-    const bloom = !ocean && !m.compact && budget > 275000;
+    const family=track==='boss1'?1:track==='attraction2'?2:choir?3:0;
+    const level=family&&!m.menu&&!m.energy.fixed&&!m.energy.stillTheatre?choose(t):0;
+    const bloom=level>0 || (!ocean && !m.compact && budget>275000);
     gl.bindFramebuffer(gl.FRAMEBUFFER, bloom ? target : null);
     if (canvas.width !== width || canvas.height !== height || last === -10) {
       canvas.width = width;
       canvas.height = height;
       gl.viewport(0, 0, width, height);
-      if (bloom) {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
-        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, width, height);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
-        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
-      }
     }
-    last = t;
-    if(ocean){sea.render(t,width,height,m,w,h);return true}
+    if(bloom && (tw!==width||th!==height)){
+      tw=width;th=height;
+      gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);
+      gl.bindTexture(gl.TEXTURE_2D,depth);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT16,width,height,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_SHORT,null);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
+      gl.bindTexture(gl.TEXTURE_2D,null);
+    }
+    last=t;
+    function present(state,gain,x=.5,y=.634){
+      if(!bloom)return;
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D,depth);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(finish.p);
+      gl.uniform1i(finish.zMap,1);
+      gl.uniform2f(finish.size,width,height);
+      const bank=(m.energy.roll??0)+(m.energy.spin??0);
+      const upX=-Math.sin(bank),upY=Math.cos(bank);
+      // Match the eclipsed sun in skyFragment, including barrel rolls.
+      const elevation=choir?.191:0;
+      gl.uniform2f(finish.origin,x+upX*elevation*height/width,y+upY*elevation);
+      gl.uniform2f(finish.up,upX,upY);
+      const music=state?signals(track,state):[m.impact,m.bass,mid,high];
+      gl.uniform4fv(finish.music,music.map(v=>Number.isFinite(v)?Math.max(0,Math.min(v,1)):0));
+      gl.uniform4f(finish.optics,family,level,gain,ripple(t,fx));
+      gl.drawArrays(gl.TRIANGLES,0,3);
+    }
+    if(ocean){
+      const look=sea.render(t,width,height,m,w,h,level);
+      present(look.s,look.light,look.x,look.y);
+      return true;
+    }
     const { open, burst, distance } = flight(t, beats, fx, world);
     const { steady, fixed } = m.energy;
     const trance = m.energy.trance ?? 0;
@@ -963,6 +990,7 @@ function create(canvas) {
       }
       gl.useProgram(u.p);
       gl.uniform2f(u.size, width, height);
+      gl.uniform1f(u.detailLevel,level);
       gl.uniform4f(u.sacred,act?.propagation??-2,(act?.amplitude??0)*strength,act?.air??0,strength);
       gl.uniform4f(u.cityPulse, age, glow, city ? city.strength * (city.charge + .24 * Math.max(0, trance - .2)) : 0, split);
       gl.uniform2f(u.response, m.energy.impact ?? 0, m.energy.resonance ?? -1);
@@ -1032,14 +1060,7 @@ function create(canvas) {
       gl.disable(gl.BLEND);
       gl.blendFunc(gl.ONE,gl.ZERO);
     }
-    if (bloom) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.disable(gl.DEPTH_TEST);
-      gl.useProgram(finish.p);
-      gl.uniform2f(finish.size, width, height);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    }
+    present(act||(civic&&urban),strength,.5,.634+(m.energy.dive??0)*.13);
     return true;
   };
 }
