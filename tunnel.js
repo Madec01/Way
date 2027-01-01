@@ -10,7 +10,7 @@ import { band, palette } from './spectrum.js';
 import { geometry, quadPad, rail, target, origin, priorities, incoming, directionAngle, cueState, releaseCue } from './orbs.js';
 const canvas = document.getElementById('field'),
   c = canvas.getContext('2d', { alpha: true });
-const orbInk = n => (n.resonant ? colors.pearl : colors[n.kind]);
+const orbInk = n => (n.resonant && !n.doubleSlice ? colors.pearl : colors[n.kind]);
 const colors = { pearl: '#e6fcff', tap: '#23eaff', cut: '#ff3959', hold: '#ffb830', flow: '#b665ff' };
 const tau = Math.PI * 2,
   clamp = x => Math.min(1, Math.max(0, x));
@@ -764,9 +764,9 @@ function exitGauge(n,t,x,y,r,ink){
   c.fillStyle=lit?'#07212a':tone;
   c.font='italic 800 '+size+'px Barlow,sans-serif';
   c.textAlign='center';c.textBaseline='middle';
-  const action=n.finishDirection?'TRANCHE':n.duet==='pass'?'PASSE':'RELÂCHE';
+  const action=n.freeEnd?'BONUS +100':n.finishDirection?'TRANCHE':n.duet==='pass'?'PASSE':'RELÂCHE';
   const count=(Math.ceil(remaining*10)/10).toFixed(1).replace('.',',')+' s';
-  c.fillText(lost?'REVIENS':ready?action:count,cx,cy-size*.33);
+  c.fillText(lost?'REVIENS':n.freeEnd && n.kind==='flow' && !n.directed?'GLISSE':ready?action:count,cx,cy-size*.33);
   c.lineCap='round';
   line(left,base,left+len,base,lit?'#4cae9a':'#434566',4);
   line(left+len*gate,base,left+len,base,lit?'#fff':'#74feda',4);
@@ -1344,7 +1344,10 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     c.lineWidth = 0.14 * R;
     c.stroke();
   }
-  if (n.kind === 'cut') arrow(u, v, Math.max(R * 1.21, 12), n.direction, n.side);
+  if (n.kind === 'cut') {
+    arrow(u, v, Math.max(R * 1.21, 12), n.direction, n.side);
+    if (n.back && p > .6) label(u, v - R * 1.65, R, 'ALLER · RETOUR', '#ffc2b3', true);
+  }
   if (n.kind === 'hold') sustain(n, t, p, u, v, R);
   c.restore();
 }
@@ -1633,7 +1636,7 @@ function echoes(bursts, t, depth) {
   c.save();
   c.globalCompositeOperation = 'lighter';
   for (const b of bursts) {
-    if (!b.hit) continue;
+    if (!b.hit || b.accompaniment) continue;
     const p = (t - b.time) / 0.45;
     if (p < 0 || p >= 1) continue;
     const n = b.note;

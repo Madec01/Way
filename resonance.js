@@ -65,8 +65,9 @@ export class Gestures {
     // Keep a single ribbon in charge of the camera even if another pointer
     // touches first. Two ribbons still share their two-finger rotation.
     if (b?.orb?.kind === 'flow' && a.orb?.kind !== 'flow') [a, b] = [b, a];
-    const ribbon = a?.orb?.kind === 'flow';
-    if (ribbon && b?.orb?.kind !== 'flow') b = null;
+    if (b?.orb?.kind === 'hold' && !['flow','hold'].includes(a.orb?.kind)) [a,b]=[b,a];
+    const ribbon = ['flow','hold'].includes(a?.orb?.kind);
+    if (ribbon && b?.orb?.kind !== a.orb.kind) b = null;
     const g = neutral();
     if (!a) return g;
     if (!b) {
@@ -248,8 +249,8 @@ export function freestyle(ctx, output, chart = null) {
     const amount = Math.max(Math.abs(pan), Math.abs(lift), spread, space);
     const contacts = Array.from(gestures.points.values());
     // Don't draw a two-finger lightning bridge across a one-thumb ribbon.
-    const points = fusion && contacts.length === 2 && contacts.some(p => p.orb?.kind === 'flow')
-      ? contacts.filter(p => p.orb?.kind === 'flow')
+    const points = fusion && contacts.length === 2 && contacts.some(p => ['flow','hold'].includes(p.orb?.kind))
+      ? contacts.filter(p => ['flow','hold'].includes(p.orb?.kind))
       : contacts;
     const pct = v => Math.round(v * depth * 100) + ' %';
     if (!fusion)

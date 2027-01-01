@@ -23,3 +23,19 @@ export function instrumentalArrangement(world, book, mode) {
   const title = mode === 'voyage' ? {variant} : {name:world.name.split(' · ')[0],difficulty:mode};
   return {...shared,...title,edition:book.edition,notes:page.notes,soloNotes:page.soloNotes};
 }
+
+// Apply only to the shipped arrangements, before hand, lane and clip selection.
+import phrasing from './phrasing146.js';
+export function concert(level,book,mode) {
+  const score=phrasing[level.track];
+  if(!score)return level;
+  const result={...level};
+  for(const key of ['notes','soloNotes']){
+    const edit=score[mode+key];
+    if(!edit || level[key].length!==edit.length)continue;
+    const notes=level[key].concat(edit.additions.map(i=>book.charts.rift[key][i]));
+    for(const [i,change] of edit.patches)notes[i]={...notes[i],...change};
+    result[key]=notes.sort((a,b)=>a.time-b.time);
+  }
+  return result;
+}

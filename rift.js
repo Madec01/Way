@@ -18,7 +18,7 @@ let ghost;
 import { setupMixer } from './mixer.js';
 import { sceneAt } from './setlist.js';
 import {withLongFlows, longFlows} from './long-flows.js';
-import { bossArrangement, instrumentalArrangement } from './boss1.js';
+import { bossArrangement, instrumentalArrangement, concert } from './boss1.js';
 import { lesson, instruction } from './lesson.js';
 import { itinerary, routeTimes } from './itinerary.js';
 import { freestyle } from './resonance.js';
@@ -129,7 +129,7 @@ async function generated(mode, id = current.track, music = buffer, sha = current
     Math.abs(level.audio.duration - music.duration) > 0.1
   )
     throw Error('Audio et partition incompatibles');
-  return book ? instrumentalArrangement(level, book, mode) : level;
+  return book ? concert(instrumentalArrangement(level, book, mode), book, mode) : level;
 }
 let lines;
 async function loadTrack(id, signal) {
@@ -331,8 +331,8 @@ function feedback(note, time, value) {
   // Expired notes still count, but never stack stale flashes after a stalled frame.
   if (!hit && (zen || (note.reason === 'miss' && time - note.expires > 0.12))) return;
   // The tap keeps its score and local light, without a second camera or haptic impulse.
-  const accompaniment = note.kind === 'tap' && session.notes.some(
-    n => n.kind === 'flow' && !n.done && n.id != null && n.side !== note.side
+  const accompaniment = ['tap','cut'].includes(note.kind) && session.notes.some(
+    n => (n.kind === 'flow'||n.kind === 'hold') && !n.done && n.id != null && n.side !== note.side
   );
   bursts.push({ note, time: now - Number($('visual').value) / 1000, hit, accompaniment });
   if(hit && !accompaniment)bossPulse?.hit(note,bursts.at(-1).time);
@@ -362,7 +362,7 @@ function feedback(note, time, value) {
     );
   }
   if (zen) return;
-  const loose = hit && !note.softExit && Math.abs(note.offset) > session.mode.catch;
+  const loose = hit && !note.freeEnd && !note.softExit && Math.abs(note.offset) > session.mode.catch;
   $('verdict').textContent = loose
     ? note.offset < 0
       ? 'En avance'
@@ -381,7 +381,8 @@ function feedback(note, time, value) {
           slice: 'Glisse sur la flèche',
           miss: 'Trop tard',
         }[note.reason] ?? 'Manqué');
-  if (hit && note.softExit) $('verdict').textContent = 'Bien';
+  if (hit && note.freeEnd) { if (note.releaseBonus) $('verdict').textContent += ' · +100'; }
+  else if (hit && note.softExit) $('verdict').textContent = 'Bien';
   else if (hit && !loose && note.kind !== 'hold') {
     const ms = Math.round(note.offset * 1000);
     $('verdict').textContent += ' ' + (ms > 0 ? '+' : '') + ms + ' ms';
@@ -871,6 +872,7 @@ async function start(resume = false) {
       session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
       session.checkRelays();
     }
+    if (!draft || draft.sample || draft.recordKey) session.classic();
     if ((!excerpt || excerpt.short) && !zen && (!draft || draft.recordKey)) ghost = new Ghost(session.notes, draft?.recordKey ?? record(excerpt?.short));
     wasActive = false;
     lastDraw = undefined;
@@ -1109,7 +1111,7 @@ board.onpointerdown = e => {
     }
   }
   if (n && n.kind !== 'tap') {
-    pulse(9);
+    if (!session.notes.some(a=>a!==n && !a.done && a.id!=null && ['hold','flow'].includes(a.kind))) pulse(9);
     $('verdict').textContent = n.figure ? prompts[n.figure] : n.thumb ? (n.recovered ? 'Repris' : 'Flow') : n.kind === 'flow' ? 'Suis la traîne' : labels[n.kind];
     $('verdict').style.color = '#a4ffef';
     hintUntil = songTime() + 0.25;
@@ -1121,6 +1123,8 @@ function move(e) {
   if (freeMode) return;
   const trail = trails.get(e.pointerId);
   if (state === 'play' && trail && !trail.ended) {
+    if (trail.note?.back) session.reverse(trail.note,e.pointerId,heard(e.timeStamp),e.clientX,e.clientY,
+      Math.max(14,Math.min(innerHeight,innerWidth)*.045));
     if (trail.note?.link) {
       const linked = session.slide(trail.note, e.pointerId, heard(e.timeStamp), e.clientX, e.clientY);
       if (linked) trail.note = linked;
@@ -1229,7 +1233,11 @@ function frame() {
         : next.path
           ? next.id == null
             ? 'Attrape la violette'
+            : next.freeEnd ? next.directed ? 'Direction validée · Fin en rythme +100' : 'Glisse dans le sens indiqué'
             : next.thumb && next.detached != null ? 'Reprends la traîne' : 'Suis la traîne'
+          : next.back ? 'Aller · retour sans lever le pouce'
+          : next.returnCut ? 'Coupe en retour'
+          : next.doubleSlice ? 'Coupe des deux pouces'
           : next.resonant
             ? 'Résonance · Maintiens'
             : labels[next.kind]

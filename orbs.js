@@ -235,7 +235,7 @@ export function releaseLead(n) {
 }
 export function releaseCue(n,t) {
   const span=n.end-n.time;
-  const from=Math.max(n.end-releaseLead(n),(n.down??n.time)+.4*span);
+  const from=n.freeEnd ? n.end-n.bonusWindow : Math.max(n.end-releaseLead(n),(n.down??n.time)+.4*span);
   const now=n.judgementTime??t;
   return {ready:now+eps>=from,remaining:Math.max(0,n.end-now),
     fill:Math.max(0,Math.min(1,(now-n.time)/span)),gate:(from-n.time)/span};
@@ -317,6 +317,28 @@ export class Session {
     this.points = this.combo = this.best = this.credit = 0;
   }
 
+  // Only for the classic stage. Editor exercises retain their precise traces.
+  classic() {
+    this.arcade = true;
+    for (const n of this.notes) {
+      if (longNote(n) && !n.finishDirection && (n.kind === 'hold' || n.straight)) {
+        n.freeEnd = true;
+        n.bonusWindow = this.perfectWindow;
+      }
+    }
+    const last = new Map();
+    for (const n of this.notes) {
+      const first = last.get(n.side);
+      if (n.returnCut && first?.outCut && first.pairId === n.pairId) {
+        first.back = n;
+        n.lane = first.lane;
+        first.expires = Math.min(first.expires,n.time-.17);
+      }
+      last.set(n.side,n);
+    }
+    return this;
+  }
+
   checkRelays() {
     // A mix or an editor selection can cut the relay at its midpoint.
     for (const n of this.notes) {
@@ -355,7 +377,7 @@ export class Session {
       value &&
       (value < 0.6 ||
         (longNote(n) && Math.abs(n.down - n.time) > this.mode.window + eps) ||
-        Math.abs(n.offset) > this.mode.window + eps && !n.softExit);
+        !n.freeEnd && Math.abs(n.offset) > this.mode.window + eps && !n.softExit);
     this.perfectChain = value === 1 ? this.perfectChain + 1 : 0;
     this.bestPerfect = Math.max(this.bestPerfect, this.perfectChain);
     this.combo = value && !rescued ? this.combo + 1 : 0;
@@ -364,6 +386,7 @@ export class Session {
     n.multiplier = this.energy?.score(t, rescued ? 0 : value) ?? 1;
     const precisionBonus = this.precisionMode ? Math.min(200, 10 * Math.max(0, this.perfectChain - 1)) : 0;
     if (!this.zen) this.points += n.multiplier * Math.round(value * (1000 + 25 * Math.min(20, this.combo) + precisionBonus));
+    if (value && n.releaseBonus && !this.zen) this.points += n.releaseBonus;
     this.feedback(n, t, value);
   }
 
@@ -497,7 +520,7 @@ export class Session {
   }
 
   track(n, t) {
-    n.quality = this.quality(n, t, n.px, n.py);
+    n.quality = n.freeEnd ? 1 : this.quality(n, t, n.px, n.py);
     if (n.w) {
       n.fingerX = n.px / n.w;
       n.fingerY = n.py / n.h;
@@ -513,6 +536,7 @@ export class Session {
   // Integrate the pointer stream on a fixed song-time grid, never on RAF.
   // Beyond a normal event gap, hold the last sample until motion resumes.
   integrate(n, t, x, y) {
+    if (n.freeEnd) return;
     const start = Math.max(n.down, n.time) + 0.065;
     const until = Math.min(t, n.end);
     const span = Math.min(0.08, t - n.last);
@@ -537,6 +561,11 @@ export class Session {
     const n = this.notes.find(a => !a.done && a.id === id);
     if (!n || t < n.last) return;
     if (longNote(n)) {
+      if (n.freeEnd && n.kind === 'flow') {
+        const dx = x-n.x, dy = y-n.y;
+        const axis = {up:-dy,down:dy,left:-dx,right:dx}[n.flowAxis];
+        if (axis >= Math.min(12,n.radius*.22) && axis >= Math.hypot(dx,dy)*.55) n.directed=true;
+      }
       this.integrate(n, t, x, y);
       if (n.thumb && !n.traced && Math.hypot(x - n.x, y - n.y) >= n.radius * .2) n.traced = true;
       n.px = x;
@@ -562,7 +591,8 @@ export class Session {
     n.angle = Math.atan2(dy, dx);
     const expected = directionAngle(n.finishDirection || n.direction);
     n.angleError = (Math.acos(Math.cos(n.angle - expected)) * 180) / Math.PI;
-    if (!(n.angleError <= this.mode.degrees + eps)) return this.judge(n, t, 0, 'direction');
+    const limit = this.arcade ? (this.precisionMode ? 58 : this.mode===modes.normal ? 65 : 72) : this.mode.degrees;
+    if (!(n.angleError <= (this.arcade ? 80 : limit) + eps)) return this.judge(n, t, 0, 'direction');
     // If starting away from center, the stroke must cross its perpendicular
     // plane inside the target. From center use the first threshold crossing.
     let crossing = threshold;
@@ -584,7 +614,8 @@ export class Session {
     const f = Math.min(1, Math.max(0, (crossing - prev) / (d - prev || 1)));
     n.crossing = n.last + (t - n.last) * f;
     n.offset = n.crossing - (n.finishDirection ? n.end : n.time);
-    const angleScore = n.angleError <= this.mode.degrees * 0.55 ? 1 : 0.85;
+    const angleScore = n.angleError <= this.mode.degrees * 0.55 ? 1 :
+      n.angleError <= this.mode.degrees ? .85 : n.angleError <= limit ? .65 : .45;
     const grade =
       t - start.t <= 0.32 ? Math.min(angleScore, n.finishDirection ? this.timing(n.offset) : this.attack(n.offset)) : 0;
     if (n.finishDirection && grade) {
@@ -635,9 +666,37 @@ export class Session {
     this.judge(n, t, value);
   }
 
+  // Arm the return only after a real change of direction. Keep the second
+  // cut independently playable if the player lifts between the two accents.
+  reverse(first,id,t,x,y,threshold) {
+    const n=first?.back;
+    if (!n || !first.value || first.id!==id || n.done || n.id!=null || t>n.expires) return;
+    const a=directionAngle(n.direction);
+    const projection=(x-first.px)*Math.cos(a)+(y-first.py)*Math.sin(a);
+    if (projection<=0 || t<n.time-this.mode.catch) {
+      first.px=x; first.py=y;
+      return;
+    }
+    if (projection<threshold) return;
+    const error=Math.acos(Math.min(1,projection/Math.hypot(x-first.px,y-first.py)))*180/Math.PI;
+    if (error>65) return;
+    Object.assign(n,{id,down:t,offset:t-n.time,crossing:t,angle:a,angleError:error,
+      contact:first.contact,w:first.w,h:first.h,x,y});
+    this.judge(n,t,Math.min(this.attack(n.offset),error<25?1:.75));
+  }
+
+  endClassic(n,t,automatic=false) {
+    n.releaseTime=t;
+    n.offset=t-n.end;
+    if (n.kind==='flow' && !n.directed) return this.judge(n,t,0,'direction');
+    n.releaseBonus=!automatic && Math.abs(n.offset)<=n.bonusWindow+eps ? 100 : 0;
+    this.judge(n,t,this.attack(n.down-n.time));
+  }
+
   release(id, t) {
     const n = this.notes.find(a => !a.done && a.id === id);
     if (!n) return;
+    if (n.freeEnd) return this.endClassic(n,t);
     if (assistedFlow(n)) t = Math.min(t, n.end);
     const early=t+eps<n.end-releaseLead(n);
     const reconnect=n.thumb&&early;
@@ -666,11 +725,15 @@ export class Session {
         if (t > n.expires + eps) this.judge(n, t, 0, 'miss');
       } else if (longNote(n)) {
         n.judgementTime=t;
+        if (n.freeEnd && t>n.end+n.bonusWindow+eps) {
+          this.endClassic(n,t,true);
+          continue;
+        }
         if (n.detached != null) {
           if (t > n.detached + 0.2) this.judge(n, t, 0, 'early');
           continue;
         }
-        if ((assistedFlow(n) || n.solo || n.duet === 'pass') && t >= n.end) {
+        if (!n.freeEnd && (assistedFlow(n) || n.solo || n.duet === 'pass') && t >= n.end) {
           this.release(n.id, n.end);
           continue;
         }
