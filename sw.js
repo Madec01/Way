@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-135';
+const version = 'way-run-136';
 const pulseMaster='assets/entrance/first-pulse.mp3';
 const optional=[pulseMaster,'assets/entrance/first-pulse-motion.json'];
 const files = [
@@ -127,7 +127,7 @@ const hashes={
   "ensemble.js": "rC1MUCUNkIq6ZwSf2swfoaugRQes2sQ9TxyQtACylEc=",
   "entrance-sound.js": "jjmif9j0Tb0iAIlEBnJNad6p4wHuWJioW7CtA/inxOM=",
   "evo.js": "RkwwUQnU3zj9z/0fVP0hSCEWvOVThFjFzfcWNcuKdbM=",
-  "evolution134.js": "iRBO2EIBYMi/qhmSsJR6Oh5dWONDU/BwWS0QDNDw3bc=",
+  "evolution134.js": "TW6TkNPaRO6QXbNpd9NYXRfGgb06yiA/AE9CE3iLTuI=",
   "factory110.js": "wt3cD11gmwtyaEMPe9qEu8QXUK8HdEXfZhQTSD5gkX8=",
   "figures128.js": "RqPXLu0CmavAloQFHClyMhmUwps9kSnov7T0CEPqXWU=",
   "final-flows.js": "k2srvYREol8FlPXHl/LP1c+fS+0iYI6wrZTdZr7ZNB8=",
@@ -202,7 +202,7 @@ const hashes={
   "rails128.js": "EHtpvpzgtTsnhJIZfDbzOGDO3T86dcet9Ct6PDZlaHM=",
   "recovery.js": "PwoV5GIf5N9O9KKhEBekdb+nN9tiprUBIJUeo6CYXcM=",
   "relay128.js": "AskIkdUkg4JcgEDc/cNZcar3sfig6gXRK6GR1JeTTOQ=",
-  "release.js": "OK3I7gFbPmDivcnbjcKkXofoZYePz3gtPbN6ds8sYkk=",
+  "release.js": "4hVQG0jIQ+3p486FvI+ey0mQ94KRucw/xFpoUSgp3nY=",
   "resonance.js": "HuoMpA86jGoJmWxftdfeGW94kxTgzuTTDE76gHClzNc=",
   "resonators.js": "MHhNYgLG2FAzsxy23GO/NXF8/lCC+ZMDfPy/aLi/Ikk=",
   "rhythm-flight.js": "/bLwW/KSusGON0at8qi8ezSJCJB9D7rk/GMavG4tLn0=",

@@ -5,6 +5,13 @@ import {railPainter} from './rails128.js';
 // Seconds identify phrases on the master. Snap only the start of rails to
 // a performed beat. Keep the attack and duration of each instrumental note.
 export const scores={
+  boss1:{
+    title:'Boss 1',
+    rails:[[11.779,'mirror',8],[45.075,'parallel',12],[63.073,'dialog',16],[123.997,'independent',12]],
+    voices:['brass', 'keyboard', 'bass', 'synth'],
+    flows:['in', 'up', 'free', 'down', 'out', 'opposed', 'up', 'in', 'in'],
+    color:'#ffb053'
+  },
   attraction2:{
     title:'Attraction 2',
     rails:[[56.076,'mirror',16],[72,'parallel',8],[103.864,'dialog',12],[147.968,'independent',16]],
@@ -37,7 +44,7 @@ export function scoreFor(level){
         if(d<error){played[j]=a.time;error=d;cues[j-i]=a;}
       }
     }
-    if(Math.abs(anchor-beats[i])<.09)played[i]=anchor;
+    if(Math.abs(anchor-beats[i])<.12)played[i]=anchor;
     const grid=timeline(played,false,total,i,0);
     return {key,grid,voice,cues,pulses:attacks.filter(a=>a.time>=played[i]&&a.time<=played[i+total]),preview:grid.at(-4),start:grid.at(0),end:grid.at(total)};
   });
