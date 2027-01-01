@@ -1,4 +1,4 @@
-import {arrangeFinal,prompts} from './final-flows.js';
+import {cardinalFlows,prompts} from './final-flows.js';
 import { keepScreenAwake } from './screen-awake.js';
 import { finales, shortSelected } from './formats.js';
 import {cameraMode,barrelWorld,ribbonCues} from './barrel.js';
@@ -7,7 +7,7 @@ import {loadMetropolis} from "./metropolis.js";
 import { loadSanctuary, prepareCourt } from './sanctuary.js';
 import { loadCity } from './city.js';
 import { loadSentinels } from './sentinels.js';
-import { BossPulse, fitThumbs } from './boss-pulse.js';
+import { BossPulse } from './boss-pulse.js';
 import { experiences } from './stage.js';
 import { conductor, timeline, markerPads } from './conductor.js';
 import { musicMap, loadMap, annotated, addMoment, kinds, colors, storeMap } from './music-map.js';
@@ -847,8 +847,11 @@ async function start(resume = false) {
       draft?.lesson ? '0' : !draft || draft.sample ? hand.value : 0
     );
     bossPulse=fusion && hasVoyage(level.track) ? new BossPulse() : null;
+    // Resolve before clipping, so practice and the full song agree.
+    if (!draft || draft.sample || draft.recordKey) {
+      cardinalFlows(session.notes, {short:.63,normal:.87,wide:1.04}[$('thumbSpan').value]);
+    }
     if(bossPulse){
-      fitThumbs(session.notes,{short:.63,normal:.87,wide:1.04}[$('thumbSpan').value]);
       // A drop already played with a long ribbon gets one roll, not two.
       if(barrelWorld(level.track)) bossPulse.motionFx=ribbonCues(session.notes,level.fx);
       else {
@@ -862,7 +865,6 @@ async function start(resume = false) {
       session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
       session.checkRelays();
     }
-    if (level.track==='finalbattle' && !draft && !zen) arrangeFinal(session.notes);
     if ((!excerpt || excerpt.short) && !zen && (!draft || draft.recordKey)) ghost = new Ghost(session.notes, draft?.recordKey ?? record(excerpt?.short));
     wasActive = false;
     lastDraw = undefined;

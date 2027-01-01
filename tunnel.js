@@ -829,7 +829,7 @@ function figure(n,t) {
   c.globalAlpha=clamp((t-n.time+1.65)*3.2);
   const segment=(lo,hi,width,color)=>{
     if(hi<=lo)return;
-    const steps=Math.ceil(56*(hi-lo));
+    const steps=n.straight?1:Math.ceil(56*(hi-lo));
     c.beginPath();
     for(let i=0;i<=steps;i++){
       const p=at(lo+(hi-lo)*i/steps);
@@ -850,12 +850,12 @@ function figure(n,t) {
     segment(Math.max(0,progress-.1),Math.min(1,progress+.12),.76,ink+'70');
     glow(head.x,head.y,r*1.52,ink,.5);
   }
-  for(const a of n.accents){
+  for(const a of n.straight?[]:n.accents){
     const f=(a-n.time)/span,p=at(f);
     if(active && !reduced && Math.abs(t-a)<.24) glow(p.x,p.y,1.5*r,'#52ffff',.7*(1-Math.abs(t-a)/.24));
     segment(f-.014,f+.014,.32,t<a?'#ffd89c':'#ffffff');
   }
-  const f=Math.min(.99,progress+(n.figure==='orbit'?.21:.28));
+  const f=n.straight ? .98 : Math.min(.99,progress+(n.figure==='orbit'?.21:.28));
   const q=at(f), from=at(f-.035);
   c.save();
   c.translate(q.x,q.y);
@@ -879,6 +879,11 @@ function figure(n,t) {
       c.strokeStyle=beam;c.lineWidth=r*.095;c.stroke();
     }
     glow(tip,joinY,r*(.42+.7*progress),'#93fcff',.62);
+  }
+  if(n.straight && active){
+    const end=at(1);
+    if(n.outside!=null || n.end-t<=n.releaseWindow)
+      label(end.x,end.y,r,n.outside!=null?'REVIENS':'RELÂCHE',ink,true);
   }
   if(!active)ring(head.x,head.y,r*.87,ink,r*.07);
   c.restore();
@@ -1954,7 +1959,7 @@ export function render(
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
-    if(n.figure) figure(n,t);
+    if(n.straight || n.figure) figure(n,t);
     else if (n.kind === 'flow' && n.id != null) flow(n, t, energy.power);
     if (n.kind !== 'flow' || n.id == null) ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);
   }

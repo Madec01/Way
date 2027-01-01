@@ -71,3 +71,50 @@ export const prompts={
   pulse:'PULSE · GARDE LE CONTACT',release:'LIBÈRE VERS LE HAUT',
   relay:'RELAIS'
 };
+
+// Apply only to the playable copy after hand assignment. Keep the advanced
+// arrangements available to authoring tools, out of the default experience.
+export function cardinalFlows(notes, span = .87) {
+  const twins = new Map();
+  let vertical = 0, horizontal = 'right';
+  for (const n of notes) {
+    if (n.kind !== 'flow' || !n.path?.length) continue;
+    const a = n.path[0], b = n.path.at(-1);
+    const dx = (b.x-a.x) * (n.hand && n.hand !== Math.sign(a.x-.5) ? -1 : 1);
+    const dy = b.y-a.y;
+    let axis = ['left','right','up','down'].includes(n.flowAxis) ? n.flowAxis
+      : Math.abs(dx)*1.64 > Math.abs(dy)*.68 ? (dx<0?'left':'right')
+      : dy>0?'down':'up';
+    // Horizontal hand-offs continue in the same direction across the seam.
+    if (n.duet==='pass') axis=n.side<0?'right':'left';
+    if (n.duet==='receive') axis=n.side<0?'left':'right';
+    // Long runs of similar vertical phrases get a lateral answer.
+    // Count simultaneous starts once, so both thumbs keep the same cue.
+    const pair = n.duet==='twin' || n.duet==='mirror';
+    if (!pair || !twins.has(n.time)) {
+      if (!n.flowAxis && (axis==='up'||axis==='down') && vertical>=2) {
+        axis=horizontal;
+        horizontal=horizontal==='right'?'left':'right';
+      }
+      vertical=axis==='up'||axis==='down'?vertical+1:0;
+    }
+    if (pair) {
+      axis=twins.get(n.time) ?? axis;
+      twins.set(n.time,axis);
+    }
+    const x = Number(axis==='right')-Number(axis==='left');
+    const y = Number(axis==='down')-Number(axis==='up');
+    // Invert the two scale factors in target() so both axes have equal
+    // physical length on phones. Bound reach and speed for short phrases.
+    const half = Math.min(.113, .16*(n.end-n.time));
+    const point = (time,sign) => ({
+      time, x:(n.side < 0 ? .25 : .75)+sign*x*half/1.64, y:.575+sign*y*half/.68
+    });
+    n.path=[point(n.time,-1),point(n.end,1)];
+    n.flowAxis=axis;
+    n.thumb=span;
+    n.straight=true;
+    delete n.figure;
+    delete n.finishDirection;
+  }
+}
