@@ -1,5 +1,5 @@
 import {practiceGlass,practiceEnamel} from './tunnel.js';
-import {clamp,path,pose,wake} from './practice.js';
+import {clamp,path,pose,wake,flightWake} from './practice.js';
 import {railPainter,persistence} from './rails128.js';
 import {geometry} from './orbs.js';
 const tau=2*Math.PI;
@@ -127,24 +127,6 @@ export function painter(c,w,h,lite){
     c.fillStyle=shade;c.fillRect(0,0,w,h);
   }
   const brush=railPainter(c,w,h,lite),tracks=new WeakMap();
-  function upstream(n,t,held){
-    const pts=wake(n,w,h,t);
-    if(!pts.length)return pts;
-    // Keep the rear fibres in the depth of the tunnel while the near end
-    // turns onto the gesture axis. Hand over to the normal duration guide.
-    const blend=held?0:clamp((n.time-t)/.8);
-    const depth=blend*blend*(3-2*blend);
-    const start=pts[0];
-    for(let i=1;i<pts.length;i++){
-      const u=i/(pts.length-1),q=pts[i];
-      const f=u*u*depth;
-      const back=f?pose(n,w,h,t-u*n.approach):q;
-      q.x+=(back.x-q.x)*f;
-      q.y+=(back.y-q.y)*f;
-      if(n.kind==='violet')q.y-=Math.min(h*.18,v*.33)*u*(1-f)*clamp((n.end-t)/(n.end-n.time))*clamp((start.y-h*.39)/(v*.55));
-    }
-    return pts;
-  }
   function downstream(n,t,ink,still){
     const side=n.kind==='green'?n.side:0;
     let a=tracks.get(n);
@@ -221,7 +203,7 @@ export function painter(c,w,h,lite){
       if(flow){
         const held=n.id!=null;
         const scale=Math.min(1.17,size/(v*.071))*(1-u)**.32;
-        brush.strands(upstream(n,t,held),time,ink,scale,c.globalAlpha,n.kind==='green'?n.side:0);
+        brush.strands(flightWake(n,w,h,t,still),time,ink,scale,c.globalAlpha,n.kind==='green'?n.side:0);
         if(held){
           halo(n.x,n.y,size*1.35,ink,.74*(1-u)**.32);
           c.restore();continue;

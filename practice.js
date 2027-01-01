@@ -1,5 +1,5 @@
 // Phrase length follows the movement. Each contact owns exactly one ribbon.
-import {geometry,incoming,silkPoint} from './orbs.js';
+import {geometry,origin,incoming,silkPoint} from './orbs.js';
 export const drills={
   violet:['Flow violet','Monte doucement en gardant le contact'],
   green:['Slide vert','Glisse vers le centre'],
@@ -65,6 +65,44 @@ export function pose(n,w,h,t){
   }
   return incoming(w,h,n,t);
 }
+// The far end stays at the ball's birthplace until impact. Only the
+// last bend turns onto the gesture axis. Material then drains into the hand.
+export function flightWake(n,w,h,t,still=false){
+  const remaining=clamp((n.end-t)/(n.end-n.time));
+  if(!remaining)return [];
+  const head=pose(n,w,h,t),source=origin(w,h,n);
+  const held=n.id!=null,green=n.kind==='green',free=n.kind==='orange';
+  const x=held?n.x:head.x,y=held?n.y:head.y;
+  const dx=source.x-x,dy=source.y-y;
+  const size=Math.min(Math.hypot(dx,dy),Math.min(w,h)*.82);
+  const turn=head.p**2;
+  const tx=green?dx*.74:free?dx*.4:0;
+  const ty=green?0:-size*.43;
+  const cx=(1-turn)*dx/3+turn*tx,cy=(1-turn)*dy/3+turn*ty;
+  const count=Math.max(6,Math.ceil(36*remaining)),pts=[];
+  let j=held?n.trail.length:0;
+  for(let i=0;i<=count;i++){
+    const u=i/count,f=u*remaining,k=1-f;
+    // Interpolate by audio time so sparse touch samples don't kink the curve.
+    let lagX=0,lagY=0;
+    if(held&&i&&n.trail.length){
+      const at=t-.38*f;
+      while(j&&n.trail[j-1].t>at)j--;
+      const a=n.trail[Math.max(0,j-1)],b=n.trail[j]??{x,y,t};
+      const mix=clamp((at-a.t)/Math.max(.00001,b.t-a.t));
+      lagX=a.x+(b.x-a.x)*mix-x;
+      lagY=a.y+(b.y-a.y)*mix-y;
+    }
+    const ripple=still?0:size*(free?.09:.037)*Math.sin(f*9-t*3)*Math.sin(Math.PI*f)*remaining;
+    const bend=3*f*k*k,depth=f*f*(2-f);
+    pts.push({
+      x:x+cx*bend+dx*depth+lagX*k+(green?0:ripple),
+      y:y+cy*bend+dy*depth+lagY*k+(green?ripple:0)
+    });
+  }
+  return pts;
+}
+
 // A sample is material that will cross the contact at a given audio time.
 // Before landing it follows the actual flight. As it nears the hand it
 // unfurls onto the gesture axis, then drains through the moving contact.

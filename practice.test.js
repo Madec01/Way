@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {lesson,Practice,path,pose,drills,mirrorable,wake} from './practice.js';
+import {lesson,Practice,path,pose,drills,mirrorable,wake,flightWake} from './practice.js';
 const tracks=['boss1','attraction2','finalbattle','roboticdancebattle','myboy'];
 for(const id of tracks){
  const {beats,audio}=JSON.parse(readFileSync('tracks/'+id+'/voyage.rift.json'));
@@ -75,5 +75,24 @@ test('Entraînement • laisser le temps de changer de pouce',()=>{
     if(n.prev)assert.ok(n.time-n.prev.time>.78);
     if(n.kind==='green')assert.ok(n.end-n.time>2.6);
   }
+ }
+});
+test('Sillage • origine réelle, contact continu et propagation du geste',()=>{
+ for(const [w,h] of [[390,844],[844,390]])for(const side of [-1,1])for(const kind of ['green','orange','violet']){
+   const n={kind,side,time:2,end:6,approach:1.6};
+   const source=pose(n,w,h,0);
+   for(const t of [.6,1.5,1.99,2]){
+     const curve=flightWake(n,w,h,t),head=pose(n,w,h,t);
+     assert.deepEqual(curve[0],{x:head.x,y:head.y});
+     assert.ok(Math.hypot(curve.at(-1).x-source.x,curve.at(-1).y-source.y)<1e-6);
+   }
+   const {x,y}=pose(n,w,h,2);
+   Object.assign(n,{id:0,x,y,trail:[{x,y,t:2}]});
+   const before=flightWake(n,w,h,2.1);
+   n.x+=40;
+   const after=flightWake(n,w,h,2.1);
+   assert.equal(after[0].x,x+40);
+   assert.ok(Math.abs(after[15].x-before[15].x)<20);
+   assert.deepEqual(flightWake(n,w,h,6),[]);
  }
 });
