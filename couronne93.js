@@ -79,7 +79,9 @@ export function couronne({rig,u,t,s,d,low}){
  for(const p of conductor){
    const depth=p.z-d;
    if(depth< -4||depth>270)continue;
-   rig.place(p.x,p.y,depth,1,0,1,ease(depth,270,240));
+   const wing=s.rift&&p.name!=='cantor'
+     ? Math.sign(p.x)*(2.1*s.rift.open+.48*s.rift.accent-.59*s.rift.pull) : 0;
+   rig.place(p.x+wing,p.y,depth,1,0,1,ease(depth,270,240));
    rig.draw(u,low||depth>71?p.name+'Low':p.name,lead,p.name==='cantor'?6:11);
  }
  const z=axle-d;
@@ -90,7 +92,8 @@ export function couronne({rig,u,t,s,d,low}){
  for(const p of districts){
     const dz=p.z-d;
     if(dz< -3||dz>85)continue;
-    rig.place(p.x,p.y,dz,p.scale,0,p.side,ease(dz,85,70));
+    const shift=s.rift?p.side*(4*s.rift.open+s.rift.accent-1.6*s.rift.pull):0;
+    rig.place(p.x+shift,p.y,dz,p.scale,0,p.side,ease(dz,85,70));
     rig.draw(u,low||dz>40?p.name+'Low':p.name,ripple(t,p,s,slide),11);
  }
 }

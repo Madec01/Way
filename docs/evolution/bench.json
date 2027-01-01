@@ -1,0 +1,122 @@
+[
+  {
+    "profile": "lite",
+    "variant": "original",
+    "name": "Wave",
+    "n": 74,
+    "median": 82.9,
+    "p95": 125.2,
+    "max": 151.6,
+    "heapMB": 32
+  },
+  {
+    "profile": "lite",
+    "variant": "original",
+    "name": "Breach",
+    "n": 46,
+    "median": 108.8,
+    "p95": 157.9,
+    "max": 201.1,
+    "heapMB": 32
+  },
+  {
+    "profile": "lite",
+    "variant": "original",
+    "name": "Magnétique",
+    "n": 66,
+    "median": 50.4,
+    "p95": 124,
+    "max": 128.3,
+    "heapMB": 32
+  },
+  {
+    "profile": "lite",
+    "variant": "evolution",
+    "name": "Wave",
+    "n": 99,
+    "median": 58,
+    "p95": 108.1,
+    "max": 148.6,
+    "heapMB": 51
+  },
+  {
+    "profile": "lite",
+    "variant": "evolution",
+    "name": "Breach",
+    "n": 101,
+    "median": 46.5,
+    "p95": 63.4,
+    "max": 90.6,
+    "heapMB": 51
+  },
+  {
+    "profile": "lite",
+    "variant": "evolution",
+    "name": "Magnétique",
+    "n": 93,
+    "median": 41.3,
+    "p95": 60.9,
+    "max": 111.4,
+    "heapMB": 51
+  },
+  {
+    "profile": "standard",
+    "variant": "original",
+    "name": "Wave",
+    "n": 73,
+    "median": 78.4,
+    "p95": 167,
+    "max": 224.1,
+    "heapMB": 54
+  },
+  {
+    "profile": "standard",
+    "variant": "original",
+    "name": "Breach",
+    "n": 46,
+    "median": 102.2,
+    "p95": 154.3,
+    "max": 238.5,
+    "heapMB": 54
+  },
+  {
+    "profile": "standard",
+    "variant": "original",
+    "name": "Magnétique",
+    "n": 35,
+    "median": 110.5,
+    "p95": 163.2,
+    "max": 239.3,
+    "heapMB": 54
+  },
+  {
+    "profile": "standard",
+    "variant": "evolution",
+    "name": "Wave",
+    "n": 55,
+    "median": 102.9,
+    "p95": 189.8,
+    "max": 275.1,
+    "heapMB": 60
+  },
+  {
+    "profile": "standard",
+    "variant": "evolution",
+    "name": "Breach",
+    "n": 44,
+    "median": 106.9,
+    "p95": 153.7,
+    "max": 224.5,
+    "heapMB": 60
+  },
+  {
+    "profile": "standard",
+    "variant": "evolution",
+    "name": "Magnétique",
+    "n": 39,
+    "median": 99.6,
+    "p95": 246.8,
+    "max": 266.6,
+    "heapMB": 60
+  }
+]

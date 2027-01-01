@@ -237,9 +237,13 @@ export function sanctuaryMesh(gl){
       }
       if(s.passage){
         const {z,open}=s.passage;
-        for(const side of [-1,1])place(0,0,z,1,0,side);
+        // Tension loads the lintel. Carry the original hinge rig farther
+        // apart on success, without rewinding or replaying its animation.
+        const cut=s.rift;
+        const slide=cut?2.36*cut.open+.72*cut.accent:0;
+        for(const side of [-1,1])place(side*slide,cut?-.26*cut.pull:0,z,1,0,side);
         draw(u,model('door'),s);
-        place(0,5.08+6.8*open,z-1.17,2.66);
+        place(0,5.08+6.8*open+(cut?.open??0)*2,z-1.17,2.66);
         draw(u,model('keystone'),{...s,eyes:ease(z,42,16),turn:0,sing:.72*Math.max(s.lead,s.chorus),brass:clamp(s.brass+open)});
       }
       if(s.order>=0){

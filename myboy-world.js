@@ -24,8 +24,8 @@ export async function makeWorld(film,lite,query=new URLSearchParams()){
   scene.add(hemi,key,edge);
   const raw=query.has('noFire');
   const source=v();
-  function paint(t,mode,gain,aspect,turn=0){
-    const s=score(t);
+  function paint(t,mode,gain,aspect,turn=0,rift){
+    const s=score(t);s.rift=rift;
     const fixed=reduced?.matches||mode==='off';
     const motion=fixed?0:mode==='soft'?.34:1;
     const [x,y,z,heading,tilt]=route(t);
@@ -47,7 +47,7 @@ export async function makeWorld(film,lite,query=new URLSearchParams()){
     source.copy(focal);
     if((t>43&&t<61)||t>164)source.copy(sun).multiplyScalar(110).add(camera.position);
     key.intensity=1.86+gain*.47*s.lead;
-    edge.intensity=1.22+gain*(s.guitar+s.back);
+    edge.intensity=1.22+gain*(s.guitar+s.back+(rift?.light??0));
     optics.begin(t,s,fixed?'off':mode,raw?0:gain);
     if(raw)web.render(scene,camera);
     else optics.render(scene,camera,source,gain*(.26+.26*s.fine+.46*band(145.45,146,149,151,t)));
@@ -80,7 +80,7 @@ export async function backdrop(lite) {
   const film = document.getElementById('calderaScene');
   const { web, paint, releaseBuffers } = await makeWorld(film, lite);
   let last=-Infinity;
-  function draw(ctx, w, h, t, mode, limited, monitor, turn) {
+  function draw(ctx, w, h, t, mode, limited, monitor, turn, rift) {
     const scale = Math.min(1.45, Math.sqrt((lite || limited ? 175000 : 500000) / (w * h)));
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
@@ -89,7 +89,7 @@ export async function backdrop(lite) {
     else if (!monitor && t >= last && t - last < (limited || lite ? 0.031 : 0.015)) return;
 
     last = t;
-    paint(Math.max(0, Math.min(202.56, t)), mode, Number(localStorage.riftGlow100 || 85) / 85, w / h, turn);
+    paint(Math.max(0, Math.min(202.56, t)), mode, Number(localStorage.riftGlow100 || 85) / 85, w / h, turn, rift);
     if (monitor) ctx.drawImage(film, 0, 0, w, h);
   };
 

@@ -52,6 +52,7 @@ export class BossPulse {
         charge = Math.max(charge, ease((t - n.down) / Math.max(0.45, n.end - n.down)));
         continue;
       }
+      if(n.evo==='breach')continue;
       const duration = n.end - n.time,
         progress = clamp((t - n.time) / duration);
       const arc = Math.sin(Math.PI * progress) ** 2;

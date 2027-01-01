@@ -7,7 +7,7 @@ export function ribbonAngle(notes,t){
   let angle=0,first=Infinity;
   for(const n of notes){
     if(n.time>t)break;
-    if(n.kind!=='flow'||n.end<=t||!Number.isFinite(n.down)||n.down>=first)continue;
+    if(n.kind!=='flow'||n.evo==='breach'||n.end<=t||!Number.isFinite(n.down)||n.down>=first)continue;
     const start=Math.max(n.time,n.down),span=n.end-start;
     if(span<=0)continue;
     first=n.down;
@@ -26,7 +26,7 @@ export function cameraMode(global,local){
 // A preview only sends nearby heads to the rasterizer, which is too late
 // to decide whether to start a second turn.
 export function ribbonCues(notes,fx){
-  const flows=notes.filter(n=>n.kind==='flow' && n.end-n.time>=2.55);
+  const flows=notes.filter(n=>n.kind==='flow' && n.evo!=='breach' && n.end-n.time>=2.55);
   return fx.map(f=>f.type==='drop' && flows.some(n=>f.time>=n.time-6 && f.time<n.end)
     ? {...f,ribbonRoll:true} : f);
 }

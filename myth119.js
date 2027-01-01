@@ -3,17 +3,18 @@ import {band,smooth,sites,parentPose,route} from './flight119.js';
 import {v} from './horizon119.js';
 const {sin,cos,PI}=Math;
 const up=v(0,1,0);
-export function chainPoint(a,b,t,f,pulse=0){
+export function chainPoint(a,b,t,f,pulse=0,rift){
  const tension=band(71.3,75.85,78,87,t)+smooth(156.63,162.14,t);
  const recoil=smooth(162.14,163.6,t);
  const p=a.clone().lerp(b,f);
  const arc=4*f*(1-f);
  p.y-=arc*(2.15-1.92*tension+.37*pulse);
+ if(rift)p.y+=arc*.38*rift.pull;
  p.z+=arc*.38*sin(f*PI*2-t*3)*pulse;
  // Once fractured each half falls towards its own torn shackle.
  if(recoil){
   const k=f<.5?-1:1;
-  p.addScaledVector(b.clone().sub(a),k*recoil*.35);
+  p.addScaledVector(b.clone().sub(a),k*(recoil*.35+(rift?.accent??0)*.11));
   p.y-=recoil*(18+11*f);
   p.z+=recoil*4*sin(f*11);
  }
@@ -78,7 +79,7 @@ export function myth(scene,camera,land,bird,rocks,lite){
      for(let i=1;i<=count;i++){
        const f=i/count;
        const echo=Math.max(0,1-Math.abs(s.prevHit-.15-f*.27)*6)*s.prevForce;
-       const q=chainPoint(a,b,t,f,echo*(.75+.25*s.force));
+       const q=chainPoint(a,b,t,f,echo*(.75+.25*s.force),s.rift);
        const broken=t>162.14&&i===Math.ceil(count/2);
        if(!broken){
          dummy.position.copy(p).lerp(q,.5);
@@ -91,7 +92,7 @@ export function myth(scene,camera,land,bird,rocks,lite){
      }
     }
    }
-   metal.emissiveIntensity=gain*(.13+.48*s.fine+.34*s.bass+.65*smooth(156.63,162.14,t));
+   metal.emissiveIntensity=gain*((s.rift?.light??0)+.13+.48*s.fine+.34*s.bass+.65*smooth(156.63,162.14,t));
    links.visible=!!links.count;links.instanceMatrix.needsUpdate=links.visible;
    const reach=band(145.45,146.15,150.5,151.35,t);
    flame.visible=reach>0&&gain>0;

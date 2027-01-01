@@ -238,6 +238,14 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
  const s=animateEye({air,upper:0,lower:0,pullA:0,pullB:0,split:0,pitch:0},reduced&&!fixed?breathTime:t,score);
  const finale=ease(t,147.968,149.5);
  const eye=regard(s,t,k,reduced,span);
+ const cut=m.energy.rift;
+ if(cut){
+   const lift=.22*cut.open+.08*cut.accent-.46*cut.pull;
+   eye.pose.upper=clamp(eye.pose.upper+lift);
+   eye.pose.lower=clamp(eye.pose.lower+lift*.77);
+   eye.pose.squeeze=clamp(eye.pose.squeeze+.69*cut.accent);
+   s.echo=clamp(s.echo+.64*cut.light);
+ }
  const roll=fixed||reduced||m.energy.steady?0:m.energy.fullTurn
    ? (m.energy.roll??0)+(m.energy.spin??0)
    : Math.sin(m.energy.roll??0)*.1;
@@ -290,7 +298,7 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
  }
  if(t<12||t>=139&&t<154){
    const last=t>100,at=last?147.968:4.39;
-   const open=last?ease(t,at,at+.9):.32*ease(t,at,5.25)+.68*ease(t,5.75,7.6);
+   const open=last?ease(t,at,at+.9-.25*(cut?.open??0)):.32*ease(t,at,5.25)+.68*ease(t,5.75,7.6);
    const z=reduced?8:passage(t,at,last?8.2:10);
    const [x,y,dz]=frameGrip(open);
    for(let side=0;side<4;side++){

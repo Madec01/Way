@@ -75,6 +75,8 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
       pressed(short,shortSelected());
     }
     $('arrangement').hidden = !chart;
+    $('edition').hidden = !classic;
+    const variant = $('evolutionChoice').getAttribute('aria-pressed')==='true' ? 'Evolution' : 'Original';
     $('free').hidden = selected !== 'live';
     $('pilot').hidden = selected !== 'chrono';
     for (const key of ['travel','openMix','sample','learn'])
@@ -85,9 +87,9 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
     const label = experiences[selected][0];
     const hand = {quad:'Quad',0:'Duo',1:'Main droite','-1':'Main gauche'}[$('hand').value];
     $('config').dataset.experience = selected;
-    $('config').textContent = chart ? [label,difficulty.selectedOptions[0].text,hand].join(' · ') : label;
+    $('config').textContent = chart ? [classic ? variant : label,difficulty.selectedOptions[0].text,hand].join(' · ') : label;
     const high = Number(localStorage['stage.chrono80']);
-    $('best').textContent = classic ? record || 'Aucun record' : selected === 'chrono'
+    $('best').textContent = classic ? variant+' · '+(record || 'Aucun record') : selected === 'chrono'
       ? high ? 'Record · '+high.toLocaleString('fr-FR') : 'Aucun record' : 'Sans score';
     $('sheetTitle').textContent = $('studioTrack').textContent = song.selectedOptions[0].text;
     $('sheetMeta').textContent = 'MaDeC · '+$('metadata').textContent;

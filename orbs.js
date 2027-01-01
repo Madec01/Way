@@ -1,3 +1,4 @@
+import {evoTarget} from './evo.js';
 import {figurePoint} from './final-flows.js';
 // Boss 1, seconds in the decoded MP3. The left/right tokens are thumb assignments.
 // A trace lasts until the finger reaches the end of the ribbon.
@@ -131,6 +132,7 @@ function arrangeQuad(notes) {
 }
 
 export function target(w, h, n, t) {
+  if (n.evo) return evoTarget(w,h,n,t);
   if (n.quad && !n.path) return quadPad(w, h, n.side, n.lane);
   if (n.hand && !n.path) return rail(w, h, n.hand, n.lane);
   const g = geometry(w, h, n.side);

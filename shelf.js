@@ -426,7 +426,7 @@ export function library(audio, clock, onDaily) {
       mode.value = b.dataset.mode;
       mode.dispatchEvent(new Event('change'));
     };
-  function update(chart, music, key) {
+  function update(chart, music, key, adapt) {
     const changed = index !== tracks.indexOf(chart.track);
     level = chart;
     buffer = music;
@@ -434,7 +434,7 @@ export function library(audio, clock, onDaily) {
     present(index);
     $('home').classList.remove('loadingTrack');
     const high = Number(localStorage.getItem(key)),
-      grade = stats()[key]?.grade;
+      grade = adapt ? JSON.parse(localStorage.getItem(key+'.stats')||'null')?.grade : stats()[key]?.grade;
     $('best').textContent = high ? 'Record · ' + high.toLocaleString('fr-FR') + (grade ? ' · ' + grade : '') : '';
     setArt(cover, index);
     medals(stats());
@@ -448,6 +448,7 @@ export function library(audio, clock, onDaily) {
       null,
       $('hand').value
     );
+    if (adapt) notes=adapt(notes,chart,shortSelected()?finales[chart.track].first:0).filter(n=>!n.secondary);
     if (shortSelected()) notes = notes.filter(n => n.time >= finales[chart.track].first);
     $('amount').textContent = notes.length + ' gestes';
     $('gestures').replaceChildren(

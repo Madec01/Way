@@ -1,3 +1,4 @@
+import {drawEvolution,worldResponse} from './evolution-art.js';
 import {prompts} from './final-flows.js';
 import {barrelWorld,ribbonAngle as stageAngle} from './barrel.js';
 import {instruments} from './accents.js';
@@ -1529,6 +1530,7 @@ function quadPads(notes, t) {
   c.save();
   for (const side of [-1, 1]) {
     const next = notes.find(n => n.side === side && !n.done);
+    if(next?.evo&&next.time-t<1.65)continue;
     if (next?.path && (next.id != null || next.time - t < 0.85)) continue;
     const from = notes.find(
       n => n.side === side && n.value && n.link && !n.link.done && t >= n.time && t < n.link.time && notes.includes(n.link)
@@ -1772,6 +1774,10 @@ export function render(
   if (!prepared && energy.viewportWidth && (energy.cosmos || energy.symphony)) prepareGame(false,false,!!energy.cosmos);
   polished=!reduced && prism.complete && prism.naturalWidth===2048 && document.getElementById('quality').value!=='lite';
   const local = energy.scene?.local ?? t;
+  const evolution = !preview && (notes[0]?.evolution || notes[0]?.evo);
+  const gleam = !evolution ? 1 : track==='attraction2' || track==='finalbattle'
+    ? Number(document.getElementById(track==='finalbattle'?'sacredLight':'cosmicLight')?.value??85)/100
+    : track==='boss1'?1:Number(localStorage.riftGlow100 || 85)/100;
   const wall = performance.now();
   const elapsed = wall - lastPaint;
   lastPaint = wall;
@@ -1820,13 +1826,14 @@ export function render(
   if (energy.scene?.gate && energy.scene.age < 0 && !reduced && !energy.steady) {
     energy.pull = clamp(1 + energy.scene.age / 1.6) ** 2;
   }
+  if(evolution)energy={...energy,rift:worldResponse(notes,t,bursts,reduced||energy.fixed,gleam)};
   document.getElementById('calderaScene').hidden = track!=='myboy' || !caldera || !!energy.viewportWidth;
   const robots=track==='roboticdancebattle' && factory;
   document.getElementById('factoryScene').hidden=!robots || !!energy.viewportWidth;
   if(robots || (track==='myboy' && caldera)){
     const mode = fullTurn ? 'immersive' : reduced ? 'off' : energy.boss?.mode ?? document.getElementById('autoMotion').value;
     const turn = fullTurn ? (energy.spin ?? 0) + energy.roll : mode==='soft' ? energy.roll : 0;
-    (robots||caldera)(c,W,H,local,mode,limited,energy.viewportWidth,turn);
+    (robots||caldera)(c,W,H,local,mode,limited,energy.viewportWidth,turn,energy.rift);
     const shade=c.createLinearGradient(0,0,0,H);
     shade.addColorStop(0,'#06092135');
     shade.addColorStop(.33,'#06092118');
@@ -1914,7 +1921,7 @@ export function render(
     if (notes[0]?.quad) quadPads(notes, t);
     else if (hand) {
       const next = notes.find(n => !n.done);
-      if (!next?.path || next.time - t >= 0.85)
+      if ((!next?.path || next.time - t >= 0.85) && !(next?.evo && next.time-t<1.65))
         for (const lane of [0, 1, 2]) {
           const { x, y, r } = rail(W, H, hand, lane);
           ring(x, y, r * 1.07, '#b1ebff70', 1.5);
@@ -1922,6 +1929,7 @@ export function render(
     } else
       for (const side of [-1, 1]) {
         const next = notes.find(n => n.side === side && !n.done);
+        if (next?.evo && next.time-t<1.65) continue;
         if (next?.kind === 'flow' && next.id != null) continue;
         const { x, y, r } =
           next?.kind === 'flow' && next.time - t < (next.approach ?? 1.65)
@@ -1930,10 +1938,20 @@ export function render(
         ring(x, y, r * 1.07, '#b1ebff60', 1.5);
       }
   }
+  // A numbered pad under a held thumb can look like a third command.
+  // Keep the incoming note itself in flight; defer only the overlapping pad.
+  let left=false,right=false;
+  if(evolution)for(const n of notes){
+    if(n.time>t+.38)break;
+    if(!n.evo||n.done||n.time<t-.2&&n.end<t)continue;
+    if(n.side<0)left=true;
+    else right=true;
+  }
   const queue = priorities(notes, t);
   const pads = new Map();
   if (assistance !== 'pulse')
     for (const [n, rank] of queue) {
+      if(evolution&&(n.evo||n.kind==='flow'||(n.side<0?left:right)))continue;
       const dest = target(W, H, n, n.time);
       const key = Math.round(dest.x) + ',' + Math.round(dest.y);
       if (pads.has(key)) {
@@ -1959,14 +1977,16 @@ export function render(
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
+    if(evolution&&(n.evo||n.kind==='flow'))continue;
     if(n.straight || n.figure) figure(n,t);
     else if (n.kind === 'flow' && n.id != null) flow(n, t, energy.power);
     if (n.kind !== 'flow' || n.id == null) ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);
   }
-  duetHint(notes, t);
+  if(evolution)drawEvolution(c,W,H,notes,t,{reduced,glow:gleam,guide:assistance,bursts,lite:limited||!polished});
+  if(!evolution||!notes.some(n=>n.evo&&!n.done&&n.time-t<1.5))duetHint(notes, t);
   ribbons(trails, Math.max(energy.power, depth * 2));
 
-  for (const b of bursts) {burst(b, t);culmination(b,t);}
+  for (const b of bursts) if(!evolution||!b.note.evo){burst(b, t);culmination(b,t);}
   if (assistance === 'numbers') for (const { n, rank, repeat } of pads.values()) orderBadge(n, rank, repeat);
 }
 

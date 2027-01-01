@@ -964,6 +964,23 @@ function create(canvas) {
     const hall=choir && temple && !m.menu && !fixed;
     const urban=orchestra && band.at(fixed?0:t,steady,m.energy.live);
     const act=hall && temple.at(t,fx,steady,m.energy.live);
+    const rift=m.energy.rift;
+    if(rift){
+      if(act){
+        act.rift=rift;
+        if(rift.age>=0){
+          act.propagation=rift.age;
+          act.amplitude=Math.max(act.amplitude,rift.light);
+        }
+      }
+      if(urban){
+        urban.rift=rift;
+        if(rift.age>=0){
+          urban.age=rift.age;
+          urban.force=Math.max(urban.force,rift.light);
+        }
+      }
+    }
     const strength=hall?Number(document.getElementById('sacredLight')?.value??85)*.01:1;
     const colors = hues(track, chapter);
     const power = Math.max(0, trance - 0.4) * 1.5;

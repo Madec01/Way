@@ -25,10 +25,10 @@ export async function stage(canvas,lite,neutral=false){
  if(!neutral)finishMaterials([hero.group,big.group,chief.group],optics.u,true);
  const mirrors=neutral?null:decks(topDecks,optics.u,web);
  const ball=scene.getObjectByName('Mirrorball');
- function draw(t,aspect,mode,turn=0,glow=1){
+ function draw(t,aspect,mode,turn=0,glow=1,rift){
   const s=score(t);
   s.motion=mode==='off'?0:mode==='soft'?.32:1;
-  s.glow=glow;
+  s.glow=glow;s.rift=rift;
   camera.aspect=aspect;
   optics.begin(t,s,mode,glow);
   hero.pose(t,s);
@@ -180,14 +180,14 @@ async function machinery(scene,lite,source,cast,web,topDecks){
   const flip=win(t,111.928,120,123,126)*PI*m;
   const width=cam.aspect<1?cam.aspect:1;
   const party=win(t,149,156.492,180,185);
-  const gap=(1.14+.69*win(t,165,170,178,183)+.68*battle-.13*end)*duo;
+  const gap=(1.14+(s.rift ? .51*s.rift.open-.33*s.rift.pull : 0)+.69*win(t,165,170,178,183)+.68*battle-.13*end)*duo;
   const away=win(t,98,105,109.62,111.7);
   const approach=win(t,0,6,29,33)*m;
   const close=win(t,69,72,74,75);
   const dist=m===0?5.8/Math.pow(width,.83):(3.76-.83*approach+.9*duo+.97*battle+.32*sin(t*.71)*m+away*6+.68*win(t,150,156,179,183)-1.37*end+1.26*win(t,74.9,77.4,82.5,85.6))/Math.pow(width,.83);
   const rail=z-dist;
   sideLight.position.set(-1.6,2.3,rail+1.22);
-  sideLight.intensity=s.glow*(.35+ease(t,2.1,3.4)*(2.1+1.7*s.kick+1.24*energy));
+  sideLight.intensity=s.glow*((s.rift?.light??0)+.35+ease(t,2.1,3.4)*(2.1+1.7*s.kick+1.24*energy));
   sideLight.color.setRGB(1,.32-.26*club,.085+.22*club);
   const alert=win(t,11,13.45,15.17,17);
   lamp.visible=t<30;
@@ -315,7 +315,10 @@ async function chorus(scene,source,lite){
    if(t<start-3)break;
    layer=tier>=(lite?2:6)?far:batch;
    const near=id<8;
-   const waking=ease(t,start-.24,start+.26);
+   // The existing shutters act as ratchets. Close them only partway
+   // while the player loads the lock and carry the crowd out on release.
+   const load=(s.rift?.pull??0)*.33;
+   const waking=ease(t,start-.24,start+.26)*(1-load);
    const active=ease(t,start+delay,start+delay+.43)*dance;
    const a=angle+spin+tier*.14*reveal,rad=(near?3.5:5.4)-tier*.09;
    const wave=(s.beat-(t<156||t>163.9?delay*1.6+tier*.26:0))*PI;
@@ -332,7 +335,7 @@ async function chorus(scene,source,lite){
    part(light,0,-.1,.69,1.54,.034,.02);
    if(waking<1)part(1,0,1+1.045*waking,.53,1.51,2.09*(1-waking),.12);
    if(!waking)continue;
-   const hip=.77+.072*jolt,lean=.16*step-.1*slide;
+   const hip=.77+(s.rift?.accent??0)*.11+.072*jolt,lean=.16*step-.1*slide;
    part(shell,lean,hip+.2,0,.53,.52,.33,-lean);
    if(!distant)part(2,lean,hip+.2,.19,.31,.25,.07);
    part(light,lean,hip+.2,.24,.14,.12,.02);
@@ -365,7 +368,7 @@ export async function backdrop(lite){
  const canvas=document.getElementById('factoryScene');
  const {web,draw,dispose}=await stage(canvas,lite);
  let last=-Infinity;
- const backdrop=(ctx,w,h,t,mode,limited,monitor,turn)=>{
+ const backdrop=(ctx,w,h,t,mode,limited,monitor,turn,rift)=>{
   // Lower only the background resolution when the stands fill up.
   const budget=lite||limited?(t>=139.56?135000:190000):510000;
   const scale=Math.min(1.45,Math.sqrt(budget/(w*h)));
@@ -374,7 +377,7 @@ export async function backdrop(lite){
   if(canvas.width!==W||canvas.height!==H)web.setSize(W,H,false);
   else if(!monitor&&t>=last&&t-last<(limited||lite?.031:.015))return;
   last=t;
-  draw(Math.max(0,Math.min(188.8,t)),w/h,mode,turn,Number(localStorage.riftGlow100||85)/85);
+  draw(Math.max(0,Math.min(188.8,t)),w/h,mode,turn,Number(localStorage.riftGlow100||85)/85,rift);
   if(monitor)ctx.drawImage(canvas,0,0,w,h);
  };
  backdrop.dispose=dispose;

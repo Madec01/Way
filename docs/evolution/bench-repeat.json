@@ -1,0 +1,32 @@
+[
+  {
+    "profile": "lite",
+    "variant": "original",
+    "name": "Wave",
+    "n": 143,
+    "median": 41.2,
+    "p95": 56.4,
+    "max": 104.4,
+    "heapMB": 37
+  },
+  {
+    "profile": "lite",
+    "variant": "original",
+    "name": "Breach",
+    "n": 81,
+    "median": 59.5,
+    "p95": 88.2,
+    "max": 99.4,
+    "heapMB": 37
+  },
+  {
+    "profile": "lite",
+    "variant": "original",
+    "name": "Magnétique",
+    "n": 73,
+    "median": 53.6,
+    "p95": 79.5,
+    "max": 131.7,
+    "heapMB": 37
+  }
+]

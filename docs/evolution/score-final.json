@@ -1,0 +1,10502 @@
+[
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 123000,
+        "max": 123000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 123000,
+        "max": 123000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 123000,
+        "max": 123000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 122000,
+        "max": 122000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 122000,
+        "max": 122000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 122000,
+        "max": 122000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 123000,
+        "max": 123000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 123000,
+        "max": 123000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 123000,
+        "max": 123000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 122000,
+        "max": 122000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 122000,
+        "max": 122000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 122000,
+        "max": 122000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 122000,
+        "max": 122000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 122000,
+        "max": 122000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 122000,
+        "max": 122000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 122000,
+        "max": 122000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 122000,
+        "max": 122000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 122000,
+        "max": 122000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 45000,
+        "max": 45000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 177000,
+        "max": 177000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 177000,
+        "max": 177000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 177000,
+        "max": 177000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 177000,
+        "max": 177000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 177000,
+        "max": 177000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 177000,
+        "max": 177000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 177000,
+        "max": 177000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 177000,
+        "max": 177000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 177000,
+        "max": 177000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 177000,
+        "max": 177000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 177000,
+        "max": 177000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 177000,
+        "max": 177000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 69000,
+        "max": 69000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 225000,
+        "max": 225000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 225000,
+        "max": 225000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 225000,
+        "max": 225000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 77000,
+        "max": 77000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 77000,
+        "max": 77000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 77000,
+        "max": 77000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 183000,
+        "max": 183000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 183000,
+        "max": 183000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 183000,
+        "max": 183000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 225000,
+        "max": 225000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 225000,
+        "max": 225000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 225000,
+        "max": 225000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 77000,
+        "max": 77000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 77000,
+        "max": 77000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 77000,
+        "max": 77000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 183000,
+        "max": 183000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 183000,
+        "max": 183000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 183000,
+        "max": 183000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 182000,
+        "max": 182000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 182000,
+        "max": 182000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 182000,
+        "max": 182000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 182000,
+        "max": 182000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 182000,
+        "max": 182000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 182000,
+        "max": 182000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 311000,
+        "max": 311000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 311000,
+        "max": 311000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 311000,
+        "max": 311000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 115000,
+        "max": 115000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 115000,
+        "max": 115000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 115000,
+        "max": 115000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 255000,
+        "max": 255000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 255000,
+        "max": 255000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 255000,
+        "max": 255000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 93000,
+        "max": 93000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 93000,
+        "max": 93000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 93000,
+        "max": 93000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 311000,
+        "max": 311000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 311000,
+        "max": 311000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 311000,
+        "max": 311000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 115000,
+        "max": 115000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 115000,
+        "max": 115000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 115000,
+        "max": 115000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 255000,
+        "max": 255000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 255000,
+        "max": 255000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 255000,
+        "max": 255000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 93000,
+        "max": 93000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 93000,
+        "max": 93000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 93000,
+        "max": 93000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 65000,
+        "max": 65000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 65000,
+        "max": 65000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 65000,
+        "max": 65000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 65000,
+        "max": 65000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 65000,
+        "max": 65000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 65000,
+        "max": 65000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 71000,
+        "max": 71000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 71000,
+        "max": 71000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 71000,
+        "max": 71000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 145000,
+        "max": 145000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 145000,
+        "max": 145000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 145000,
+        "max": 145000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 71000,
+        "max": 71000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 71000,
+        "max": 71000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 71000,
+        "max": 71000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 145000,
+        "max": 145000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 145000,
+        "max": 145000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 145000,
+        "max": 145000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 145000,
+        "max": 145000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 145000,
+        "max": 145000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 145000,
+        "max": 145000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 145000,
+        "max": 145000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 145000,
+        "max": 145000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 145000,
+        "max": 145000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "roboticdancebattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 111.928,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 158000,
+        "max": 158000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 158000,
+        "max": 158000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 158000,
+        "max": 158000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 46000,
+        "max": 46000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 46000,
+        "max": 46000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 46000,
+        "max": 46000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 151000,
+        "max": 151000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 151000,
+        "max": 151000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 151000,
+        "max": 151000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 43000,
+        "max": 43000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 43000,
+        "max": 43000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 43000,
+        "max": 43000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 158000,
+        "max": 158000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 158000,
+        "max": 158000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 158000,
+        "max": 158000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 46000,
+        "max": 46000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 46000,
+        "max": 46000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 46000,
+        "max": 46000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 151000,
+        "max": 151000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 151000,
+        "max": 151000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 151000,
+        "max": 151000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 43000,
+        "max": 43000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 43000,
+        "max": 43000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 43000,
+        "max": 43000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 151000,
+        "max": 151000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 151000,
+        "max": 151000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 151000,
+        "max": 151000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 43000,
+        "max": 43000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 43000,
+        "max": 43000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 43000,
+        "max": 43000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 151000,
+        "max": 151000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 151000,
+        "max": 151000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 151000,
+        "max": 151000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 43000,
+        "max": 43000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 43000,
+        "max": 43000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 43000,
+        "max": 43000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 262000,
+        "max": 262000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 262000,
+        "max": 262000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 262000,
+        "max": 262000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 75000,
+        "max": 75000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 75000,
+        "max": 75000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 75000,
+        "max": 75000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 56000,
+        "max": 56000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 56000,
+        "max": 56000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 56000,
+        "max": 56000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 262000,
+        "max": 262000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 262000,
+        "max": 262000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 262000,
+        "max": 262000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 75000,
+        "max": 75000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 75000,
+        "max": 75000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 75000,
+        "max": 75000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 56000,
+        "max": 56000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 56000,
+        "max": 56000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 56000,
+        "max": 56000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 56000,
+        "max": 56000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 56000,
+        "max": 56000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 56000,
+        "max": 56000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 191000,
+        "max": 191000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 56000,
+        "max": 56000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 56000,
+        "max": 56000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 56000,
+        "max": 56000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 352000,
+        "max": 352000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 352000,
+        "max": 352000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 352000,
+        "max": 352000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 101000,
+        "max": 101000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 101000,
+        "max": 101000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 101000,
+        "max": 101000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 265000,
+        "max": 265000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 265000,
+        "max": 265000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 265000,
+        "max": 265000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 80000,
+        "max": 80000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 80000,
+        "max": 80000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 80000,
+        "max": 80000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 352000,
+        "max": 352000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 352000,
+        "max": 352000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 352000,
+        "max": 352000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 101000,
+        "max": 101000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 101000,
+        "max": 101000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 101000,
+        "max": 101000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 265000,
+        "max": 265000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 265000,
+        "max": 265000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 265000,
+        "max": 265000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 80000,
+        "max": 80000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 80000,
+        "max": 80000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 80000,
+        "max": 80000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 256000,
+        "max": 256000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 256000,
+        "max": 256000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 256000,
+        "max": 256000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 78000,
+        "max": 78000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 78000,
+        "max": 78000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 78000,
+        "max": 78000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 256000,
+        "max": 256000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 256000,
+        "max": 256000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 256000,
+        "max": 256000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 78000,
+        "max": 78000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 78000,
+        "max": 78000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 78000,
+        "max": 78000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 385000,
+        "max": 385000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 385000,
+        "max": 385000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 385000,
+        "max": 385000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 107000,
+        "max": 107000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 107000,
+        "max": 107000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 107000,
+        "max": 107000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 300000,
+        "max": 300000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 300000,
+        "max": 300000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 300000,
+        "max": 300000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 385000,
+        "max": 385000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 385000,
+        "max": 385000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 385000,
+        "max": 385000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 107000,
+        "max": 107000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 107000,
+        "max": 107000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 107000,
+        "max": 107000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 300000,
+        "max": 300000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 300000,
+        "max": 300000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 300000,
+        "max": 300000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 272000,
+        "max": 272000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 272000,
+        "max": 272000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 272000,
+        "max": 272000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 81000,
+        "max": 81000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 81000,
+        "max": 81000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 81000,
+        "max": 81000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 272000,
+        "max": 272000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 272000,
+        "max": 272000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 272000,
+        "max": 272000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 81000,
+        "max": 81000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 81000,
+        "max": 81000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 81000,
+        "max": 81000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 265000,
+        "max": 265000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 265000,
+        "max": 265000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 265000,
+        "max": 265000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 76000,
+        "max": 76000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 76000,
+        "max": 76000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 76000,
+        "max": 76000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 194000,
+        "max": 194000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 194000,
+        "max": 194000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 194000,
+        "max": 194000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 58000,
+        "max": 58000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 58000,
+        "max": 58000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 58000,
+        "max": 58000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 265000,
+        "max": 265000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 265000,
+        "max": 265000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 265000,
+        "max": 265000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 76000,
+        "max": 76000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 76000,
+        "max": 76000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 76000,
+        "max": 76000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 194000,
+        "max": 194000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 194000,
+        "max": 194000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 194000,
+        "max": 194000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 58000,
+        "max": 58000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 58000,
+        "max": 58000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 58000,
+        "max": 58000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 194000,
+        "max": 194000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 194000,
+        "max": 194000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 194000,
+        "max": 194000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 58000,
+        "max": 58000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 58000,
+        "max": 58000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 58000,
+        "max": 58000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 194000,
+        "max": 194000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 194000,
+        "max": 194000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 194000,
+        "max": 194000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "myboy",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 140.568,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 58000,
+        "max": 58000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 58000,
+        "max": 58000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 58000,
+        "max": 58000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 97000,
+        "max": 97000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 97000,
+        "max": 97000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 97000,
+        "max": 97000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 38000,
+        "max": 38000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 38000,
+        "max": 38000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 38000,
+        "max": 38000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 90000,
+        "max": 90000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 90000,
+        "max": 90000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 90000,
+        "max": 90000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 34000,
+        "max": 34000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 34000,
+        "max": 34000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 34000,
+        "max": 34000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 97000,
+        "max": 97000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 97000,
+        "max": 97000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 97000,
+        "max": 97000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 38000,
+        "max": 38000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 38000,
+        "max": 38000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 38000,
+        "max": 38000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 90000,
+        "max": 90000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 90000,
+        "max": 90000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 90000,
+        "max": 90000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 34000,
+        "max": 34000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 34000,
+        "max": 34000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 34000,
+        "max": 34000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 89000,
+        "max": 89000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 89000,
+        "max": 89000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 89000,
+        "max": 89000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 33000,
+        "max": 33000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 33000,
+        "max": 33000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 33000,
+        "max": 33000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 89000,
+        "max": 89000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 89000,
+        "max": 89000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 89000,
+        "max": 89000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 33000,
+        "max": 33000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 33000,
+        "max": 33000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 33000,
+        "max": 33000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 157000,
+        "max": 157000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 157000,
+        "max": 157000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 157000,
+        "max": 157000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 64000,
+        "max": 64000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 64000,
+        "max": 64000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 64000,
+        "max": 64000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 128000,
+        "max": 128000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 128000,
+        "max": 128000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 128000,
+        "max": 128000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 50000,
+        "max": 50000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 50000,
+        "max": 50000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 50000,
+        "max": 50000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 157000,
+        "max": 157000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 157000,
+        "max": 157000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 157000,
+        "max": 157000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 64000,
+        "max": 64000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 64000,
+        "max": 64000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 64000,
+        "max": 64000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 128000,
+        "max": 128000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 128000,
+        "max": 128000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 128000,
+        "max": 128000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 50000,
+        "max": 50000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 50000,
+        "max": 50000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 50000,
+        "max": 50000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 117000,
+        "max": 117000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 117000,
+        "max": 117000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 117000,
+        "max": 117000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 44000,
+        "max": 44000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 44000,
+        "max": 44000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 44000,
+        "max": 44000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 117000,
+        "max": 117000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 117000,
+        "max": 117000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 117000,
+        "max": 117000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 44000,
+        "max": 44000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 44000,
+        "max": 44000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 44000,
+        "max": 44000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 227000,
+        "max": 227000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 227000,
+        "max": 227000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 227000,
+        "max": 227000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 86000,
+        "max": 86000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 86000,
+        "max": 86000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 86000,
+        "max": 86000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 65000,
+        "max": 65000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 65000,
+        "max": 65000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 65000,
+        "max": 65000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 227000,
+        "max": 227000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 227000,
+        "max": 227000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 227000,
+        "max": 227000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 86000,
+        "max": 86000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 86000,
+        "max": 86000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 86000,
+        "max": 86000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 65000,
+        "max": 65000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 65000,
+        "max": 65000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 65000,
+        "max": 65000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 143000,
+        "max": 143000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 143000,
+        "max": 143000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 143000,
+        "max": 143000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 59000,
+        "max": 59000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 59000,
+        "max": 59000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 59000,
+        "max": 59000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 143000,
+        "max": 143000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 143000,
+        "max": 143000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 143000,
+        "max": 143000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 59000,
+        "max": 59000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 59000,
+        "max": 59000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 59000,
+        "max": 59000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 290000,
+        "max": 290000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 290000,
+        "max": 290000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 290000,
+        "max": 290000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 118000,
+        "max": 118000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 118000,
+        "max": 118000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 118000,
+        "max": 118000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 221000,
+        "max": 221000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 221000,
+        "max": 221000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 221000,
+        "max": 221000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 290000,
+        "max": 290000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 290000,
+        "max": 290000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 290000,
+        "max": 290000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 118000,
+        "max": 118000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 118000,
+        "max": 118000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 118000,
+        "max": 118000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 221000,
+        "max": 221000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 221000,
+        "max": 221000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 221000,
+        "max": 221000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 59000,
+        "max": 59000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 59000,
+        "max": 59000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 59000,
+        "max": 59000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 59000,
+        "max": 59000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 59000,
+        "max": 59000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 59000,
+        "max": 59000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 61000,
+        "max": 61000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 61000,
+        "max": 61000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 61000,
+        "max": 61000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 121000,
+        "max": 121000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 121000,
+        "max": 121000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 121000,
+        "max": 121000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 61000,
+        "max": 61000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 61000,
+        "max": 61000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 61000,
+        "max": 61000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 121000,
+        "max": 121000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 121000,
+        "max": 121000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 121000,
+        "max": 121000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 120000,
+        "max": 120000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 120000,
+        "max": 120000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 120000,
+        "max": 120000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 120000,
+        "max": 120000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 120000,
+        "max": 120000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 120000,
+        "max": 120000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "boss1",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 82.4541,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 135000,
+        "max": 135000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 135000,
+        "max": 135000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 135000,
+        "max": 135000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 130000,
+        "max": 130000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 130000,
+        "max": 130000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 130000,
+        "max": 130000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 135000,
+        "max": 135000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 135000,
+        "max": 135000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 135000,
+        "max": 135000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 52000,
+        "max": 52000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 130000,
+        "max": 130000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 130000,
+        "max": 130000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 130000,
+        "max": 130000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 49000,
+        "max": 49000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 129000,
+        "max": 129000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 129000,
+        "max": 129000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 129000,
+        "max": 129000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 48000,
+        "max": 48000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 48000,
+        "max": 48000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 48000,
+        "max": 48000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 129000,
+        "max": 129000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 129000,
+        "max": 129000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 129000,
+        "max": 129000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 48000,
+        "max": 48000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 48000,
+        "max": 48000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 48000,
+        "max": 48000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 239000,
+        "max": 239000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 239000,
+        "max": 239000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 239000,
+        "max": 239000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 100000,
+        "max": 100000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 100000,
+        "max": 100000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 100000,
+        "max": 100000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 222000,
+        "max": 222000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 222000,
+        "max": 222000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 222000,
+        "max": 222000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 91000,
+        "max": 91000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 91000,
+        "max": 91000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 91000,
+        "max": 91000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 239000,
+        "max": 239000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 239000,
+        "max": 239000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 239000,
+        "max": 239000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 100000,
+        "max": 100000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 100000,
+        "max": 100000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 100000,
+        "max": 100000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 222000,
+        "max": 222000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 222000,
+        "max": 222000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 222000,
+        "max": 222000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 91000,
+        "max": 91000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 91000,
+        "max": 91000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 91000,
+        "max": 91000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 210000,
+        "max": 210000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 210000,
+        "max": 210000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 210000,
+        "max": 210000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 82000,
+        "max": 82000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 82000,
+        "max": 82000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 82000,
+        "max": 82000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 210000,
+        "max": 210000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 210000,
+        "max": 210000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 210000,
+        "max": 210000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 82000,
+        "max": 82000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 82000,
+        "max": 82000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 82000,
+        "max": 82000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 301000,
+        "max": 301000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 301000,
+        "max": 301000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 301000,
+        "max": 301000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 128000,
+        "max": 128000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 128000,
+        "max": 128000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 128000,
+        "max": 128000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 277000,
+        "max": 277000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 277000,
+        "max": 277000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 277000,
+        "max": 277000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 114000,
+        "max": 114000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 114000,
+        "max": 114000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 114000,
+        "max": 114000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 301000,
+        "max": 301000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 301000,
+        "max": 301000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 301000,
+        "max": 301000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 128000,
+        "max": 128000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 128000,
+        "max": 128000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 128000,
+        "max": 128000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 277000,
+        "max": 277000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 277000,
+        "max": 277000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 277000,
+        "max": 277000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 114000,
+        "max": 114000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 114000,
+        "max": 114000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 114000,
+        "max": 114000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 235000,
+        "max": 235000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 235000,
+        "max": 235000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 235000,
+        "max": 235000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 86000,
+        "max": 86000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 86000,
+        "max": 86000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 86000,
+        "max": 86000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 235000,
+        "max": 235000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 235000,
+        "max": 235000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 235000,
+        "max": 235000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 86000,
+        "max": 86000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 86000,
+        "max": 86000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 86000,
+        "max": 86000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 415000,
+        "max": 415000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 415000,
+        "max": 415000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 415000,
+        "max": 415000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 168000,
+        "max": 168000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 168000,
+        "max": 168000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 168000,
+        "max": 168000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 377000,
+        "max": 377000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 377000,
+        "max": 377000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 377000,
+        "max": 377000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 415000,
+        "max": 415000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 415000,
+        "max": 415000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 415000,
+        "max": 415000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 168000,
+        "max": 168000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 168000,
+        "max": 168000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 168000,
+        "max": 168000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 377000,
+        "max": 377000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 377000,
+        "max": 377000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 377000,
+        "max": 377000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 146000,
+        "max": 146000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 251000,
+        "max": 251000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 251000,
+        "max": 251000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 251000,
+        "max": 251000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 251000,
+        "max": 251000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 251000,
+        "max": 251000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 251000,
+        "max": 251000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 87000,
+        "max": 87000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 180000,
+        "max": 180000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 180000,
+        "max": 180000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 180000,
+        "max": 180000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 79000,
+        "max": 79000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 79000,
+        "max": 79000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 79000,
+        "max": 79000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 139000,
+        "max": 139000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 139000,
+        "max": 139000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 139000,
+        "max": 139000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 63000,
+        "max": 63000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 63000,
+        "max": 63000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 63000,
+        "max": 63000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 180000,
+        "max": 180000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 180000,
+        "max": 180000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 180000,
+        "max": 180000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 79000,
+        "max": 79000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 79000,
+        "max": 79000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 79000,
+        "max": 79000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 139000,
+        "max": 139000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 139000,
+        "max": 139000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 139000,
+        "max": 139000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 63000,
+        "max": 63000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 63000,
+        "max": 63000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 63000,
+        "max": 63000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 136000,
+        "max": 136000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 136000,
+        "max": 136000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 136000,
+        "max": 136000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 136000,
+        "max": 136000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 136000,
+        "max": 136000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 136000,
+        "max": 136000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "attraction2",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 99.702,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 62000,
+        "max": 62000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 180000,
+        "max": 180000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 180000,
+        "max": 180000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 180000,
+        "max": 180000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 54000,
+        "max": 54000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 54000,
+        "max": 54000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 54000,
+        "max": 54000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 175000,
+        "max": 175000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 175000,
+        "max": 175000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 175000,
+        "max": 175000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 51000,
+        "max": 51000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 51000,
+        "max": 51000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 51000,
+        "max": 51000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 180000,
+        "max": 180000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 180000,
+        "max": 180000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 180000,
+        "max": 180000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "accessible",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 54000,
+        "max": 54000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 54000,
+        "max": 54000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 54000,
+        "max": 54000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 175000,
+        "max": 175000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 175000,
+        "max": 175000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 175000,
+        "max": 175000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 51000,
+        "max": 51000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 51000,
+        "max": 51000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 51000,
+        "max": 51000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 174000,
+        "max": 174000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 174000,
+        "max": 174000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 174000,
+        "max": 174000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 51000,
+        "max": 51000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 51000,
+        "max": 51000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 51000,
+        "max": 51000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 174000,
+        "max": 174000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 174000,
+        "max": 174000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 174000,
+        "max": 174000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "accessible",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 51000,
+        "max": 51000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 51000,
+        "max": 51000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 51000,
+        "max": 51000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 290000,
+        "max": 290000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 290000,
+        "max": 290000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 290000,
+        "max": 290000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 88000,
+        "max": 88000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 88000,
+        "max": 88000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 88000,
+        "max": 88000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 250000,
+        "max": 250000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 250000,
+        "max": 250000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 250000,
+        "max": 250000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 81000,
+        "max": 81000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 81000,
+        "max": 81000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 81000,
+        "max": 81000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 290000,
+        "max": 290000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 290000,
+        "max": 290000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 290000,
+        "max": 290000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "normal",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 88000,
+        "max": 88000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 88000,
+        "max": 88000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 88000,
+        "max": 88000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 250000,
+        "max": 250000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 250000,
+        "max": 250000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 250000,
+        "max": 250000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 81000,
+        "max": 81000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 81000,
+        "max": 81000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 81000,
+        "max": 81000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 227000,
+        "max": 227000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 227000,
+        "max": 227000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 227000,
+        "max": 227000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 71000,
+        "max": 71000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 71000,
+        "max": 71000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 71000,
+        "max": 71000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 227000,
+        "max": 227000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 227000,
+        "max": 227000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 227000,
+        "max": 227000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "normal",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 71000,
+        "max": 71000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 71000,
+        "max": 71000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 71000,
+        "max": 71000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 392000,
+        "max": 392000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 392000,
+        "max": 392000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 392000,
+        "max": 392000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 114000,
+        "max": 114000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 114000,
+        "max": 114000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 114000,
+        "max": 114000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 322000,
+        "max": 322000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 322000,
+        "max": 322000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 322000,
+        "max": 322000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 102000,
+        "max": 102000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 102000,
+        "max": 102000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 102000,
+        "max": 102000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 392000,
+        "max": 392000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 392000,
+        "max": 392000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 392000,
+        "max": 392000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "expert",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 114000,
+        "max": 114000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 114000,
+        "max": 114000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 114000,
+        "max": 114000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 322000,
+        "max": 322000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 322000,
+        "max": 322000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 322000,
+        "max": 322000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 102000,
+        "max": 102000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 102000,
+        "max": 102000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 102000,
+        "max": 102000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 302000,
+        "max": 302000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 302000,
+        "max": 302000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 302000,
+        "max": 302000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 88000,
+        "max": 88000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 88000,
+        "max": 88000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 88000,
+        "max": 88000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 302000,
+        "max": 302000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 302000,
+        "max": 302000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 302000,
+        "max": 302000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "expert",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 88000,
+        "max": 88000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 88000,
+        "max": 88000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 88000,
+        "max": 88000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 528000,
+        "max": 528000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 528000,
+        "max": 528000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 528000,
+        "max": 528000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 157000,
+        "max": 157000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 157000,
+        "max": 157000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 157000,
+        "max": 157000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 436000,
+        "max": 436000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 436000,
+        "max": 436000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 436000,
+        "max": 436000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 140000,
+        "max": 140000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 140000,
+        "max": 140000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 140000,
+        "max": 140000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 528000,
+        "max": 528000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 528000,
+        "max": 528000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 528000,
+        "max": 528000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "rift",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 157000,
+        "max": 157000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 157000,
+        "max": 157000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 157000,
+        "max": 157000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 436000,
+        "max": 436000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 436000,
+        "max": 436000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 436000,
+        "max": 436000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 140000,
+        "max": 140000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 140000,
+        "max": 140000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 140000,
+        "max": 140000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 316000,
+        "max": 316000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 316000,
+        "max": 316000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 316000,
+        "max": 316000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 92000,
+        "max": 92000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 92000,
+        "max": 92000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 92000,
+        "max": 92000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 316000,
+        "max": 316000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 316000,
+        "max": 316000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 316000,
+        "max": 316000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "rift",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 92000,
+        "max": 92000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 92000,
+        "max": 92000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 92000,
+        "max": 92000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 240000,
+        "max": 240000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 240000,
+        "max": 240000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 240000,
+        "max": 240000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": 0,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 72000,
+        "max": 72000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 72000,
+        "max": 72000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 72000,
+        "max": 72000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 0,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 184000,
+        "max": 184000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 184000,
+        "max": 184000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 184000,
+        "max": 184000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 0,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 60000,
+        "max": 60000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 60000,
+        "max": 60000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 60000,
+        "max": 60000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 240000,
+        "max": 240000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 240000,
+        "max": 240000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 240000,
+        "max": 240000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "voyage",
+    "solo": false,
+    "hand": "quad",
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 72000,
+        "max": 72000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 72000,
+        "max": 72000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 72000,
+        "max": 72000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": "quad",
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 184000,
+        "max": 184000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 184000,
+        "max": 184000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 184000,
+        "max": 184000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": "quad",
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 60000,
+        "max": 60000,
+        "fingers": 2
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 60000,
+        "max": 60000,
+        "fingers": 2
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 60000,
+        "max": 60000,
+        "fingers": 2
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": -1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": -1,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 57000,
+        "max": 57000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 57000,
+        "max": 57000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 57000,
+        "max": 57000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 1,
+    "short": false,
+    "start": 0,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 179000,
+        "max": 179000,
+        "fingers": 1
+      }
+    ]
+  },
+  {
+    "track": "finalbattle",
+    "difficulty": "voyage",
+    "solo": true,
+    "hand": 1,
+    "short": true,
+    "start": 179.698,
+    "span": 0.87,
+    "runs": [
+      {
+        "hz": 30,
+        "w": 320,
+        "h": 640,
+        "points": 57000,
+        "max": 57000,
+        "fingers": 1
+      },
+      {
+        "hz": 60,
+        "w": 844,
+        "h": 390,
+        "points": 57000,
+        "max": 57000,
+        "fingers": 1
+      },
+      {
+        "hz": 120,
+        "w": 390,
+        "h": 844,
+        "points": 57000,
+        "max": 57000,
+        "fingers": 1
+      }
+    ]
+  }
+]
