@@ -1803,7 +1803,7 @@ export function render(
       steady,
       fixed: mode === 'off',
       roll: steady ? 0 : automatic.bank + (fullTurn
-        ? stageAngle(notes,t) + .18*Math.tanh(energy.roll ?? 0)
+        ? stageAngle(energy.rollNotes??notes,t) + .18*Math.tanh(energy.roll ?? 0)
         : gestureScale * (energy.roll ?? 0) + (energy.boss?.roll ?? 0)),
       dive: steady ? 0 : automatic.dive + gestureScale * (energy.dive ?? 0) + (energy.boss?.dive ?? 0),
       opening: steady ? 0 : Math.max(automatic.opening, energy.opening ?? 0),
@@ -1912,7 +1912,7 @@ export function render(
     }
   }
   const assistance = document.getElementById('guidance').value;
-  if (assistance !== 'pulse') {
+  if (notes.length && assistance !== 'pulse') {
     const hand = notes[0]?.hand;
     if (notes[0]?.quad) quadPads(notes, t);
     else if (hand) {

@@ -173,7 +173,7 @@ export function painter(c,w,h,lite){
       const n=notes[i],dt=n.time-t,ink=inks[n.kind];
       const flow=n.kind==='violet'||n.kind==='green'||n.kind==='orange';
       if(flow&&n.id!=null&&(!n.done||t<n.at+persistence))downstream(n,t,ink,still);
-      if(overlay&&n.done)continue;
+      if(overlay===true&&n.done)continue;
       if(n.done){
         const age=clamp((t-n.at)/.4);
         if(age<1){

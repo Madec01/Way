@@ -1,3 +1,4 @@
+import {chapters} from './parade133.js';
 import { finales, shortSelected, stamp } from './formats.js';
 import { medal } from './progression.js';
 
@@ -24,7 +25,7 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
   const song = $('song'), difficulty = $('difficulty'), sheet = $('trackSheet'), library = $('musicShelf');
   const favorites = new Set(read('riftFavorites'));
   const cards = new Map();
-  let selected = location.hash==='#evolution' ? 'evolution' : !location.hash && Object.hasOwn(experiences,localStorage.riftExperience)
+  let selected = ['#evolution','#rails'].includes(location.hash) ? 'evolution' : !location.hash && Object.hasOwn(experiences,localStorage.riftExperience)
     ? localStorage.riftExperience : 'classic';
   let record = '',scoreKey='';
   const videos = () => {
@@ -52,6 +53,9 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
     cards.set(mode,button);
     $('experiences').append(button);
   }
+  const chapter=$('paradeChapter');
+  for(const [key,name] of chapters)chapter.add(new Option(name,key));
+  chapter.onchange=refresh;
   const formats = document.querySelectorAll('.lengthChoice');
   for (const button of document.querySelectorAll('[data-length]')) button.onclick = () => {
     stop();
@@ -60,17 +64,22 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
   };
   function refresh() {
     const id = song.value, boss = id === 'boss1';
-    cards.get('evolution').hidden=id!=='finalbattle';
-    if(selected==='evolution'&&id!=='finalbattle')selected='classic';
+    const attraction = id==='attraction2';
+    const evo = cards.get('evolution');
+    evo.hidden = !attraction && id!=='finalbattle';
+    evo.lastChild.textContent=attraction?'Rails et billes · Duo':'Flow à sillages';
+    if(selected==='evolution' && evo.hidden)selected='classic';
+    const parade = selected==='evolution' && attraction;
     if (!boss && selected === 'chrono') selected = localStorage.riftExperience = 'classic';
-    const classic = selected === 'classic', chart = classic || selected === 'zen' || selected==='evolution';
+    $('paradeOptions').hidden=!parade;
+    const classic = selected === 'classic', chart = classic || selected === 'zen' || (selected==='evolution' && !parade);
     const voyage = difficulty.value === 'voyage';
     if (!voyage) localStorage.riftStandard = difficulty.value;
     for (const [mode,button] of cards) pressed(button,mode === selected);
     const chrono = cards.get('chrono');
     chrono.disabled = !boss;
     chrono.lastChild.textContent = boss ? 'Courir en rythme' : 'Sur Boss 1 uniquement';
-    $('trackIndex').hidden = chart;
+    $('trackIndex').hidden = chart || parade;
     $('cover').querySelector('.timeBadge').textContent = chart && shortSelected()
       ? 'Courte · '+stamp(finales[id].duration) : catalog[id][1];
     for (const group of formats) {
@@ -92,9 +101,9 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
     const label = experiences[selected][0];
     const hand = {quad:'Quad',0:'Duo',1:'Main droite','-1':'Main gauche'}[$('hand').value];
     $('config').dataset.experience = selected;
-    $('config').textContent = chart ? [label,difficulty.selectedOptions[0].text,hand].join(' · ') : label;
+    $('config').textContent = parade ? 'Évolution · '+(chapter.value?chapter.selectedOptions[0].text:'Rails et billes · Duo') : chart ? [label,difficulty.selectedOptions[0].text,hand].join(' · ') : label;
     const high = Number(localStorage['stage.chrono80']);
-    const silkBest=selected==='evolution'?Number(localStorage.getItem('rift.sillages.v130.'+scoreKey)):0;
+    const silkBest=selected==='evolution'?Number(localStorage.getItem(parade?'rift.parade133.attraction2':'rift.sillages.v130.'+scoreKey)):0;
     $('best').textContent = selected==='evolution' ? (silkBest?'Record Évolution · '+silkBest.toLocaleString('fr-FR'):'Évolution · Aucun record') : classic ? (record || 'Aucun record') : selected === 'chrono'
       ? high ? 'Record · '+high.toLocaleString('fr-FR') : 'Aucun record' : 'Sans score';
     $('sheetTitle').textContent = $('studioTrack').textContent = song.selectedOptions[0].text;

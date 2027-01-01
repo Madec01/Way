@@ -197,3 +197,9 @@ body:has(#home.audible:not([hidden])) #field {visibility:hidden}
  grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-between;
  min-height:44px;padding:8px 3px;background:linear-gradient(110deg,#5b368b88,#24746e55,#af532955)
 }
+#paradeOptions {color:#ced9f3;font:600 14px Barlow,sans-serif}
+#paradeChapter {
+ display:block;width:100%;margin:7px 0 12px;min-height:44px;
+ border:1px solid #ceb5ff55;border-radius:12px;padding:0 12px;
+ background:#161432;color:white;font:600 16px Barlow,sans-serif
+}

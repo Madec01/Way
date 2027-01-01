@@ -24,8 +24,8 @@ export const shapes={
  link:['Points libres','Relie les points dans l’ordre',8]
 };
 export const phrases={...rails,...shapes,relay:['Relais','Gauche, centre, droite, puis retour',16]};
-export function timeline(beats,half,total){
- const stride=half?2:1,base=32+4*stride,start=beats[32];
+export function timeline(beats,half,total,firstBeat,startTime){
+ const stride=half?2:1,base=firstBeat??(32+4*stride),start=startTime??beats[32];
  function at(b){
    const q=base+b*stride,j=Math.floor(q);
    return beats[j]-start+(q-j)*(beats[j+1]-beats[j]);
