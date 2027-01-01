@@ -27,7 +27,7 @@ export async function makeWorld(film,lite,query=new URLSearchParams()){
   scene.add(hemi,key,edge);
   const raw=query.has('noFire');
   const source=v();
-  function paint(t,mode,gain,aspect,turn=0,rift,duo){
+  function paint(t,mode,gain,aspect,turn=0,rift){
     const s=score(t);s.rift=rift;
     const fixed=reduced?.matches||mode==='off';
     const motion=fixed?0:mode==='soft'?.34:1;
@@ -39,10 +39,10 @@ export async function makeWorld(film,lite,query=new URLSearchParams()){
     const yaw=(motion<.5?calmBearing:heading)*Math.PI/180;
     camera.userData.width=film.width;
     camera.position.set(x,y,z);
-    camera.fov=61+(duo?.depth??0)*8+Math.max(0,1-aspect)*31+motion*(s.pressure*4+5*band(161,164,166,170,t));
+    camera.fov=61+Math.max(0,1-aspect)*31+motion*(s.pressure*4+5*band(161,164,166,170,t));
     camera.aspect=aspect;
     camera.updateProjectionMatrix();
-    camera.rotation.set(pitch+(duo?.lift??0)*.115,-yaw,(mode==='immersive'||(duo&&mode==='soft'))&&!fixed?turn:0,'YXZ');
+    camera.rotation.set(pitch,-yaw,mode==='immersive'&&!fixed?turn:0,'YXZ');
     camera.updateMatrixWorld(true);
     film.style.filter=gain===1?'none':'brightness('+(0.5+0.5*gain)+')';
     const sun=land.update(t,s,camera,motion,raw?0:gain);
@@ -93,7 +93,7 @@ export async function backdrop(lite) {
   }
   const { web, paint, releaseBuffers } = await makeWorld(film, lite);
   let last=-Infinity;
-  function draw(ctx, w, h, t, mode, limited, monitor, turn, rift, duo) {
+  function draw(ctx, w, h, t, mode, limited, monitor, turn, rift) {
     const scale = Math.min(1.45, Math.sqrt((lite || limited ? 175000 : 500000) / (w * h)));
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
@@ -102,7 +102,7 @@ export async function backdrop(lite) {
     else if (!monitor && t >= last && t - last < (limited || lite ? 0.031 : 0.015)) return;
 
     last = t;
-    paint(Math.max(0, Math.min(202.56, t)), mode, Number(localStorage.riftGlow100 || 85) / 85, w / h, turn, rift, duo);
+    paint(Math.max(0, Math.min(202.56, t)), mode, Number(localStorage.riftGlow100 || 85) / 85, w / h, turn, rift);
     if (monitor) ctx.drawImage(film, 0, 0, w, h);
   };
 

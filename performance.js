@@ -63,7 +63,7 @@ export function results(notes, start, end) {
   }
   const accuracy = credit / (notes.length || 1);
   const grade = ['S+', 'S', 'A', 'B', 'C', 'D'][
-    [0.98, 0.92, 0.83, 0.7, 0.5, 0].findIndex(x => Math.round(accuracy * 100) >= Math.round(x * 100))
+    [0.98, 0.93, 0.85, 0.7, 0.5, 0].findIndex(x => Math.round(accuracy * 100) >= Math.round(x * 100))
   ];
   // Rank contiguous passages by lost credit, keeping separate sections.
   const ranges = [];

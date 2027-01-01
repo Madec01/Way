@@ -1,5 +1,3 @@
-import {colonnade} from './duo-stage.js';
-import organ from './duo-boss1.js';
 import {profile,compact,governor} from './spectra-quality.js';
 import {composite,signals,ripple} from './spectra-voyage.js';
 import {loadCosmos,cosmosMesh} from './cosmos.js';
@@ -785,7 +783,6 @@ function create(canvas) {
     last = -10,
     budget = 680000,
     slow = 0;
-  let pipes;
   return (track, t, w, h, beats, fx, m, mid, high) => {
     if (gl.isContextLost()) return false;
     const world = worlds[track] ?? worlds.boss1;
@@ -978,11 +975,6 @@ function create(canvas) {
       }
       if(urban){
         urban.rift=rift;
-        urban.hammer=Math.max(urban.hammer,rift.accent);
-        urban.brass=Math.min(1,urban.brass+.5*rift.cut);
-        urban.synth=Math.min(1,urban.synth+.5*rift.dance);
-        urban.strings=Math.min(1,urban.strings+.62*Math.abs(rift.rise));
-        urban.bass=Math.min(1,urban.bass+.55*rift.charge);
         if(rift.age>=0){
           urban.age=rift.age;
           urban.force=Math.max(urban.force,rift.light);
@@ -1073,32 +1065,6 @@ function create(canvas) {
           const [first, length] = sections[i];
           if (length) gl.drawArrays(gl.TRIANGLES, first, length);
         }
-    }
-    if(urban&&rift&&civic){
-      pipes??=colonnade(gl,program,organ,[0x192144,0xcbccde,0xd78f4c,0x24f7ff,0xff5569]);
-      // Two banks of keys fold into a vaulted organ on the bridge.
-      // Stations use the very same accelerated odometer as Orphéon's buildings.
-      const distance=urban.distance,first=Math.floor(distance/9);
-      const bridge=Math.max(0,Math.min(1,(t-50)/5,(91-t)/5));
-      const span=Math.min(1.38,Math.max(.69,width/height));
-      for(let j=first;j<first+(m.compact?6:9);j++){
-        const z=9*j-distance;
-        if(z<-.8)continue;
-        const pulse=rift.age<0?0:Math.exp(-Math.abs(z-68*rift.age)*.17);
-        const fold=bridge*.79+rift.rail*.53+.48*rift.drop;
-        for(const side of [-1,1]){
-          const open=.18+.51*urban.brass+.54*rift.open+.47*pulse;
-          const note=Math.max(0,Math.cos(j*1.6-urban.pitch*4-t*3))*urban.keyboard;
-          const x=side*span*(4.88+.88*rift.spread+.5*Math.sin(j))+.92*rift.sweep;
-          pipes.put(x,-1.85+1.23*rift.rise,z,1.93+.32*note,open,
-            .35+note+pulse+rift.light*.53,-.29+.48*rift.charge,side*(.14+.33*fold+.18*rift.cut));
-          if(bridge||rift.rail||rift.drop){
-            const r=Math.min(1,fold);
-            pipes.put(x,3.54,z,1.34*r,open,.45+rift.light+pulse,.39,side*(1.41-.34*rift.pull));
-          }
-        }
-      }
-      pipes.draw(width/height,(m.energy.roll??0)+(m.energy.spin??0),m.energy.dive??0);
     }
     if((hall||civic&&band) && m.foreground?.length){
       gl.disable(gl.DEPTH_TEST);

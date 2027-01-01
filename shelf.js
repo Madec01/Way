@@ -252,7 +252,7 @@ export function library(audio, clock, onDaily) {
       gain = audio.createGain();
     const t = audio.currentTime,
       offset =
-        (shortSelected() && ['classic','zen','evolution'].includes($('config').dataset.experience)
+        (shortSelected() && ['classic','zen'].includes($('config').dataset.experience)
           ? finales[tracks[index]].intro : offsets[tracks[index]]) ??
         Math.max(0, Math.min(buffer.duration - 15, (level.fx.find(f => f.type === 'drop' && f.time > 12)?.time ?? 40) - 4));
     source.buffer = buffer;
@@ -468,7 +468,7 @@ export function library(audio, clock, onDaily) {
         return el;
       })
     );
-    updatePlayer(key);
+    updatePlayer();
     sound.disabled = false;
     if (changed || (enabled && !player)) listen();
   }

@@ -10,8 +10,7 @@ import { band, palette } from './spectrum.js';
 import { geometry, quadPad, rail, target, origin, priorities, incoming, directionAngle, cueState } from './orbs.js';
 const canvas = document.getElementById('field'),
   c = canvas.getContext('2d', { alpha: true });
-const silkColors={violet:'#b372ff',green:'#26ee9b',orange:'#ff8628'};
-const orbInk = n => silkColors[n.tone??n.sillage] ?? (n.resonant ? colors.pearl : colors[n.kind]);
+const orbInk = n => (n.resonant ? colors.pearl : colors[n.kind]);
 const colors = { pearl: '#e6fcff', tap: '#23eaff', cut: '#ff3959', hold: '#ffb830', flow: '#b665ff' };
 const tau = Math.PI * 2,
   clamp = x => Math.min(1, Math.max(0, x));
@@ -120,17 +119,17 @@ export function paceFrame(t) {
   if (slowFrames >= 6) panoramaOnly = true;
 }
 
-export function prepareGame(resume = false, symphony = false, cosmos = false, duo = false) {
+export function prepareGame(resume = false, symphony = false, cosmos = false) {
   lastSongFrame = undefined;
   slowFrames = 0;
   if (!resume) panoramaOnly = false;
-  if (!prepared && (duo || cosmos || ((!reduced || immersive()) && document.getElementById('quality').value !== 'lite'))) {
+  if (!prepared && (cosmos || ((!reduced || immersive()) && document.getElementById('quality').value !== 'lite'))) {
     prepared = true;
     prepareWorld();
   }
   if(cosmos && prepared)
     voyage('attraction2',0,0,0,null,null,{prepare:true,energy:{cosmos:true}});
-  if (symphony && prepared && (duo || document.getElementById('quality').value !== 'lite')) {
+  if (symphony && prepared && document.getElementById('quality').value !== 'lite') {
     // Upload the articulated city before Web Audio schedules the countdown.
     voyage('boss1', 0, 0, 0, null, null, { prepare: true, energy: { symphony: true } });
   }
@@ -426,7 +425,7 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
   reflective = false;
   const m = music(t, beats, fx);
   if(track==="attraction2"&&!m.side)m.side=1;
-  m.foreground=energy.duoNotes??(energy.cosmos||track==="finalbattle"||energy.symphony?notes:null);
+  m.foreground=energy.cosmos||track==="finalbattle"||energy.symphony?notes:null;
   m.energy = energy;
 
   const chapter = energy.fixed ? (energy.fixedStage ?? 0) : chapterAt(track, t, beats, fx);
@@ -501,11 +500,10 @@ function portal(t, beats, fx, preview, spectrum, track, energy, notes) {
     m.energy.stillTheatre = reduced && !energy.fullTurn;
     if(!prepared&&!preview)prepareGame(false,false,true);
   }
-  const duoCity=energy.performanceCue&&(track==='boss1'||track==='finalbattle')&&!reduced;
-  m.compact = duoCity&&document.getElementById('quality').value==='lite'||energy.cosmos && (reduced || energy.fixed || document.getElementById('quality')?.value==='lite') || panoramaOnly && (energy.cosmos || track === 'finalbattle' || track === 'boss1') && !energy.fixed;
+  m.compact = energy.cosmos && (reduced || energy.fixed || document.getElementById('quality')?.value==='lite') || panoramaOnly && (energy.cosmos || track === 'finalbattle' || track === 'boss1') && !energy.fixed;
   if (
     !preview &&
-    (duoCity || energy.cosmos || ((!panoramaOnly || m.compact) &&
+    (energy.cosmos || ((!panoramaOnly || m.compact) &&
     document.getElementById('quality')?.value !== 'lite' &&
     (!reduced || energy.fullTurn))) &&
     voyage(track, t, W, H, beats, fx, m, mid, high)
@@ -1234,8 +1232,7 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     c.arc(0, 0, R, 0, tau);
     c.clip();
     c.globalAlpha *= 0.88;
-    const glass=(n.tone==='green'||n.tone==='orange')?practiceGlass(n.tone):null;
-    c.drawImage(glass??textures[n.resonant ? 'pearl' : n.kind], -R, -R, 2 * R, 2 * R);
+    c.drawImage(textures[n.resonant ? 'pearl' : n.kind], -R, -R, 2 * R, 2 * R);
     if (!reduced) {
       c.rotate(-t * n.side * 0.58);
       const charge=clamp(1-Math.abs(t-n.time)/.38);
@@ -1328,7 +1325,6 @@ function ribbons(trails, power) {
   c.lineCap = 'round';
   c.globalCompositeOperation = 'lighter';
   for (const trail of trails.values()) {
-    if(trail.note?.sillage)continue;
     const points = trail.points;
     for (let i = 1; i < points.length; i++) {
       const a = points[i - 1],
@@ -1464,8 +1460,7 @@ function burst({ note: n, time, hit }, t) {
 function touchWaves(m, t, spectrum) {
   const low = band(spectrum, t, 0),
     high = band(spectrum, t, 2);
-  // Keep the camera response but leave the strand clear under both thumbs.
-  const pts = m.paintSilk ? m.points.filter(p=>p.orb?.kind!=='flow') : m.points;
+  const pts = m.points;
   c.save();
   c.globalCompositeOperation = 'lighter';
   if (m.power > 0) {
@@ -1797,28 +1792,19 @@ export function render(
     const mode = fullTurn ? 'immersive' : energy.pilot ? 'stable' : energy.boss?.mode ?? document.getElementById('autoMotion').value;
     const automatic = choreography(local, beats, energy.boss?.motionFx ?? fx, track, mode);
     const steady = mode === 'stable' || mode === 'off';
-    const duo=energy.duo;
-    const gain=steady||reduced?0:mode==='soft'?.24:1;
     const gestureScale = mode === 'soft' ? 0.05 : 1;
     energy = {
       ...energy,
       ...automatic,
-      duo:gain&&duo?{lift:duo.lift*gain,depth:duo.depth*gain,light:duo.light}:null,
       fullTurn,
       steady,
       fixed: mode === 'off',
-      roll: steady ? 0 : automatic.bank + gain*(duo?.bank??0) + (fullTurn
-        ? stageAngle(energy.rollNotes??notes,t) + .18*Math.tanh(energy.roll ?? 0)
-        : (duo && mode==='immersive' ? stageAngle(energy.rollNotes??[],t) : 0) + gestureScale * (energy.roll ?? 0) + (energy.boss?.roll ?? 0)),
-      dive: steady ? 0 : automatic.dive + gain*(duo?.lift??0)*.62 + gestureScale * (energy.dive ?? 0) + (energy.boss?.dive ?? 0),
-      opening: steady ? 0 : Math.max(0,Math.max(automatic.opening, energy.opening ?? 0)+gain*(duo?.depth??0)*.63),
+      roll: steady ? 0 : automatic.bank + (fullTurn
+        ? stageAngle(notes,t) + .18*Math.tanh(energy.roll ?? 0)
+        : gestureScale * (energy.roll ?? 0) + (energy.boss?.roll ?? 0)),
+      dive: steady ? 0 : automatic.dive + gestureScale * (energy.dive ?? 0) + (energy.boss?.dive ?? 0),
+      opening: steady ? 0 : Math.max(automatic.opening, energy.opening ?? 0),
     };
-  }
-  if(energy.performanceCue&&!reduced&&!energy.fixed){
-    const cue={...energy.performanceCue};
-    const amount=energy.steady?0:document.getElementById('autoMotion').value==='soft'?.34:1;
-    for(const k of ['open','pull','sweep','spread','rise','dance','rail','drop','cut','accent'])cue[k]*=amount;
-    energy={...energy,rift:cue};
   }
   if (!preview && !reduced) {
     let impact = 0,
@@ -1840,7 +1826,7 @@ export function render(
   if(robots || (track==='myboy' && caldera)){
     const mode = fullTurn ? 'immersive' : reduced ? 'off' : energy.boss?.mode ?? document.getElementById('autoMotion').value;
     const turn = fullTurn ? (energy.spin ?? 0) + energy.roll : mode==='soft' ? energy.roll : 0;
-    (robots||caldera)(c,W,H,local,mode,limited,energy.viewportWidth,turn,energy.rift,reduced?null:energy.duo);
+    (robots||caldera)(c,W,H,local,mode,limited,energy.viewportWidth,turn,energy.rift);
     const shade=c.createLinearGradient(0,0,0,H);
     shade.addColorStop(0,'#06092135');
     shade.addColorStop(.33,'#06092118');
@@ -1906,7 +1892,6 @@ export function render(
   }
   echoes(bursts, t, depth);
   linkHits(bursts, t);
-  if(energy.duoNotes)notes=energy.duoNotes;
   const density = notes.reduce((sum, n) => sum + clamp((0.88 - Math.abs(n.time - t - 0.25)) * 4), 0);
   if (density > 2) {
     for (const n of notes) {
@@ -1924,7 +1909,7 @@ export function render(
     }
   }
   const assistance = document.getElementById('guidance').value;
-  if (notes.length && assistance !== 'pulse') {
+  if (assistance !== 'pulse') {
     const hand = notes[0]?.hand;
     if (notes[0]?.quad) quadPads(notes, t);
     else if (hand) {
@@ -1969,19 +1954,11 @@ export function render(
       ring(x, y, r * 1.12, ink, active ? 2.5 : 1.5);
       c.restore();
     }
-  energy.paintSilk?.(c,W,H,t,reduced,compact());
   // Draw the closing ring behind the gesture glyph, especially for slices.
-  for (const { n, rank } of pads.values()) if (rank === 1 && !n.sillage) cue(n, t);
+  for (const { n, rank } of pads.values()) if (rank === 1) cue(n, t);
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
-    if(n.railActive){
-      const {x,y,r}=target(W,H,n,t);
-      ring(x,y,r*1.12,'#03081eb0',4);ring(x,y,r*1.12,orbInk(n),2.5);
-      continue;
-    }
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
-    if(n.tone&&n.kind==='flow'&&n.id!=null)continue;
-    if(n.sillage&&energy.paintSilk)continue;
     if(n.straight || n.figure) figure(n,t);
     else if (n.kind === 'flow' && n.id != null) flow(n, t, energy.power);
     if (n.kind !== 'flow' || n.id == null) ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);
@@ -2003,34 +1980,4 @@ export function previewWorld({track,beats,fx,spectrum}, t) {
   m.chapter = chapterAt(track,t,beats,fx);
   m.bass = band(spectrum,t,0);
   return voyage(track,t,innerWidth,innerHeight,beats,fx,m,band(spectrum,t,1),band(spectrum,t,2));
-}
-
-// Share the baked glass and optical atlas with the training room. Tint the
-// two extra materials once, preserving the original specular highlights.
-export function practiceGlass(kind){
-  if(!textures.tap)return null;
-  if(kind==='violet')return textures.flow;
-  if(!textures[kind] && (kind==='orange'||kind==='green')){
-    const a=document.createElement('canvas');
-    a.width=a.height=256;
-    const g=a.getContext('2d');
-    g.drawImage(textures.tap,0,0,256,256);
-    const pixels=g.getImageData(0,0,256,256),data=pixels.data;
-    for(let i=0;i<data.length;i+=4){
-      const r=data[i],b=data[i+1],u=data[i+2];
-      if(kind==='orange'){
-        data[i]=u;data[i+1]=.49*b+.51*r;data[i+2]=r;
-      }else{
-        data[i+1]=u;data[i+2]=.72*b+.28*r;
-      }
-    }
-    g.putImageData(pixels,0,0);
-    textures[kind]=a;
-  }
-  return textures[kind];
-}
-export function practiceEnamel(ctx,kind,t,r){
-  if(!prism.complete||prism.naturalWidth!==2048)return;
-  const row=prismRows[kind]??(kind==='violet'?1:2);
-  ctx.drawImage(prism,(Math.floor(t*13)&15)*128,row*128,128,128,-r,-r,r*2,r*2);
 }

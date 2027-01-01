@@ -1,6 +1,3 @@
-import {Evolution,scores,railClip,directEvolution,evolutionKey} from './evolution134.js';
-import {painter} from './practice-art.js';
-import {training} from "./practice-room.js";
 import {cardinalFlows,prompts} from './final-flows.js';
 import { keepScreenAwake } from './screen-awake.js';
 import { finales, shortSelected } from './formats.js';
@@ -21,7 +18,7 @@ let ghost;
 import { setupMixer } from './mixer.js';
 import { sceneAt } from './setlist.js';
 import {withLongFlows, longFlows} from './long-flows.js';
-import { bossArrangement, concertArrangement } from './boss1.js';
+import { bossArrangement, instrumentalArrangement } from './boss1.js';
 import { lesson, instruction } from './lesson.js';
 import { itinerary, routeTimes } from './itinerary.js';
 import { freestyle } from './resonance.js';
@@ -59,7 +56,11 @@ for(const id of ['thumbSpan','cityGain','cityRoll']){
 }
 let current,
   countdown = 0;
-let evolution=false;
+// Old shared links now open the same track in Classique.
+const former = /^#evolution-(roboticdancebattle|attraction2|boss1|myboy|finalbattle)$/.exec(location.hash);
+if (former || location.hash === '#evolution' || location.hash === '#rails')
+  history.replaceState(null,'','#'+(former?.[1] ?? (location.hash === '#rails' ? 'attraction2' : 'finalbattle')));
+if (localStorage.riftExperience === 'evolution') localStorage.riftExperience = 'classic';
 const shelf = library(audio, clock, async (id, mode) => {
   if (state !== 'home' || song.disabled) return;
   shelf.stop();
@@ -128,11 +129,7 @@ async function generated(mode, id = current.track, music = buffer, sha = current
     Math.abs(level.audio.duration - music.duration) > 0.1
   )
     throw Error('Audio et partition incompatibles');
-  if(!book)return level;
-  const chart=concertArrangement(level,book,mode);
-  if(scores[id])Object.defineProperty(chart,'accents',{value:book.charts.rift.notes});
-  if(scores[id])Object.defineProperty(chart,'evolutionSource',{value:book.charts.normal.notes});
-  return chart;
+  return book ? instrumentalArrangement(level, book, mode) : level;
 }
 let lines;
 async function loadTrack(id, signal) {
@@ -316,28 +313,9 @@ function pulse(duration) {
   const length = (value, i = 0) => (i % 2 ? value : Math.round(value * scale));
   navigator.vibrate(Array.isArray(duration) ? duration.map(length) : length(duration));
 }
-$("train").onclick=()=>{
-  if(state!=="home"||song.disabled||!buffer)return;
-  $("trackSheet").close();shelf.stop();training(audio,clock,current,buffer,pulse);
-};
 function showBest() {
   $('bossSettings').hidden=!hasVoyage(current.track);
   shelf.update(current, buffer, record(shortSelected()));
-}
-function paradeFeedback(n,t,value){
-  if(value){
-    pulse(n.kind==='cut'?16:8);
-    bossPulse?.hit(n,t);
-  }
-  $('score').textContent=fmt(session.points);
-  $('combo').textContent=session.combo?session.combo+' ×':'';
-  const other=session.parade.results.at(-2);
-  const pair=other && other.side!==n.side && Math.abs(other.time-n.time)<.045;
-  $('verdict').textContent=pair && !!other.value!==!!value
-    ? ((value?other:n).side===1?'Droite':'Gauche')+' · '+(value?other:n).message
-    : n.message;
-  $('verdict').style.color=value&&(!pair||other.value)?'#8bfffc':'#ff9385';
-  hintUntil=songTime()+.56;
 }
 function feedback(note, time, value) {
   const delta = ghost?.compare(note, session.points);
@@ -842,7 +820,7 @@ async function start(resume = false) {
   if(current.track==='roboticdancebattle')await loadFactory();
   const cosmos=current.track==='attraction2'&&!freeMode&&!take&&!zen&&!draft;
   if(cosmos)await loadCosmos();
-  prepareGame(resume, !freeMode && !draft && !take && current.track === 'boss1' && !current.clips, cosmos, evolution&&['boss1','finalbattle'].includes(current.track));
+  prepareGame(resume, !freeMode && !draft && !take && current.track === 'boss1' && !current.clips, cosmos);
   fusion = !freeMode && (!draft || draft.sample);
   document.body.classList.toggle('zen', zen);
   if (!resume) {
@@ -864,23 +842,15 @@ async function start(resume = false) {
     samples = [];
     const level = draft ?? current;
     energy = new Euphoria(level, songTime);
-    const parade = evolution && !draft && !zen && !!scores[level.track];
-    const score = parade ? [] : solo.checked && !draft ? level.soloNotes : level.notes;
+    const score = solo.checked && !draft ? level.soloNotes : level.notes;
     session = new Session(
       score,
-      parade ? paradeFeedback : feedback,
-      parade ? 'normal' : level.difficulty,
+      feedback,
+      level.difficulty,
       !draft?.lesson && solo.checked && (!draft || draft.sample),
       energy,
       draft?.lesson ? '0' : !draft || draft.sample ? hand.value : 0
     );
-    if(parade){
-      session.parade=new Evolution(level,innerWidth,innerHeight,(n,text)=>{
-        n.message=text;
-        session.judge(n,n.time,n.value,'miss');
-      },painter,excerpt);
-      session.paintSilk=session.parade.paint.bind(session.parade);
-    }
     bossPulse=fusion && hasVoyage(level.track) ? new BossPulse() : null;
     // Resolve before clipping, so practice and the full song agree.
     if (!draft || draft.sample || draft.recordKey) {
@@ -888,8 +858,7 @@ async function start(resume = false) {
     }
     if(bossPulse){
       // A drop already played with a long ribbon gets one roll, not two.
-      if(session.parade instanceof Evolution)bossPulse.motionFx=level.fx;
-      else if(barrelWorld(level.track)) bossPulse.motionFx=ribbonCues(session.notes,level.fx);
+      if(barrelWorld(level.track)) bossPulse.motionFx=ribbonCues(session.notes,level.fx);
       else {
         const flows=session.notes.filter(n=>n.thumb && n.end-n.time>=3.2);
         bossPulse.motionFx=level.fx.map(f=>f.type==='drop' && flows.some(n=>f.time>=n.time-6 && f.time<n.end) ? {...f,ribbonRoll:true}:f);
@@ -901,7 +870,7 @@ async function start(resume = false) {
       session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
       session.checkRelays();
     }
-    if (!parade && (!excerpt || excerpt.short) && !zen && (!draft || draft.recordKey)) ghost = new Ghost(session.notes, draft?.recordKey ?? record(excerpt?.short));
+    if ((!excerpt || excerpt.short) && !zen && (!draft || draft.recordKey)) ghost = new Ghost(session.notes, draft?.recordKey ?? record(excerpt?.short));
     wasActive = false;
     lastDraw = undefined;
     hintUntil = 0;
@@ -937,7 +906,6 @@ async function start(resume = false) {
   );
 }
 function home() {
-  evolution=false;
   stopMix();
   bossPulse=null;
   freeMode = fusion = zen = false;
@@ -969,13 +937,13 @@ function home() {
   }
 }
 function report() {
-  const stats = results(session.parade?.results ?? session.notes, startTime(), endTime());
-  const key = session.parade instanceof Evolution ? evolutionKey(current.track) : draft?.recordKey ?? record(excerpt?.short);
+  const stats = results(session.notes, startTime(), endTime());
+  const key = draft?.recordKey ?? record(excerpt?.short);
   const high = Number(localStorage.getItem(key));
   const best = (!excerpt || excerpt.short) && (!draft || draft.recordKey) && session.points > high;
   if (best) localStorage.setItem(key, session.points);
   ghost?.finish();
-  if (!session.parade && !excerpt && (!draft || draft.recordKey)) {
+  if (!excerpt && (!draft || draft.recordKey)) {
     $('reward').textContent = saveRun(key, stats.grade, session.best, session.notes);
     $('reward').hidden = false;
   }
@@ -1015,7 +983,7 @@ function report() {
   stops.firstElementChild.textContent = clockLabel(startTime());
   stops.lastElementChild.textContent = clockLabel(endTime());
   $('practice').replaceChildren();
-  if (!session.parade && !excerpt)
+  if (!excerpt)
     for (const range of stats.practice) {
       const button = document.createElement('button');
       button.textContent = 'Travailler ' + clockLabel(range.start) + ' – ' + clockLabel(range.end);
@@ -1069,13 +1037,6 @@ function panel(end = false) {
         delete n.id;
       }
   }
-  if(session?.parade && !freeMode){
-    $('title').textContent=(scores[current.track]?.title??'Attraction 2')+' · Évolution';
-    if(!end){
-      frozen=session.parade.pause(frozen);
-      $('details').textContent='Rails et billes · Reprise du geste en cours';
-    }
-  }
   const suggestion = zen ? null : suggestDelay(samples, Number($('delay').value));
   const apply = $('suggest');
   apply.hidden = suggestion == null;
@@ -1113,22 +1074,11 @@ audio.onstatechange = () => {
   if (audio.state !== 'running') panel();
 };
 board.oncontextmenu = e => e.preventDefault();
-function paradeTouch(type,e){
-  if(state!=='play')return;
-  const game=session.parade;
-  if(type==='move' && game.part?.grid){
-    for(const point of e.getCoalescedEvents?.()??[]){
-      if(point.timeStamp<e.timeStamp)game.input(type,e.pointerId,point.clientX,point.clientY,heard(point.timeStamp));
-    }
-  }
-  game.input(type,e.pointerId,e.clientX,e.clientY,heard(e.timeStamp));
-}
 board.onpointerdown = e => {
   if (state !== 'play' || e.button !== 0) return;
   if (e.isTrusted) board.setPointerCapture(e.pointerId);
   if (take) return recordTouch('down', e);
   if (freeMode) return mix?.input('down', e);
-  if(session.parade)return paradeTouch('down',e);
   const side = session.hand || (e.clientX < innerWidth / 2 ? -1 : 1);
   const { r } = geometry(innerWidth, innerHeight, side);
   const t = heard(e.timeStamp);
@@ -1166,12 +1116,11 @@ board.onpointerdown = e => {
 };
 function move(e) {
   if (take) return recordTouch('move', e);
-  if(!freeMode && session?.parade)return paradeTouch('move',e);
   mix?.input('move', e);
   if (freeMode) return;
   const trail = trails.get(e.pointerId);
   if (state === 'play' && trail && !trail.ended) {
-    if (e.type === "pointermove" && trail.note?.link) {
+    if (trail.note?.link) {
       const linked = session.slide(trail.note, e.pointerId, heard(e.timeStamp), e.clientX, e.clientY);
       if (linked) trail.note = linked;
     }
@@ -1191,7 +1140,6 @@ board.onpointermove = move;
 board.onpointerup = e => {
   if (take) return recordTouch('up', e);
   if (freeMode) return mix?.input('up', e);
-  if(session.parade)return paradeTouch('up',e);
   move(e);
   mix?.input('up', e);
   const trail = trails.get(e.pointerId);
@@ -1263,7 +1211,7 @@ function frame() {
         if (count.textContent !== digit) count.textContent = digit;
       }
     }
-    (session.parade ?? session).tick(t - Number($('delay').value) / 1000);
+    session.tick(t - Number($('delay').value) / 1000);
     pulse(haptics.tick(t, session.notes));
     if((draft??current).track==='finalbattle' && levelFlowPulse(session.notes,t)) pulse(7);
     const next =
@@ -1286,7 +1234,6 @@ function frame() {
             : labels[next.kind]
       : 'Combo';
     if (next && next.id == null && next.time - t > 0.15 && session.combo < 4) $('hint').textContent = guideText();
-    if(session.parade)$('hint').textContent='Évolution · Duo';
     if(next?.figure && next.time-t<1.6 && next.detached==null) $('hint').textContent=prompts[next.figure];
     $('fill').style.width = Math.max(0, ((t - startTime()) / (endTime() - startTime())) * 100) + '%';
     if (t >= hintUntil) $('verdict').textContent = '';
@@ -1338,15 +1285,6 @@ function frame() {
   (stage ?? power).solarChoir = world.track === 'finalbattle' && !zen && !take && !freeMode && !scene;
   (stage ?? power).symphony = world.track === 'boss1' && !take && (!draft || !!scene);
   if (scene) (stage ?? power).scene = { ...scene, hybrid: level.mode === 'fusion' };
-  (stage ?? power).paintSilk=session.paintSilk;
-  (stage ?? power).rollNotes=session.parade?.rollNotes;
-  if(session.parade instanceof Evolution){
-    const v=session.parade.camera(lastDraw);
-    const strength=Number($('motionDepth').value)/100;
-    (stage??power).duoNotes=session.parade.visible(lastDraw);
-    (stage??power).performanceCue=session.parade.world(lastDraw);
-    (stage??power).duo={bank:v.bank*strength,lift:v.lift*strength,depth:v.depth*strength,light:v.light};
-  }
   render(lastDraw, session.notes, bursts, false, world.beats, world.fx, world.spectrum, world.track, stage ?? power, trails);
 }
 try {
@@ -1355,14 +1293,13 @@ try {
     ? localStorage.riftMode
     : 'normal';
   try {
-    const battle = ['#evolution','#finalbattle','#finalbattle-voyage'].includes(location.hash);
+    const battle = ['#finalbattle','#finalbattle-voyage'].includes(location.hash);
     const caldera = ['#myboy','#myboy-voyage'].includes(location.hash);
     const factory = ['#roboticdancebattle','#roboticdancebattle-voyage'].includes(location.hash);
-    const customSong=directEvolution();
-    const direct = customSong || location.hash==='#rails' || factory || caldera || battle || ['#attraction2','#attraction2-voyage', '#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
+    const direct = factory || caldera || battle || ['#attraction2','#attraction2-voyage', '#boss1', '#voyage', '#chrono','#flight','#pilot', '#dual', '#cockpit', '#live'].includes(location.hash);
     if (direct && !['#roboticdancebattle-voyage','#myboy-voyage','#voyage','#attraction2-voyage','#finalbattle-voyage'].includes(location.hash)) select.value = 'normal';
     else if (direct || localStorage.riftMode === 'voyage') select.value = 'voyage';
-    await choose(customSong || (factory ? 'roboticdancebattle' : caldera ? 'myboy' : battle ? 'finalbattle' : (location.hash==='#rails'||location.hash.startsWith('#attraction2')) ? 'attraction2' : direct ? 'boss1' : [...song.options].find(o => o.value === localStorage.riftSong)?.value || 'boss1'));
+    await choose(factory ? 'roboticdancebattle' : caldera ? 'myboy' : battle ? 'finalbattle' : location.hash.startsWith('#attraction2') ? 'attraction2' : direct ? 'boss1' : [...song.options].find(o => o.value === localStorage.riftSong)?.value || 'boss1');
     if (direct && !['#chrono','#flight','#pilot','#dual','#cockpit','#live'].includes(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   } catch {
     if (select.value === 'voyage') select.value = 'normal';
@@ -1474,12 +1411,7 @@ try {
   $('start').textContent = '▶　JOUER';
   $('start').onclick = () => {
     const mode = $('config').dataset.experience;
-    evolution=mode==='evolution'&&!!scores[current.track];
-    if(evolution){
-      excerpt=railClip(current,$('paradeChapter').value);
-      return start();
-    }
-    if (shortSelected() && ['classic','zen','evolution'].includes(mode)) {
+    if (shortSelected() && ['classic','zen'].includes(mode)) {
       const {intro,first} = finales[current.track];
       excerpt = {short:true, intro, start:first, until:buffer.duration, end:buffer.duration, place:'Version courte'};
     }
