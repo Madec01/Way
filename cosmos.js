@@ -1,3 +1,5 @@
+import {colonnade} from './duo-stage.js';
+import plumes from './duo-attraction2.js';
 import {roue} from './roue92.js';
 import {rigMesh,poseRig} from './rig.js';
 import {animateEye} from './iris89.js';
@@ -192,6 +194,7 @@ const finaleHands=actions.filter(e=>e.at>150);
 const fibreRows=finaleHands.map(e=>Math.round((e.z-passage(e.at,148.884,7.4))/4.25));
 const neutral=false,omitEye=false;
 export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
+ let plumage;
  if(!data)return;
  const [score,events,...packs]=data;
  const meshes=packs.map(p=>p[0]);
@@ -240,6 +243,9 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
  const eye=regard(s,t,k,reduced,span);
  const cut=m.energy.rift;
  if(cut){
+   eye.pose.gazeX+=.28*cut.sweep+.15*cut.side*cut.accent;
+   eye.pose.gazeY+=.22*cut.rise;
+   eye.pose.pleat=clamp(eye.pose.pleat+.34*cut.charge);
    const lift=.22*cut.open+.08*cut.accent-.46*cut.pull;
    eye.pose.upper=clamp(eye.pose.upper+lift);
    eye.pose.lower=clamp(eye.pose.lower+lift*.77);
@@ -341,13 +347,30 @@ export function cosmosMesh(gl,program,skyVertex,veilShader,exposures){
    }
  }
  if(t>=48&&t<61){
-   const open=ease(t,56.076,57.3),z=reduced?8:passage(t,56.076,9);
+   const open=ease(t,56.076,57.3-.48*(cut?.open??0)),z=reduced?8:passage(t,56.076,9);
    const [x,y,dz]=curtainGrip(open);
    for(const side of [0,2]){
     drape.place(0,0,z,1,0,side?-1:1,0);
     hand('curtain',Math.min(0,(t-54.3)/2)+ease(t,57.24,58.4),0,side,x,y,z-dz,.63);
    }
    drape.draw(u,'curtain'+lod,{open},5);
+ }
+ if(cut&&!omitEye){
+   plumage??=colonnade(gl,program,plumes,[0x281450,0x9667cc,0xf5b373,0x43f9e9,0xff55c2],true);
+   const bloom=.45+.55*ease(t,48,56.076)+.36*ease(t,99,104)+.31*ease(t,141,148);
+   const count=m.compact?16:24;
+   for(let j=0;j<count;j++){
+     const a=2*Math.PI*j/count+.23*cut.sweep+.16*cut.dance*Math.sin(t*2);
+     const x=-Math.sin(a),y=Math.cos(a);
+     const ripple=.5+.5*Math.cos(a*4-t*5+cut.pitch*5);
+     const lift=.26*cut.spread+.28*cut.drop+.12*ripple*cut.rail;
+     const r=eye.scale*(4.7+lift);
+     const open=.15+.32*s.echo+cut.open*.63+.33*ripple*cut.dance+.35*cut.accent;
+     plumage.put(eye.x+x*r,eye.y+y*r*(.72+.16*eye.pose.upper),eye.z-2.15,
+       eye.scale*bloom*(1.12+.42*ripple+.52*cut.heat),open,cut.light*ripple+s.echo*.6,
+       .48*cut.pull-.55*cut.open,a+.27*cut.sweep);
+   }
+   plumage.draw(aspect,roll);
  }
  gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);
  if(m.foreground?.length&&!neutral){

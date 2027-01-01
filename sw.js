@@ -1,8 +1,9 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-139';
+const version = 'way-run-140';
 const pulseMaster='assets/entrance/first-pulse.mp3';
 const optional=[pulseMaster,'assets/entrance/first-pulse-motion.json'];
 const files = [
+  'duo-attraction2.js',
   'duo-stage.js',
   'duo-roboticdancebattle.js',
   'evolution134.js','parade133.js','sillage130.js','rails128.js','figures128.js','relay128.js','phrases128.js','gestures128.js',
@@ -119,15 +120,16 @@ const hashes={
   "conductor.css": "DQTlue+iwxpUU6ZWqP+SuhW1mWwgI+535rdWO0wFQCg=",
   "conductor.js": "pAm+xnhmJ9I0U60zVBdILOQXfaxfVeZ7NfeNufd943Y=",
   "cosmos-motion.js": "Ka4LLR9ipWtqW7HY3SzfIW9/GkV7YLM/ihb+e9bN3m8=",
-  "cosmos.js": "iA72QEpgZ1W7DWhUCctrazp+IXR20iqmTygeZlBOEh0=",
+  "cosmos.js": "KSx5eXwJW+OXPlGk4LJOh0hbF4VS90J7kQwoGO2bVms=",
   "coulisses92.js": "LwLr8V47whWPOFZ5K7TEvtKo05s85SMrsqYX7f+y4IY=",
   "couronne93.js": "r0gCo8UMid2SVoyP/OQr9aigTOp/CbgyfFy/VECmh2w=",
   "covers.webp": "gc+bkNosjJHRUFuvoZJNzH7KC3x+XnxkxD5sUROe0kU=",
   "crests123.js": "qRdjq0aKItXqTmMie331+zKWDTU8v9U0LiKxPd7H8EE=",
   "cue110.js": "5qh1TINF7y+94XcCcUMpp4OYsGiSRKWxji95AdNuzg8=",
   "drape90.js": "pqKWL2lWa7y8IZI+UOq4R2VIB3s3EO7BjpkSdO+ahB8=",
+  "duo-attraction2.js": "yMg3IcTFsQRt+85d9UZ6qv8Ti0JoK/4HEFbTJjxO/eE=",
   "duo-roboticdancebattle.js": "UyvKUYVf8V/zINXix+0qdeJW2WRur/Mgc+fMuQb7m64=",
-  "duo-stage.js": "p4uaX6RTE9OfqX/Hiyrq8uJqMeEQqH6f3wWG6O/fEwQ=",
+  "duo-stage.js": "pBZlpMph4lL/iggriPMn5FQ4gamSWqYltUx5tsCb8zQ=",
   "ensemble.js": "rC1MUCUNkIq6ZwSf2swfoaugRQes2sQ9TxyQtACylEc=",
   "entrance-sound.js": "jjmif9j0Tb0iAIlEBnJNad6p4wHuWJioW7CtA/inxOM=",
   "evo.js": "RkwwUQnU3zj9z/0fVP0hSCEWvOVThFjFzfcWNcuKdbM=",
@@ -206,7 +208,7 @@ const hashes={
   "rails128.js": "Z8aJ1eRlffMfy48oyd3Ga5vcWdUiJL/WuB/WXE/R4uc=",
   "recovery.js": "PwoV5GIf5N9O9KKhEBekdb+nN9tiprUBIJUeo6CYXcM=",
   "relay128.js": "AskIkdUkg4JcgEDc/cNZcar3sfig6gXRK6GR1JeTTOQ=",
-  "release.js": "mLS9aeuDsqA8/taztSGw5drVIeE8elSIxZABeaOJ/Wg=",
+  "release.js": "kpbqw6n438Ty5CaSpmmY5XOCRsba6fYJUi47lGOlcU0=",
   "resonance.js": "HuoMpA86jGoJmWxftdfeGW94kxTgzuTTDE76gHClzNc=",
   "resonators.js": "MHhNYgLG2FAzsxy23GO/NXF8/lCC+ZMDfPy/aLi/Ikk=",
   "rhythm-flight.js": "/bLwW/KSusGON0at8qi8ezSJCJB9D7rk/GMavG4tLn0=",

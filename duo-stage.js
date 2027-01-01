@@ -51,3 +51,69 @@ export function assembly(T,scene,data,count,colors){
     finish(){pose.needsUpdate=mesh.instanceMatrix.needsUpdate=true}
   };
 }
+// Sibling renderer for the WebGL2 worlds. Reuse their depth attachments,
+// master time and projection. Never render into the touch canvas.
+export function colonnade(gl,program,data,colors,ocean=false){
+ const {p}=program(`#version 300 es
+ precision highp float;
+ layout(location=0) in vec3 rest;
+ layout(location=1) in vec3 unfolded;
+ layout(location=2) in float alloy;
+ layout(location=3) in vec4 base;
+ layout(location=4) in vec4 drive;
+ uniform vec3 view;
+ out vec3 pos;
+ out vec2 surface;
+ mat2 rotate(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+ void main(){
+   vec3 q=mix(rest,unfolded,drive.x)*base.w;
+   q.yz=rotate(drive.z)*q.yz;
+   q.xy=rotate(drive.w)*q.xy;
+   pos=base.xyz+vec3(q.xy,-q.z);
+   vec2 xy=rotate(view.y)*pos.xy;
+   float z=pos.z;
+   gl_Position=${ocean?'vec4(1.55*xy.x/view.x,1.55*xy.y+.17*z,.999*z-.12,z)':'vec4(1.48*xy.x/view.x,1.48*xy.y+(.268+.26*view.z)*z,.994*z-.4,z)'};
+   surface=vec2(alloy,drive.y);
+ }`,`#version 300 es
+ precision highp float;
+ in vec2 surface;
+ in vec3 pos;
+ uniform vec3 palette[5];
+ out vec4 color;
+ void main(){
+   vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
+   vec3 col=palette[int(surface.x+.5)];
+   float edge=pow(1.-abs(dot(n,normalize(pos))),2.);
+   float l=.22+.58*abs(dot(n,normalize(vec3(.4,.8,-.4))));
+   col=surface.x>2.5?col*(.45+.89*surface.y):col*(l+.31*surface.y)+edge*palette[3]*.28;
+   color=vec4(col,1.);
+ }`);
+ const view=gl.getUniformLocation(p,'view'),pal=gl.getUniformLocation(p,'palette[0]');
+ const paints=colors.flatMap(c=>[16,8,0].map(k=>((c>>k)&255)/255));
+ const verts=decodeDuo(data),params=new Float32Array(64*8);
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ function attr(i,n,stride,offset,step=0){
+   gl.enableVertexAttribArray(i);
+   gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,offset*4);
+   gl.vertexAttribDivisor(i,step);
+ }
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW);
+ attr(0,3,7,0);attr(1,3,7,3);attr(2,1,7,6);
+ const inst=gl.createBuffer();
+ gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferData(gl.ARRAY_BUFFER,params.byteLength,gl.DYNAMIC_DRAW);
+ attr(3,4,8,0,1);attr(4,4,8,4,1);gl.bindVertexArray(null);
+ let count=0;
+ return {
+   put(x,y,z,r,open,light,tilt,spin){
+     params.set([x,y,z,r,Math.min(1,Math.max(0,open)),light,tilt,spin],count++*8);
+   },
+   draw(aspect,bank,lift=0){
+     if(!count)return;
+     gl.useProgram(p);gl.bindVertexArray(vao);gl.enable(gl.DEPTH_TEST);
+     gl.uniform3f(view,aspect,bank,lift);gl.uniform3fv(pal,paints);
+     gl.bindBuffer(gl.ARRAY_BUFFER,inst);gl.bufferSubData(gl.ARRAY_BUFFER,0,params,0,count*8);
+     gl.drawArraysInstanced(gl.TRIANGLES,0,verts.length/7,count);
+     gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);count=0;
+   }
+ };
+}
