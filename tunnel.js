@@ -1,3 +1,4 @@
+import {evoAngle} from './evo.js';
 import {drawEvolution,worldResponse} from './evolution-art.js';
 import {prompts} from './final-flows.js';
 import {barrelWorld,ribbonAngle as stageAngle} from './barrel.js';
@@ -1170,13 +1171,17 @@ function crystal(r) {
   c.stroke(body);
   c.restore();
 }
-function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
-  const { x: u, y: v, r: R, p } = incoming(W, H, n, t, preview || n.id != null);
-  const color = orbInk(n);
+function evolutionFlight(n,t,pose){
+  ball(n,t,false,0,1,0,pose);
+}
+function ball(n, t, preview, power = 0, rank = 1, depth = 0, pose = null) {
+  const { x: u, y: v, r: R, p } = pose ?? incoming(W, H, n, t, preview || n.id != null);
+  const impact = pose && n.evo==='impact';
+  const color = impact ? colors.pearl : orbInk(n);
 
   c.save();
   const start = origin(W, H, n);
-  c.globalAlpha = clamp(p * (n.kind === 'cut' ? 10 : 6)) * (rank === 1 ? 1 : rank === 2 ? 0.61 : 0.28);
+  c.globalAlpha = (pose?c.globalAlpha:1) * clamp(p * (n.kind === 'cut' ? 10 : 6)) * (rank === 1 ? 1 : rank === 2 ? 0.61 : 0.28);
   // A short wake stays with the orb and never reaches across the playfield.
   if (!reduced && n.id == null && p < 1) {
     const dx = start.x - u,
@@ -1214,7 +1219,7 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
   c.save();
   c.translate(u, v);
   if (n.kind === 'cut') {
-    c.rotate(directionAngle(n.direction));
+    c.rotate(pose ? evoAngle(n) : directionAngle(n.direction));
     crystal(R);
     enamel(t,3,R*.76,.56);
   } else if (n.kind === 'hold' && !n.resonant) {
@@ -1233,11 +1238,11 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     c.arc(0, 0, R, 0, tau);
     c.clip();
     c.globalAlpha *= 0.88;
-    c.drawImage(textures[n.resonant ? 'pearl' : n.kind], -R, -R, 2 * R, 2 * R);
+    c.drawImage(textures[n.resonant || impact ? 'pearl' : n.kind], -R, -R, 2 * R, 2 * R);
     if (!reduced) {
       c.rotate(-t * n.side * 0.58);
       const charge=clamp(1-Math.abs(t-n.time)/.38);
-      enamel(t,prismRows[n.resonant?'pearl':n.kind],R,.76);
+      enamel(t,prismRows[n.resonant||impact?'pearl':n.kind],R,.76);
       if(polished&&charge>0)glow(0,0,R*(.28+charge*.55),color,charge*.44);
       c.globalCompositeOperation = 'screen';
       c.save();
@@ -1315,6 +1320,7 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     c.lineWidth = 0.14 * R;
     c.stroke();
   }
+  if (pose) { c.restore(); return; }
   if (n.kind === 'cut') arrow(u, v, Math.max(R * 1.21, 12), n.direction, n.side);
   if (n.kind === 'hold') sustain(n, t, p, u, v, R);
   c.restore();
@@ -1982,7 +1988,7 @@ export function render(
     else if (n.kind === 'flow' && n.id != null) flow(n, t, energy.power);
     if (n.kind !== 'flow' || n.id == null) ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);
   }
-  if(evolution)drawEvolution(c,W,H,notes,t,{reduced,glow:gleam,guide:assistance,bursts,lite:limited||!polished});
+  if(evolution)drawEvolution(c,W,H,notes,t,{reduced,glow:gleam,guide:assistance,bursts,lite:limited||!polished,flight:track==='finalbattle'?evolutionFlight:null});
   if(!evolution||!notes.some(n=>n.evo&&!n.done&&n.time-t<1.5))duetHint(notes, t);
   ribbons(trails, Math.max(energy.power, depth * 2));
 

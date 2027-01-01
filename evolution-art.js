@@ -1,6 +1,6 @@
 // The tutorial and the game use one set of marks in CSS pixels. No private
 // animation clock: an approach, a lock and a bounce can all be sought.
-import {target,directionAngle} from './orbs.js';
+import {target,directionAngle,incoming} from './orbs.js';
 import {dropAt,evoCenter,lockAt,evoMarkers,evoAngle,tips} from './evo.js';
 
 const TAU=Math.PI*2, clamp=x=>Math.min(1,Math.max(0,x)), mix=(a,b,t)=>a+(b-a)*t;
@@ -88,7 +88,7 @@ function rounds(c,n,p,t){
   }
   text(c,p,n.times.length-n.index,r*.98);
 }
-function bounce(c,n,p,t,w,h){
+function bounce(c,n,p,t,w,h,footprint=false){
   const point=i=>target(w,h,{...n,index:i,time:n.times[i],side:n.sides[i]},n.times[i]);
   const i=n.index, start=i?point(i-1):{x:w*.5,y:h*.32};
   const length=i?n.time-n.times[i-1]:1.32;
@@ -108,7 +108,7 @@ function bounce(c,n,p,t,w,h){
   }
   countIn(c,p,n.time-t,r*.67,ink);
   ring(c,p,r*.56,'white',3,.37,2.42);
-  flight(start,p,f,true);
+  if(!footprint)flight(start,p,f,true);
   text(c,{x:p.x,y:p.y+r*.89},n.times.length-i,r*.42,ink);
 }
 function field(c,a,b,r,t,ink){
@@ -204,6 +204,7 @@ function ribbon(c,n,s,t,ink,opt){
     }
     if(n.finishDirection && top===last)arrow(c,line[last],directionAngle(n.finishDirection),r*.44,red);
   }
+  if(opt.footprint)return;
   const error=n.px==null||!active?0:clamp(Math.hypot(n.px-head.x,n.py-head.y)/r);
   const radius=r*q*(.51+.23*error);
   if(n.evo==='breach'&&n.locked&&t<dropAt(n)){
@@ -320,8 +321,131 @@ export function evolutionHint(n,t){
   }
   return tips[n.evo];
 }
+// The flight uses the Classic projection, including its timing and Quad lanes.
+// Only the cue lifts above the finger. A cue is never another touch target.
+export function flightCue(w,h,n,t){
+  const at=target(w,h,n,n.time);
+  const ball=incoming(w,h,n,t,n.id!=null);
+  const head=n.kind==='flow' && t>=n.time?target(w,h,n,Math.min(t,n.end)):at;
+  const r=at.r, lift=Math.max(57,1.94*r);
+  const k=clamp((1.28-(n.time-t))/.93);
+  const x=mix(ball.x,head.x,k*k*(3-2*k));
+  const y=Math.min(head.y-lift,ball.y-ball.r-24,h*.5);
+  const size=Math.max(13,Math.min(26,r*.5));
+  const gap=size*1.52;
+  const offset=Math.min(w/2-gap,Math.max(gap,n.side*(x-w/2)));
+  return {ball,head,x:w/2+n.side*offset,y:Math.max(32,y),r:size};
+}
+
+// The leading sign describes the next stroke, even when the thumb covers
+// the contact. At a reversal, announce the next leg just before the accent.
+function signal(c,n,s,t,pose,ink){
+  const {x,y,r}=pose, d=n.time-t;
+  const marks=s.marks;
+  const clock=Math.max(t,n.time);
+  const i=marks.findIndex(m=>m>clock+.09);
+  const dest=i<0?n.end:marks[i];
+  const a=s.at(i>0 ? Math.max(clock,marks[i-1]) : clock);
+  const b=s.at(Math.min(dest,Math.max(clock,i>0?marks[i-1]:n.time)+.24));
+  let theta=Math.atan2(b.y-a.y,b.x-a.x);
+  c.save();
+  c.translate(x,y);
+  c.globalAlpha*=clamp((1.48-d)*4);
+  const o={x:0,y:0};
+  // A short, shaded wing with an open silhouette, distinct from a pad.
+  c.beginPath();c.roundRect(-1.32*r,-.76*r,2.64*r,1.52*r,.73*r);
+  c.fillStyle='#08071deb';c.fill();stroke(c,ink,1.6);
+  // The underline reaches the far edge on entry, then on each reversal.
+  const due=d>0?n.time:n.evo==='breach'?(t<lockAt(n)?lockAt(n):dropAt(n)):
+    (marks.find(m=>m>t)??n.end);
+  const lead=d>0?1.12:.52;
+  if(due>=t && due-t<lead){
+    const fill=1-(due-t)/lead;
+    c.beginPath();c.moveTo(-r*.76,r*.76);c.lineTo(r*(1.52*fill-.76),r*.76);
+    stroke(c,'white',2.8);
+  }
+  if(n.evo==='charge'){
+    const f=clamp((t-n.time)/(n.end-n.time));
+    for(let j=0;j<7;j++){
+      c.fillStyle=(j+1)/7<=f?gold:'#756247';
+      c.fillRect((j-3.4)*r*.28,-r*.32,r*.19,r*.64);
+    }
+    if(t>n.end-.36){
+      arrow(c,{x:-r*.64,y:0},Math.PI,r*.48);
+      arrow(c,{x:r*.64,y:0},0,r*.48);
+    }
+  }else if(n.evo==='pulse'||n.evo==='bounce'){
+    const left=n.times.length-n.index;
+    if(n.evo==='pulse'){
+      for(let j=0;j<left;j++)dot(c,{x:(j-(left-1)/2)*r*.54,y:0},r*.17,j?'#8fdaff':'white');
+    }else{
+      const flip=n.sides[n.index+1]===-1?-1:1;
+      c.scale(flip,1);c.beginPath();c.moveTo(-r*.76,r*.33);c.quadraticCurveTo(0,-r*1.12,r*.76,r*.33);stroke(c,ink,2.2);
+      arrow(c,{x:r*.72,y:r*.22},.82,r*.38);
+    }
+  }else if(n.evo==='orbital'){
+    c.scale(Math.sign(n.turns),1);
+    ring(c,o,r*.48,ink,2.4,.15,4.52);
+    arrow(c,{x:r*.43,y:-r*.29},.74,r*.44);
+  }else if(n.evo==='impact'){
+    for(const dir of [-1,1])arrow(c,{x:r*dir*.68,y:0},dir>0?Math.PI:0,r*.49,ink);
+    facet(c,o,r*.35,'white');
+  }else if(n.evo==='breach' && t>=lockAt(n) && t<dropAt(n)-.48){
+    ring(c,{x:0,y:-r*.14},r*.3,gold,2,Math.PI,Math.PI);
+    c.fillStyle=gold;c.fillRect(-r*.46,-r*.13,r*.92,r*.57);
+    ring(c,o,r*.62,'white',2,-Math.PI/2,TAU*clamp((t-lockAt(n))/(dropAt(n)-lockAt(n))));
+  }else{
+    if(n.evo==='breach')theta=(t<dropAt(n)-.48?-1:1)*n.side>0?0:Math.PI;
+    if(n.evo==='cross')theta=evoAngle(n);
+    if(n.evo==='free' && i>=0)theta=Math.atan2(s.pins[i].y-a.y,s.pins[i].x-a.x);
+    if(n.evo==='flowPulse')facet(c,{x:-r*.72,y:0},r*.33,gold);
+    if(n.evo==='free')text(c,{x:-r*.73,y:0},i<0?marks.length+1:i+2,r*.76,ink);
+    if(n.evo==='vibrato'||n.evo==='wave'){
+      c.beginPath();
+      for(let j=0;j<=24;j++)c.lineTo(r*(j/24-1.08),r*.3*Math.sin(j/24*(n.evo==='wave'?2:4)*Math.PI));
+      stroke(c,ink,2);
+    }
+    const double=['breach','cross','magnetic'].includes(n.evo);
+    const off=double?0:r*.46;
+    if(double)arrow(c,{x:-r*.34*Math.cos(theta),y:-r*.22*Math.sin(theta)},theta,r*.46,ink);
+    arrow(c,{x:off+r*.34*Math.cos(theta),y:r*.22*Math.sin(theta)},theta,r*.5);
+  }
+  c.restore();
+}
+
+function approach(c,n,s,t,ink,opt,pose){
+  const {ball}=pose,dt=n.time-t;
+  // Reveal the actual footprint under the incoming orb, without a second head.
+  c.save();
+  c.globalAlpha*=.85*clamp((1.24-dt)*2);
+  if(n.evo==='free')freeHand(c,n,s,t);
+  else if(n.kind==='flow')ribbon(c,n,s,t,ink,{...opt,footprint:true});
+  if(n.evo==='bounce')bounce(c,n,s.p,t,s.w,s.h,true);
+  if(opt.guide!=='pulse')countIn(c,s.p,dt,s.p.r,ink);
+  c.restore();
+  opt.flight(n,t,ball);
+  const r=ball.r;
+  if(n.evo==='cross'){
+    arrow(c,ball,evoAngle(n),Math.max(6,r*.67));
+  }else if(n.evo==='pulse'){
+    for(let i=1;i<n.times.length;i++)ring(c,ball,r*(1+.27*i),ink,1.65);
+  }else if(n.evo==='charge'){
+    for(let i=0;i<12;i++)ring(c,ball,r*1.18,gold,2,-1.57+i*TAU/12,.36);
+  }else if(n.evo==='flowPulse'){
+    for(const dir of [-1,1])facet(c,{x:ball.x+dir*r*1.08,y:ball.y},r*.29,gold);
+  }else if(n.evo==='orbital'){
+    ring(c,ball,r*1.26,ink,1.45);
+    const angle=(opt.reduced?0:(t-n.time)*3)*Math.sign(n.turns);
+    dot(c,{x:ball.x+r*1.26*Math.cos(angle),y:ball.y+r*1.26*Math.sin(angle)},r*.22,'white');
+  }else if(n.evo==='breach'){
+    c.beginPath();
+    for(let i=0;i<6;i++)c.lineTo(ball.x+(i%2?.18:-.18)*r,ball.y+r*(i*.36-.9));
+    stroke(c,dark,r*.23);stroke(c,ice,r*.09);
+  }
+}
+
 const isGesture=n=>n.evo||n.evolution&&n.kind==='flow';
-export function drawEvolution(c,w,h,notes,t,{reduced=false,glow=1,guide='numbers',bursts=[],lite=false}={}){
+export function drawEvolution(c,w,h,notes,t,{reduced=false,glow=1,guide='numbers',bursts=[],lite=false,flight=null}={}){
   const v=Math.min(w,h);
   const seen=new Set(), active=[];
   let crowded=false,first=Infinity;
@@ -347,16 +471,30 @@ export function drawEvolution(c,w,h,notes,t,{reduced=false,glow=1,guide='numbers
     c.save();
     const waiting=first<n.time-.05 && dt>.5;
     c.globalAlpha*=clamp(((n.approach??1.65)-dt)*4)*(waiting?.46:1);
+    const pose=flight && n.evo ? flightCue(w,h,n,t) : null;
+    const flying=pose && dt>0 && n.id==null && !n.index;
     if(n.pair&&!n.secondary){
       const mate=active.find(b=>b!==n&&b.group===n.group);
-      if(mate)connect(c,n,model(mate,w,h),s,t);
+      if(mate){
+        const other=model(mate,w,h);
+        if(flying)connect(c,n,{at:()=>incoming(w,h,mate,t)},{at:()=>pose.ball},t);
+        else connect(c,n,other,s,t);
+      }
     }
-    if(!lite&&n.kind!=='flow')gleam(c,s.p,s.p.r*1.93,ink,glow*(.58+.36*clamp(1-Math.abs(dt)*2)));
-    if(n.evo==='pulse')rounds(c,n,s.p,t);
-    else if(n.evo==='bounce')bounce(c,n,s.p,t,w,h);
-    else if(n.evo==='free')freeHand(c,n,s,t);
-    else if(n.kind==='flow')ribbon(c,n,s,t,ink,{reduced,crowded,lite,glow,guide});
-    else controls(c,n,s.p,t,ink);
+    if(flying){
+      approach(c,n,s,t,ink,{reduced,crowded,lite,glow,guide,flight},pose);
+    }else{
+      if(!lite&&n.kind!=='flow')gleam(c,s.p,s.p.r*1.93,ink,glow*(.58+.36*clamp(1-Math.abs(dt)*2)));
+      if(n.evo==='pulse')rounds(c,n,s.p,t);
+      else if(n.evo==='bounce')bounce(c,n,s.p,t,w,h);
+      else if(n.evo==='free')freeHand(c,n,s,t);
+      else if(n.kind==='flow')ribbon(c,n,s,t,ink,{reduced,crowded,lite,glow,guide});
+      else controls(c,n,s.p,t,ink);
+    }
+    if(pose && dt<1.48 && (!waiting||dt<1.12)){
+      c.globalAlpha=clamp((1.48-dt)*4)*(waiting?.84:1);
+      signal(c,n,s,t,pose,ink);
+    }
     c.restore();
   }
   for(const b of bursts){

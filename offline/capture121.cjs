@@ -5,7 +5,7 @@ const [dir,fps='12',from='0',to='247.76',track='finalbattle']=process.argv.slice
 fs.mkdirSync(dir,{recursive:true});
 const b=await chromium.launch({headless:false,executablePath:'/usr/bin/chromium',args:['--disable-accelerated-2d-canvas','--use-gl=angle','--use-angle=gl','--disable-gpu-sandbox','--ignore-gpu-blocklist']});
 try {
-const p=await b.newPage({serviceWorkers:'block',viewport:{width:480,height:270},hasTouch:true,isMobile:true});
+const p=await b.newPage({serviceWorkers:'block',viewport:process.env.PORTRAIT?{width:390,height:844}:{width:480,height:270},hasTouch:true,isMobile:true});
 p.on('pageerror',console.error);p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(-300))});
 await p.addInitScript(()=>{localStorage.riftGraphics='lite';sessionStorage.riftIdent='1';localStorage.riftPiano='off'});
 await p.route('**/rift.js',async route=>{
@@ -29,7 +29,13 @@ await p.route('**/rift.js',async route=>{
      for(const id of ['voyage','calderaScene','factoryScene','field'])if(!$(id).hidden && $(id).width)c.drawImage($(id),0,0,out.width,out.height);
      c.fillStyle='#fffc';c.strokeStyle='#100729';
      for(const e of touches.values()){
-       c.beginPath();c.arc(e.x,e.y,9,0,Math.PI*2);c.fill();c.stroke();
+       c.beginPath();
+       if(${!!process.env.THUMBS}){
+         c.moveTo(e.x,e.y);c.lineTo(e.x+e.side*130,e.y+230);c.lineCap='round';
+         c.lineWidth=86;c.strokeStyle='#171329';c.stroke();
+       }else{
+         c.arc(e.x,e.y,9,0,Math.PI*2);c.fill();c.stroke();
+       }
      }
      c.font='bold 12px sans-serif';c.fillText('EVOLUTION   /   AUTO     '+$('score').textContent,12,20);
      c.textAlign='right';c.fillText($('hint').textContent,innerWidth-12,20);
