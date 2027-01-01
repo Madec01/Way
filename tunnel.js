@@ -1199,6 +1199,61 @@ function crystal(r) {
   c.stroke(body);
   c.restore();
 }
+// The two strands share the notes' projection. After the outward stroke,
+// the light runs back up the braid and the tether retracts into the reply.
+function sliceWake(n,t) {
+  const reply=n.back;
+  if (!reply || reply.done || (n.done && !n.value) || t<reply.time-(reply.approach??1.65)) return;
+  const hit=n.done ? n.crossing : null;
+  const phase=hit==null ? 0 : clamp((t-hit)/Math.max(.12,reply.time-hit));
+  if (phase>=.86) return;
+  const a=hit==null ? incoming(W,H,n,t,n.id!=null) : target(W,H,n,n.time);
+  const b=incoming(W,H,reply,t,reply.id!=null);
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+  if(len<2)return;
+  const alpha=clamp(b.p*6)*clamp((.86-phase)*4);
+  // On wide screens, protect both glyphs and fit the braid in the short
+  // exposed gap, above the crystals’ dark halos.
+  const inset=hit==null ? a.r*.88 : 0;
+  const gap=len-inset-b.r*.88;
+  if(gap<=0)return;
+  const width=Math.max(1.5,Math.min(gap*.12,7,(a.r+b.r)*.09));
+  const lead=reduced?0:phase*phase;
+  c.save();
+  c.translate(a.x,a.y);
+  c.rotate(Math.atan2(dy,dx));
+  c.translate(inset,0);
+  c.lineCap='round';
+  const braid=new Path2D();
+  for(const sign of [-1,1]){
+    for(let i=0;i<=24;i++){
+      const u=i/24;
+      const x=gap*(lead+u*(1-lead));
+      const y=sign*width*1.35*Math.sin(2*Math.PI*u);
+      if(!i)braid.moveTo(x,y);
+      else braid.lineTo(x,y);
+    }
+  }
+  // Stroke in layers instead of using a full-canvas blur on phones.
+  function paint(size,ink,opacity){
+    c.globalAlpha=alpha*opacity;
+    c.lineWidth=size;c.strokeStyle=ink;c.stroke(braid);
+  }
+  paint(width*2.7,'#420523',.46);
+  paint(width*1.85,'#ff154a',.58);
+  paint(width*.85,'#ff6459',.94);
+  paint(Math.max(1,width*.34),'#fff2cd',1);
+  if(!reduced){
+    const u=hit==null ? .5 : clamp(.5+phase*.85);
+    const x=gap*(lead+u*(1-lead));
+    c.globalAlpha=alpha;
+    glow(x,0,width*4,'#ff4635',.86);
+    c.fillStyle='#fff4dc';
+    c.beginPath();c.ellipse(x,0,width*1.55,width*.68,0,0,tau);c.fill();
+  }
+  c.restore();
+}
+
 function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
   const { x: u, y: v, r: R, p } = incoming(W, H, n, t, preview || n.id != null);
   const color = orbInk(n);
@@ -1346,7 +1401,6 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
   }
   if (n.kind === 'cut') {
     arrow(u, v, Math.max(R * 1.21, 12), n.direction, n.side);
-    if (n.back && p > .6) label(u, v - R * 1.65, R, 'ALLER · RETOUR', '#ffc2b3', true);
   }
   if (n.kind === 'hold') sustain(n, t, p, u, v, R);
   c.restore();
@@ -1996,6 +2050,7 @@ export function render(
     else if (n.kind === 'flow' && n.id != null) flow(n, t, energy.power);
     if (n.kind !== 'flow' || n.id == null) ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);
   }
+  for (const n of notes) if (n.back && t <= n.back.time) sliceWake(n,t);
   duetHint(notes, t);
   ribbons(trails, Math.max(energy.power, depth * 2));
 

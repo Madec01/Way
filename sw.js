@@ -1,5 +1,5 @@
 // A waiting worker replaces the entire bundle after the last open game closes.
-const version = 'way-run-147';
+const version = 'way-run-148';
 const pulseMaster='assets/entrance/first-pulse.mp3';
 const optional=[pulseMaster,'assets/entrance/first-pulse-motion.json'];
 const files = [
@@ -191,7 +191,7 @@ const hashes={
   "pulse-cache.js": "QSN9uVSl1iEIz6+RPZy7mpFI7khK2nKWrKCvRHHsGbw=",
   "pulse-menu.js": "QR1EBUC63aTZw4vPRQx6YJBQpNgHYQ3dNNu8abwQ1tc=",
   "recovery.js": "PwoV5GIf5N9O9KKhEBekdb+nN9tiprUBIJUeo6CYXcM=",
-  "release.js": "TUeA1AE7VmVuBv1Y+SAiJiwvxASYo1Ouy4q4yrCwWxs=",
+  "release.js": "fbLkCumNwCXB4L4cWhayVHevDUuUVjz1ZKsAqGMWl18=",
   "resonance.js": "McDYZqiC0q4Y7jXQk9KIba+LgptB/pLlut1jXxPH84o=",
   "resonators.js": "MHhNYgLG2FAzsxy23GO/NXF8/lCC+ZMDfPy/aLi/Ikk=",
   "rhythm-flight.js": "/bLwW/KSusGON0at8qi8ezSJCJB9D7rk/GMavG4tLn0=",
@@ -524,7 +524,7 @@ const hashes={
   "tracks/zen/v30/expert.rift.json": "pXF4tGbaH9FHZOTEhCp+QL4nBpPoFNdNWBGieYEY7o0=",
   "tracks/zen/v30/normal.rift.json": "vq+EAJKY59EQMJZKwwHP0E27j56mGK1dZXOeCIsBBow=",
   "tracks/zen/v30/rift.rift.json": "G8YifocQjA4sBkDwg6eb3WbXcR83kKEykl3w65YMt5s=",
-  "tunnel.js": "Dadq3cG5RcshePNi2shpY4SNP3I3/dgGuY8odYZQ9vg=",
+  "tunnel.js": "3RcSNoae81OaCZUAWU8F4lCLhhUBdvWG28YGq+3oB7c=",
   "update.css": "32eIgB4mSSSsPKodAn9fcIy3hsGSIP+ryXMz+jJhBL4=",
   "vault123.js": "2LRoMF0/H+h7OIkNG1cl6hmqcilf6yKYwCILfBrEH40=",
   "viaduc91.js": "T1wBImqpfW4Bbb/i6ShCqH/C4+y3hGSux4PsrDQ2dhw=",
