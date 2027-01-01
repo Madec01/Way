@@ -383,13 +383,16 @@ export class Session {
         const direct = gap <= Math.max(12, orb.r * 1.25) && orb.p > 0;
         const onPad = Math.hypot(x - pad.x, y - pad.y) <= pad.r * (longNote(a) ? Math.max(1.3, this.mode.radius) : 1.8);
         if (!direct && !(onPad && d >= -0.5)) continue;
-        // When balls overlap in a column, prefer a timely hit inside the actual pad.
-        rank =
-          a.quad && onPad && Math.abs(d) <= this.mode.catch && Math.hypot(x - pad.x, y - pad.y) <= pad.r
-            ? -1 + Math.abs(d)
-            : direct
-              ? gap / Math.max(12, orb.r) + Math.abs(d) * 0.24
-              : 3 + Math.abs(d);
+        // A visible future orb can overlap the pad. Reserve its strike zone
+        // for the closest musical event, even with a stale rendered frame.
+        // Away from the pad, keep deliberate direct catches in flight.
+        const padGap = Math.hypot(x - pad.x, y - pad.y) / pad.r;
+        const timed = Math.abs(d) <= this.mode.catch && padGap <= 1.25;
+        rank = timed
+          ? -1 + Math.abs(d) + padGap * 0.012
+          : direct
+            ? gap / Math.max(12, orb.r) + Math.abs(d) * 0.24
+            : 3 + Math.abs(d);
       } else if (a.kind === 'flow' || d < -0.5) continue;
       if (rank >= distance) continue;
       n = a;
