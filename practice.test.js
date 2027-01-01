@@ -1,0 +1,49 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {lesson,Practice,path,pose,drills,mirrorable} from './practice.js';
+const tracks=['boss1','attraction2','finalbattle','roboticdancebattle','myboy'];
+for(const id of tracks){
+ const {beats,audio}=JSON.parse(readFileSync('tracks/'+id+'/voyage.rift.json'));
+ for(const fps of [30,60,120])test('Tunnel • '+id+' • '+fps+' Hz',()=>{
+  const {notes,duration,start}=lesson(beats,'all');
+  assert.ok(start+duration<audio.duration);
+  const sim=new Practice(notes,()=>{});
+  const w=fps===60?844:390,h=fps===60?390:844;
+  let previous=-1;
+  for(let i=0;i<duration*fps;i++){
+    const t=i/fps;
+    for(const n of notes){
+      if(n.time>t||n.done)continue;
+      if(n.time>previous){
+        assert.ok(beats.some(b=>Math.abs(b-start-n.time)<1e-6));
+        assert.ok(!sim.active.has(n.side));
+        const a=pose(n,w,h,n.time);
+        sim.down(n.side,a.x,a.y,t,w,h);
+      }
+      const p=path(n,w,h,Math.min(1,(t-n.time)/(n.end-n.time||1)));
+      sim.move(n.side,p.x,p.y-(n.kind==='cut'?42:0),t);
+    }
+    sim.tick(t);previous=t;
+  }
+  assert.deepEqual(notes.filter(n=>!n.hit).map(n=>n.key),[]);
+  assert.equal(sim.active.size,0);
+ });
+}
+const beats=Array.from({length:200},(_,i)=>i*.46);
+test('Tunnel • only three mirrors, no compulsory second touch in solo',()=>{
+ for(const key in drills){
+  const pair=lesson(beats,key,true),solo=lesson(beats,key,false);
+  assert.equal(pair.notes.length,solo.notes.length*(mirrorable.includes(key)?2:1));
+ }
+});
+test('Tunnel • early lift, wrong swipe and stationary slide fail, orange accepts arbitrary motion',()=>{
+ for(const key of ['green','violet','slice','orange']){
+  const n=lesson(beats,key).notes[0],s=new Practice([n],()=>{});
+  s.down(12,65,500,n.time,390,844);
+  if(key==='violet')s.up(12,n.time+.1);
+  if(key==='slice')s.move(12,65,580,n.time+.02);
+  s.tick(n.end+.4);
+  assert.equal(n.hit,key==='orange');
+ }
+});

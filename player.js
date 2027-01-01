@@ -77,7 +77,7 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
     $('arrangement').hidden = !chart;
     $('free').hidden = selected !== 'live';
     $('pilot').hidden = selected !== 'chrono';
-    for (const key of ['travel','openMix','sample','learn'])
+    for (const key of ['train','travel','openMix','sample','learn'])
       $(key).hidden = !classic || (!boss && ['sample','learn'].includes(key));
     $('modes').hidden = voyage;
     pressed($('standard'),!voyage);
@@ -97,7 +97,7 @@ export function setupPlayer({ tracks, setArt, stop, stats, themes }) {
   }
   function sync() {
     const pending = $('start').disabled;
-    for (const id of ['sheetPlay','config','atelierTab','heart','musics','standard']) $(id).disabled = pending;
+    for (const id of ['train','sheetPlay','config','atelierTab','heart','musics','standard']) $(id).disabled = pending;
     sheet.querySelector('[data-mode=voyage]').disabled = pending;
     for (const btn of document.querySelectorAll('[data-length]')) btn.disabled = pending;
     $('sheetPlay').textContent = pending ? 'Chargement…' : '▶　JOUER';

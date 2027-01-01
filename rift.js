@@ -1,3 +1,4 @@
+import {training} from "./practice-room.js";
 import {cardinalFlows,prompts} from './final-flows.js';
 import { keepScreenAwake } from './screen-awake.js';
 import { finales, shortSelected } from './formats.js';
@@ -309,6 +310,10 @@ function pulse(duration) {
   const length = (value, i = 0) => (i % 2 ? value : Math.round(value * scale));
   navigator.vibrate(Array.isArray(duration) ? duration.map(length) : length(duration));
 }
+$("train").onclick=()=>{
+  if(state!=="home"||song.disabled||!buffer)return;
+  $("trackSheet").close();shelf.stop();training(audio,clock,current,buffer,pulse);
+};
 function showBest() {
   $('bossSettings').hidden=!hasVoyage(current.track);
   shelf.update(current, buffer, record(shortSelected()));
