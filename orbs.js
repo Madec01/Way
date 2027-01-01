@@ -275,10 +275,12 @@ function oneHand(notes, hand, difficulty) {
   for (const n of sorted) {
     const prev = out.at(-1);
     const gap = n.time - (prev?.end ?? -Infinity);
-    if (prev && gap < (longNote(prev) ? 0.55 : prev.kind === 'cut' ? interval + 0.07 : interval)) continue;
+    const quick = prev && prev.time===n.quickAnswer && prev.kind==='tap' && n.kind==='tap';
+    if (prev && gap < (quick ? .225 : longNote(prev) ? 0.55 : prev.kind === 'cut' ? interval + 0.07 : interval)) continue;
     const origin = n.side;
     n.hand = n.side = hand;
     n.lane = n.kind === 'hold' || n.source === 'kick' ? 1 : origin === 1 ? 0 : 2;
+    if (quick) n.lane=prev.lane;
     if (prev && gap < 0.7 && Math.abs(prev.lane - n.lane) > 1) n.lane = 1;
     if (n.kind === 'cut' && hand < 0)
       n.direction = n.direction.replace(/left|right/, d => (d === 'left' ? 'right' : 'left'));

@@ -65,3 +65,17 @@ for(const track of ['boss1','myboy','finalbattle','attraction2','roboticdancebat
     }
   });
 }
+test('Robotic • progression à un pouce, réponses sur le même repère',()=>{
+  const read=f=>JSON.parse(fs.readFileSync('tracks/roboticdancebattle/'+f+'.json'));
+  const book=read('voices'),world=read('voyage.rift');
+  for(const hand of [-1,1]){
+    let count=0;
+    for(const mode of ['accessible','normal','expert','rift']){
+      const chart=concert(instrumentalArrangement(world,book,mode),book,mode);
+      const {notes}=new Session(chart.soloNotes,undefined,mode,true,null,hand);
+      assert.ok(notes.length>count,mode+' '+notes.length);
+      count=notes.length;
+      for(let i=1;i<count;i++)if(notes[i].time-notes[i-1].time<.25)assert.equal(notes[i].lane,notes[i-1].lane);
+    }
+  }
+});

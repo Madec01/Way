@@ -36,6 +36,16 @@ export function concert(level,book,mode) {
     const notes=level[key].concat(edit.additions.map(i=>book.charts.rift[key][i]));
     for(const [i,change] of edit.patches)notes[i]={...notes[i],...change};
     result[key]=notes.sort((a,b)=>a.time-b.time);
+    // Robotic's alternating attacks land 229–239 ms apart. Allow a
+    // two-tap answer on a single pad, then reserve a full beat to recover.
+    if(level.track==='roboticdancebattle' && mode==='rift' && key==='soloNotes'){
+      for(let i=1;i<notes.length-1;i++){
+        const prev=notes[i-1], n=notes[i];
+        if(prev.kind!=='tap' || n.kind!=='tap' || n.time-prev.time>=.25 ||
+           n.time-prev.time<.225 || notes[i+1].time-n.time<.4)continue;
+        notes[i]={...n,quickAnswer:prev.time};
+      }
+    }
   }
   return result;
 }
