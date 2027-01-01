@@ -1,0 +1,48 @@
+{
+  "mirror": [
+    [
+      0,
+      true,
+      "Fluide"
+    ],
+    [
+      1,
+      true,
+      "Fluide"
+    ]
+  ],
+  "relay": [
+    [
+      1,
+      true,
+      "Relais réussi"
+    ],
+    [
+      0,
+      true,
+      "Relais réussi"
+    ]
+  ],
+  "infinity": [
+    [
+      0,
+      true,
+      "Bien joué"
+    ],
+    [
+      1,
+      true,
+      "Bien joué"
+    ],
+    [
+      0,
+      false,
+      "Plus ample"
+    ],
+    [
+      1,
+      false,
+      "Plus ample"
+    ]
+  ]
+}

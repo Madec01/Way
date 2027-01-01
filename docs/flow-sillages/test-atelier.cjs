@@ -1,6 +1,19 @@
 const {chromium}=require('playwright');(async()=>{
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--disable-gpu','--no-sandbox','--disable-dev-shm-usage']});
-try{const p=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true});p.on('pageerror',msg=>{console.error(msg);process.exitCode=1});await p.goto(require('node:url').pathToFileURL(process.argv[2]||require('node:path').join(__dirname,'index.html')).href);await p.evaluate(()=>ready);await p.waitForTimeout(100);
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(require('node:fs').existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--disable-gpu','--no-sandbox','--disable-dev-shm-usage']});
+try{const p=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true});p.on('pageerror',msg=>{console.error(msg);process.exitCode=1});
+// Playwright serves only the kit's local resources, including on hosts
+// where Chromium forbids file:// navigation. No network server required.
+const path=require('node:path');
+const files=new Map([['/docs/flow-sillages/index.html',process.argv[2]||path.join(__dirname,'index.html')]]);
+for(const name of ['matiere.js','sillage.js','formes.js','atelier.js'])
+  files.set('/docs/flow-sillages/'+name,path.join(__dirname,name));
+for(const name of ['orb.png','prism116.webp'])files.set('/'+name,path.resolve(__dirname,'../..',name));
+await p.route('**/*',route=>{
+ const file=files.get(new URL(route.request().url()).pathname);
+ return file?route.fulfill({path:file}):route.abort();
+});
+await p.goto('http://localhost/docs/flow-sillages/index.html');
+await p.evaluate(()=>ready);await p.waitForTimeout(100);
 const res=await p.evaluate(()=>{
  const log=[],oy=720;
  for(let h of [false,true])for(let n=0;n<3;n++)for(const robot of [false,true]){

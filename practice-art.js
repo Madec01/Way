@@ -125,7 +125,7 @@ export function painter(c,w,h,lite){
     shade.addColorStop(0,'#030517ee');shade.addColorStop(.35,'#05052022');shade.addColorStop(1,'#020417ed');
     c.fillStyle=shade;c.fillRect(0,0,w,h);
   }
-  return (notes,t,beat,roll,thrust,open,still)=>{
+  const paint=(notes,t,beat,roll,thrust,open,still)=>{
     time=still?0:t;
     c.lineCap=c.lineJoin='round';
     tunnel(still?0:t,beat,roll,thrust,open);
@@ -205,4 +205,6 @@ export function painter(c,w,h,lite){
       c.restore();
     }
   };
+  paint.orb=(x,y,r,t,kind="green")=>{time=t;ball(x,y,r,kind)};
+  return paint;
 }

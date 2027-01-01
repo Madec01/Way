@@ -167,3 +167,29 @@ body:has(#home.audible:not([hidden])) #field {visibility:hidden}
 #training header {pointer-events:auto}
 #training section {transform:none;bottom:auto;white-space:normal;padding:0 12px}
 #training section div {font-size:.92em;letter-spacing:.02em}
+#training #phraseFeedback {
+  position:absolute;display:flex;justify-content:space-around;inset:23% 0 auto;pointer-events:none;
+  text-shadow:0 2px 6px #030423;font-size:clamp(12px,3vw,16px);
+}
+#phraseFeedback span {width:48%}
+#training .hit {color:#81ffdd}
+#training .miss {color:#ffc992}
+#training footer button {padding:0 9px}
+#training[data-guided] output {bottom:auto;top:17%;font-size:14px;letter-spacing:.14em}
+@media(max-height:520px){
+ #training[data-guided] section strong {display:none}
+ #training[data-guided] output {top:24%;font-size:13px}
+ #training #phraseFeedback {top:30%}
+ #training footer {bottom:3px}
+ #training footer button {min-height:36px}
+}
+@media (max-height:700px) {
+  #training[data-guided] section {top:59px}
+  #training[data-guided] section strong {display:none}
+  #training[data-guided] output {top:86px;font-size:12px}
+  #training #phraseFeedback {top:109px}
+}
+@media (max-width:370px) {
+  #training[data-guided] section div {font-size:12px}
+  #training footer button {padding:0 6px;font-size:13px}
+}
