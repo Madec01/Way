@@ -5,6 +5,13 @@ import {railPainter} from './rails128.js';
 // Seconds identify phrases on the master. Snap only the start of rails to
 // a performed beat. Keep the attack and duration of each instrumental note.
 export const scores={
+  myboy:{
+    title:'My Boy',
+    rails:[[32.71,'parallel',16],[75.85,'mirror',12],[108.21,'dialog',16],[162.14,'independent',16]],
+    voices:['guitar', 'guitar', 'bass', 'guitar'],
+    flows:['up', 'free', 'in', 'opposed', 'down', 'free', 'out', 'up', 'in', 'in', 'free'],
+    color:'#ff7335'
+  },
   boss1:{
     title:'Boss 1',
     rails:[[11.779,'mirror',8],[45.075,'parallel',12],[63.073,'dialog',16],[123.997,'independent',12]],
