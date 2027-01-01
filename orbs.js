@@ -1,3 +1,4 @@
+import {figurePoint} from './final-flows.js';
 // Boss 1, seconds in the decoded MP3. The left/right tokens are thumb assignments.
 // A trace lasts until the finger reaches the end of the ribbon.
 const score = [
@@ -133,6 +134,7 @@ export function target(w, h, n, t) {
   if (n.quad && !n.path) return quadPad(w, h, n.side, n.lane);
   if (n.hand && !n.path) return rail(w, h, n.hand, n.lane);
   const g = geometry(w, h, n.side);
+  if (n.figure) return figurePoint(w,h,n,t,n.quad?quadPad(w,h,n.side,n.lane).r:n.hand?Math.min(w,h)*.12:g.r);
   const path = n.path;
   if (!Array.isArray(path) || !path.length) {
     const [dx, dy] = position(n, t);
@@ -504,6 +506,13 @@ export class Session {
       const f = span > 0 ? Math.max(0, 1 - (t - at) / span) : 0;
       const sample = this.quality(n, at, n.px + f * (x - n.px), n.py + f * (y - n.py));
       if (sample >= .5) n.lastOnPath = at;
+      if (n.figure && n.accents.length) {
+        const index=n.pulseIndex??0;
+        if (at>=n.accents[index]) {
+          n.pulseIndex=index+1;
+          n.pulseSum=(n.pulseSum??0)+sample;
+        }
+      }
       n.total += sample;
       n.count++;
     }
@@ -591,7 +600,24 @@ export class Session {
       return this.judge(n, t, 0, 'outside');
     if (slip) exit = Math.min(exit, .6);
     const trace = n.coverage > 0.965 ? 1 : n.coverage;
-    const value = 0.25 * this.attack(n.down - n.time) + 0.5 * trace + 0.25 * exit;
+    let value = 0.25 * this.attack(n.down - n.time) + 0.5 * trace + 0.25 * exit;
+    if (n.figure && n.w) {
+      const end=target(n.w,n.h,n,n.end);
+      const close=Math.hypot(n.px-end.x,n.py-end.y)<end.r*.9;
+      const accents=n.accents.length ? (n.pulseSum??0)/n.accents.length : trace;
+      value=.2*this.attack(n.down-n.time)+.55*trace+.15*accents+.1*exit;
+      if (n.figure==='fusion') {
+        const start=target(n.w,n.h,n,n.time);
+        n.joined=close && (start.x-n.px)*n.side>Math.abs(start.x-end.x)*.5;
+        if (!n.joined) value=Math.min(.6,value);
+        const partner=this.notes.find(a=>a!==n && a.figure==='fusion' && a.time===n.time);
+        n.merged=!!(partner?.joined && n.joined && partner.value>0);
+      }
+      if(n.figure==='release') {
+        n.launched=close && n.y-n.py>end.r*.6;
+        if(!n.launched)value=Math.min(.6,value);
+      }
+    }
     this.judge(n, t, value);
   }
 

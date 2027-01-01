@@ -1,3 +1,4 @@
+import {prompts} from './final-flows.js';
 import {barrelWorld,ribbonAngle as stageAngle} from './barrel.js';
 import {instruments} from './accents.js';
 import { pulseCity } from './boss-pulse.js';
@@ -797,6 +798,11 @@ function sustain(n, t, p, u, v, R) {
 // The two pads remain independent. Indicate the next thumb before the
 // transfer, while keeping the middle of the playfield clear of guide lines.
 function duetHint(notes, t) {
+  const figureCue=notes.find(n=>n.figure && !n.done && t>=n.time-1.45 && t<=n.time+.5 && n.figure!=='relay');
+  if(figureCue){
+    label(X,Math.max(72,H*.24),V*.13,prompts[figureCue.figure],'#f0ceff',false);
+    return;
+  }
   const cue = notes.find(n => n.duet && !n.done && n.duet !== 'single' &&
     t >= n.time - 1.45 && t <= n.time + .22);
   if (!cue) return;
@@ -809,6 +815,91 @@ function duetHint(notes, t) {
   c.save();
   c.globalAlpha = clamp((t - cue.time + 1.45) * 5) * clamp((cue.time + .22 - t) * 6);
   label(X, Math.max(72,H*.24), V*.13, text, receive ? '#8effdd' : '#dfaaff', Math.abs(t-cue.time)<.1);
+  c.restore();
+}
+
+// Fixed contour, lit wake and a directional crest ahead of the thumb.
+function figure(n,t) {
+  const active=n.id!=null, span=n.end-n.time, progress=clamp((t-n.time)/span);
+  const at=f=>target(W,H,n,n.time+span*clamp(f));
+  const head=at(progress), r=head.r;
+  const ink=n.outside!=null?'#ff875a':n.figure==='fusion'?'#ff87eb':'#b989ff';
+  c.save();
+  c.lineCap=c.lineJoin='round';
+  c.globalAlpha=clamp((t-n.time+1.65)*3.2);
+  const segment=(lo,hi,width,color)=>{
+    if(hi<=lo)return;
+    const steps=Math.ceil(56*(hi-lo));
+    c.beginPath();
+    for(let i=0;i<=steps;i++){
+      const p=at(lo+(hi-lo)*i/steps);
+      c.lineTo(p.x,p.y);
+    }
+    c.strokeStyle=color;
+    c.lineWidth=r*width;
+    c.stroke();
+  };
+  segment(0,1,.62,'#17072bbd');
+  segment(0,1,.5,ink+'96');
+  segment(0,1,.36,'#361268');
+  segment(0,1,.055,'#f1d4ffba');
+  if(active){
+    segment(0,progress,.46,ink);
+    segment(0,progress,.24,'#b9f4ff');
+    segment(0,progress,.085,'#ffffff');
+    segment(Math.max(0,progress-.1),Math.min(1,progress+.12),.76,ink+'70');
+    glow(head.x,head.y,r*1.52,ink,.5);
+  }
+  for(const a of n.accents){
+    const f=(a-n.time)/span,p=at(f);
+    if(active && !reduced && Math.abs(t-a)<.24) glow(p.x,p.y,1.5*r,'#52ffff',.7*(1-Math.abs(t-a)/.24));
+    segment(f-.014,f+.014,.32,t<a?'#ffd89c':'#ffffff');
+  }
+  const f=Math.min(.99,progress+(n.figure==='orbit'?.21:.28));
+  const q=at(f), from=at(f-.035);
+  c.save();
+  c.translate(q.x,q.y);
+  c.rotate(Math.atan2(q.y-from.y,q.x-from.x));
+  c.beginPath();
+  c.moveTo(-.21*r,-.23*r);c.lineTo(.1*r,0);c.lineTo(-.21*r,.23*r);
+  c.strokeStyle='#280737';c.lineWidth=.25*r;c.stroke();
+  c.strokeStyle='#fff';c.lineWidth=.12*r;c.stroke();
+  c.restore();
+  if(n.figure==='fusion' && active){
+    // Leave space for both hands and let the light travel the last gap.
+    const tip=X+(head.x-X)*(1-progress)**2;
+    const joinY=H*.68;
+    const beam=c.createLinearGradient(head.x,head.y,tip,joinY);
+    beam.addColorStop(0,'#ff57db');
+    beam.addColorStop(1,'#a6ffff');
+    for(const sign of [-1,1]){
+      const arc=r*sign*(.26+.26*Math.sin(Math.PI*progress));
+      c.beginPath();c.moveTo(head.x,head.y);
+      c.bezierCurveTo(head.x,head.y+arc,tip,joinY-arc,tip,joinY);
+      c.strokeStyle=beam;c.lineWidth=r*.095;c.stroke();
+    }
+    glow(tip,joinY,r*(.42+.7*progress),'#93fcff',.62);
+  }
+  if(!active)ring(head.x,head.y,r*.87,ink,r*.07);
+  c.restore();
+}
+function culmination(b,t){
+  const n=b.note;
+  if(!b.hit||(!n.merged&&!n.launched))return;
+  const f=clamp((t-b.time)/.45);
+  const p=n.merged?{x:X,y:H*.68}:target(W,H,n,n.end);
+  c.save();
+  c.globalAlpha=(1-f)*(reduced?.35:.85);
+  glow(p.x,p.y,V*.35,'#f481ff',.6);
+  if(!reduced){
+    ring(p.x,p.y,(.03+f*.42)*V,'#fff0fd',V*.009);
+    for(let i=0;i<12;i++){
+      const a=n.merged?tau*i/12:-tau/4+(i-5.5)*.09;
+      c.beginPath();
+      for(const d of [.12,.24])c.lineTo(p.x+V*(d+f*.35)*Math.cos(a),p.y+V*(d+f*.35)*Math.sin(a));
+      c.strokeStyle=i%2?'#ff9bfb':'#77fdff';c.lineWidth=2;c.stroke();
+    }
+  }
   c.restore();
 }
 
@@ -1192,7 +1283,10 @@ function ball(n, t, preview, power = 0, rank = 1, depth = 0) {
     // A round-ended arrow sits above the moving reflection, even at impact.
     c.save();
     c.translate(u,v);
-    c.rotate(ribbonAngle(W,H,n));
+    if(n.figure){
+      const a=target(W,H,n,n.time), b=target(W,H,n,n.time+.09*(n.end-n.time));
+      c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+    }else c.rotate(ribbonAngle(W,H,n));
     c.scale(Math.max(R,10),Math.max(R,10));
     c.beginPath();
     c.moveTo(-.56,0);
@@ -1860,13 +1954,14 @@ export function render(
   for (let i = notes.length - 1; i >= 0; i--) {
     const n = notes[i];
     if (n.done || n.time - t > (n.approach ?? 1.65)) continue;
-    if (n.kind === 'flow' && n.id != null) flow(n, t, energy.power);
+    if(n.figure) figure(n,t);
+    else if (n.kind === 'flow' && n.id != null) flow(n, t, energy.power);
     if (n.kind !== 'flow' || n.id == null) ball(n, t, false, energy.power, n.id != null ? 1 : (queue.get(n) ?? 0), depth);
   }
   duetHint(notes, t);
   ribbons(trails, Math.max(energy.power, depth * 2));
 
-  for (const b of bursts) burst(b, t);
+  for (const b of bursts) {burst(b, t);culmination(b,t);}
   if (assistance === 'numbers') for (const { n, rank, repeat } of pads.values()) orderBadge(n, rank, repeat);
 }
 

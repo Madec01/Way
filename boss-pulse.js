@@ -64,8 +64,13 @@ export class BossPulse {
       const origin = n.w ? target(n.w, n.h, n, n.time).x / n.w : start.x;
       const finger = n.fingerX ?? origin;
       const lean = Math.max(-1, Math.min(1, (finger - origin) * 9));
-      const roll = mode === 'immersive' && duration >= 3.2 && n.duet !== 'pass' && n.duet !== 'receive';
+      const roll = mode === 'immersive' && (duration >= 3.2 || n.figure==='orbit') && n.duet !== 'pass' && n.duet !== 'receive';
       const depth = stage.motion ?? 0.75;
+      if(n.figure==='fusion'||n.figure==='mirror'){
+        charge=Math.max(charge,n.figure==='fusion'?ease(progress):arc);
+        dive=arc*.36*depth;
+        continue;
+      }
       if (roll && depth >= 0.5) {
         angle = sign * tau * ease(progress);
       } else angle = sign * arc * depth * (mode === 'soft' ? 0.56 : 1.55);

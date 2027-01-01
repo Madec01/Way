@@ -1,3 +1,4 @@
+import {arrangeFinal,prompts} from './final-flows.js';
 import { keepScreenAwake } from './screen-awake.js';
 import { finales, shortSelected } from './formats.js';
 import {cameraMode,barrelWorld,ribbonCues} from './barrel.js';
@@ -340,7 +341,7 @@ function feedback(note, time, value) {
     );
     if (fusion) mix?.accent(note, paired);
     pulse(
-      paired
+      note.merged ? [14, 24, 32] : paired
         ? [12, 22, 18]
         : note.resonant
           ? [22, 24, 35]
@@ -861,6 +862,7 @@ async function start(resume = false) {
       session.notes = session.notes.filter(n => n.time >= excerpt.start && n.time < excerpt.until);
       session.checkRelays();
     }
+    if (level.track==='finalbattle' && !draft && !zen) arrangeFinal(session.notes);
     if ((!excerpt || excerpt.short) && !zen && (!draft || draft.recordKey)) ghost = new Ghost(session.notes, draft?.recordKey ?? record(excerpt?.short));
     wasActive = false;
     lastDraw = undefined;
@@ -1100,7 +1102,7 @@ board.onpointerdown = e => {
   }
   if (n && n.kind !== 'tap') {
     pulse(9);
-    $('verdict').textContent = n.thumb ? (n.recovered ? 'Repris' : 'Flow') : n.kind === 'flow' ? 'Suis la traîne' : labels[n.kind];
+    $('verdict').textContent = n.figure ? prompts[n.figure] : n.thumb ? (n.recovered ? 'Repris' : 'Flow') : n.kind === 'flow' ? 'Suis la traîne' : labels[n.kind];
     $('verdict').style.color = '#a4ffef';
     hintUntil = songTime() + 0.25;
   }
@@ -1167,6 +1169,15 @@ function hideCountdown() {
 let frameId,
   lastDraw,
   hintUntil = 0;
+function levelFlowPulse(notes,t) {
+  for (const n of notes) {
+    if (n.time>t) break;
+    if (n.figure!=='pulse'||n.done||n.id==null||n.detached!=null||n.quality<.5) continue;
+    const accent=n.accents.find(a=>a<=t && t-a<.08 && a!==n.lastBuzz);
+    if (accent!=null) { n.lastBuzz=accent; return true; }
+  }
+  return false;
+}
 function frame() {
   if (state !== 'play') return;
   frameId = requestAnimationFrame(frame);
@@ -1195,6 +1206,7 @@ function frame() {
     }
     session.tick(t - Number($('delay').value) / 1000);
     pulse(haptics.tick(t, session.notes));
+    if((draft??current).track==='finalbattle' && levelFlowPulse(session.notes,t)) pulse(7);
     const next =
       session.notes.find(n => n.path && !n.done && n.id != null) ||
       session.notes.find(n => !n.done && n.id == null) ||
@@ -1215,6 +1227,7 @@ function frame() {
             : labels[next.kind]
       : 'Combo';
     if (next && next.id == null && next.time - t > 0.15 && session.combo < 4) $('hint').textContent = guideText();
+    if(next?.figure && next.time-t<1.6 && next.detached==null) $('hint').textContent=prompts[next.figure];
     $('fill').style.width = Math.max(0, ((t - startTime()) / (endTime() - startTime())) * 100) + '%';
     if (t >= hintUntil) $('verdict').textContent = '';
     if (t >= endTime()) {
@@ -1246,7 +1259,7 @@ function frame() {
     stage.extra = power.extra;
     if(bossPulse){
       const mode=$('cityRoll').value;
-      const rotation=barrelWorld(level.track)
+      const rotation=barrelWorld(level.track)||level.track==='finalbattle'
         ? cameraMode(camera.value,mode)
         : mode==='auto'||camera.value==='off'||camera.value==='stable'?camera.value:mode;
       bossPulse.frame(lastDraw,session.notes,stage,{soft:.42,normal:.85,full:1.24}[$('cityGain').value],rotation,
